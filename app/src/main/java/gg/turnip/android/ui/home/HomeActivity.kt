@@ -21,6 +21,7 @@ import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
+import com.appsflyer.AppsFlyerConversionListener
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkListener
 import com.appsflyer.deeplink.DeepLinkResult
@@ -209,6 +210,26 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 )
                 return@DeepLinkListener
             }
+        })
+
+        AppsFlyerLib.getInstance().registerConversionListener(this, object :
+            AppsFlyerConversionListener {
+            override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
+                android.util.Log.d(TurnipApplication.TAG, "onConversionDataSuccess: $p0")
+            }
+
+            override fun onConversionDataFail(p0: String?) {
+                android.util.Log.d(TurnipApplication.TAG, "onConversionDataFail: $p0")
+            }
+
+            override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
+                android.util.Log.d(TurnipApplication.TAG, "onAppOpenAttribution: $p0")
+            }
+
+            override fun onAttributionFailure(p0: String?) {
+                android.util.Log.d(TurnipApplication.TAG, "onAttributionFailure: $p0")
+            }
+
         })
     }
 
@@ -542,7 +563,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
           }
         val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
 
-        if(currentClub?.gender.isNullOrEmpty() && !OnboardingUtils.isGenderUpdated()) {
+        if(currentClub?.gender.isNullOrEmpty() && !OnboardingUtils.isGenderUpdated() || true) {
             showAddGender()
         }
     }

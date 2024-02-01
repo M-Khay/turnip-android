@@ -6,10 +6,9 @@
         android:id="@+id/parent_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/turnipYellow2"
-        android:padding="@dimen/sixteen_dp">
+        android:background="@color/turnipYellow2">
 
-        <requestFocus/>
+
 
         <ImageView
             android:id="@+id/back_button"
@@ -18,19 +17,21 @@
             android:scaleType="fitXY"
             android:src="@drawable/back_button_transparent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"/>
 
         <TextView
             android:id="@+id/text1"
             style="@style/Sans16spTurnipGreyDarkest"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_six_dp"
+            android:layout_marginTop="@dimen/one_hundred_twenty_eight"
             android:text="@string/welcome_to_turnip"
             android:textColor="@color/turnipGreyBlack"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/back_button" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/text2"
@@ -128,27 +129,13 @@
                 android:text="@string/non_binary" />
         </LinearLayout>
 
-        <ImageView
-            android:layout_width="@dimen/one_hundred_eight_dp"
-            android:layout_height="@dimen/one_hundred_eight_dp"
-            android:src="@drawable/mango"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:layout_width="@dimen/one_hundred_eight_dp"
-            android:layout_height="@dimen/one_hundred_eight_dp"
-            android:src="@drawable/watermelon"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/continue_button"
             style="@style/SpaceBold16spGrayDarkest"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:layout_marginTop="@dimen/eighty_dp"
-            android:background="@drawable/selector_continue_button_background_purple_border"
+            android:background="@drawable/selector_continue_button_background_black_border"
             android:enabled="false"
             android:gravity="center"
             android:paddingStart="@dimen/sixty_four_dp"
@@ -160,6 +147,37 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/non_binary_option" />
+
+
+        <ImageView
+            android:id="@+id/illustration_right_top"
+            android:layout_width="@dimen/seventy_two_dp"
+            android:layout_height="@dimen/sixty_four_dp"
+            android:src="@drawable/male_illustration"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginEnd="@dimen/four_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"/>
+
+        <ImageView
+            android:id="@+id/illustration_left_bottom"
+            android:layout_width="@dimen/seventy_two_dp"
+            android:layout_height="wrap_content"
+            android:src="@drawable/female_illustration_default"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginBottom="@dimen/sixteen_dp"/>
+
+        <ImageView
+            android:id="@+id/illustration_right_bottom"
+            android:layout_width="@dimen/seventy_two_dp"
+            android:layout_height="@dimen/seventy_two_dp"
+            android:src="@drawable/non_binary_illustration_default"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginEnd="-16dp"/>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

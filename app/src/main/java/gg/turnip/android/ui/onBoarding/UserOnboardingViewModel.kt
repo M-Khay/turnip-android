@@ -159,7 +159,8 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             selectedInstitute,
             birthdate,
             Prefs.getString(Constants.REFERRER_USER),
-            genderSelected
+            genderSelected,
+            coversionData = Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
         )
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {

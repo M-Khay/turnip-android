@@ -12,7 +12,8 @@ data class OnboardUserRequest(
     val institute: Institute?,
     val birthDate:Long,
     val referrer : String?,
-    val gender : String?
+    val gender : String?,
+    val coversionData : String?
 )
 
 @Keep

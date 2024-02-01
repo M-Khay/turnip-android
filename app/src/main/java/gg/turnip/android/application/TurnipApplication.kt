@@ -29,11 +29,9 @@ import gg.turnip.android.attributionpartner.AttributionApiImpl
 import gg.turnip.android.impl.AppApiImpl
 import gg.turnip.android.recorder.ScreenRecorderApiImpl
 import gg.turnip.android.recorder_api.ScreenRecorderApi
-import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -57,9 +55,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
-import kotlinx.coroutines.delay
-import java.util.Objects
-import java.util.logging.Handler
 
 
 class TurnipApplication : Application() {
@@ -149,6 +144,7 @@ class TurnipApplication : Application() {
             AppsFlyerConversionListener {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
+                Prefs.getString(Constants.CONVERSION_DATA,p0.toString())
             }
 
             override fun onConversionDataFail(p0: String?) {

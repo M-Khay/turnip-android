@@ -100,7 +100,6 @@ class GenderSelectionFragment : Fragment() {
         val typefaceRubikRegular = ResourcesCompat.getFont(requireContext(),R.font.rubik_regular)
         val colourWhite = ResourcesCompat.getColor(resources,R.color.colorWhite,null)
         val colourBlack = ResourcesCompat.getColor(resources,R.color.turnipMainBlack,null)
-        val colourTransparent = ResourcesCompat.getColor(resources,R.color.transparent,null)
         val drawable = ResourcesCompat.getDrawable(resources,R.drawable.background__rounded_corners_white_fill_8dp,null)!!
 
         if (male) {
@@ -111,6 +110,8 @@ class GenderSelectionFragment : Fragment() {
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources, R.color.turnipBlueBackground,null))
             drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorBlueSelected,null))
             mBinding.textMale.background = drawable
+            mBinding.illustrationRightTop.setImageResource(R.drawable.male_illustration)
+            mBinding.illustrationLeftBottom.setImageResource(R.drawable.male_illustration)
         } else {
             mBinding.textMale.typeface = typefaceRubikRegular
             mBinding.maleOption.isSelected = false
@@ -126,6 +127,8 @@ class GenderSelectionFragment : Fragment() {
             mBinding.femaleText.compoundDrawables[0]?.setTint(colourWhite)
             drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorRedSelected,null))
             mBinding.femaleText.background = drawable
+            mBinding.illustrationRightTop.setImageResource(R.drawable.female_illustration_default)
+            mBinding.illustrationLeftBottom.setImageResource(R.drawable.female_illustration_default)
         } else {
             mBinding.femaleText.typeface = typefaceRubikRegular
             mBinding.femaleOption.isSelected = false
@@ -141,6 +144,8 @@ class GenderSelectionFragment : Fragment() {
             mBinding.nonBinaryText.compoundDrawables[0]?.setTint(colourWhite)
             drawable.setTint(ResourcesCompat.getColor(resources,R.color.colorPurpleSelected,null))
             mBinding.nonBinaryText.background = drawable
+            mBinding.illustrationRightTop.setImageResource(R.drawable.non_binary_illustration_default)
+            mBinding.illustrationLeftBottom.setImageResource(R.drawable.non_binary_illustration_default)
         } else {
             mBinding.nonBinaryText.typeface = typefaceRubikRegular
             mBinding.nonBinaryOption.isSelected = false
@@ -151,8 +156,13 @@ class GenderSelectionFragment : Fragment() {
 
         if (male || female || nonBinary) {
             mBinding.continueButton.isEnabled = true
+            mBinding.illustrationRightBottom.visibility = View.GONE
         } else {
             mBinding.continueButton.isEnabled = false
+            mBinding.illustrationRightBottom.visibility = View.VISIBLE
+            mBinding.illustrationRightTop.setImageResource(R.drawable.male_illustration)
+            mBinding.illustrationLeftBottom.setImageResource(R.drawable.female_illustration_default)
+            mBinding.illustrationRightBottom.setImageResource(R.drawable.non_binary_illustration_default)
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.turnipYellow2,null))
         }
     }

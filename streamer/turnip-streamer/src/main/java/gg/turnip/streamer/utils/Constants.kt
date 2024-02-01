@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 
 object Constants {
 
+    const val CONVERSION_DATA = "CONVERSION_DATA"
     const val TOOLTIP_TEXT = "tooltip_text"
     const val SHOW_ADDITIONAL_PERMISSION_FOR_MI = "show_additional_permission_for_mi"
 

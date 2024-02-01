@@ -89,6 +89,7 @@ android {
             matchingFallbacks = ['debug', 'release']
         }
         debug{
+            signingConfig signingConfigs.release
             matchingFallbacks = ['debug', 'qa', 'release']
             // enable proguard locally on debug, for Unit testing.
             //shrinkResources true

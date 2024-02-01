@@ -3,10 +3,22 @@ package com.example.turnip_media_creator.api
 import android.app.Activity
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
+import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.OverlayCategory
-import com.example.turnip_media_creator.view.activity.*
+import com.example.turnip_media_creator.view.activity.ADDITIONAL_PARAMS
+import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
+import com.example.turnip_media_creator.view.activity.ALLOWED_MODULE
+import com.example.turnip_media_creator.view.activity.CTA_SUBTYPE
+import com.example.turnip_media_creator.view.activity.CustomOverlayZapActivity
+import com.example.turnip_media_creator.view.activity.DEFAULT_TAB
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.activity.OVERLAY_FILTERS
+import com.example.turnip_media_creator.view.activity.SOURCE_ZAP_ID
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
+import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
+import java.io.File
 
 class MediaCreatorAPIImpl : MediaCreatorAPI {
 
@@ -51,6 +63,21 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
         // to be changed with csdk
         ImglyConfigManager.storeStickers(stickers)
         ImglyConfigManager.storeOverlays(overlays,overlayCategories)
+        intentLauncher.launch(intent)
+    }
+
+    override fun launchAICoverCreator(
+        intentLauncher: ActivityResultLauncher<Intent>,
+        activity: FragmentActivity,
+        asset: Pair<CustomZapAsset, File>
+    ) {
+        val intent = Intent(activity, AICoverCreatorActivity::class.java).apply {
+            putExtra("data",asset.first.aiProperties)
+            putExtra("coverId", asset.first._id)
+            putExtra(MediaCreatorActivity.COVER_TYPE, asset.first.type)
+            putExtra(MediaCreatorActivity.COVER_URL, asset.first.url)
+            putExtra(MediaCreatorActivity.COVER_THUMBNAIL_URL, asset.second)
+        }
         intentLauncher.launch(intent)
     }
 

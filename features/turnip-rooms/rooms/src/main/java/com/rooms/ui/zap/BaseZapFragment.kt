@@ -53,6 +53,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.launch
+import java.io.File
 
 open class BaseZapFragment : BaseNavFragment() {
 
@@ -258,6 +259,24 @@ open class BaseZapFragment : BaseNavFragment() {
         }
     }
 
+    private fun launchAICoverCreator(coverId: String) {
+        if (isAdded) {
+            overlays?.firstOrNull { it._id == coverId }?.let { customAsset ->
+                getAllOverlaysDownloaded(requireContext())?.firstOrNull {
+                    it.path.contains(customAsset.tag)
+                }?.let { file ->
+                    val asset: Pair<CustomZapAsset, File> = Pair(customAsset, file)
+                    TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                        ?.launchAICoverCreator(
+                            intentLauncher,
+                            requireActivity(),
+                            asset
+                        )
+                }
+            }
+        }
+    }
+
     var zapCreationStartTime: Long? = null
     private fun logAddZapClick() {
         zapCreationStartTime = System.currentTimeMillis()
@@ -429,6 +448,9 @@ open class BaseZapFragment : BaseNavFragment() {
                 null,
                 null
             )
+        } else if (deeplink.contains(AppDeepLinks.OPEN_AI_ZAP.basePath)) {
+            val coverId = deeplink.split("/").last()
+            launchAICoverCreator(coverId)
         } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
             val additionalParam = deeplink.split("?").last()
             if (additionalParam.contains("parentId")) {

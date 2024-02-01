@@ -5,7 +5,6 @@ import androidx.annotation.Keep
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import kotlinx.android.parcel.Parcelize
-import org.json.JSONObject
 import java.io.Serializable
 
 @Keep
@@ -26,7 +25,7 @@ data class OverlayCategory(
 @Keep
 data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String, val minimumTagCount : Int, val textCover : Boolean?,
                           val imageRequired : Boolean?, val minimumImageCount : Int?, val categories : List<String>?, val pastVerb : String?, val presentVerb:String?,
-                          val thumbnailUrl: String?, val aiCover : Boolean?, val aiProperties : AiProperties) : Serializable {
+                          val thumbnailUrl: String?, val aiCover : Boolean?, val aiProperties : AiProperties, val unlocksAt : String? ,val lockText : String?, val locked : Boolean? ) : Serializable {
 
     fun getAttributesString() :String {
         try {

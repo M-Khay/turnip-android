@@ -82,10 +82,13 @@ class GenderSelectionFragment : Fragment() {
 
     private fun onFinalOptionSelected(selectedOption: String) {
         userOnboardingViewModel.genderSelected = selectedOption
-        userOnboardingViewModel.updateUserGender()
         if (syncImmediately) {
+            userOnboardingViewModel.updateUserGender()
             (requireActivity() as? HomeActivity)?.onGenderAdded()
         } else {
+            if (OnboardingUtils.getHasUserOnboarded()) {
+                userOnboardingViewModel.updateUserGender()
+            }
             findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
         }
         OnboardingUtils.saveGenderUpdated(true)

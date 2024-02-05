@@ -117,9 +117,6 @@ class UploadAiCoverFacesWorker(
         }
         Log.d(TAG, "uploadAllFaces: delayPre")
         onImageUploadFinished()
-        startTimestamp?.let {
-            zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,aiCoverInfo?.coverId,aiCoverInfo?.coverType,null,null, null)
-        }
         return Result.success(workDataOf(ARG_PROGRESS to 80, UploadZapWorker.POSTED_ZAP_ID to zapId))
     }
 
@@ -145,6 +142,9 @@ class UploadAiCoverFacesWorker(
                 if (file.exists()) {
                     file.delete()
                 }
+            }
+            startTimestamp?.let {
+                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,aiCoverInfo?.coverId,aiCoverInfo?.coverType,null,null, responseData.analytics)
             }
             return Result.success()
         } else {

@@ -27,6 +27,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.rooms_ui.R.id.clubDetailsFragment
 import com.rooms.network.data.clubdetail.*
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
@@ -49,7 +50,6 @@ import com.rooms.ui.coachmark.ClubNotificationOnboardingCoachMark
 import com.rooms.ui.inAppNotification.SuccessFloatingNotificationView
 import com.rooms.ui.main.RoomSelected
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
@@ -331,10 +331,11 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun gotoTagFeedPage() {
-        if (clubDetails?.institute?.feedTagId?.isEmpty()?.not()==true)
-            findNavController().navigate(R.id.collegePageFragment,
-                bundleOf("feedTagId" to clubDetails?.institute?.feedTagId)
-            )
+        if (findNavController().currentDestination?.id == clubDetailsFragment && clubDetails?.institute?.feedTagId?.isEmpty()?.not() == true)
+                findNavController().navigate(
+                    R.id.collegePageFragment,
+                    bundleOf("feedTagId" to clubDetails?.institute?.feedTagId)
+                )
 
     }
 
@@ -979,11 +980,21 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun shareClubLink() {
-        if(clubDetails?._id == AuthPrefsUtil.getPrimaryClubId()){
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(clubDetails?.shareHeader,clubDetails?.shareSubHeader,clubDetails?.shareText,clubDetails?.profileShareLink,null,null,ShareType.PROFILE)
-            ShareLinkBottomSheet.newInstance(clubDetails?.socialCardImageUrl,shareLinkBottomSheet,
-               null, ZapFeedType.PROFILE,null).show(childFragmentManager, tag)
-        }else {
+        if (clubDetails?._id == AuthPrefsUtil.getPrimaryClubId()&& UserUtil.hasZapFeatureFlagEnabled()) {
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                clubDetails?.shareHeader,
+                clubDetails?.shareSubHeader,
+                clubDetails?.shareText,
+                clubDetails?.profileShareLink,
+                null,
+                null,
+                ShareType.PROFILE
+            )
+            ShareLinkBottomSheet.newInstance(
+                clubDetails?.socialCardImageUrl, shareLinkBottomSheet,
+                null, ZapFeedType.PROFILE, null
+            ).show(childFragmentManager, tag)
+        } else {
             if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
                 launchShareClub()
             }

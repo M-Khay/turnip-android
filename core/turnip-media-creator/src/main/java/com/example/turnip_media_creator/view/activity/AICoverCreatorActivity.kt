@@ -91,7 +91,7 @@ class AICoverCreatorActivity : FragmentActivity() {
                 view.findViewById<TextView>(R.id.reference_name).text = face.name
             }
             Glide.with(this).load(face.faceIconUrl).transform(CircleCrop()).into(view.findViewById(R.id.reference_icon))
-            view.tag = face.name
+            view.tag = face.faceIconUrl
             mBinding.faceSelectionContainer.addView(view)
             view.setOnClickListener {_ ->
                 if (selectedFacePairs.firstOrNull { it.first.index == face.index } == null) {
@@ -152,7 +152,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
         selectedUsers.add(data)
         mBinding.faceSelectionContainer.children.forEach {
-            if (it.tag == item.name) {
+            if (it.tag == item.faceIconUrl) {
                 Glide.with(this).load(file).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
                 it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
             }
@@ -170,7 +170,7 @@ class AICoverCreatorActivity : FragmentActivity() {
 
     private fun removeSelection(item: FaceItem): Int {
         mBinding.faceSelectionContainer.children.forEach {
-            if (it.tag == item.name) {
+            if (it.tag == item.faceIconUrl) {
                 it.findViewById<ImageView>(R.id.icon_button).setImageResource(R.drawable.add_face_placeholder)
                 it.findViewById<ImageView>(R.id.remove_photo).visibility = View.GONE
             }
@@ -182,7 +182,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         selectedUsers.add(data)
         selectedFacePairs.add(Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
         mBinding.faceSelectionContainer.children.forEach {
-            if (it.tag == item.name) {
+            if (it.tag == item.faceIconUrl) {
                 Glide.with(this).load(data.userUploadedImage).transform(RoundedCorners(32)).into(it.findViewById(R.id.icon_button))
                 it.findViewById<ImageView>(R.id.remove_photo).visibility = View.VISIBLE
             }

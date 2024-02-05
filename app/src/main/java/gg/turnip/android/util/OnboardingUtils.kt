@@ -38,11 +38,11 @@ object OnboardingUtils {
         Prefs.putBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, true)
     }
 
-    fun saveGenderUpdated(updated : Boolean) {
-        Prefs.putBoolean(Constants.HAS_UPDATED_GENDER,updated)
+    fun saveGenderUpdated(updated : String) {
+        Prefs.putString(Constants.HAS_UPDATED_GENDER,updated)
     }
 
-    fun isGenderUpdated() = Prefs.getBoolean(Constants.HAS_UPDATED_GENDER)
+    fun isGenderUpdated() : String = Prefs.getString(Constants.HAS_UPDATED_GENDER)
 
     fun hasVerifiedPhoneNumber() = AuthUtils.isUserTokenPresent() &&
         Prefs.getBoolean(Constants.HAS_VERIFIED_PHONE_NUMBER, false)

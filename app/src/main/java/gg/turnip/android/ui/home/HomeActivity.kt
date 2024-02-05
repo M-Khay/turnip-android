@@ -563,7 +563,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
           }
         val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
 
-        if(currentClub?.gender.isNullOrEmpty() && !OnboardingUtils.isGenderUpdated() || true) {
+        if(currentClub?.gender.isNullOrEmpty() && OnboardingUtils.isGenderUpdated().isEmpty()) {
             showAddGender()
         }
     }
@@ -1015,6 +1015,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         supportFragmentManager.commit(true) {
             genderFragment?.let { remove(it) }
         }
+        showRecommendationsPage()
     }
 
 }

@@ -56,7 +56,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     var verifyingOtp: Boolean = false
 
     private val repository = ApiClient(app)
-    private val homeRepository = gg.turnip.android.network.ApiClient(app)
     private val coroutineContext: CoroutineContext get() = Job() + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
     var job: Job? = null
@@ -115,7 +114,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _birthdate: Long = getAverageUserDate().time
     val birthdate: Long get() = _birthdate
 
-    var genderSelected : String = ""
+    var genderSelected : String =  Prefs.getString(gg.turnip.auth.util.Constants.HAS_UPDATED_GENDER)
 
     private val _instituteListResponse: MutableLiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> =
         MutableLiveData()
@@ -159,7 +158,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             selectedInstitute,
             birthdate,
             Prefs.getString(Constants.REFERRER_USER),
-            genderSelected,
+            genderSelected.ifEmpty { null },
             coversionData = Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
         )
         scope.launch(ApiConstant.context) {

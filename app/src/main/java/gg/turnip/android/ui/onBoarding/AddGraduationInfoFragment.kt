@@ -17,9 +17,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
-import com.rooms.util.Constants.REFERRER_USER
-import com.turnipstyle.util.TextUtil
-import gg.turnip.android.R
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
@@ -33,17 +30,27 @@ import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.*
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.addSchoolContainer
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.clearSearch
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.continue_button_container
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.empty_college_search_result_iv
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.rv_institution_list
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.searchResultHeader
+import kotlinx.android.synthetic.main.fragment_add_graduation_info.searchTextView
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 class AddGraduationInfoFragment : Fragment() {
 
@@ -188,6 +195,9 @@ class AddGraduationInfoFragment : Fragment() {
 
                 }
                 is Failed -> {
+//                    if ((it as Failed).apiErrorMessage?.contains("User already onboarded") == true) {
+//                        OnboardingUtils.saveUserOnboardedState(true)
+//                    }
                 }
             }
         }

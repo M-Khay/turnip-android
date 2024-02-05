@@ -58,6 +58,11 @@
         <action
             android:id="@+id/action_enterUserNameFragment_to_genderSelection"
             app:destination="@id/genderSelection" />
+        <action
+            android:id="@+id/action_enterUserNameFragment_to_addProfilePictureFragment"
+            app:destination="@id/addProfilePictureFragment" />
+
+
     </fragment>
     <fragment
         android:id="@+id/addProfilePictureFragment"

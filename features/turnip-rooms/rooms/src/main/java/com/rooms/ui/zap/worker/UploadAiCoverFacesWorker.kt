@@ -91,6 +91,7 @@ class UploadAiCoverFacesWorker(
         val foregroundInfo = ForegroundInfo(FileDownloadWorker.NOTIFICATION_ID, notification)
         setForeground(foregroundInfo)
 
+        startTimestamp = System.currentTimeMillis()
         return uploadAllFaces(
             appContext
         )
@@ -116,6 +117,9 @@ class UploadAiCoverFacesWorker(
         }
         Log.d(TAG, "uploadAllFaces: delayPre")
         onImageUploadFinished()
+        startTimestamp?.let {
+            zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,aiCoverInfo?.coverId,aiCoverInfo?.coverType,null,null, null)
+        }
         return Result.success(workDataOf(ARG_PROGRESS to 80, UploadZapWorker.POSTED_ZAP_ID to zapId))
     }
 

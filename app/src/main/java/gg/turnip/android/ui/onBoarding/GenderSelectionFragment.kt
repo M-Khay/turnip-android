@@ -10,10 +10,12 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.OnboardingUtils
+import kotlinx.android.synthetic.main.fragment_enter_user_name.login_flow
 
 
 class GenderSelectionFragment : Fragment() {
@@ -77,10 +79,22 @@ class GenderSelectionFragment : Fragment() {
         mBinding.backButton.setOnClickListener {
             findNavController().popBackStack()
         }
+
+        login_flow.setOnClickListener {
+            initiateLogin(true)
+        }
+
+        mBinding.loginFlow.text = TextUtil.getUnderLinedText(
+            requireContext(),
+            R.string.existing_user_text,
+            R.string.existing_user_underline_text
+        )
+
         onGenderOptionClicked(userOnboardingViewModel.genderSelected == "male",userOnboardingViewModel.genderSelected == "female",userOnboardingViewModel.genderSelected == "non-binary")
     }
 
     private fun onFinalOptionSelected(selectedOption: String) {
+        OnboardingUtils.saveGenderUpdated(selectedOption)
         userOnboardingViewModel.genderSelected = selectedOption
         if (syncImmediately) {
             userOnboardingViewModel.updateUserGender()
@@ -91,7 +105,6 @@ class GenderSelectionFragment : Fragment() {
             }
             findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
         }
-        OnboardingUtils.saveGenderUpdated(true)
     }
 
 
@@ -165,6 +178,10 @@ class GenderSelectionFragment : Fragment() {
             mBinding.illustrationRightBottom.setImageResource(R.drawable.non_binary_illustration_default)
             mBinding.parentContainer.setBackgroundColor(ResourcesCompat.getColor(resources,R.color.turnipYellow2,null))
         }
+    }
+
+    private fun initiateLogin(isLoggingIn: Boolean) {
+        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }
 
     companion object {

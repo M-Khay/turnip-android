@@ -50,7 +50,12 @@ class EnterUserNameFragment : Fragment() {
             if (it.isNotEmpty()) {
                 enter_username_et.setText(it)
                 userOnboardingViewModel.setEnteredProfileName(it)
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
+                if (OnboardingUtils.isGenderUpdated().isNotEmpty()) {
+                    findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
+                    findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
+                } else {
+                    findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
+                }
             }
         }
         OnboardingUtils.getUserOnboardedName()?.let {

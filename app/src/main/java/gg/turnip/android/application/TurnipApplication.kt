@@ -140,7 +140,7 @@ class TurnipApplication : Application() {
 
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
-        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg","zaps.turnip.gg","turnipgg://zaps")
+        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg","zaps.turnip.gg")
         AppsFlyerLib.getInstance().setMinTimeBetweenSessions(0)
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))

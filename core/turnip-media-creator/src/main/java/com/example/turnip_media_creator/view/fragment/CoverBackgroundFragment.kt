@@ -28,6 +28,7 @@ import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.getTimestampOfLocal
 import com.turnipstyle.UiUtil.getUnlocksInText
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
+import gg.turnip.auth.helper.BaseEventTrackerHelper
 import java.io.File
 
 private const val CATEGORY_ALL = "All"
@@ -40,6 +41,8 @@ class CoverBackgroundFragment : Fragment() {
     private var mLayoutManager : StaggeredGridLayoutManager? = null
 
     private val mCategoriesMap : MutableMap<String,MutableList<Pair<CustomZapAsset, File>>> = mutableMapOf()
+
+    var categorySelected : Pair<String,Long>? = Pair("All",System.currentTimeMillis())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,7 +126,9 @@ class CoverBackgroundFragment : Fragment() {
         mBinding.categoryTabs.addOnTabSelectedListener(object : OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
                 tab?.view?.findViewById<TextView>(R.id.category)?.let {
-                    mAdapter?.showCoversForFilter(it.text.toString())
+                    logViewCoverCategory()
+                    categorySelected = Pair(it.text.toString(), System.currentTimeMillis())
+                    mAdapter?.showCoversForFilter(categorySelected!!.first)
                 }
             }
 
@@ -141,6 +146,14 @@ class CoverBackgroundFragment : Fragment() {
             populateOverlays(mCategoriesMap)
         }
         categoryPreSelected?.let { setCategorySelected(it) }
+
+    }
+
+    private fun logViewCoverCategory() {
+        categorySelected?.let {
+            BaseEventTrackerHelper(requireContext()).trackViewCoverCategory(categoryTab = it.first, startTime = it.second)
+            categorySelected = null
+        }
 
     }
 
@@ -169,6 +182,8 @@ class CoverBackgroundFragment : Fragment() {
                     position: Int,
                     data: Pair<CustomZapAsset, File>
                 ) {
+                    BaseEventTrackerHelper(requireContext()).trackClickCover(coverId = data.first._id, coverCategoryTab = categorySelected?.first ?: "",
+                        coverCategory = data.first.categories,coverIndex = position.plus(1).toString())
                     onCoverBackgroundSelected(data)
                 }
             })
@@ -197,6 +212,11 @@ class CoverBackgroundFragment : Fragment() {
             null
         } else
             category
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        logViewCoverCategory()
     }
 
 }

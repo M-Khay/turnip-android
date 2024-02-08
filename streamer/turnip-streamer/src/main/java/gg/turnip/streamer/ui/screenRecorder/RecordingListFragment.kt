@@ -7,17 +7,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
 import gg.turnip.streamer.BaseNavFragment
-import gg.turnip.streamer.R
+import gg.turnip.streamer.databinding.FragmentRecrodingListBinding
 import gg.turnip.streamer.ui.RecordingListAdapter
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.parcel.Parcelize
-import kotlinx.android.synthetic.main.fragment_recroding_list.*
+import kotlinx.parcelize.Parcelize
 import java.io.File
 import java.text.SimpleDateFormat
 
 class RecordingListFragment : BaseNavFragment() {
+
+    private val mBinding by viewBinding(FragmentRecrodingListBinding::bind)
 
     @Parcelize
     data class RecordingListModel(val fileName: String, val timeStamp: String, val path: String) :
@@ -32,7 +34,7 @@ class RecordingListFragment : BaseNavFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_recroding_list, container, false)
+        return mBinding.root
 
     }
 
@@ -65,14 +67,14 @@ class RecordingListFragment : BaseNavFragment() {
             }
 
             if (recordingList.isEmpty() || recordingList.size == 0) {
-                emptyView.visibility = View.VISIBLE
+                mBinding.emptyView.visibility = View.VISIBLE
             } else {
-                emptyView.visibility = View.GONE
+                mBinding.emptyView.visibility = View.GONE
             }
             showRecordingsList(recordingList)
         }
         if (file == null) {
-            emptyView.visibility = View.VISIBLE
+            mBinding.emptyView.visibility = View.VISIBLE
         }
 
 
@@ -80,7 +82,7 @@ class RecordingListFragment : BaseNavFragment() {
     }
 
     private fun wireClickListener() {
-        btnBack.setOnClickListener {
+        mBinding.btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
     }
@@ -88,13 +90,13 @@ class RecordingListFragment : BaseNavFragment() {
     private fun showRecordingsList(recordingList: List<RecordingListModel>) {
 //        val recordingList = arguments?.getParcelableArrayList<RecordingListModel>("ARG_PARAM1")
         val sortedRecordingList = recordingList.sortedByDescending {  it.epochTime() }
-        if (rvRecordingList.adapter == null) {
-            this.rvRecordingList.layoutManager = LinearLayoutManager(requireContext())
-            rvRecordingList.itemAnimator = null
+        if (mBinding.rvRecordingList.adapter == null) {
+            this.mBinding.rvRecordingList.layoutManager = LinearLayoutManager(requireContext())
+            mBinding.rvRecordingList.itemAnimator = null
             val recordingListAdapter = RecordingListAdapter(
                 sortedRecordingList ?: emptyList<RecordingListModel>(), requireContext()
             )
-            rvRecordingList.adapter = recordingListAdapter
+            mBinding.rvRecordingList.adapter = recordingListAdapter
         }
     }
 

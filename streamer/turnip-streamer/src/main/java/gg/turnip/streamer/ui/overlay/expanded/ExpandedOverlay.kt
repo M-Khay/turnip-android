@@ -36,12 +36,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayVie
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayViewModel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.adjust_bitrate_info
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.coachmark_reconnect_stream
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_ui.view.ui_view
-import kotlinx.android.synthetic.main.streamer_overlay_expended_potrait_ui.view.*
 
 
 const val FRAME_DROP_ALERT_COOLDOWN = 60 * 1000
@@ -188,7 +182,7 @@ class ExpandedOverlay(
         //  panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
-                (view.content as FrameLayout).apply {
+                (view.findViewById<FrameLayout>(R.id.content)).apply {
                     removeAllViews()
                     addView(it.getView())
                     //   invalidate()
@@ -201,15 +195,16 @@ class ExpandedOverlay(
         overlayView?.run {
 
             if (shouldShowReconnectCoachmark()) {
-                coachmark_reconnect_stream.visibility = View.VISIBLE
+                val coachmarkReconnectStream = overlayView.findViewById<View>(R.id.coachmark_reconnect_stream)
+                coachmarkReconnectStream.visibility = View.VISIBLE
                 Handler().postDelayed({
-                    coachmark_reconnect_stream.visibility = View.GONE
+                    coachmarkReconnectStream.visibility = View.GONE
                 }, 5000)
 
             }
 
             fun hideFrameDropAlert(coolDown: Boolean) {
-                adjust_bitrate_info.visibility = View.GONE
+                overlayView.findViewById<View>(R.id.coachmark_reconnect_stream).visibility = View.GONE
                 if (coolDown) frameDropCoolDownTime =
                     System.currentTimeMillis() + FRAME_DROP_ALERT_COOLDOWN
             }
@@ -245,8 +240,8 @@ class ExpandedOverlay(
 
 
             viewModel.frameDropData?.observe(lifecycleOwner, Observer { dropRate ->
-                if (coachmark_reconnect_stream.isVisible.not())
-                    adjust_bitrate_info.visibility =
+                if (overlayView.findViewById<View>(R.id.coachmark_reconnect_stream).isVisible.not())
+                    overlayView.findViewById<View>(R.id.adjust_bitrate_info).visibility =
                         if (dropRate > FRAME_DROP_ALERT_THRESHOLD && System.currentTimeMillis() > frameDropCoolDownTime) View.VISIBLE else View.GONE
             })
         }
@@ -268,7 +263,7 @@ class ExpandedOverlay(
             initializeViews(overlayView)
 
 
-            overlayUIView = overlayView?.ui_view
+            overlayUIView = overlayView?.findViewById(R.id.ui_view);
             overlayView?.setOnTouchListener(object : View.OnTouchListener {
                 override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                     event?.let {
@@ -330,7 +325,7 @@ class ExpandedOverlay(
     }
 
     private fun removeCoachmark() {
-            overlayView?.coachmark_reconnect_stream?.visibility = View.GONE
+            overlayView?.findViewById<View>(R.id.coachmark_reconnect_stream)?.visibility = View.GONE
     }
 
 

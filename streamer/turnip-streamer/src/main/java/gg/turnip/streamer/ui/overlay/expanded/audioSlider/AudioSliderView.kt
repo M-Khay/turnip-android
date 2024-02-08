@@ -4,11 +4,11 @@ import android.util.Log
 import android.view.View
 import android.widget.CompoundButton
 import android.widget.SeekBar
+import androidx.appcompat.widget.SwitchCompat
+import gg.turnip.streamer.R
 import gg.turnip.streamer.service.DEFAULT_INTERNAL_AUDIO_PERCENTAGE
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_slider.view.*
 
 class AudioSliderView(
     val view: View,
@@ -31,18 +31,21 @@ class AudioSliderView(
         }
     }
 
+    lateinit var seekbar : SeekBar
+
     init {
+        seekbar = view.findViewById(R.id.seekBar)
         Log.d(TAG, "AudioSliderView: created")
         setupView()
         wireListener()
     }
 
     private fun wireListener() {
-        view.audio_slider.seekBar.setOnSeekBarChangeListener(seekBarChangeListener)
-        val audioSwitchView = view.audio_slider.audioSwitch
+        seekbar.setOnSeekBarChangeListener(seekBarChangeListener)
+        val audioSwitchView = view.findViewById<SwitchCompat>(R.id.audioSwitch)
 
         audioSwitchView.setOnCheckedChangeListener(checkChangedListener)
-        view.audio_slider.setOnClickListener(View.OnClickListener { return@OnClickListener; })
+        view.findViewById<View>(R.id.audio_slider).setOnClickListener(View.OnClickListener { return@OnClickListener; })
 
         view.addOnLayoutChangeListener { v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             if (viewModel.micOn != audioSwitchView.isChecked) {
@@ -53,12 +56,11 @@ class AudioSliderView(
 
 
             val sliderValue = sharedViewModel.getInternalAudioObservable().value
-            val seekbarView = view.seekBar
-            if (sliderValue != seekbarView.progress) {
+            if (sliderValue != seekbar.progress) {
                 sliderValue?.let {
-                    seekbarView.setOnSeekBarChangeListener(null)
-                    seekbarView.progress = it
-                    seekbarView.setOnSeekBarChangeListener(seekBarChangeListener)
+                    seekbar.setOnSeekBarChangeListener(null)
+                    seekbar.progress = it
+                    seekbar.setOnSeekBarChangeListener(seekBarChangeListener)
                 }
             }
         }
@@ -67,11 +69,11 @@ class AudioSliderView(
     }
 
     private fun setupView() {
-        view.audioSwitch.isChecked = viewModel.micOn
+        view.findViewById<SwitchCompat>(R.id.audioSwitch).isChecked = viewModel.micOn
         updateAudioPercentage()
     }
     fun updateAudioPercentage() {
-        view.seekBar.progress = sharedViewModel.getInternalAudioObservable().value ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
+        seekbar.progress = sharedViewModel.getInternalAudioObservable().value ?: DEFAULT_INTERNAL_AUDIO_PERCENTAGE
     }
 
     companion object {

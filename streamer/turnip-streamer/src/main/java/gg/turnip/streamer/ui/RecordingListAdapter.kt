@@ -7,13 +7,13 @@ import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.screenRecorder.RecordingListFragment
-import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.RecorderQualityAdapter
-import kotlinx.android.synthetic.main.recording_list_view.view.*
 import java.io.File
 
 class RecordingListAdapter(private val recordingList: List<RecordingListFragment.RecordingListModel>,
@@ -55,9 +55,9 @@ class RecordingListAdapter(private val recordingList: List<RecordingListFragment
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvName = itemView.tvName!!
-        val ivThumbnail = itemView.ivThumbnail!!
-        val tvTimeStamp = itemView.timestamp
+        val tvName = itemView.findViewById<TextView>(R.id.tvName)
+        val ivThumbnail = itemView.findViewById<ImageView>(R.id.ivThumbnail)
+        val tvTimeStamp = itemView.findViewById<TextView>(R.id.timestamp)
     }
 
 }

@@ -12,7 +12,6 @@ import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.audioSlider.AudioSliderView
 import gg.turnip.streamer.ui.overlay.expanded.bitrateSlider.BitrateSliderView
 import gg.turnip.streamer.ui.overlay.expanded.streamReconnect.StreamReconnectView
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_footer_ui.view.*
 
 class OverlayFooterPanel(
     val view: View,

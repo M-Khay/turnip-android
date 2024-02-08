@@ -8,14 +8,12 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.*
-import android.view.View
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
-import com.google.android.material.snackbar.Snackbar
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
 import gg.turnip.app.update.UpdateType
@@ -28,15 +26,12 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
-import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerAddOverlayWidgetViewModel
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR_STREAMING
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_OVERLAY_IMAGE
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SELECT_THUMBNAIL_IMAGE
-import kotlinx.android.synthetic.main.content_main.*
-
 
 class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermissionsResultCallback {
     private var isCapturing = false
@@ -91,17 +86,6 @@ class StreamerActivity : AppCompatActivity(), ActivityCompat.OnRequestPermission
                     Prefs.getInt(Constants.UPDATE_VERSION_CODE),
                     inAppUpdateCallback
                 )
-        }
-    }
-
-    private fun showSnackBar(
-        message: String,
-        actionText: String,
-        clickListener: View.OnClickListener
-    ) {
-        root?.let {
-            Snackbar.make(it, message, Snackbar.LENGTH_INDEFINITE)
-                .setAction(actionText, clickListener).show()
         }
     }
 

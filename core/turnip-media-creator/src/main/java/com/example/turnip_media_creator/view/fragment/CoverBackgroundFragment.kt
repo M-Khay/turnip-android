@@ -2,6 +2,7 @@ package com.example.turnip_media_creator.view.fragment
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +13,15 @@ import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.ProductDetailsResponseListener
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryProductDetailsParams.Product
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_media_creator.R
@@ -192,7 +202,32 @@ class CoverBackgroundFragment : Fragment() {
 
     }
 
+    private val purchasesUpdatedListener =
+        PurchasesUpdatedListener { billingResult, purchases ->
+            Log.d("Mukesh", ": $billingResult ,,, $purchases")
+        }
+
+    private var billingClient = BillingClient.newBuilder(requireContext())
+        .setListener(purchasesUpdatedListener)
+        .enablePendingPurchases()
+        .build()
+
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
+        if (data.first.locked == true) {
+            billingClient.startConnection(object : BillingClientStateListener {
+                override fun onBillingSetupFinished(billingResult: BillingResult) {
+                    if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
+                        Log.d("mukesh", "onBillingSetupFinished: $billingResult")
+                    }
+                }
+                override fun onBillingServiceDisconnected() {
+                    // Try to restart the connection on the next request to
+                    // Google Play by calling the startConnection() method.
+                }
+            })
+            launchBilling(data.first)
+            return
+        }
 
         (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
             data,
@@ -201,6 +236,51 @@ class CoverBackgroundFragment : Fragment() {
             null,
             data.first.attributes?.get("anonymous").toString() == "true"
         )
+    }
+
+    private fun launchBilling(first: CustomZapAsset) {
+
+        val productList = ArrayList<Product>()
+        productList.add(
+            Product.newBuilder()
+                .setProductId(first._id)
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build()
+        )
+        val params = QueryProductDetailsParams.newBuilder()
+        params.setProductList(productList)
+
+        billingClient.queryProductDetailsAsync(params.build(),object : ProductDetailsResponseListener {
+            override fun onProductDetailsResponse(
+                p0: BillingResult,
+                p1: MutableList<ProductDetails>
+            ) {
+                processBillingForProduct(p0,p1.first())
+            }
+
+        })
+    }
+
+    private fun processBillingForProduct(p0: BillingResult, prodcut: ProductDetails) {
+
+        // An activity reference from which the billing flow will be launched.
+
+        val productDetailsParamsList = listOf(
+            BillingFlowParams.ProductDetailsParams.newBuilder()
+                // retrieve a value for "productDetails" by calling queryProductDetailsAsync()
+                .setProductDetails(prodcut)
+                // For One-time product, "setOfferToken" method shouldn't be called.
+                // For subscriptions, to get an offer token, call ProductDetails.subscriptionOfferDetails()
+                // for a list of offers that are available to the user
+                .setOfferToken(prodcut.subscriptionOfferDetails!![0].offerToken)
+                .build()
+        )
+
+        val billingFlowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(productDetailsParamsList)
+            .build()
+
+        val billingResult = billingClient.launchBillingFlow(requireActivity(), billingFlowParams)
     }
 
     private var categoryPreSelected : String? = null
@@ -272,7 +352,8 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
         }
 
         view.clickWithDebounce(200) {
-            if (asset.first.locked != true) {
+            //todo
+            if (asset.first.locked != true || true) {
                 onItemClickListener.onItemClick(
                     view.rootView,
                     position,

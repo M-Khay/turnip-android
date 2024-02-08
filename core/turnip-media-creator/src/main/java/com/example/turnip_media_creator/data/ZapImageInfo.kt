@@ -3,7 +3,7 @@ package com.example.turnip_media_creator.data
 import android.net.Uri
 import android.os.Parcelable
 import androidx.annotation.Keep
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 @Keep
 @Parcelize

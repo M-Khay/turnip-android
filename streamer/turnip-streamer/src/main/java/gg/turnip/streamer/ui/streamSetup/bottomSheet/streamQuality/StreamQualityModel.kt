@@ -1,7 +1,7 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 import android.os.Parcelable
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class StreamQualityModel(

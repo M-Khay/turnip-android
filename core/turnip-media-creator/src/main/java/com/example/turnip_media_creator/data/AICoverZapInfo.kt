@@ -1,10 +1,8 @@
 package com.example.turnip_media_creator.data
 
-import android.graphics.Bitmap
 import android.os.Parcelable
 import androidx.annotation.Keep
-import kotlinx.android.parcel.Parcelize
-import java.io.File
+import kotlinx.parcelize.Parcelize
 
 @Keep
 @Parcelize

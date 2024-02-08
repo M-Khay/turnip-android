@@ -1,165 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnipGreyDarkest"
-    android:padding="@dimen/sixteen_dp">
+<layout>
 
-
-    <ImageView
-        android:id="@+id/back_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/back_grey" />
-
-    <TextView
-        android:id="@+id/textView4"
-        style="@style/SpaceBold20spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/kyc_details_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/back_icon" />
-
-    <LinearLayout
-        android:id="@+id/note"
+    <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@drawable/background_rounded_corners_turnip_light_yellow_20dp"
-        android:orientation="horizontal"
-        android:padding="@dimen/twelve_dp"
-        app:layout_constraintTop_toBottomOf="@+id/textView4">
+        android:layout_height="match_parent"
+        android:background="@color/turnipGreyDarkest"
+        android:padding="@dimen/sixteen_dp">
 
-        <TextView
+
+        <ImageView
+            android:id="@+id/back_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:lineHeight="@dimen/twenty_sp"
-            android:text="📌"
-            android:textSize="14sp" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/back_grey" />
 
         <TextView
-            style="@style/SpaceSemiBold14spGreyDarkest"
+            android:id="@+id/textView4"
+            style="@style/SpaceBold20spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginLeft="@dimen/twelve_dp"
-            android:lineHeight="@dimen/twenty_sp"
-            android:lineSpacingExtra="5.6sp"
-            android:text="@string/kyc_details_note" />
-    </LinearLayout>
+            android:layout_marginTop="16dp"
+            android:text="@string/kyc_details_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/back_icon" />
 
-    <TextView
-        android:id="@+id/field_dob"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/dob_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/note" />
+        <LinearLayout
+            android:id="@+id/note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/background_rounded_corners_turnip_light_yellow_20dp"
+            android:orientation="horizontal"
+            android:padding="@dimen/twelve_dp"
+            app:layout_constraintTop_toBottomOf="@+id/textView4">
 
-    <TextView
-        android:id="@+id/field_phone"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/phone_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/field_dob" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:lineHeight="@dimen/twenty_sp"
+                android:text="📌"
+                android:textSize="14sp" />
 
-    <TextView
-        android:id="@+id/field_pan"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/pan_card_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/field_phone" />
+            <TextView
+                style="@style/SpaceSemiBold14spGreyDarkest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="@dimen/twelve_dp"
+                android:lineHeight="@dimen/twenty_sp"
+                android:lineSpacingExtra="5.6sp"
+                android:text="@string/kyc_details_note" />
+        </LinearLayout>
 
-    <TextView
-        android:id="@+id/field_name"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/full_name_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/field_pan" />
+        <TextView
+            android:id="@+id/field_dob"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/dob_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/note" />
 
-    <TextView
-        android:id="@+id/field_account"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/bank_acc_no_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/field_name" />
+        <TextView
+            android:id="@+id/field_phone"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/phone_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/field_dob" />
 
-    <TextView
-        android:id="@+id/field_ifsc"
-        style="@style/SpaceBold16spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="@string/ifsc_code_text"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/field_account" />
+        <TextView
+            android:id="@+id/field_pan"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/pan_card_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/field_phone" />
 
-    <TextView
-        android:id="@+id/value_dob"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginLeft="@dimen/twenty_four_dp"
-        app:layout_constraintStart_toEndOf="@id/field_ifsc"
-        app:layout_constraintTop_toTopOf="@id/field_dob" />
+        <TextView
+            android:id="@+id/field_name"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/full_name_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/field_pan" />
 
-    <TextView
-        android:id="@+id/value_phone"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@id/value_dob"
-        app:layout_constraintTop_toTopOf="@id/field_phone"/>
+        <TextView
+            android:id="@+id/field_account"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/bank_acc_no_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/field_name" />
 
-    <TextView
-        android:id="@+id/value_pan"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@id/value_dob"
-        app:layout_constraintTop_toTopOf="@id/field_pan"/>
+        <TextView
+            android:id="@+id/field_ifsc"
+            style="@style/SpaceBold16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:text="@string/ifsc_code_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/field_account" />
 
-    <TextView
-        android:id="@+id/value_bank"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@id/value_dob"
-        app:layout_constraintTop_toTopOf="@id/field_account"/>
+        <TextView
+            android:id="@+id/value_dob"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toEndOf="@id/field_ifsc"
+            app:layout_constraintTop_toTopOf="@id/field_dob" />
 
-    <TextView
-        android:id="@+id/value_name"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@id/value_dob"
-        app:layout_constraintTop_toTopOf="@id/field_name"/>
+        <TextView
+            android:id="@+id/value_phone"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/value_dob"
+            app:layout_constraintTop_toTopOf="@id/field_phone" />
 
-    <TextView
-        android:id="@+id/value_ifsc"
-        style="@style/SpaceSemiBold16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintStart_toStartOf="@id/value_dob"
-        app:layout_constraintTop_toTopOf="@id/field_ifsc" />
+        <TextView
+            android:id="@+id/value_pan"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/value_dob"
+            app:layout_constraintTop_toTopOf="@id/field_pan" />
+
+        <TextView
+            android:id="@+id/value_bank"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/value_dob"
+            app:layout_constraintTop_toTopOf="@id/field_account" />
+
+        <TextView
+            android:id="@+id/value_name"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/value_dob"
+            app:layout_constraintTop_toTopOf="@id/field_name" />
+
+        <TextView
+            android:id="@+id/value_ifsc"
+            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="@id/value_dob"
+            app:layout_constraintTop_toTopOf="@id/field_ifsc" />
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

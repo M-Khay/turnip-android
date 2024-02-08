@@ -12,7 +12,6 @@ import gg.turnip.streamer.ui.overlay.expanded.panel.effectsOverlay.EffectsOverla
 import gg.turnip.streamer.ui.overlay.expanded.panel.roomsOverlay.RoomsOverlayPanel
 import gg.turnip.streamer.ui.overlay.expanded.panel.subscribersOverlay.SubscribersOverlayPanel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streamer_overlay_expanded_side_panel_ui.view.*
 
 class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelClickListener) :
     View.OnClickListener {
@@ -24,11 +23,11 @@ class OverlaySidePanel(val view: View, private val listener: OverlaySidePanelCli
 
     init {
         view.apply {
-            payments.setOnClickListener(this@OverlaySidePanel)
-            subscribers.setOnClickListener(this@OverlaySidePanel)
-            donations.setOnClickListener(this@OverlaySidePanel)
-            effects.setOnClickListener(this@OverlaySidePanel)
-            rooms.setOnClickListener(this@OverlaySidePanel)
+            findViewById<View>(R.id.payments).setOnClickListener(this@OverlaySidePanel)
+            findViewById<View>(R.id.subscribers).setOnClickListener(this@OverlaySidePanel)
+            findViewById<View>(R.id.donations).setOnClickListener(this@OverlaySidePanel)
+            findViewById<View>(R.id.effects).setOnClickListener(this@OverlaySidePanel)
+            findViewById<View>(R.id.rooms).setOnClickListener(this@OverlaySidePanel)
         }
     }
 

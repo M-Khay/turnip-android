@@ -3,7 +3,12 @@ package gg.turnip.streamer.ui.overlay.expanded
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
-import android.view.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ImageView
 import androidx.lifecycle.LifecycleOwner
 import com.facebook.appevents.AppEventsConstants
@@ -13,7 +18,6 @@ import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.streamer_overlay_recording_expanded_ui.view.*
 
 class RecorderExpandedOverlay(
     val context: Context,
@@ -102,7 +106,7 @@ class RecorderExpandedOverlay(
             overlayView =
                 LayoutInflater.from(context)
                     .inflate(R.layout.streamer_overlay_recording_expanded_ui, null)
-            overlayUIView = overlayView?.recorder_ui
+            overlayUIView = overlayView?.findViewById(R.id.recorder_ui)
             initializeView()
             overlayView?.setOnTouchListener(object : View.OnTouchListener {
                 override fun onTouch(v: View?, event: MotionEvent?): Boolean {
@@ -220,6 +224,7 @@ class RecorderExpandedOverlay(
                 OverlayFooterPanelViewModel.Controller.RECORDER_RESUME -> pauseView?.setImageResource(R.drawable.pause_icon)
                 OverlayFooterPanelViewModel.Controller.RECORDER_UNMUTE_MIC -> micView?.setImageResource(R.drawable.mic_on)
                 OverlayFooterPanelViewModel.Controller.RECORDER_MUTE_MIC -> micView?.setImageResource(R.drawable.mic_off)
+                else -> {}
             }
             sharedViewModel.handleEvent(it)
         }

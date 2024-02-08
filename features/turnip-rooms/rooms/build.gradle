@@ -1,8 +1,8 @@
 apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 apply plugin: "androidx.navigation.safeargs"
+apply plugin: 'kotlin-parcelize'
 
 
 android {
@@ -35,6 +35,7 @@ android {
     dataBinding {
         enabled = true
     }
+    namespace 'com.example.rooms_ui'
 
 }
 
@@ -48,7 +49,6 @@ dependencies {
     kapt("com.squareup.moshi:moshi-kotlin-codegen:1.13.0")
 
     implementation fileTree(dir: "libs", include: ["*.jar"])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
     implementation "androidx.core:core-ktx:$androidx_core_version"
     implementation "androidx.appcompat:appcompat:$appcompat_version"
 
@@ -100,7 +100,7 @@ dependencies {
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
     implementation 'fr.bmartel:jspeedtest:1.32.1'
     implementation 'com.google.firebase:firebase-dynamic-links-ktx'
-    implementation 'androidx.room:room-runtime:2.4.2'
+    implementation 'androidx.room:room-runtime:2.6.1'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
     implementation 'com.github.mahimrocky:ShowMoreText:1.0.2'
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.2'
@@ -119,8 +119,8 @@ dependencies {
 /*    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.4.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.4.1'*/
 
-    kapt 'androidx.room:room-compiler:2.4.2'
-    implementation "androidx.room:room-ktx:2.4.2"
+    kapt 'androidx.room:room-compiler:2.6.1'
+    implementation "androidx.room:room-ktx:2.6.1"
 
     implementation 'net.yslibrary.keyboardvisibilityevent:keyboardvisibilityevent:3.0.0-RC3'
 

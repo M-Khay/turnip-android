@@ -4,13 +4,17 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
-import android.media.*
+import android.media.MediaCodec
+import android.media.MediaFormat
 import android.view.Surface
 import android.view.WindowManager
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.recorder_api.RecorderCallbackListener
+import gg.turnip.android.recorder_api.ScreenRecorderApi
+import gg.turnip.android.recorder_api.Status
+import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.App
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.camera.TurnipCameraManager
@@ -39,15 +43,16 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.Property.RETRY_RESET
 import gg.turnip.streamer.utils.Constants.Analytics.STREAM_MANAGER_STOPPING
 import gg.turnip.streamer.utils.Log
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import net.ossrs.rtmp.ConnectCheckerRtmp
 import net.ossrs.rtmp.FLVMuxerListener
 import java.nio.ByteBuffer
 import java.util.concurrent.LinkedBlockingQueue
 import kotlin.math.roundToInt
-import gg.turnip.android.recorder_api.ScreenRecorderApi
-import gg.turnip.android.recorder_api.Status
-import gg.turnip.crash_reporting.TurnipCrashReportingApi
 
 
 class StreamManager(
@@ -372,6 +377,8 @@ class StreamManager(
                     )
                     AnalyticsApiImpl.track(context, Constants.Analytics.DEFAULT_OVERLAY_ATTACHED)
                 }
+
+                else -> {}
             }
             imageObjectFilterRender.setPosition(TranslateTo.BOTTOM)
         } ?: run {

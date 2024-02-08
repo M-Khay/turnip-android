@@ -6,7 +6,7 @@ import com.google.gson.JsonObject
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.roomList.Room
 import gg.turnip.auth.network.data.Institute
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import kotlinx.android.parcel.RawValue
 import java.io.Serializable
 

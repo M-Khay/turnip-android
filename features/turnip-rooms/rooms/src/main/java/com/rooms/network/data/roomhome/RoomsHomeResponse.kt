@@ -7,7 +7,7 @@ import com.rooms.firebaseDatabase.data.PollOptionInfo
 import com.rooms.network.data.roomdetails.RegistrationDetails
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.WatchParty
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 @Keep
 data class RoomsHomeResponse(val data: RoomHomeResult)

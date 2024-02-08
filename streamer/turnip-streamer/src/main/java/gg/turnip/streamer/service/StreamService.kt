@@ -380,6 +380,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         ))
                     }
 
+                    else -> {}
                 }
 
                 if (captureIntentData?.getBooleanExtra(STREAM_CAMERA, false) != false) {
@@ -422,6 +423,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                                     startScreenRecorder(captureIntentData)
                                 }
                             }
+
+                            else -> {}
                         }
                     } else if (screenCaptureType != ScreenCaptureType.RECORDING){
                         overlayManager?.setupTurnipToastInfoView(OverlayManager.ToastInfoViewType.DND)
@@ -883,6 +886,8 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                     }
                 }
             }
+
+            else -> {}
         }
 
     }
@@ -1120,16 +1125,17 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
         when(screenCaptureType) {
             ScreenCaptureType.STREAMING -> stopCapturingAndProcessing()
             ScreenCaptureType.RECORDING -> stopRecordingAndProcessing()
+            else -> {}
         }
 
         val i = Intent(this, StreamerRestartActivity::class.java)
         captureIntentData?.apply {
             //retaining camera and mic state
-            putExtra(STREAM_AUDIO, !streamManager?.muteMic)
-            putExtra(STREAM_CAMERA, !streamManager?.muteCamera)
+            putExtra(STREAM_AUDIO, !streamManager.muteMic)
+            putExtra(STREAM_CAMERA, !streamManager.muteCamera)
             putExtra(STREAM_TIMER, overlayManager?.getStreamStartTime())
-            putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager?.getInternalAudioPercentage())
-            putExtra(STREAM_BITRATE, streamManager?.getCurrentVideoBitrate())
+            putExtra(STREAM_INTERNAL_AUDIO_PERCENTAGE, streamManager.getInternalAudioPercentage())
+            putExtra(STREAM_BITRATE, streamManager.getCurrentVideoBitrate())
             putExtra(STREAM_ACTIVE, activeStream)
             putExtra(RECORDING_ACTIVE, recordingRunning)
             putExtra(STREAM_CRASHED, true)

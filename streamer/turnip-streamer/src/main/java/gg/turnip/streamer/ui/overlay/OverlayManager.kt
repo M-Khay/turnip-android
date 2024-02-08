@@ -67,11 +67,8 @@ import gg.turnip.streamer.utils.Constants.Analytics.REMOVING_BUBBLE
 import gg.turnip.streamer.utils.Constants.Analytics.SHOWING_BUBBLE
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
-import java.util.*
 import kotlinx.coroutines.*
+import java.util.*
 
 class OverlayManager(
     val context: Context,
@@ -408,6 +405,8 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                     TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                         ?.track(context, Constants.Analytics.FORCE_RECONNECT_PUSHER_EVENT)
                 }
+
+                else -> {}
             }
         }
     }
@@ -866,12 +865,12 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                                         context.getDrawable(R.drawable.stop_stream)
                                     }*/
 
-                                    if (listener?.isRecording()) {
-                                        Log.d("REcorder", "Current recorder state ${listener?.recordingState().name}")
+                                    if (listener?.isRecording() == true) {
+                                        Log.d("REcorder", "Current recorder state ${listener.recordingState().name}")
                                         recorderExpandedOverlay?.toggleOverlayView(
                                             RecorderExpandedOverlay.InitialState(
                                                 mic = false,
-                                                recordingState = if (listener?.recordingState() == Status.PAUSED)
+                                                recordingState = if (listener.recordingState() == Status.PAUSED)
                                                     RecorderExpandedOverlay.RecordingState.PAUSE
                                                 else RecorderExpandedOverlay.RecordingState.RECORDING,
                                                 0,
@@ -1207,7 +1206,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
 
     fun toggleRecordingPlay() {
         if (listener?.isRecordingStopped() == false) {
-            streamControl?.background = if (listener?.isRecording()) {
+            streamControl?.background = if (listener?.isRecording() == true) {
                 context.getDrawable(R.drawable.start_stream)
             } else {
                 live?.visibility = View.VISIBLE
@@ -1215,7 +1214,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
                 context.getDrawable(R.drawable.stop_stream)
             }
 
-            if (listener?.isRecording()) {
+            if (listener?.isRecording() == true) {
                 listener.showStopRecordingDialog()
             } else {
                 listener?.startRecording()

@@ -3,11 +3,12 @@
 ext {
     //Build
     minSdk = 21
-    compileSdk = 33
+    compileSdk = 34
     targetSdk = 33
     androidGradlePlugin = "3.5.1"
     kotlinVersion = '1.6.21'
     kotlinCoroutines = "1.3.0"
+    fragmentviewbindingdelegate = "1.0.0"
 
     //android
     androidx = [:]

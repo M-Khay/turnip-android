@@ -7,7 +7,7 @@ import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.pusher.RoomEventMetadata
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 import java.lang.Exception
 

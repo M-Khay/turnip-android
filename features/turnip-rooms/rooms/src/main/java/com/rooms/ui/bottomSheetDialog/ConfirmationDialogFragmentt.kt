@@ -7,8 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.parcel.Parcelize
-import kotlinx.android.synthetic.main.bottomsheet_confirmation_fragment.*
+import kotlinx.parcelize.Parcelize
 
 class ConfirmationDialogFragment : BottomSheetDialogFragment() {
     private val DATA = "data"

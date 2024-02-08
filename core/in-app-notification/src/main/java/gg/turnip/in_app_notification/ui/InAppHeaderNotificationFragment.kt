@@ -4,11 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.fragment.app.Fragment
 import gg.turnip.in_app_notification.R
-import kotlinx.android.synthetic.main.fragment_in_app_header_notification.*
 
 class InAppHeaderNotificationFragment : Fragment() {
+
+    lateinit var headerNotificationContainer : FrameLayout
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -30,15 +32,15 @@ class InAppHeaderNotificationFragment : Fragment() {
     }
 
     fun hideHeader() {
-        header_notification_container?.visibility = View.GONE
+        headerNotificationContainer.visibility = View.GONE
     }
 
     fun showHeader() {
-        header_notification_container?.visibility = View.VISIBLE
+        headerNotificationContainer.visibility = View.VISIBLE
     }
 
     fun setupHeaderView(view: View?) {
-        header_notification_container?.let {
+        headerNotificationContainer.let {
             it.removeAllViews()
             it.addView(view)
         }

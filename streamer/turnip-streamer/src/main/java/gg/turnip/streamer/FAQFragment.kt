@@ -1,25 +1,24 @@
 package gg.turnip.streamer
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import kotlinx.android.synthetic.main.fragment_faq.*
-import kotlinx.android.synthetic.main.fragment_faq.view.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.streamer.databinding.FragmentFaqBinding
 
 class FAQFragment : BaseNavFragment() {
 
+    val mBinding : FragmentFaqBinding by viewBinding(FragmentFaqBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view  = inflater.inflate(R.layout.fragment_faq, container, false)
-        view.ivBack.setOnClickListener{
+    ): View {
+         mBinding.ivBack.setOnClickListener{
             requireActivity().onBackPressed()
         }
-        return  view
+        return  mBinding.root
     }
 
 }

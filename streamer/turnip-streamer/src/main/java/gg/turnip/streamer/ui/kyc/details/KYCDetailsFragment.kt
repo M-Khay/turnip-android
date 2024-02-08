@@ -6,23 +6,20 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.kyc.KYCViewModel
+import gg.turnip.streamer.databinding.FragmentKycDetailsBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.KYCInfo
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_kyc_details.*
-import kotlinx.android.synthetic.main.fragment_kyc_details.back_icon
 
 class KYCDetailsFragment : BaseNavFragment() {
 
-    private val viewModel: KYCViewModel by viewModels()
+    val mBinding : FragmentKycDetailsBinding by viewBinding(FragmentKycDetailsBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -35,7 +32,7 @@ class KYCDetailsFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        back_icon.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
 
@@ -50,13 +47,16 @@ class KYCDetailsFragment : BaseNavFragment() {
 
     private fun populateResponse(kycData: String) {
         try {
-            val data : KYCInfo = Gson().fromJson(kycData,KYCInfo::class.java)
-            value_dob.text = UiUtil.changeDateFormat(data.dob.substring(0,10),"yyyy-MM-dd","dd/MM/yyyy")
-            value_bank.text = data.bankAccount
-            value_ifsc.text = data.ifsc
-            value_name.text = data.name
-            value_phone.text = data.phone
-            value_pan.text = data.pan
+            with(mBinding) {
+                val data: KYCInfo = Gson().fromJson(kycData, KYCInfo::class.java)
+                valueDob.text =
+                    UiUtil.changeDateFormat(data.dob.substring(0, 10), "yyyy-MM-dd", "dd/MM/yyyy")
+                valueBank.text = data.bankAccount
+                valueIfsc.text = data.ifsc
+                valueName.text = data.name
+                valuePhone.text = data.phone
+                valuePan.text = data.pan
+            }
         } catch (e : Exception) {
             Log.e(TAG, "populateResponse: ",e)
         }

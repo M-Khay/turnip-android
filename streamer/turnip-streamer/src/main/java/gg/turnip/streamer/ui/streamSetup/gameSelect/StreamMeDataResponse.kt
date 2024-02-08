@@ -2,9 +2,7 @@ package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.os.Parcelable
 import androidx.annotation.Keep
-import gg.turnip.streamer.network.enitity.UserInfo
-import gg.turnip.streamer.network.enitity.UserName
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 
 data class StreamMeDataResponse(

@@ -4,10 +4,11 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
-import kotlinx.android.synthetic.main.select_language_list_item.view.*
 
 class SelectLanguageAdapter(
     private val languageList: List<Languages>,
@@ -65,7 +66,7 @@ class SelectLanguageAdapter(
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbLanguage = itemView.rbLanguage!!
-        val tvLanguage = itemView.tvLanguage!!
+        val rbLanguage = itemView.findViewById<RadioButton>(R.id.rbLanguage)
+        val tvLanguage = itemView.findViewById<TextView>(R.id.tvLanguage)
     }
 }

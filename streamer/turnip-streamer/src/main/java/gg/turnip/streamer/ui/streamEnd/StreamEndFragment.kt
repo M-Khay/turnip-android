@@ -10,28 +10,31 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamEndBinding
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.RandomUtils
-import kotlinx.android.synthetic.main.fragment_stream_end.*
 
 
 class StreamEndFragment : BaseNavFragment() {
 
     private val viewModel: StreamerSharedViewModel by activityViewModels()
+    val mBinding : FragmentStreamEndBinding by viewBinding(FragmentStreamEndBinding::bind)
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_stream_end, container, false)
+        return mBinding.root
     }
 
 
@@ -47,7 +50,7 @@ class StreamEndFragment : BaseNavFragment() {
             ContextCompat.getColor(requireContext(), R.color.color150)
 
 
-        go_to_home.setOnClickListener {
+        mBinding.goToHome.setOnClickListener {
             findNavController().navigateUp()
         }
 /*        ivProfile.setOnClickListener {
@@ -79,19 +82,19 @@ class StreamEndFragment : BaseNavFragment() {
         val time = RandomUtils.getHrMinForTimestamp(data.data.streamDuration)
 
         if (time.first.length > 1) {
-            hr_text_first.text = time.first[0].toString()
-            hr_text_second.text = time.first[1].toString()
+            mBinding.hrTextFirst.text = time.first[0].toString()
+            mBinding.hrTextSecond.text = time.first[1].toString()
         } else {
-            hr_text_first.text = "0"
-            hr_text_second.text = time.first[0].toString()
+            mBinding.hrTextFirst.text = "0"
+            mBinding.hrTextSecond.text = time.first[0].toString()
         }
 
         if (time.second.length > 1) {
-            min_text_first.text = time.second[0].toString()
-            min_text_second.text = time.second[1].toString()
+            mBinding.minTextFirst.text = time.second[0].toString()
+            mBinding.minTextSecond.text = time.second[1].toString()
         } else {
-            min_text_first.text = "0"
-            min_text_second.text = time.second[0].toString()
+            mBinding.minTextFirst.text = "0"
+            mBinding.minTextSecond.text = time.second[0].toString()
         }
 
          data.data.streamStats?.views?.let {
@@ -100,10 +103,10 @@ class StreamEndFragment : BaseNavFragment() {
                  val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                      setMargins(2,0,2,0)
                  }
-                 views_container.visibility = View.VISIBLE
-                 view_count.removeAllViews()
+                 mBinding.viewsContainer.visibility = View.VISIBLE
+                 mBinding.viewCount.removeAllViews()
                  views.toCharArray().forEach {
-                     view_count.addView(getTextViewForNumber(it.toString(),params))
+                     mBinding.viewCount.addView(getTextViewForNumber(it.toString(),params))
                  }
              }
         }

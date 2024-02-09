@@ -25,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.Prefs
@@ -36,6 +37,7 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.camera.TurnipCameraManager
+import gg.turnip.streamer.databinding.FragmentStreamerOverlayWidgetBinding
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
@@ -50,7 +52,6 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_SCREEN_CAPTURE_FOR
 import gg.turnip.streamer.utils.ui.CustomBannerTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoBarTooltipHelper
 import gg.turnip.streamer.utils.ui.InfoTooltip
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_widget.*
 import java.util.*
 
 
@@ -65,6 +66,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private var cameraManager: TurnipCameraManager? = null
     private var rootView: View? = null
     var additionalPermissionView : AdditionalPermissionOverlay? = null
+
+    val mBinding : FragmentStreamerOverlayWidgetBinding by viewBinding(FragmentStreamerOverlayWidgetBinding::bind)
 
 
     @SuppressLint("SourceLockedOrientationActivity")
@@ -104,7 +107,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             }
         }
         logAnalytics()
-        return inflater.inflate(R.layout.fragment_streamer_overlay_widget, container, false)
+        return mBinding.root
     }
 
     private fun logAnalytics() {
@@ -125,13 +128,13 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             sharedViewModel.selectedGame.value?.gameplayImageUrl.let {
                 Glide.with(this).load(it).fitCenter().diskCacheStrategy(DiskCacheStrategy.NONE)
                     .skipMemoryCache(true)
-                    .placeholder(R.drawable.game_preview_placeholder).into(game_image)
+                    .placeholder(R.drawable.game_preview_placeholder).into(mBinding.gameImage)
             }
         } catch (ome: OutOfMemoryError) {
             // do nothing.
         }
 
-        if (sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
+        if (sharedViewModel.infobarModel.overlayDownloadState.value == InfoBarModel.Companion.DownloadState.DOWNLOADING) mBinding.loadingView.visibility =
                 View.VISIBLE
         wireListener()
         wireObserver()
@@ -149,7 +152,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private fun showAnimatedOverlayOnboarding() {
         if (Coachmark.shouldShowCoachmark("COACHMARK_GIF_OVERLAY")) {
                 val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
-                coachmarkGifOverlay?.showAlignBottom(widget,480,160)
+                coachmarkGifOverlay?.showAlignBottom(mBinding.widget,480,160)
 
         }
 
@@ -171,7 +174,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             } else true
         )
 
-        cameraManager = TurnipCameraManager(requireContext(), camera_preview, object: TurnipCameraManager.TurnipCameraManagerStateListener{
+        cameraManager = TurnipCameraManager(requireContext(), mBinding.cameraPreview, object: TurnipCameraManager.TurnipCameraManagerStateListener{
             override fun onCameraAccessSuccessful() {
             }
 
@@ -223,7 +226,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
         val customBannerTooltipHelper by balloon(CustomBannerTooltipHelper::class)
 
-        widget.setOnClickListener {
+        mBinding.widget.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_CLICK_INFOBAR_BUTTON + Constants.TRACK_STREAM_PREVIEW
@@ -233,7 +236,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 //            StreamOverlayWidgetBottomSheetFragment.newInstance().show(childFragmentManager, "Wigets")
         }
 
-        camera.setOnClickListener {
+        mBinding.camera.setOnClickListener {
             when (viewModel.showCamera.value) {
                 true -> viewModel.toggleCamera(requireContext())
                 else -> {
@@ -260,7 +263,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             }
         }
 
-        mic.setOnClickListener {
+        mBinding.mic.setOnClickListener {
             when (viewModel.showMic.value) {
                 true -> viewModel.toggleMic(requireContext())
                 else -> {
@@ -287,7 +290,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             }
         }
 
-        btn_back.setOnClickListener {
+        mBinding.btnBack.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_PREVIEW
@@ -295,7 +298,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             requireActivity().onBackPressed()
         }
 
-        rlStartStream.setOnClickListener {
+        mBinding.rlStartStream.setOnClickListener {
             if (!PermissionHelper.hasPermissionsGranted(requireContext(), listOf(Manifest.permission.RECORD_AUDIO))) {
                 val dialog = PermissionDescriptionBottomSheet.newInstance()
                 dialog.show(childFragmentManager, "request_audio_bottom_sheet")
@@ -304,7 +307,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             }
         }
 
-        info_bar.setOnClickListener {
+        mBinding.infoBar.setOnClickListener {
 
             AnalyticsApiImpl.track(
                 requireContext(),
@@ -312,7 +315,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                 Property("Info Bar", "Click Infobar In Bottom")
             )
             val displayMetrics = requireContext().resources.displayMetrics
-            when (info_bar.tag) {
+            when (mBinding.infoBar.tag) {
                 OverlayBannerType.CUSTOM_BANNER -> customBannerTooltipHelper?.show(
                     it,
                     (displayMetrics.widthPixels - 100),
@@ -393,7 +396,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
             findNavController().navigate(R.id.action_StreamerOverlayWidgetFragment_to_StreamOverlayWidgetBottomSheetFragment)
         }
 
-        showWidgetToolTip(requireContext(), widget)
+        showWidgetToolTip(requireContext(), mBinding.widget)
 
         setupOrientationListener()
 
@@ -433,7 +436,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     }
 
     private fun removeInfoBar() {
-        info_bar.visibility = View.GONE
+        mBinding.infoBar.visibility = View.GONE
         sharedViewModel.infoBarSet = false
         viewModel.overlayUpdated = false
         InfoBarBitmapPool.bitmap = null
@@ -448,7 +451,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         rootView?.let {
                             val generatedBitmap = setBitmapToViewFromCustomURI(
                                 requireContext(),
-                                info_bar, viewModel.customBanner?.imageUri!!
+                                mBinding.infoBar, viewModel.customBanner?.imageUri!!
                             )
 
                             // if downloaded Overlay is shown then don't upload
@@ -457,8 +460,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             }
                             sharedViewModel.infoBarSet = true
 
-                            info_bar.visibility = View.VISIBLE
-                            info_bar.tag = OverlayBannerType.CUSTOM_BANNER
+                            mBinding.infoBar.visibility = View.VISIBLE
+                            mBinding.infoBar.tag = OverlayBannerType.CUSTOM_BANNER
                             InfoBarBitmapPool.bitmap = generatedBitmap
                             InfoBarBitmapPool.overlayType = OverlayBannerType.CUSTOM_BANNER
                             sharedViewModel.infobarModel.isCustomOverlay = true // set this if user has not streamed yet after setting overlay
@@ -470,7 +473,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             if (viewModel.infoBar?.imageUri != null) {
                                 generatedBitmap = setBitmapToViewFromURI(
                                     requireContext(),
-                                    info_bar, viewModel.infoBar?.imageUri!!
+                                    mBinding.infoBar, viewModel.infoBar?.imageUri!!
                                 )
                                 if (generatedBitmap == null) {
                                     TurnipPlatformApiImpl.getApp()
@@ -481,14 +484,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                             } else {
                                 setBitmapToView(
                                     requireContext(),
-                                    info_bar, viewModel.infoBar
+                                    mBinding.infoBar, viewModel.infoBar
                                 )
                             }
-                            info_bar.visibility = View.VISIBLE
-                            info_bar.tag = OverlayBannerType.INFO_BAR_BANNER
+                            mBinding.infoBar.visibility = View.VISIBLE
+                            mBinding.infoBar.tag = OverlayBannerType.INFO_BAR_BANNER
                             InfoBarBitmapPool.bitmap =
                                 try {
-                                    generatedBitmap ?: viewToBitmap(requireContext(), info_bar)
+                                    generatedBitmap ?: viewToBitmap(requireContext(), mBinding.infoBar)
                                 } catch (e: Exception) {
                                     TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
                                     null
@@ -505,6 +508,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
                         }
 
                     }
+
+                    else -> {}
                 }
             }
         })
@@ -566,7 +571,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 //        })
 
         sharedViewModel.infobarModel.overlayDownloadState.observe(viewLifecycleOwner, Observer {
-            loading_view.visibility =
+            mBinding.loadingView.visibility =
                 if (it == InfoBarModel.Companion.DownloadState.DOWNLOADING || viewModel.showLoader.value == true)
                     View.VISIBLE
                 else {
@@ -592,14 +597,14 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         })
 
         sharedViewModel.overlayUploadLoader.observe(viewLifecycleOwner) {
-            if (it) loading_view.visibility = View.VISIBLE
-            else loading_view.visibility = View.GONE
+            if (it) mBinding.loadingView.visibility = View.VISIBLE
+            else mBinding.loadingView.visibility = View.GONE
         }
 
         viewModel.showLoader.observe(viewLifecycleOwner, Observer {
-            if (it) loading_view.visibility =
+            if (it) mBinding.loadingView.visibility =
                 View.VISIBLE
-            else if (sharedViewModel.infobarModel.overlayDownloadState.value != InfoBarModel.Companion.DownloadState.DOWNLOADING) loading_view.visibility =
+            else if (sharedViewModel.infobarModel.overlayDownloadState.value != InfoBarModel.Companion.DownloadState.DOWNLOADING) mBinding.loadingView.visibility =
                 View.GONE
         })
 
@@ -613,7 +618,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
         })
 
         sharedViewModel.infobarModel.uploadInProgress.observe(viewLifecycleOwner, Observer {
-            loading_view.visibility = if (it) View.VISIBLE else View.GONE
+            mBinding.loadingView.visibility = if (it) View.VISIBLE else View.GONE
         })
 
         viewModel.clearOverlay.observe(viewLifecycleOwner, Observer {
@@ -629,35 +634,35 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
     private fun showCameraPreview(show: Boolean) {
         sharedViewModel.streamCamera = show
         if (show) {
-            camera_view_container.visibility = View.VISIBLE
-            camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
+            mBinding.cameraViewContainer.visibility = View.VISIBLE
+            mBinding.camera.setImageResource(R.drawable.overlay_widget_screen_camera_on_icon)
 
         } else {
-            camera_view_container.visibility = View.INVISIBLE
-            camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
+            mBinding.cameraViewContainer.visibility = View.INVISIBLE
+            mBinding.camera.setImageResource(R.drawable.overlay_widget_screen_camera_off_icon)
         }
     }
 
     private fun enableMic(enable: Boolean) {
         sharedViewModel.streamAudio = enable
         if (enable) {
-            mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
+            mBinding.mic.setImageResource(R.drawable.overlay_widget_screen_mic_on_icon)
         } else {
-            mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
+            mBinding.mic.setImageResource(R.drawable.overlay_widget_screen_mic_off_icon)
         }
     }
 
     private fun enableStartStreamingButton(isEnable: Boolean) {
         if (isEnable) {
             //btn_start_stream.alpha = 1f
-            rlStartStream.isEnabled = true
-            tvStartStream.text = "Start Streaming"
-            pBar.visibility = View.GONE
+            mBinding.rlStartStream.isEnabled = true
+            mBinding.tvStartStream.text = "Start Streaming"
+            mBinding.pBar.visibility = View.GONE
         } else {
             //btn_start_stream.alpha = 0.5f
-            rlStartStream.isEnabled = false
-            tvStartStream.text = "Starting..."
-            pBar.visibility = View.VISIBLE
+            mBinding.rlStartStream.isEnabled = false
+            mBinding.tvStartStream.text = "Starting..."
+            mBinding.pBar.visibility = View.VISIBLE
         }
     }
 

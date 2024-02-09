@@ -5,11 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.donation.AllStickerListItemAdapter
 import com.rooms.ui.room.donation.DonationItems
-import kotlinx.android.synthetic.main.bottomsheet_all_stickers.*
 
 class AllStickerBottomSheet : BottomSheetDialogFragment() {
 
@@ -28,6 +28,7 @@ class AllStickerBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val receivedLayoutManager = GridLayoutManager(requireContext(), 3)
+        val donation_rv = view.findViewById<RecyclerView>(R.id.donation_rv)
         donation_rv.layoutManager = receivedLayoutManager
         val donationItemList = arguments?.getParcelableArrayList<DonationItems>(ALL_DONATION_ITEM)
         donationItemList?.let {

@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.LifecycleOwner
@@ -209,7 +210,7 @@ class ExpandedPortraitOverlay(
         //  panel.hashCode()
         panel?.let {
             overlayView?.let { view ->
-                (view.content).apply {
+                (view.content as FrameLayout).apply {
                     removeAllViews()
                     addView(it.getView())
                     //   invalidate()
@@ -338,7 +339,7 @@ class ExpandedPortraitOverlay(
                     ) View.VISIBLE else View.GONE
             })
 
-            content.apply {
+            (content as FrameLayout).apply {
                 overlaySidePanel = OverlaySidePanel(overlayView!!.root,this@ExpandedPortraitOverlay)
                 chatOverlayPanel = ChatOverlayPanel(this, this@ExpandedPortraitOverlay.lifecycleOwner, chatViewModel)
                 subscribersOverlayPanel =

@@ -7,13 +7,14 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import kotlinx.android.synthetic.main.bottomsheet_record_frame_rate.*
+import gg.turnip.streamer.databinding.BottomsheetRecordFrameRateBinding
 
 class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
 
+    val mBinding : BottomsheetRecordFrameRateBinding by viewBinding(BottomsheetRecordFrameRateBinding::bind)
     private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
 
     interface RecorderFrameRateViewModelContract {
@@ -30,7 +31,7 @@ class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_record_frame_rate, container, false)
+        return mBinding.root
     }
 
 
@@ -46,11 +47,11 @@ class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
 
     private fun showRecordingQualities(list: List<FrameRateModel>) {
 
-        if (rvFrameRate.adapter == null) {
-            this.rvFrameRate.layoutManager = LinearLayoutManager(
+        if (mBinding.rvFrameRate.adapter == null) {
+            mBinding.rvFrameRate.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            rvFrameRate.itemAnimator = null
+            mBinding.rvFrameRate.itemAnimator = null
             var positionToSelect = list.indexOf(recorderSharedViewModel.selectedFrameRate.value)
 
             if(positionToSelect==-1){
@@ -67,10 +68,10 @@ class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
                     recorderSharedViewModel.setSelectedFrameRate(it)
                     dismiss()
                 }
-            rvFrameRate.adapter =
+            mBinding.rvFrameRate.adapter =
                 recorderFrameRateAdapter
 
-            rvFrameRate.isNestedScrollingEnabled = true
+            mBinding.rvFrameRate.isNestedScrollingEnabled = true
 
         }
 

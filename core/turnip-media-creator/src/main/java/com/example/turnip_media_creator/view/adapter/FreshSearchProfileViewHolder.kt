@@ -1,10 +1,12 @@
 package com.example.turnip_media_creator.view.adapter
 
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import com.bumptech.glide.Glide
+import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.view.OnItemClickListener
-import kotlinx.android.synthetic.main.search_profile_for_tag_list_item.view.*
 
 class FreshSearchProfileViewHolder(
     val itemView: View
@@ -13,13 +15,12 @@ class FreshSearchProfileViewHolder(
         data: Profile, onProfileItemClickListener: OnItemClickListener<Profile>?,
         onRemoveProfileClickListener: OnItemClickListener<Profile>?
     ) {
-        itemView.profileName.text = data.name
+        itemView.findViewById<TextView>(R.id.profileName).text = data.name
         Glide.with(itemView.context).load(data.thumbnailUrl)
             .circleCrop()
-            .into(itemView.profileIcon)
+            .into(itemView.findViewById<ImageView>(R.id.profileIcon))
         itemView.setOnClickListener {
             onProfileItemClickListener?.onItemClick(it, bindingAdapterPosition, data)
         }
-
     }
 }

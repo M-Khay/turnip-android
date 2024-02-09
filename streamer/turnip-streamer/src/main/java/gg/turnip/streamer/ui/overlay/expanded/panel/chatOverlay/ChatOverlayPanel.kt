@@ -7,9 +7,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.*
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.RelativeLayout
+import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.widget.addTextChangedListener
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,11 +22,11 @@ import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
+import gg.turnip.streamer.databinding.OverlayReplyInChatViewBinding
 import gg.turnip.streamer.ui.overlay.expanded.panel.OverlayPanel
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.ui.FadingEdgeLayout
-import kotlinx.android.synthetic.main.overlay_reply_in_chat_view.view.*
 
 
 class ChatOverlayPanel(
@@ -39,7 +44,7 @@ class ChatOverlayPanel(
     private var fadeEdgeLayout: FadingEdgeLayout? = null
     private var recyclerView: RecyclerView? = null
     private var emptyState: View? = null
-    private var replyInChat: View? = null
+    private var replyInChat: OverlayReplyInChatViewBinding? = null
     private var chatEditText: EditText? = null
     private var submitBtn: ImageView? = null
     private var chatAlertSwitchCompat: SwitchCompat? = null
@@ -114,16 +119,13 @@ class ChatOverlayPanel(
             ).also { params = it }
             parentLayout?.layoutParams = params
 
-            replyInChat = LayoutInflater.from(context)
-                .inflate(R.layout.overlay_reply_in_chat_view, null)
+            replyInChat = DataBindingUtil.inflate<OverlayReplyInChatViewBinding>(LayoutInflater.from(context)
+                ,R.layout.overlay_reply_in_chat_view, null,false)
 
 
             replyInChat?.run {
-                chatEditText = this.findViewById(
-                    R.id.chat_text
-                )
-                submitBtn = this.findViewById(R.id.submit_btn)
-                recyclerView = this.findViewById(R.id.chat)
+                chatEditText = chatText
+                recyclerView = chat
                 recyclerView?.run {
 
                     if (adapter == null) {
@@ -142,22 +144,22 @@ class ChatOverlayPanel(
                     }
                 }
 
-                submit_btn.setOnClickListener {
+                submitBtn.setOnClickListener {
                     sendReplyAndCloseKeyboard()
 
                 }
-                chat_text.setOnEditorActionListener { _, actionId, _ ->
+                chatText.setOnEditorActionListener { _, actionId, _ ->
                     if (actionId == EditorInfo.IME_ACTION_DONE || actionId == EditorInfo.IME_ACTION_UNSPECIFIED) {
                         sendReplyAndCloseKeyboard()
                     }
                     true
                 }
                 if (lastEnteredText.isEmpty().not()) {
-                    chat_text.setText(lastEnteredText)
+                    chatText.setText(lastEnteredText)
                     toggleSendButton(true)
                 }
 
-                chat_text.addTextChangedListener {
+                chatText.addTextChangedListener {
                     if (it.isNullOrEmpty()) {
                         toggleSendButton(false)
                     } else {
@@ -189,7 +191,7 @@ class ChatOverlayPanel(
 //            fadeEdgeLayout!!.addView(recyclerView)
 //            parentLayout!!.addView(fadeEdgeLayout)
 
-            fadeEdgeLayout?.addView(replyInChat)
+            fadeEdgeLayout?.addView(replyInChat!!.root)
             parentLayout?.addView(fadeEdgeLayout)
             parentLayout!!.addView(overlayChatControllerView)
 //            parentLayout?.addView(emptyState)
@@ -250,12 +252,12 @@ class ChatOverlayPanel(
 
     private fun showReplyInChatNotes() {
         replyInChat?.run {
-            findViewById<TextView>(R.id.tvNote)?.visibility = View.VISIBLE
-            findViewById<ImageView>(R.id.ivNote)?.visibility = View.VISIBLE
+            tvNote.visibility = View.VISIBLE
+            ivNote.visibility = View.VISIBLE
 
             Handler().postDelayed({
-                findViewById<TextView>(R.id.tvNote)?.visibility = View.GONE
-                findViewById<ImageView>(R.id.ivNote)?.visibility = View.GONE
+                tvNote.visibility = View.GONE
+                ivNote.visibility = View.GONE
             }, 20000)
         }
     }

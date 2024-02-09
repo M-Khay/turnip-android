@@ -14,18 +14,24 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.databinding.BottomsheetSearchProfileForTagBinding
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.adapter.ProfileSearchListAdapter
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.bottomsheet_search_profile_for_tag.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForTagClickListener) : BottomSheetDialogFragment() {
     companion object{
@@ -36,6 +42,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
     }
 
     var adapter: ProfileSearchListAdapter? = null
+    val mBinding : BottomsheetSearchProfileForTagBinding by viewBinding(BottomsheetSearchProfileForTagBinding::bind)
 
     private lateinit var profileSearchViewModel : SearchProfileForTagViewModel
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +55,7 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         savedInstanceState: Bundle?
     ): View? {
         profileSearchViewModel = SearchProfileForTagViewModel(requireContext())
-        return inflater.inflate(R.layout.bottomsheet_search_profile_for_tag, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -56,15 +63,15 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         wireListeners()
         wireObservers()
         adapter = ProfileSearchListAdapter()
-        rvProfileList.layoutManager =
+        mBinding.rvProfileList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        rvProfileList.adapter = adapter
+        mBinding.rvProfileList.adapter = adapter
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
         resetSearchListView()
     }
 
     private fun wireListeners() {
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
                     profileSearchViewModel.getProfileListForSearchText(it.toString().trim(), requireContext())
@@ -74,12 +81,12 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
             }
             .launchIn(lifecycleScope)
 
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             resetSearchListView()
             dismiss()
         }
 
-        clearSearch.setOnClickListener {
+        mBinding.clearSearch.setOnClickListener {
             resetSearchListView()
         }
 
@@ -116,19 +123,20 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
 
     private fun showFreshSearchedResultsState(searchedProfiles: List<Profile>) {
         adapter?.setSearchedProfileList(searchedProfiles)
-        empty_tag_search_view.visibility = View.GONE
-        search_result_header.visibility = View.VISIBLE
+        mBinding.emptyTagSearchView.visibility = View.GONE
+        mBinding.searchResultHeader.visibility = View.VISIBLE
     }
 
+
     private fun resetSearchListView() {
-        searchTextView.text.clear()
-        searchTextView.requestFocus()
-        searchTextView.showKeyboard()
+        mBinding.searchTextView.text.clear()
+        mBinding.searchTextView.requestFocus()
+        mBinding.searchTextView.showKeyboard()
 
 
-        empty_tag_search_view.visibility = View.VISIBLE
-        clearSearch.visibility = View.GONE
-        search_result_header.visibility = View.GONE
+        mBinding.emptyTagSearchView.visibility = View.VISIBLE
+        mBinding.clearSearch.visibility = View.GONE
+        mBinding.searchResultHeader.visibility = View.GONE
         adapter?.clearSearchResults()
     }
 

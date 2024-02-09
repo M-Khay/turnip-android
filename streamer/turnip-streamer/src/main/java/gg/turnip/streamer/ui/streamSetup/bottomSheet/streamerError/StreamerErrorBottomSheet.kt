@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError
 
 import android.app.Dialog
-import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -13,19 +12,20 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.Gson
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetErrorBinding
 import gg.turnip.streamer.network.remote.ErrorCTA
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamChannelDialog
 import gg.turnip.streamer.utils.RandomUtils
-import kotlinx.android.synthetic.main.bottomsheet_error.*
-import java.lang.Exception
 
 class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
+
     var actionButtonClickListener: (() -> Unit)? = null
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private var externalCTA : ErrorCTA? = null
+    val mBinding : BottomsheetErrorBinding by viewBinding(BottomsheetErrorBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,13 +36,13 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
             inflater: LayoutInflater, container: ViewGroup?,
             savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_error, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        tvErrorTitle.text = arguments?.getString(TITLE)
-        tvErrorDesc.text = arguments?.getString(DESC)
+        mBinding.tvErrorTitle.text = arguments?.getString(TITLE)
+        mBinding.tvErrorDesc.text = arguments?.getString(DESC)
         val cta = arguments?.getString(CTA)
         if (cta.isNullOrEmpty().not()) {
             try {
@@ -52,12 +52,12 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
             }
         }
         if (externalCTA != null) {
-            btnAction.text = externalCTA?.text
+            mBinding.btnAction.text = externalCTA?.text
         } else {
-            btnAction.text = arguments?.getString(ACTION_TEXT)
+            mBinding.btnAction.text = arguments?.getString(ACTION_TEXT)
         }
 
-        btnAction.setOnClickListener {
+        mBinding.btnAction.setOnClickListener {
             externalCTA?.let {
                 RandomUtils.launchURLinChrome(it.link,requireContext())
             }

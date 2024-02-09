@@ -8,31 +8,27 @@ import android.widget.SeekBar
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import com.facebook.appevents.AppEventsConstants
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentScreenRecorderBinding
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate.RecorderFrameRateDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.RecorderQualityDialog
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
-import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_screen_recorder.*
 
 class ScreenRecorderFragment : BaseNavFragment() {
 
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
 
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
+    val mBinding : FragmentScreenRecorderBinding by viewBinding(FragmentScreenRecorderBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -44,7 +40,7 @@ class ScreenRecorderFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-            btnStartRecording.setOnClickListener {
+            mBinding.btnStartRecording.setOnClickListener {
 
                 if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                         requireContext(),
@@ -87,24 +83,26 @@ class ScreenRecorderFragment : BaseNavFragment() {
     }
 
     private fun initializeState() {
-        recordAudioSwitch.isChecked = recorderSharedViewModel.recordAudio
-        mircophoneSelector.isChecked = recorderSharedViewModel.recordMicAudio
-        internalAudioSelector.isChecked = recorderSharedViewModel.recordInternalAudio
-        seekBarAudioSlider.progress = (recorderSharedViewModel.internalAudioFactor * 100).toInt()
-
+        with(mBinding) {
+            recordAudioSwitch.isChecked = recorderSharedViewModel.recordAudio
+            mircophoneSelector.isChecked = recorderSharedViewModel.recordMicAudio
+            internalAudioSelector.isChecked = recorderSharedViewModel.recordInternalAudio
+            seekBarAudioSlider.progress =
+                (recorderSharedViewModel.internalAudioFactor * 100).toInt()
+        }
         recorderSharedViewModel.recorderAudioStateUpdate()
     }
 
     private fun wireObservers() {
         recorderSharedViewModel.selectedRecordQuality.observe(viewLifecycleOwner, Observer {
-            streamQualitySelector.text = it.quality
+            mBinding.streamQualitySelector.text = it.quality
         })
         recorderSharedViewModel.selectedBitrate.observe(viewLifecycleOwner, Observer {
-            streamBitrateSelector.text = it.bitrateText
+            mBinding.streamBitrateSelector.text = it.bitrateText
         })
 
         recorderSharedViewModel.selectedFrameRate.observe(viewLifecycleOwner, Observer {
-            frameRateSelector.text = it.frameRateText
+            mBinding.frameRateSelector.text = it.frameRateText
         })
     }
 
@@ -112,7 +110,7 @@ class ScreenRecorderFragment : BaseNavFragment() {
         recorderSharedViewModel.stateEvent.observe(viewLifecycleOwner, { uiState ->
             when(uiState) {
                 RecorderSharedViewModel.ScreenRecorderStateEvent.RecordingAudioStateUpdate -> {
-                    audioSettings.visibility = if(recordAudioSwitch.isChecked) View.VISIBLE else View.GONE
+                    mBinding.audioSettings.visibility = if(mBinding.recordAudioSwitch.isChecked) View.VISIBLE else View.GONE
                 }
                 RecorderSharedViewModel.ScreenRecorderStateEvent.DefaultState -> { }
             }
@@ -120,11 +118,11 @@ class ScreenRecorderFragment : BaseNavFragment() {
     }
 
     private fun wireListeners() {
-        btnBack.setOnClickListener {
+        mBinding.btnBack.setOnClickListener {
             requireActivity().onBackPressed()
         }
 
-        rlResolutionSetting.setOnClickListener {
+        mBinding.rlResolutionSetting.setOnClickListener {
             val dialog =
                 RecorderQualityDialog()
             dialog.show(
@@ -133,7 +131,7 @@ class ScreenRecorderFragment : BaseNavFragment() {
             )
         }
 
-        rlbitrateSettings.setOnClickListener {
+        mBinding.rlbitrateSettings.setOnClickListener {
             val dialog =
                 RecorderBitrateDialog()
             dialog.show(
@@ -142,7 +140,7 @@ class ScreenRecorderFragment : BaseNavFragment() {
             )
         }
 
-        rlFrameRateSettings.setOnClickListener {
+        mBinding.rlFrameRateSettings.setOnClickListener {
             val dialog =
                 RecorderFrameRateDialog()
             dialog.show(
@@ -150,22 +148,22 @@ class ScreenRecorderFragment : BaseNavFragment() {
                 dialog.tag
             )
         }
-        recordAudioSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
+        mBinding.recordAudioSwitch.setOnCheckedChangeListener { buttonView, isChecked ->
             recorderSharedViewModel.recordAudio = isChecked
         }
 
 
-        mircophoneSelector.setOnCheckedChangeListener { buttonView, isChecked ->
+        mBinding.mircophoneSelector.setOnCheckedChangeListener { buttonView, isChecked ->
             recorderSharedViewModel.recordMicAudio = isChecked
 
         }
 
-        internalAudioSelector.setOnCheckedChangeListener { buttonView, isChecked ->
+        mBinding.internalAudioSelector.setOnCheckedChangeListener { buttonView, isChecked ->
             recorderSharedViewModel.recordInternalAudio = isChecked
 
         }
 
-        seekBarAudioSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+        mBinding.seekBarAudioSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 recorderSharedViewModel.internalAudioFactor = progress.toFloat()/100
             }
@@ -190,9 +188,11 @@ class ScreenRecorderFragment : BaseNavFragment() {
             OverlayManager.requestOverlayPermission(requireParentFragment().requireParentFragment())
         } else {
 
-            recorderSharedViewModel.recordAudio = recordAudioSwitch.isChecked
-            recorderSharedViewModel.recordInternalAudio =  internalAudioSelector.isChecked
-            recorderSharedViewModel.recordMicAudio = mircophoneSelector.isChecked
+            with(mBinding) {
+                recorderSharedViewModel.recordAudio = recordAudioSwitch.isChecked
+                recorderSharedViewModel.recordInternalAudio = internalAudioSelector.isChecked
+                recorderSharedViewModel.recordMicAudio = mircophoneSelector.isChecked
+            }
             startScreenCapture()
 
             AnalyticsApiImpl.trackOnFacebook(requireContext(), AppEventsConstants.EVENT_NAME_START_TRIAL)

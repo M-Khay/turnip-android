@@ -4,13 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.SearchedStickerBody
-import kotlinx.android.synthetic.main.item_custom_sticker.view.*
 
 
 class SearchedStickerAdapter(
@@ -57,7 +54,7 @@ class CustomSearchedStickerVH(val view: View, val context: Context, val listener
     RecyclerView.ViewHolder(view) {
 
     fun bind(data: SearchedStickerBody) {
-        Glide.with(context).load(data.url).into(view.custom_sticker)
+        Glide.with(context).load(data.url).into(view.findViewById(R.id.custom_sticker))
         view.setOnClickListener {
             listener.onStickerClicked(data)
         }

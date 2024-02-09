@@ -2,6 +2,8 @@ package gg.turnip.streamer.ui.overlay.expanded.footer
 
 import android.os.Build
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
@@ -47,9 +49,9 @@ class OverlayFooterPanel(
     }
 
     private fun initView() {
-        additionalUIComponentList.add(view.bitrate_slider)
-        additionalUIComponentList.add(view.stream_reconnect_panel)
-        additionalUIComponentList.add(view.audio_slider)
+        additionalUIComponentList.add(view.findViewById(R.id.bitrate_slider))
+        additionalUIComponentList.add(view.findViewById(R.id.stream_reconnect_panel))
+        additionalUIComponentList.add(view.findViewById(R.id.audio_slider))
     }
 
     // pass the view to be made visible on click of respective viewId.
@@ -62,25 +64,25 @@ class OverlayFooterPanel(
 
         Glide.with(view.context)
             .load(if (viewModel.micOn) R.drawable.mic_on else R.drawable.mic_off)
-            .into(view.mic_icon)
+            .into(view.findViewById(R.id.mic_icon))
 
         Glide.with(view.context)
             .load(if (viewModel.cameraOn) R.drawable.videocam_on else R.drawable.videocam_off)
             .fitCenter()
-            .into(view.camera_icon)
+            .into(view.findViewById(R.id.camera_icon))
 
         Glide.with(view.context)
             .load(if (viewModel.screenShareOn) R.drawable.ic_shield_mode_off else R.drawable.ic_shield_mode_on)
             .fitCenter()
-            .into(view.screenshare_icon)
+            .into(view.findViewById(R.id.screenshare_icon))
 
         Glide.with(view.context)
-            .load(if (view.bitrate_slider.isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
-            .into(view.bitrate_icon)
+            .load(if (view.findViewById<View>(R.id.bitrate_slider).isVisible) R.drawable.ic_bitrate_selected else R.drawable.ic_bitrate_unselected)
+            .into(view.findViewById(R.id.bitrate_icon))
 
         Glide.with(view.context)
-            .load(if (view.stream_reconnect_panel.isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_unselected)
-            .into(view.ivReconnect)
+            .load(if (view.findViewById<View>(R.id.stream_reconnect_panel).isVisible) R.drawable.ic_reconnect_selected else R.drawable.ic_reconnect_unselected)
+            .into(view.findViewById(R.id.ivReconnect))
 
 
         // screen cast option
@@ -114,39 +116,39 @@ class OverlayFooterPanel(
 //    }
 
     private fun streamButtonView(streamOn: Boolean) {
-        view.stream_icon.background =
+        view.findViewById<ImageView>(R.id.stream_icon).background =
             view.context.getDrawable(if (streamOn) R.drawable.stop_stream else R.drawable.overlay_play_icon)
     }
 
     private fun wireListener() {
-        view.mic_icon.setOnClickListener {
+        view.findViewById<View>(R.id.mic_icon).setOnClickListener {
             coolDownFrameAlert(true)
             onMicClicked()
         }
-        view.camera_icon.setOnClickListener {
+        view.findViewById<View>(R.id.camera_icon).setOnClickListener {
             coolDownFrameAlert(true)
             viewModel.toggleCamera()
             setupView(null)
         }
-        view.screenshare_icon.setOnClickListener {
+        view.findViewById<View>(R.id.screenshare_icon).setOnClickListener {
             viewModel.toggleScreenShare()
             // stop camera and mic
             setupView(null)
             coolDownFrameAlert(true)
         }
 
-        view.ivReconnect.setOnClickListener {
-            setupView(view.stream_reconnect_panel)
+        view.findViewById<View>(R.id.ivReconnect).setOnClickListener {
+            setupView(view.findViewById<View>(R.id.stream_reconnect_panel))
         }
 
-        view.bitrate_icon.setOnClickListener {
-            setupView(view.bitrate_slider)
+        view.findViewById<View>(R.id.bitrate_icon).setOnClickListener {
+            setupView(view.findViewById<View>(R.id.bitrate_slider))
             coolDownFrameAlert(true)
 //            if (showAudioControls) {
 //                onMicClicked()
 //            }
         }
-        view.stream_icon.setOnClickListener {
+        view.findViewById<View>(R.id.stream_icon).setOnClickListener {
             viewModel.toggleStream()
             setupView(null)
             coolDownFrameAlert(true)
@@ -155,7 +157,7 @@ class OverlayFooterPanel(
 
     private fun onMicClicked() {
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) {
-            setupView(view.audio_slider)
+            setupView(view.findViewById<View>(R.id.audio_slider))
         } else {
             viewModel.toggleMic()
             setupView(null)
@@ -163,18 +165,18 @@ class OverlayFooterPanel(
     }
 
     private fun toggleAudioControlBarVisibility() {
-        view.audio_slider.visibility = if (view.audio_slider.isVisible) View.GONE else View.VISIBLE
+        view.findViewById<View>(R.id.audio_slider).visibility = if (view.findViewById<View>(R.id.audio_slider).isVisible) View.GONE else View.VISIBLE
     }
 
     private fun toggleBitrateControlBarVisibility() {
-        view.bitrate_slider.visibility =
-            if (view.bitrate_slider.isVisible) View.GONE else View.VISIBLE
+        view.findViewById<View>(R.id.bitrate_slider).visibility =
+            if (view.findViewById<View>(R.id.bitrate_slider).isVisible) View.GONE else View.VISIBLE
     }
 
     private fun toggleStreamReconnectPanelVisibility() {
-        view.coachmark_reconnect_stream.visibility = View.GONE
-        view.stream_reconnect_panel.visibility =
-            if (view.stream_reconnect_panel.isVisible) View.GONE else View.VISIBLE
+        view.findViewById<View>(R.id.coachmark_reconnect_stream).visibility = View.GONE
+        view.findViewById<View>(R.id.stream_reconnect_panel).visibility =
+            if (view.findViewById<View>(R.id.stream_reconnect_panel).isVisible) View.GONE else View.VISIBLE
     }
 
 
@@ -190,11 +192,11 @@ class OverlayFooterPanel(
 
     private fun wireObserver() {
         viewModel.totalViewers.observe(lifecycleOwner, Observer {
-            view.total_viewer_count.text = it.toString()
+            view.findViewById<TextView>(R.id.total_viewer_count).text = it.toString()
         })
 
         viewModel.currentViewers.observe(lifecycleOwner, Observer {
-            view.live_count.text = it.toString()
+            view.findViewById<TextView>(R.id.live_count).text = it.toString()
         })
 
         viewModel.streaming.observe(lifecycleOwner, Observer {

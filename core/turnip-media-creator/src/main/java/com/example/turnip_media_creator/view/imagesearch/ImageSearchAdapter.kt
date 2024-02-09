@@ -9,6 +9,7 @@ import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
@@ -19,7 +20,6 @@ import com.bumptech.glide.request.target.Target
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.network.data.SearchImageItem
 import com.example.turnip_media_creator.view.ItemClickListener
-import kotlinx.android.synthetic.main.item_search_result.view.*
 
 class ImageSearchAdapter(private val context: Context,private val results : MutableList<SearchImageItem>, val itemListener : ItemClickListener<SearchImageItem>) : RecyclerView.Adapter<ImageSearchResultHolder>() {
 
@@ -101,7 +101,7 @@ class ImageSearchResultHolder(
 ) : RecyclerView.ViewHolder(view) {
 
     fun bind(resultItem: SearchImageItem, fixWidth: Int, showProgress: Boolean, index: Int) {
-        val imageView = view.resultImage
+        val imageView = view.findViewById<ImageView>(R.id.resultImage)
         val params = imageView.layoutParams
         val height = ( fixWidth* (resultItem.height.toFloat()/resultItem.width.toFloat())).toInt()
         Log.d("ImageSearchResultHolder", "bind: height $height ")
@@ -135,7 +135,7 @@ class ImageSearchResultHolder(
             })
             .into(imageView,)
 
-        view.progress.visibility = if (showProgress) View.VISIBLE else View.GONE
+        view.findViewById<View>(R.id.progress).visibility = if (showProgress) View.VISIBLE else View.GONE
 
         view.setOnClickListener {
             itemListener.onItemClick(resultItem, index)

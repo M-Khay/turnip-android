@@ -6,19 +6,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
-import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetStreamChannelsBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.bottomsheet_stream_channels.*
 
 class StreamChannelDialog : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetStreamChannelsBinding by viewBinding(BottomsheetStreamChannelsBinding::bind)
+
 
     interface StreamChannelViewModelContract {
         fun getAccountsForPlatform(platform: StreamerSharedViewModel.StreamingPlatform?): List<StreamingAccount>?
@@ -51,7 +53,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_stream_channels, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -60,7 +62,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         setUpViewForPlatform()
         showChannels()
 
-        btnAddAccount.setOnClickListener {
+        mBinding.btnAddAccount.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_CLICK_ADD_ACCOUNT,
@@ -79,6 +81,7 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                     sharedViewModel.loginWithTwitch.postValue(true)
                 }
 
+                else -> {}
             }
             dismiss()
         }
@@ -87,8 +90,8 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     private fun setUpViewForPlatform() {
         when (platform) {
             StreamerSharedViewModel.StreamingPlatform.YOUTUBE -> {
-                channelTitle.text = resources.getString(R.string.stream_channel_title_youtube)
-                channelInfo.text = resources.getString(R.string.stream_channel_info_youtube)
+                mBinding.channelTitle.text = resources.getString(R.string.stream_channel_title_youtube)
+                mBinding.channelInfo.text = resources.getString(R.string.stream_channel_info_youtube)
                 AnalyticsApiImpl.track(
                     requireContext(),
                     Constants.OPEN_YOUTUBE_BOTTOMSHEET
@@ -96,21 +99,23 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
             }
 
             StreamerSharedViewModel.StreamingPlatform.FACEBOOK -> {
-                channelTitle.text = resources.getString(R.string.stream_channel_title_facebook)
-                channelInfo.text = resources.getString(R.string.stream_channel_info_facebook)
+                mBinding.channelTitle.text = resources.getString(R.string.stream_channel_title_facebook)
+                mBinding.channelInfo.text = resources.getString(R.string.stream_channel_info_facebook)
                 AnalyticsApiImpl.track(
                     requireContext(),
                     Constants.OPEN_FACEBOOK_BOTTOMSHEET
                 )
             }
             StreamerSharedViewModel.StreamingPlatform.TWITCH -> {
-                channelTitle.text = resources.getString(R.string.stream_channel_title_twitch)
-                channelInfo.text = resources.getString(R.string.stream_channel_info_twitch)
+                mBinding.channelTitle.text = resources.getString(R.string.stream_channel_title_twitch)
+                mBinding.channelInfo.text = resources.getString(R.string.stream_channel_info_twitch)
                 AnalyticsApiImpl.track(
                     requireContext(),
                     Constants.OPEN_TWITCH_BOTTOMSHEET
                 )
             }
+
+            else -> {}
         }
     }
 
@@ -119,16 +124,16 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
         if (selectedChannel == null) {
             selectedChannel = streamingAccountList?.get(0)?.title
         }
-        if (channelsList.adapter == null) {
-            this.channelsList.layoutManager = LinearLayoutManager(
+        if (mBinding.channelsList.adapter == null) {
+            mBinding.channelsList.layoutManager = LinearLayoutManager(
                 requireContext()
             )
             if (!selectedChannel.isNullOrEmpty()) {
-                channelsList.visibility = View.VISIBLE
-                emptyChannel.visibility = View.GONE
+                mBinding.channelsList.visibility = View.VISIBLE
+                mBinding.emptyChannel.visibility = View.GONE
 
-                channelsList.itemAnimator = null
-                channelsList.adapter =
+                mBinding.channelsList.itemAnimator = null
+                mBinding.channelsList.adapter =
                     selectedChannel?.let {
                         StreamChannelAdapter(
                             streamingAccountList ?: listOf<StreamingAccount>(),
@@ -156,10 +161,10 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                             dismiss()
                         }
                     }
-                channelsList.isNestedScrollingEnabled = true
+                mBinding.channelsList.isNestedScrollingEnabled = true
             } else {
-                channelsList.visibility = View.GONE
-                emptyChannel.visibility = View.VISIBLE
+                mBinding.channelsList.visibility = View.GONE
+                mBinding.emptyChannel.visibility = View.VISIBLE
             }
         }
 
@@ -206,6 +211,8 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
                     Constants.CLOSE_FACEBOOK_BOTTOMSHEET
                 )
             }
+
+            else -> {}
         }
 
 

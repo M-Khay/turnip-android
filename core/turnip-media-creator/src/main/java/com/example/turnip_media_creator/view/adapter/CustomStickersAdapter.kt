@@ -9,7 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
-import kotlinx.android.synthetic.main.item_custom_sticker.view.*
 
 const val VIEW_TYPE_STICKER = 0
 const val VIEW_TYPE_ADD = 1
@@ -65,7 +64,7 @@ class CustomStickerVH(val view: View, val context: Context, val listener: OnStic
     RecyclerView.ViewHolder(view) {
 
     fun bind(data: CustomZapAsset) {
-        Glide.with(context).load(data.url).into(view.custom_sticker)
+        Glide.with(context).load(data.url).into(view.findViewById(R.id.custom_sticker))
         view.setOnClickListener {
             listener.onStickerClicked(data)
         }

@@ -8,10 +8,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.textfield.TextInputEditText
 import gg.turnip.streamer.R
 import gg.turnip.streamer.db.StreamerDatabaseClient
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -61,8 +62,8 @@ class InfoViewHolder(itemView: View, val onDataChanged: (dataChanged: Boolean) -
         }
 
     fun bind(widgetInfo: WidgetInfoType, position: Int, size: Int) {
-        itemView.infoTitle.text = widgetInfo.title
-        itemView.infoValue.apply {
+        itemView.findViewById<TextView>(R.id.infoTitle).text = widgetInfo.title
+        itemView.findViewById<TextInputEditText>(R.id.infoValue).apply {
             isFocusable = true
             inputType = getInputType(widgetInfo)
             scope.launch {

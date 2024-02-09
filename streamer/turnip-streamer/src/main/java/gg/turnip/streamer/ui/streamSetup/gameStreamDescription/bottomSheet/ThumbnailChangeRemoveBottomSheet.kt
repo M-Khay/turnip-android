@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.bottomsheet_thumbnail_change_remove.*
 
 class ThumbnailChangeRemoveBottomSheet : BottomSheetDialogFragment() {
     lateinit var listener: ThumbnailChangeRemoveBottomSheetCallback
@@ -36,11 +35,11 @@ class ThumbnailChangeRemoveBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        remove.setOnClickListener {
+        view.findViewById<View>(R.id.remove).setOnClickListener {
             listener.removeThumbnail()
             dismiss()
         }
-        change.setOnClickListener {
+        view.findViewById<View>(R.id.change).setOnClickListener {
             listener.uploadAgain()
             dismiss()
 

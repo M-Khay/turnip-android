@@ -3,6 +3,7 @@ package gg.turnip.chat.ui.data
 import android.os.Parcelable
 import androidx.annotation.Keep
 import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
+import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 
 // This is the object used to populate client chat list.

@@ -8,17 +8,18 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetStreamDelayBinding
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.bottomsheet_stream_delay.*
-import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamDelayBottomSheet: BottomSheetDialogFragment() {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    val mBinding : BottomsheetStreamDelayBinding by viewBinding(BottomsheetStreamDelayBinding::bind)
+
 
     interface StreamDelayViewModelContract {
         fun setSelectedStreamDelay(quality: StreamDelayModel)
@@ -34,7 +35,7 @@ class StreamDelayBottomSheet: BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_stream_delay,container,false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -49,29 +50,30 @@ class StreamDelayBottomSheet: BottomSheetDialogFragment() {
 
     private fun showStreamDelayOptions(list: List<StreamDelayModel>) {
 
+        with(mBinding) {
+            if (rvStreamDelay.adapter == null) {
+                rvStreamDelay.layoutManager = LinearLayoutManager(
+                    requireContext()
+                )
+                rvStreamDelay.itemAnimator = null
+                var positionToSelect = list.indexOf(sharedViewModel.selectedStreamDelay.value)
 
-        if (rvStreamDelay.adapter == null) {
-            rvStreamDelay.layoutManager = LinearLayoutManager(
-                requireContext()
-            )
-            rvStreamDelay.itemAnimator = null
-            var positionToSelect = list.indexOf(sharedViewModel.selectedStreamDelay.value)
+                val streamDelayAdapter =
+                    StreamDelayAdapter(
+                        list,
+                        requireContext(),
+                        sharedViewModel.getSelectedStreamDelay(),
+                        positionToSelect
+                    ) {
+                        sharedViewModel.setSelectedStreamDelay(it)
+                        dismiss()
+                    }
+                rvStreamDelay.adapter =
+                    streamDelayAdapter
 
-            val streamDelayAdapter =
-                StreamDelayAdapter(
-                    list,
-                    requireContext(),
-                    sharedViewModel.getSelectedStreamDelay(),
-                    positionToSelect
-                ) {
-                    sharedViewModel.setSelectedStreamDelay(it)
-                    dismiss()
-                }
-            rvStreamDelay.adapter =
-                streamDelayAdapter
+                rvStreamDelay.isNestedScrollingEnabled = true
 
-            rvStreamDelay.isNestedScrollingEnabled = true
-
+            }
         }
 
     }

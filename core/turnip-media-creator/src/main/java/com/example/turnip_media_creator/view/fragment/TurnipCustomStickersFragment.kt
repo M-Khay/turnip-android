@@ -12,9 +12,20 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.*
+import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.data.Profile
+import com.example.turnip_media_creator.data.SearchedStickerBody
+import com.example.turnip_media_creator.data.SearchedStickerResponse
+import com.example.turnip_media_creator.data.asMap
+import com.example.turnip_media_creator.databinding.FragmentCustomStickersBinding
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.LiveEvent
 import com.example.turnip_media_creator.network.Loading
@@ -37,13 +48,7 @@ import com.example.turnip_media_creator.view.imagesearch.ImageSearchViewModel
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.TextUtil.textChanges
-import kotlinx.android.synthetic.main.fragment_custom_stickers.*
-import kotlinx.android.synthetic.main.fragment_custom_stickers.cancelSearch
-import kotlinx.android.synthetic.main.fragment_custom_stickers.empty_results_container
-import kotlinx.android.synthetic.main.fragment_custom_stickers.imagesRecyclerView
-import kotlinx.android.synthetic.main.fragment_custom_stickers.images_source_title
-import kotlinx.android.synthetic.main.fragment_custom_stickers.progress_bar
-import kotlinx.android.synthetic.main.fragment_custom_stickers.searchTextView
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -62,6 +67,8 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     var nextOffset = 1
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
+    val mBinding : FragmentCustomStickersBinding by viewBinding(FragmentCustomStickersBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         initImagePicker()
@@ -72,15 +79,15 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_custom_stickers, container, false)
+    ): View {
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         //super.onViewCreated(view, savedInstanceState)
         activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
-        sticker_container.visibility = View.GONE
-        searched_sticker_container.visibility = View.GONE
+        mBinding.stickerContainer.visibility = View.GONE
+        mBinding.searchedStickerContainer.visibility = View.GONE
         wireListener()
         wireObserver()
         initView()
@@ -133,12 +140,14 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
                 is Loading -> {
 
                 }
+
+                else -> {}
             }
         }
         imageSearchViewModel.searchImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
-                    progress_bar.visibility = View.GONE
+                    mBinding.progressBar.visibility = View.GONE
                     val searchedImages = it.data.peekContent().data
                     if (searchedImages.images.isNotEmpty()) {
                         showFreshSearchedResultsState(searchedImages)
@@ -147,11 +156,11 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
                     }
                 }
                 is Loading -> {
-                    progress_bar.visibility = View.VISIBLE
+                    mBinding.progressBar.visibility = View.VISIBLE
                 }
                 is Failed -> {
                     removeAllLoader()
-                    progress_bar.visibility = View.GONE
+                    mBinding.progressBar.visibility = View.GONE
                 }
                 else -> {
 
@@ -170,7 +179,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
                     }
                 }
                 is Loading -> {
-                    progress_bar.visibility = View.VISIBLE
+                    mBinding.progressBar.visibility = View.VISIBLE
                 }
                 is Failed -> {
                     removeAllLoader()
@@ -184,20 +193,20 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     private fun wireListener() {
-        footer_subtitle.setOnClickListener {
-            image_search_button.callOnClick()
+        mBinding.footerSubtitle.setOnClickListener {
+            mBinding.imageSearchButton.callOnClick()
         }
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
-                    if (image_search_button.isSelected) {
+                    if (mBinding.imageSearchButton.isSelected) {
                         imageSearchViewModel.getImageListForSearchText(it.toString().trim(), 1)
                     } else {
                         customStickerViewModel.getStickerListForKeyword(it.toString().trim())
                     }
-                    imagesRecyclerView.visibility = View.VISIBLE
+                    mBinding.imagesRecyclerView.visibility = View.VISIBLE
                 } else {
-                    if (image_search_button.isSelected) {
+                    if (mBinding.imageSearchButton.isSelected) {
                         resetImageSearchView()
                     } else {
                         resetSelectStickerView()
@@ -206,56 +215,56 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             }
             .launchIn(lifecycleScope)
 
-        removeSearchText.setOnClickListener {
-            if (image_search_button.isSelected) {
+        mBinding.removeSearchText.setOnClickListener {
+            if (mBinding.imageSearchButton.isSelected) {
                 resetImageSearchView()
             } else {
                 resetSelectStickerView()
             }
         }
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             dismissKeyboard()
         }
 
-        image_search_button.setOnClickListener {
-            stickers_button.isSelected = false
-            image_search_button.isSelected = true
-            image_search_container.visibility = View.VISIBLE
-            searched_sticker_container.visibility = View.GONE
-            sticker_container.visibility = View.GONE
-            if (searchTextView.text.isNullOrEmpty()) {
+        mBinding.imageSearchButton.setOnClickListener {
+            mBinding.stickersButton.isSelected = false
+            mBinding.imageSearchButton.isSelected = true
+            mBinding.imageSearchContainer.visibility = View.VISIBLE
+            mBinding.searchedStickerContainer.visibility = View.GONE
+            mBinding.stickerContainer.visibility = View.GONE
+            if (mBinding.searchTextView.text.isNullOrEmpty()) {
                 resetImageSearchView()
             }
-            if (searchTextView.text.isNullOrEmpty().not()) {
+            if (mBinding.searchTextView.text.isNullOrEmpty().not()) {
 
                 imageSearchViewModel.getImageListForSearchText(
-                    searchTextView.text.toString().trim(), 1
+                    mBinding.searchTextView.text.toString().trim(), 1
                 )
             }
         }
 
-        stickers_button.setOnClickListener {
-            stickers_button.isSelected = true
-            image_search_button.isSelected = false
-            if (searchTextView.text.isNullOrEmpty()) {
-                sticker_container.visibility = View.VISIBLE
-                searched_sticker_container.visibility = View.GONE
+        mBinding.stickersButton.setOnClickListener {
+            mBinding.stickersButton.isSelected = true
+            mBinding.imageSearchButton.isSelected = false
+            if (mBinding.searchTextView.text.isNullOrEmpty()) {
+                mBinding.stickerContainer.visibility = View.VISIBLE
+                mBinding.searchedStickerContainer.visibility = View.GONE
             } else {
-                searched_sticker_container.visibility = View.VISIBLE
-                sticker_container.visibility = View.GONE
+                mBinding.searchedStickerContainer.visibility = View.VISIBLE
+                mBinding.stickerContainer.visibility = View.GONE
             }
-            image_search_container.visibility = View.GONE
-            if (searchTextView.text.isNullOrEmpty()) {
+            mBinding.imageSearchContainer.visibility = View.GONE
+            if (mBinding.searchTextView.text.isNullOrEmpty()) {
                 resetSelectStickerView()
             }
-            if (searchTextView.text.isNullOrEmpty().not()) {
+            if (mBinding.searchTextView.text.isNullOrEmpty().not()) {
                 customStickerViewModel.getStickerListForKeyword(
-                    searchTextView.text.toString().trim()
+                    mBinding.searchTextView.text.toString().trim()
                 )
             }
 
         }
-        mention_sticker.setOnClickListener {
+        mBinding.mentionSticker.setOnClickListener {
             SearchProfileForTagBottomSheet(object :
                 SearchProfileForTagBottomSheet.ProfileForTagClickListener {
                 override fun onProfileIconClicked(data: Profile) {
@@ -276,7 +285,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
 
         }
 
-        custom_link_sticker.setOnClickListener {
+        mBinding.customLinkSticker.setOnClickListener {
             AddCustomLinkBottomSheet(object :
                 AddCustomLinkBottomSheet.OnCustomLinkAddedListener {
                 override fun onCustomLinkAdded(data: CustomLinkStickerMetaData) {
@@ -297,7 +306,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
 
         }
 
-        sticker_from_gallery.setOnClickListener {
+        mBinding.stickerFromGallery.setOnClickListener {
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
                     theme = R.style.ImageSelectorTheme
@@ -318,17 +327,17 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     private fun dismissKeyboard() {
-        RandomUtils.hideKeyboard(requireContext(), searchTextView)
+        RandomUtils.hideKeyboard(requireContext(), mBinding.searchTextView)
     }
 
 
     private fun initView() {
-        stickers_button.callOnClick()
+        mBinding.stickersButton.callOnClick()
         val layoutmanager =
             StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
         layoutmanager.gapStrategy = StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS
-        imagesRecyclerView.layoutManager = layoutmanager
-        imagesRecyclerView.setHasFixedSize(true)
+        mBinding.imagesRecyclerView.layoutManager = layoutmanager
+        mBinding.imagesRecyclerView.setHasFixedSize(true)
 
         imageSearchAdapter = ImageSearchAdapter(
             requireContext(),
@@ -336,7 +345,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
             object : ItemClickListener<SearchImageItem> {
 
                 override fun onItemClick(data: SearchImageItem, index: Int) {
-                    RandomUtils.hideKeyboard(requireContext(), searchTextView)
+                    RandomUtils.hideKeyboard(requireContext(), mBinding.searchTextView)
                     stickerSelectedListener.onStickerSelected(
                         ImageSource.create(Uri.parse(data.contentUrl))
                     )
@@ -346,14 +355,14 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
                     imageSearchAdapter?.removeItemOnFollow(data)
                 }
             })
-        imagesRecyclerView.adapter = imageSearchAdapter
+        mBinding.imagesRecyclerView.adapter = imageSearchAdapter
 
-        imagesRecyclerView.addOnScrollListener(object :
+        mBinding.imagesRecyclerView.addOnScrollListener(object :
             StaggeredPaginationScrollListener(layoutmanager) {
 
             override fun loadMoreItems() {
                 imageSearchViewModel.getImageListForSearchText(
-                    searchText = searchTextView.text.toString(),
+                    searchText = mBinding.searchTextView.text.toString(),
                     offset = nextOffset
                 )
             }
@@ -371,8 +380,8 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
                 override fun addCustomSticker() {
                 }
             })
-            stickers_rv.layoutManager = GridLayoutManager(requireContext(), 4)
-            stickers_rv.adapter = adapter
+            mBinding.stickersRv.layoutManager = GridLayoutManager(requireContext(), 4)
+            mBinding.stickersRv.adapter = adapter
         }
         searchedStickerAdapter =
             SearchedStickerAdapter(requireContext(), object : OnSearchedStickerSelected {
@@ -385,36 +394,36 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
 
             })
 
-        searched_stickers_rv.layoutManager = GridLayoutManager(requireContext(), 4)
-        searched_stickers_rv.adapter = searchedStickerAdapter
+        mBinding.searchedStickersRv.layoutManager = GridLayoutManager(requireContext(), 4)
+        mBinding.searchedStickersRv.adapter = searchedStickerAdapter
 
 
     }
 
     private fun showSearchStickerView(searchStickerList: List<SearchedStickerBody>) {
-        searched_sticker_container.visibility = View.VISIBLE
-        sticker_search_title.visibility = View.VISIBLE
-        sticker_search_title.text = resources.getString(R.string.all_results)
-        sticker_container.visibility = View.GONE
-        cancelSearch.visibility = View.VISIBLE
+        mBinding.searchedStickerContainer.visibility = View.VISIBLE
+        mBinding.stickerSearchTitle.visibility = View.VISIBLE
+        mBinding.stickerSearchTitle.text = resources.getString(R.string.all_results)
+        mBinding.stickerContainer.visibility = View.GONE
+        mBinding.cancelSearch.visibility = View.VISIBLE
         searchedStickerAdapter?.setSearchedStickerList(searchStickerList)
     }
 
     private fun showNoSearchStickerFoundResultView() {
-        searched_sticker_container.visibility = View.VISIBLE
-        sticker_search_title.text = resources.getString(R.string.no_results)
-        sticker_search_title.visibility = View.VISIBLE
-        sticker_container.visibility = View.GONE
-        cancelSearch.visibility = View.VISIBLE
+        mBinding.searchedStickerContainer.visibility = View.VISIBLE
+        mBinding.stickerSearchTitle.text = resources.getString(R.string.no_results)
+        mBinding.stickerSearchTitle.visibility = View.VISIBLE
+        mBinding.stickerContainer.visibility = View.GONE
+        mBinding.cancelSearch.visibility = View.VISIBLE
         searchedStickerAdapter?.setSearchedStickerList(emptyList())
 
     }
 
     private fun showNewImageList(searchedImages: ImageSearchResult) {
-        empty_results_container.visibility = View.GONE
-        images_source_title.visibility = View.VISIBLE
-        progress_bar.visibility = View.GONE
-        cancelSearch.visibility = View.VISIBLE
+        mBinding.emptyResultsContainer.visibility = View.GONE
+        mBinding.imagesSourceTitle.visibility = View.VISIBLE
+        mBinding.progressBar.visibility = View.GONE
+        mBinding.cancelSearch.visibility = View.VISIBLE
         nextOffset = searchedImages.nextOffset
         imageSearchAdapter?.addNewResults(searchedImages.images)
     }
@@ -424,27 +433,27 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     private fun showFreshSearchedResultsState(searchedImages: ImageSearchResult) {
-        empty_results_container.visibility = View.GONE
-        images_source_title.visibility = View.VISIBLE
+        mBinding.emptyResultsContainer.visibility = View.GONE
+        mBinding.imagesSourceTitle.visibility = View.VISIBLE
         nextOffset = searchedImages.nextOffset
         imageSearchAdapter?.setSearchedImagesList(searchedImages.images)
     }
 
     private fun resetSelectStickerView() {
-        sticker_container.visibility = View.VISIBLE
-        images_source_title.visibility = View.GONE
-        searched_sticker_container.visibility = View.GONE
-        searchTextView.text.clear()
+        mBinding.stickerContainer.visibility = View.VISIBLE
+        mBinding.imagesSourceTitle.visibility = View.GONE
+        mBinding.searchedStickerContainer.visibility = View.GONE
+        mBinding.searchTextView.text.clear()
         searchedStickerAdapter?.setSearchedStickerList(emptyList())
-        cancelSearch.visibility = View.GONE
+        mBinding.cancelSearch.visibility = View.GONE
     }
 
     private fun resetImageSearchView() {
-        empty_results_container.visibility = View.VISIBLE
-        images_source_title.visibility = View.GONE
-        searchTextView.text.clear()
+        mBinding.emptyResultsContainer.visibility = View.VISIBLE
+        mBinding.imagesSourceTitle.visibility = View.GONE
+        mBinding.searchTextView.text.clear()
         imageSearchAdapter?.clearSearchResults()
-        cancelSearch.visibility = View.GONE
+        mBinding.cancelSearch.visibility = View.GONE
 
     }
 

@@ -4,10 +4,9 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioButton
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
 
 class RecorderBitrateAdapter(private val bitrateList: List<BitrateModel>,
                              private val context: Context,
@@ -73,7 +72,7 @@ class RecorderBitrateAdapter(private val bitrateList: List<BitrateModel>,
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbStreamQuality = itemView.rbStreamQuality!!
+        val rbStreamQuality = itemView.findViewById<RadioButton>(R.id.rbStreamQuality)
     }
 
 }

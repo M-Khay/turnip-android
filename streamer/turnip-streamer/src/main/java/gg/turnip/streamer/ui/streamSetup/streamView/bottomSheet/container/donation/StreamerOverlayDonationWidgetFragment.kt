@@ -7,8 +7,9 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProviders
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation.*
+import gg.turnip.streamer.databinding.FragmentStreamerOverlayDonationBinding
 
 class StreamerOverlayDonationWidgetFragment : Fragment() {
 
@@ -17,6 +18,8 @@ class StreamerOverlayDonationWidgetFragment : Fragment() {
     }
 
     private lateinit var viewModel: StreamerOverlayDonationWidgetViewModel
+
+    val binding : FragmentStreamerOverlayDonationBinding by viewBinding(FragmentStreamerOverlayDonationBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,12 +35,13 @@ class StreamerOverlayDonationWidgetFragment : Fragment() {
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
+
         viewModel =
             ViewModelProviders.of(this).get(StreamerOverlayDonationWidgetViewModel::class.java)
         // TODO: Use the ViewModel
-        widget_list.layoutManager =
+        binding.widgetList.layoutManager =
             StaggeredGridLayoutManager(3, StaggeredGridLayoutManager.VERTICAL)
-        widget_list.adapter = StreamerOverlayDonationWidgetListAdapter(
+        binding.widgetList.adapter = StreamerOverlayDonationWidgetListAdapter(
             requireContext(),
             listOf(
                 DonationWidget(R.drawable.donation_widget_1),
@@ -48,6 +52,6 @@ class StreamerOverlayDonationWidgetFragment : Fragment() {
                 DonationWidget(R.drawable.donation_widget_2)
             )
         )
-        widget_list.isNestedScrollingEnabled = true
+        binding.widgetList.isNestedScrollingEnabled = true
     }
 }

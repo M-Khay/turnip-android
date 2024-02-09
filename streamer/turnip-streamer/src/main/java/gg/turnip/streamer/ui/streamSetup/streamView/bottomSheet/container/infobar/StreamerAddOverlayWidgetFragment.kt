@@ -17,9 +17,11 @@ import androidx.navigation.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.skydoves.balloon.balloon
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamerOverlayPaymentWidgetBinding
 import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -28,7 +30,6 @@ import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.Stream
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.StreamerOverlayWidgetListAdapter.*
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.BannerSelectionTooltipHelper
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation.*
 
 
 class StreamerAddOverlayWidgetFragment : Fragment(),
@@ -43,18 +44,20 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     private val sharedViewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
+    val binding : FragmentStreamerOverlayPaymentWidgetBinding by viewBinding(FragmentStreamerOverlayPaymentWidgetBinding:: bind)
+
     override fun onCreateView(
             inflater: LayoutInflater, container: ViewGroup?,
             savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_streamer_overlay_payment_widget, container, false)
+        return binding.root
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)
-        widget_list.layoutManager =
+        binding.widgetList.layoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        widget_list.adapter = StreamerOverlayWidgetListAdapter(
+        binding.widgetList.adapter = StreamerOverlayWidgetListAdapter(
                 requireContext(),
                 viewModel.listOfOverlay,
                 this

@@ -8,13 +8,12 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import com.rooms.network.data.audit.ActivityLogItem
 import com.rooms.network.data.audit.AuditData
 import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.ui.BaseNavFragment
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_audit_logs.*
 
 class AuditLogFragment : BaseNavFragment() {
 
@@ -71,8 +70,9 @@ class AuditLogFragment : BaseNavFragment() {
                     fetchAuditData()
                 }
             })
-            audit_logs_view.layoutManager = LinearLayoutManager(requireContext())
-            audit_logs_view.adapter = mAdapter
+            val audit_logs_view = view?.findViewById<RecyclerView>(R.id.audit_logs_view)
+            audit_logs_view?.layoutManager = LinearLayoutManager(requireContext())
+            audit_logs_view?.adapter = mAdapter
         } else {
             mAdapter?.updateLogs(getLogsListForView())
         }
@@ -93,7 +93,7 @@ class AuditLogFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-         back_icon.setOnClickListener {
+         view?.findViewById<View>(R.id.back_icon).setOnClickListener {
              findNavController().popBackStack()
          }
     }

@@ -3,9 +3,9 @@ package gg.turnip.streamer.ui.overlay.expanded.streamReconnect
 import android.view.View
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.Observer
+import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.overlay.OverlaySharedViewModel
 import gg.turnip.streamer.ui.overlay.expanded.footer.OverlayFooterPanelViewModel
-import kotlinx.android.synthetic.main.stream_reconnect_view.view.*
 
 class StreamReconnectView(
     val view: View,
@@ -32,15 +32,15 @@ class StreamReconnectView(
     }
 
     private fun showLiveState() {
-        view.pbReconnect.visibility = View.GONE
-        view.tvReconnect.visibility = View.VISIBLE
-        view.reconnectView.isClickable = true
+        view.findViewById<View>(R.id.pbReconnect).visibility = View.GONE
+        view.findViewById<View>(R.id.tvReconnect).visibility = View.VISIBLE
+        view.findViewById<View>(R.id.reconnectView).isClickable = true
     }
 
     private fun showLoadingState() {
-        view.pbReconnect.visibility = View.VISIBLE
-        view.tvReconnect.visibility = View.INVISIBLE
-        view.reconnectView.isClickable = false
+        view.findViewById<View>(R.id.pbReconnect).visibility = View.VISIBLE
+        view.findViewById<View>(R.id.tvReconnect).visibility = View.INVISIBLE
+        view.findViewById<View>(R.id.reconnectView).isClickable = false
     }
 
     private fun wireObserver() {
@@ -53,13 +53,15 @@ class StreamReconnectView(
                     isReconnecting = false
                     showLiveState()
                 }
+
+                else -> {}
             }
 
         })
     }
 
     private fun wireListener() {
-        view.reconnectView.setOnClickListener {
+        view.findViewById<View>(R.id.reconnectView).setOnClickListener {
             viewModel.forceReconnect()
             coolDownFrameAlert(true)
             isReconnecting = true

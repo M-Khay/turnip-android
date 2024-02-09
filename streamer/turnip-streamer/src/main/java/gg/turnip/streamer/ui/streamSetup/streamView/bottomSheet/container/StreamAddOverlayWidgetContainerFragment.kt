@@ -10,27 +10,25 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import com.google.android.material.tabs.TabLayoutMediator
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
+import gg.turnip.streamer.databinding.FragmentStreamOverlayWidgetHomeBinding
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_stream_overlay_widget_home.view.*
 
 class StreamAddOverlayWidgetContainerFragment : Fragment() {
 
     private val viewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val sharedViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
+    val mBinding : FragmentStreamOverlayWidgetHomeBinding by viewBinding(FragmentStreamOverlayWidgetHomeBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(
-            R.layout.fragment_stream_overlay_widget_home,
-            container,
-            false
-        )
-        return view
+    ): View {
+        return mBinding.root
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,11 +51,11 @@ class StreamAddOverlayWidgetContainerFragment : Fragment() {
                 bundle
             )
         } else {
-            view.view_pager.adapter =
+            mBinding.viewPager.adapter =
                 StreamAddOverlayWidgetContainerFragmentPagerAdapter(
                     this
                 )
-            TabLayoutMediator(view.tab_layout, view.view_pager) { tab, position ->
+            TabLayoutMediator(mBinding.tabLayout, mBinding.viewPager) { tab, position ->
                 tab.view.isClickable = false
                 tab.view.isEnabled = false
                 tab.text = when (position) {

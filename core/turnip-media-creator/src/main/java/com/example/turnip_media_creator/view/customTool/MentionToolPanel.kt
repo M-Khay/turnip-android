@@ -6,9 +6,12 @@ import android.content.Context
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.annotation.Keep
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
@@ -23,7 +26,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.panel_search_profile_for_tag.view.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -66,9 +68,10 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
         wireListeners()
         wireObservers()
         adapter = ProfileSearchListAdapter()
-        panelView.rvProfileList.layoutManager =
+        val rvProfileList = panelView.findViewById<RecyclerView>(R.id.rvProfileList)
+        rvProfileList.layoutManager =
             LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false)
-        panelView.rvProfileList.adapter = adapter
+        rvProfileList.adapter = adapter
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
         resetSearchListView()
     }
@@ -79,7 +82,7 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
     }
 
     private fun wireListeners() {
-        panelView.searchTextView.textChanges().debounce(400)
+        panelView.findViewById<EditText>(R.id.searchTextView).textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
                     profileSearchViewModel.getProfileListForSearchText(it.toString().trim(), activity.applicationContext)
@@ -89,11 +92,11 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
             }
             .launchIn(activity.lifecycleScope)
 
-        panelView.cancelSearch.setOnClickListener {
+        panelView.findViewById<TextView>(R.id.cancelSearch).setOnClickListener {
             activity.onBackPressed()
         }
 
-        panelView.clearSearch.setOnClickListener {
+        panelView.findViewById<ImageView>(R.id.clearSearch).setOnClickListener {
             resetSearchListView()
         }
 
@@ -129,7 +132,7 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
                     ImageSource.create(SmartStickerForTagging::class.java)
                 )
 
-                hideKeyboard(stateHandler.context,panelView.searchView)
+                hideKeyboard(stateHandler.context,panelView.findViewById(R.id.searchView))
                 (UiState.getPanelData(StickerToolPanel.TOOL_ID)?.createPanel(stateHandler) as? StickerToolPanel)?.onStickerSelected(
                     ImageStickerAsset.createWithMetadata(
                         originalImageStickerAsset,
@@ -141,19 +144,18 @@ class MentionToolPanel(stateHandler: ly.img.android.pesdk.backend.model.state.ma
 
     private fun showFreshSearchedResultsState(searchedProfiles: List<Profile>) {
         adapter?.setSearchedProfileList(searchedProfiles)
-        panelView.empty_tag_search_view.visibility = View.GONE
-        panelView.search_result_header.visibility = View.VISIBLE
+        panelView.findViewById<View>(R.id.empty_tag_search_view).visibility = View.GONE
+        panelView.findViewById<View>(R.id.search_result_header).visibility = View.VISIBLE
     }
 
     private fun resetSearchListView() {
-        panelView.searchTextView.text.clear()
-        panelView.searchTextView.requestFocus()
-        panelView.searchTextView.showKeyboard()
-
-
-        panelView.empty_tag_search_view.visibility = View.VISIBLE
-        panelView.clearSearch.visibility = View.GONE
-        panelView.search_result_header.visibility = View.GONE
+        val searchTextView = panelView.findViewById<EditText>(R.id.searchTextView)
+        searchTextView.text.clear()
+        searchTextView.requestFocus()
+        searchTextView.showKeyboard()
+        panelView.findViewById<View>(R.id.empty_tag_search_view).visibility = View.VISIBLE
+        panelView.findViewById<View>(R.id.clearSearch).visibility = View.GONE
+        panelView.findViewById<View>(R.id.search_result_header).visibility = View.GONE
         adapter?.clearSearchResults()
     }
 

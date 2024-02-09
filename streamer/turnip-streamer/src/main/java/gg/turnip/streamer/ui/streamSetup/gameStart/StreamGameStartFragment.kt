@@ -21,6 +21,7 @@ import com.bumptech.glide.Glide
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -35,6 +36,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentGameStartStreamBinding
 import gg.turnip.streamer.network.data.stream.CarouselData
 import gg.turnip.streamer.network.data.stream.StreamHomeData
 import gg.turnip.streamer.network.data.stream.StreamHomeResponse
@@ -54,22 +56,9 @@ import gg.turnip.streamer.utils.SOFT_UPDATE_COOLDOWN
 import gg.turnip.streamer.utils.ServiceTools
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import gg.turnip.tunrip_rooms_api.RoomsApi
-import kotlinx.android.synthetic.main.fragment_game_start_stream.banner_card
-import kotlinx.android.synthetic.main.fragment_game_start_stream.banner_image
-import kotlinx.android.synthetic.main.fragment_game_start_stream.btnSetupStream
-import kotlinx.android.synthetic.main.fragment_game_start_stream.ivBottom
-import kotlinx.android.synthetic.main.fragment_game_start_stream.ivProfile
-import kotlinx.android.synthetic.main.fragment_game_start_stream.myVideos
-import kotlinx.android.synthetic.main.fragment_game_start_stream.promoCarousel
-import kotlinx.android.synthetic.main.fragment_game_start_stream.promo_container
-import kotlinx.android.synthetic.main.fragment_game_start_stream.rootScroll
-import kotlinx.android.synthetic.main.fragment_game_start_stream.screenRecordContainer
-import kotlinx.android.synthetic.main.fragment_game_start_stream.start_streaming_tv
-import kotlinx.android.synthetic.main.fragment_game_start_stream.stream_announcement
-import kotlinx.android.synthetic.main.fragment_game_start_stream.stream_desc
-import kotlinx.android.synthetic.main.fragment_game_start_stream.tvFAQ
-
 class StreamGameStartFragment() : BaseNavFragment() {
+
+    val mBinding : FragmentGameStartStreamBinding by viewBinding(FragmentGameStartStreamBinding::bind)
 
 
     override fun onCreateView(
@@ -99,7 +88,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
         AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN
         )
-        return inflater.inflate(R.layout.fragment_game_start_stream, container, false)
+        return mBinding.root
     }
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -116,9 +105,9 @@ class StreamGameStartFragment() : BaseNavFragment() {
 /*        Glide.with(requireContext()).load(R.drawable.homepage_header)
             .into(ivBottom)*/
 
-        val width = start_streaming_tv.paint.measureText("Start Streaming");
-        start_streaming_tv.paint.shader = LinearGradient(
-            0f, 0f, width, start_streaming_tv.textSize,
+        val width = mBinding.startStreamingTv.paint.measureText("Start Streaming");
+        mBinding.startStreamingTv.paint.shader = LinearGradient(
+            0f, 0f, width, mBinding.startStreamingTv.textSize,
             intArrayOf(
                 ContextCompat.getColor(requireContext(), R.color.title_gradient_start_lightyello),
                 ContextCompat.getColor(requireContext(), R.color.title_gradient_center_yello),
@@ -141,9 +130,9 @@ class StreamGameStartFragment() : BaseNavFragment() {
     }
 
     private fun initCarousel() {
-        promoCarousel.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        mBinding.promoCarousel.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        promoCarousel.adapter =  StreamHomeCarouselAdapter(requireContext(), listOf(), object : OnItemClickListener {
+        mBinding.promoCarousel.adapter =  StreamHomeCarouselAdapter(requireContext(), listOf(), object : OnItemClickListener {
             override fun onItemClick(item: CarouselData) {
                 launchCarouselUrl(item.carouselUrl)
             }
@@ -164,26 +153,26 @@ class StreamGameStartFragment() : BaseNavFragment() {
     }
 
     private fun wireListerners() {
-        btnSetupStream.setOnClickListener {
+        mBinding.btnSetupStream.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_StreamGameSelectFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_START_STREAM_SETUP)
 
         }
 
-        ivProfile.setOnClickListener {
+        mBinding.ivProfile.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_ProfileFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
         }
 
-        tvFAQ.setOnClickListener {
+        mBinding.tvFAQ.setOnClickListener {
             if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                 findNavController().navigate(R.id.action_StreamGameStartFragment_to_FAQFragment)
             AnalyticsApiImpl.track(requireContext(), Constants.Analytics.FAQ_HOME_SCREEN)
         }
 
-        myVideos.setOnClickListener {
+        mBinding.myVideos.setOnClickListener {
             openRecordingsFolder()
         }
 
@@ -235,30 +224,30 @@ class StreamGameStartFragment() : BaseNavFragment() {
 
     private fun populateHomeView(data: StreamHomeData?) {
         if (data == null) {
-            promo_container.visibility = View.GONE
-            ivBottom.visibility = View.VISIBLE
+            mBinding.promoContainer.visibility = View.GONE
+            mBinding.ivBottom.visibility = View.VISIBLE
         } else {
-            promo_container.visibility = View.VISIBLE
-            ivBottom.visibility = View.GONE
+            mBinding.promoContainer.visibility = View.VISIBLE
+            mBinding.ivBottom.visibility = View.GONE
 
             if (data.bannerImage?.isEmpty() == false) {
-                Glide.with(requireContext()).load(data.bannerImage).into(banner_image)
-                banner_image.setOnClickListener {
+                Glide.with(requireContext()).load(data.bannerImage).into(mBinding.bannerImage)
+                mBinding.bannerImage.setOnClickListener {
                     launchCarouselUrl(data.bannerUrl)
                 }
             } else {
-                banner_card.visibility = View.GONE
+                mBinding.bannerCard.visibility = View.GONE
             }
 
-            val adapter = promoCarousel.adapter
+            val adapter = mBinding.promoCarousel.adapter
             if (!data.carousels.isNullOrEmpty() && adapter is StreamHomeCarouselAdapter) {
                 adapter.updateContent(data.carousels)
             }
 
             data.liveStreams?.let {
-                start_streaming_tv.text = getString(R.string.like_a_pro)
-                stream_desc.text = getString(R.string.join_x_streamers, it)
-                stream_desc.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                mBinding.startStreamingTv.text = getString(R.string.like_a_pro)
+                mBinding.streamDesc.text = getString(R.string.join_x_streamers, it)
+                mBinding.streamDesc.setCompoundDrawablesRelativeWithIntrinsicBounds(
                     R.drawable.ic_steam_strike,
                     0,
                     0,
@@ -266,11 +255,11 @@ class StreamGameStartFragment() : BaseNavFragment() {
                 )
             }
 
-            screenRecordContainer.setOnClickListener {
+            mBinding.screenRecordContainer.setOnClickListener {
                 if (findNavController().currentDestination?.id == R.id.StreamGameStartFragment)
                     findNavController().navigate(R.id.action_StreamGameStartFragment_to_screenRecorderFragment)
             }
-            rootScroll.scrollTo(0,400)
+            mBinding.rootScroll.scrollTo(0,400)
 
         }
     }
@@ -307,10 +296,10 @@ class StreamGameStartFragment() : BaseNavFragment() {
                     showAnnouncementBottomSheet(it, announcementTitle,announcementType)
                 }
             } else if (it.isNotEmpty()) {
-                stream_announcement.visibility = View.VISIBLE
-                stream_announcement.findViewById<TextView>(R.id.announcement_text).text =
+                mBinding.streamAnnouncement.visibility = View.VISIBLE
+                mBinding.streamAnnouncement.findViewById<TextView>(R.id.announcement_text).text =
                     if (announcementTitle.isNullOrEmpty()) it else announcementTitle
-                stream_announcement.setOnClickListener {
+                mBinding.streamAnnouncement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
                         announcementTitle,

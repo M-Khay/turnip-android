@@ -8,17 +8,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.RelativeLayout
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.navGraphViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.bottomsheet_game_install.view.*
 
 
 class StreamGameInstallDialog : BottomSheetDialogFragment() {
@@ -47,7 +43,7 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
             })
 
         view.findViewById<LinearLayout>(R.id.bottom)?.run {
-            btnInstallGame.setOnClickListener {
+            view.findViewById<View>(R.id.btnInstallGame).setOnClickListener {
                 try {
                     startActivity(
                         Intent(
@@ -70,7 +66,7 @@ class StreamGameInstallDialog : BottomSheetDialogFragment() {
                 dismiss()
             }
 
-            btnContinueAnyway.setOnClickListener {
+            findViewById<View>(R.id.btnContinueAnyway).setOnClickListener {
                 AnalyticsApiImpl.track(
                     requireContext(),
                     Constants.TRACK_CLICK_CONTINUE_ANYWAY

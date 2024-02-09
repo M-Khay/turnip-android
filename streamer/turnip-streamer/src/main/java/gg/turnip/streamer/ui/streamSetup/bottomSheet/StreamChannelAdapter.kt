@@ -11,8 +11,6 @@ import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.ui.CircleImageView
-import kotlinx.android.synthetic.main.fragment_game_start_stream.*
-import kotlinx.android.synthetic.main.stream_channel_item.view.*
 
 class StreamChannelAdapter(
     private val streamAccountsList: List<StreamingAccount>,
@@ -65,9 +63,9 @@ class StreamChannelAdapter(
     }
 
     inner class ChannelViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val radioBtn: RadioButton = itemView.channelRadioBtn
-        val channelName: TextView = itemView.channelName
-        val channelDesc: TextView = itemView.description
-        val ivChannel: CircleImageView = itemView.ivChannel
+        val radioBtn: RadioButton = itemView.findViewById(R.id.channelRadioBtn)
+        val channelName: TextView = itemView.findViewById(R.id.channelName)
+        val channelDesc: TextView = itemView.findViewById(R.id.description)
+        val ivChannel: CircleImageView = itemView.findViewById(R.id.ivChannel)
     }
 }

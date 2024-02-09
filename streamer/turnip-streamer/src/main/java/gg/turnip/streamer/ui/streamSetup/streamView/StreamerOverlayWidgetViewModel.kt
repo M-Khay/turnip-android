@@ -219,6 +219,8 @@ class StreamerOverlayWidgetViewModel(private val context: Application) : Android
                         customBanner = selections.customBanner
                         _drawOverlayBannerBitmap.value = OverlayBannerType.CUSTOM_BANNER
                     }
+
+                    else -> {}
                 }
 
             }

@@ -6,18 +6,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
-import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetStreamQualityBinding
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.bottomsheet_stream_quality.*
 
 class StreamQualityDialog : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetStreamQualityBinding by viewBinding(BottomsheetStreamQualityBinding::bind)
 
     companion object {
         const val QUALITY = "quality"
@@ -48,7 +49,7 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_stream_quality, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -66,11 +67,11 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
 
         val maxQuality = sharedViewModel.getDefaultQuality()
 
-        if (rvStreamQuality.adapter == null) {
-            this.rvStreamQuality.layoutManager = LinearLayoutManager(
+        if (mBinding.rvStreamQuality.adapter == null) {
+            mBinding.rvStreamQuality.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            rvStreamQuality.itemAnimator = null
+            mBinding.rvStreamQuality.itemAnimator = null
             var positionToSelect = list.indexOf(sharedViewModel.selectedStreamQuality.value)
 
             list.forEach { streamQuality ->
@@ -103,10 +104,10 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
                     sharedViewModel.setSelectedQuality(it)
                     dismiss()
                 }
-            rvStreamQuality.adapter =
+            mBinding.rvStreamQuality.adapter =
                 streamQualityAdapter
 
-            rvStreamQuality.isNestedScrollingEnabled = true
+            mBinding.rvStreamQuality.isNestedScrollingEnabled = true
 
             if (list.isNotEmpty()) {
                 /**

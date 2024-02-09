@@ -4,16 +4,13 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.bitmap.CenterCrop
-import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.chat_overlay_item.view.*
-import java.lang.Exception
-import java.lang.NullPointerException
+import gg.turnip.streamer.databinding.ChatOverlayItemBinding
 
 class ChatOverlayAdapter(
     private val context: Context
@@ -37,8 +34,7 @@ class ChatOverlayAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
-        return DataObjectHolder(
-            LayoutInflater.from(context).inflate(R.layout.chat_overlay_item, parent, false)
+        return DataObjectHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.chat_overlay_item, parent, false)
         )
     }
 
@@ -94,11 +90,11 @@ class ChatOverlayAdapter(
         }
     }
 
-    inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val ivUser = itemView.ivUser!!
-        val tvUserName = itemView.tvUserName!!
-        val tvChatText = itemView.tvChatText!!
-        val ivPlatformBadge = itemView.ivPlatformBadge!!
+    inner class DataObjectHolder(itemView: ChatOverlayItemBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val ivUser = itemView.ivUser
+        val tvUserName = itemView.tvUserName
+        val tvChatText = itemView.tvChatText
+        val ivPlatformBadge = itemView.ivPlatformBadge
     }
 
 

@@ -6,11 +6,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import kotlinx.android.synthetic.main.bottomsheet_record_quality.*
 
 class RecorderQualityDialog  : BottomSheetDialogFragment() {
 
@@ -45,9 +45,10 @@ class RecorderQualityDialog  : BottomSheetDialogFragment() {
     }
 
     private fun showRecordingQualities(list: List<StreamQualityModel>) {
+        val rvRecordingQuality = view?.findViewById<RecyclerView>(R.id.rvRecordingQuality)!!
 
         if (rvRecordingQuality.adapter == null) {
-            this.rvRecordingQuality.layoutManager = LinearLayoutManager(
+            rvRecordingQuality.layoutManager = LinearLayoutManager(
                 requireContext()
             )
             rvRecordingQuality.itemAnimator = null

@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -11,7 +13,6 @@ import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.streaming_channel_item.view.*
 
 class ChannelAdapter(
     private val context: Context,
@@ -58,10 +59,10 @@ class ChannelAdapter(
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvChannelName = itemView.tvChannelName
-        val ivChannel = itemView.ivChannel
-        val tvSubscribers = itemView.tvSubscribers
-        val tvRemove = itemView.tvRemove
+        val tvChannelName = itemView.findViewById<TextView>(R.id.tvChannelName)
+        val ivChannel = itemView.findViewById<ImageView>(R.id.ivChannel)
+        val tvSubscribers = itemView.findViewById<TextView>(R.id.tvSubscribers)
+        val tvRemove = itemView.findViewById<TextView>(R.id.tvRemove)
         // val tvViewers = itemView.tvViewers
     }
 }

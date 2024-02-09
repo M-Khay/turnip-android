@@ -4,10 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.game_selection_active.view.*
-import kotlinx.android.synthetic.main.game_selection_inactive.view.*
 
 const val TYPE_SELECTED = 0
 const val TYPE_DEFAULT = 1
@@ -50,28 +50,34 @@ class StreamGameOptionsAdapter(
 class BaseViewHolder(val view : View, val context: Context) : RecyclerView.ViewHolder(view) {
 
     fun setData(data : SelectionData, isActive : Boolean) {
+        val selection_image = view.findViewById<ImageView>(R.id.selection_image)
+        val selection_image_inactive = view.findViewById<ImageView>(R.id.selection_image_inactive)
+        val userRegisteredStatetitle = view.findViewById<TextView>(R.id.userRegisteredStatetitle)
+        val title_inactive = view.findViewById<TextView>(R.id.title_inactive)
+        val subtitle_inactive = view.findViewById<TextView>(R.id.subtitle_inactive)
+        val subtitle = view.findViewById<TextView>(R.id.subtitle)
         if (isActive) {
             if (data.isImage) {
-                view.selection_image.visibility = View.VISIBLE
-                view.userRegisteredStatetitle.visibility = View.GONE
-                view.selection_image.setImageResource(data.activeDrawable ?: 0)
+                selection_image.visibility = View.VISIBLE
+                userRegisteredStatetitle.visibility = View.GONE
+                selection_image.setImageResource(data.activeDrawable ?: 0)
             } else {
-                view.userRegisteredStatetitle.text = data.contentText
-                view.selection_image.visibility = View.GONE
-                view.userRegisteredStatetitle.visibility = View.VISIBLE
+                userRegisteredStatetitle.text = data.contentText
+                selection_image.visibility = View.GONE
+                userRegisteredStatetitle.visibility = View.VISIBLE
             }
-            view.subtitle.text = data.descText
+            subtitle.text = data.descText
         } else {
             if (data.isImage) {
-                view.selection_image_inactive.visibility = View.VISIBLE
-                view.title_inactive.visibility = View.GONE
-                view.selection_image_inactive.setImageResource(data.inactiveDrawable ?: 0)
+                selection_image_inactive.visibility = View.VISIBLE
+                title_inactive.visibility = View.GONE
+                selection_image_inactive.setImageResource(data.inactiveDrawable ?: 0)
             } else {
-                view.title_inactive.text = data.contentText
-                view.selection_image_inactive.visibility = View.GONE
-                view.title_inactive.visibility = View.VISIBLE
+                title_inactive.text = data.contentText
+                selection_image_inactive.visibility = View.GONE
+                title_inactive.visibility = View.VISIBLE
             }
-            view.subtitle_inactive.text = data.descText
+            subtitle_inactive.text = data.descText
         }
     }
 

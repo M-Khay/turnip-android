@@ -2,7 +2,7 @@ package com.rooms.network.data.zap
 
 import android.os.Parcelable
 import androidx.annotation.Keep
-import kotlinx.Parcelize
+import kotlinx.parcelize.Parcelize
 
 @Keep
 data class AllReactionsOnZapResponse(val data: List<UsersZapReaction>)

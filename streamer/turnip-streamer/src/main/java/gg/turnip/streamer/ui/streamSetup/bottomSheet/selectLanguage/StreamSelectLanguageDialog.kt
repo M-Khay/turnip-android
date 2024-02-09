@@ -7,13 +7,17 @@ import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetSelectLanguageBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
-import kotlinx.android.synthetic.main.bottomsheet_select_language.*
 
 class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
+
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    val mBinding : BottomsheetSelectLanguageBinding by viewBinding(BottomsheetSelectLanguageBinding::bind)
+
     lateinit var languagesList: List<Languages>
 
     interface StreamSelectLanguageContract {
@@ -29,7 +33,7 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_select_language, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,10 +45,10 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
         if (this::languagesList.isInitialized.not()) {
             return
         }
-        rvLanguages.layoutManager = LinearLayoutManager(
+        mBinding.rvLanguages.layoutManager = LinearLayoutManager(
             requireContext()
         )
-        rvLanguages.itemAnimator = null
+        mBinding.rvLanguages.itemAnimator = null
 
         val positionToSelect = sharedViewModel.getSelectedLanguage()?.let {
             languagesList.indexOf(it)
@@ -55,7 +59,7 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
                 sharedViewModel.setSelectedLanguage(it)
                 dismiss()
             }
-        rvLanguages.adapter = languageAdapter
+        mBinding.rvLanguages.adapter = languageAdapter
     }
 
     companion object {

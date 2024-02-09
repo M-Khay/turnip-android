@@ -5,13 +5,15 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.games_item.view.*
+import gg.turnip.streamer.utils.ui.SelectableRoundedImageView
 
 class StreamerGameListAdapter(
     private val streamerGamesList: List<Games>,
@@ -84,9 +86,9 @@ class StreamerGameListAdapter(
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tvGameName = itemView.tvGameName!!
-        var ivGameImage = itemView.ivGameImg!!
-        var ivCheckbox = itemView.ivCheckbox!!
+        val tvGameName = itemView.findViewById<TextView>(R.id.tvGameName)
+        var ivGameImage = itemView.findViewById<SelectableRoundedImageView>(R.id.ivGameImg)
+        var ivCheckbox = itemView.findViewById<ImageView>(R.id.ivCheckbox)
 
     }
 }

@@ -148,6 +148,8 @@ class ReplyToChatMessageView @JvmOverloads constructor(
                             fileDataValueEventListener
                         )
                 }
+
+                else -> {}
             }
     }
 

@@ -6,10 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
-import kotlinx.android.synthetic.main.bottomsheet_record_bitrate.*
 
 class RecorderBitrateDialog  : BottomSheetDialogFragment() {
 
@@ -44,9 +44,9 @@ class RecorderBitrateDialog  : BottomSheetDialogFragment() {
     }
 
     private fun showRecordingQualities(list: List<BitrateModel>) {
-
+        val rvBitrate = view?.findViewById<RecyclerView>(R.id.rvBitrate)!!
         if (rvBitrate.adapter == null) {
-            this.rvBitrate.layoutManager = LinearLayoutManager(
+            rvBitrate.layoutManager = LinearLayoutManager(
                 requireContext()
             )
             rvBitrate.itemAnimator = null

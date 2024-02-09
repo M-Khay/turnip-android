@@ -4,13 +4,13 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.chat_overlay_item.view.ivUser
-import kotlinx.android.synthetic.main.donation_overlay_item.view.*
+import gg.turnip.streamer.databinding.DonationOverlayItemBinding
 
 class DonationOverlayAdapter(
     private val context: Context
@@ -23,9 +23,7 @@ class DonationOverlayAdapter(
         notifyDataSetChanged()
     }
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DataObjectHolder {
-        return DataObjectHolder(
-            LayoutInflater.from(context).inflate(R.layout.donation_overlay_item, parent, false)
-        )
+        return DataObjectHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.donation_overlay_item, parent, false))
     }
 
     override fun getItemCount(): Int {
@@ -68,12 +66,12 @@ class DonationOverlayAdapter(
 
     }
 
-    inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val ivUser = itemView.ivUser!!
-        val tvUserName = itemView.tvUserName!!
-        val tvUserDetail = itemView.tvUserDetail!!
-        val tvAmount = itemView.tvAmount!!
-        val ivPlatformBadge = itemView.ivPlatformBadge!!
+    inner class DataObjectHolder(itemView: DonationOverlayItemBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val ivUser = itemView.ivUser
+        val tvUserName = itemView.tvUserName
+        val tvUserDetail = itemView.tvUserDetail
+        val tvAmount = itemView.tvAmount
+        val ivPlatformBadge = itemView.ivPlatformBadge
     }
 
 

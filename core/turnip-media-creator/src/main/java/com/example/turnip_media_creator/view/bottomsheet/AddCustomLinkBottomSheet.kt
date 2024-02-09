@@ -10,13 +10,16 @@ import android.view.inputmethod.InputMethodManager
 import androidx.core.widget.doOnTextChanged
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
+import com.example.turnip_media_creator.databinding.BottomsheetAddCustomLinkBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_add_custom_link.*
-import kotlinx.android.synthetic.main.bottomsheet_add_custom_link.add_link_button
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
-class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomSheet.OnCustomLinkAddedListener) :
+class AddCustomLinkBottomSheet(val customLinkAddedListener: OnCustomLinkAddedListener) :
     BottomSheetDialogFragment() {
+
     private var enteredUrl: String? = null
+
+    val mBinding : BottomsheetAddCustomLinkBinding by viewBinding(BottomsheetAddCustomLinkBinding::bind)
 
     companion object {
         val TAG = this.javaClass.name
@@ -31,26 +34,26 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_add_custom_link, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireListeners()
-        field_url_value.requestFocus()
-        field_url_value.showKeyboard()
+        mBinding.fieldUrlValue.requestFocus()
+        mBinding.fieldUrlValue.showKeyboard()
 
     }
 
     private fun wireListeners() {
-        add_link_button.setOnClickListener {
-            var fieldCustomTextValue = field_custom_text_value.text.toString()
-            if (field_custom_text_value.text.toString().isEmpty()) {
+        mBinding.addLinkButton.setOnClickListener {
+            var fieldCustomTextValue = mBinding.fieldCustomTextValue.text.toString()
+            if (mBinding.fieldCustomTextValue.text.toString().isEmpty()) {
                 fieldCustomTextValue = "Link"
             }
             customLinkAddedListener.onCustomLinkAdded(
                 CustomLinkStickerMetaData(
-                    field_url_value.text.toString(),
+                    mBinding.fieldUrlValue.text.toString(),
                     fieldCustomTextValue
                 )
             )
@@ -58,13 +61,13 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
 
         }
 
-        field_url_value.doOnTextChanged { text, start, before, count ->
+        mBinding.fieldUrlValue.doOnTextChanged { text, start, before, count ->
 
             try {
                 if ((text?.get(start)?.toString() ?: " ") == " ") {
                     enteredUrl = text?.toString()?.replaceFirst(" ", "")
-                    field_url_value.setText(enteredUrl)
-                    field_url_value.setSelection(enteredUrl?.length ?: 0)
+                    mBinding.fieldUrlValue.setText(enteredUrl)
+                    mBinding.fieldUrlValue.setSelection(enteredUrl?.length ?: 0)
                 } else {
                     enteredUrl = text.toString()
                 }
@@ -74,15 +77,15 @@ class AddCustomLinkBottomSheet(val customLinkAddedListener: AddCustomLinkBottomS
             updateButtonState()
 
         }
-        field_custom_text_value.doOnTextChanged { _, _, _, _ ->
+        mBinding.fieldCustomTextValue.doOnTextChanged { _, _, _, _ ->
             updateButtonState()
         }
 
     }
 
     private fun updateButtonState() {
-        add_link_button.isEnabled =
-            (field_url_value.text.isNullOrEmpty()).not() && isValidLink()
+        mBinding.addLinkButton.isEnabled =
+            (mBinding.fieldUrlValue.text.isNullOrEmpty()).not() && isValidLink()
     }
 
     private fun isValidLink(): Boolean {

@@ -36,13 +36,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.addSchoolContainer
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.clearSearch
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.continue_button_container
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.empty_college_search_result_iv
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.rv_institution_list
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.searchResultHeader
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.searchTextView
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -89,13 +82,13 @@ class AddGraduationInfoFragment : Fragment() {
         userOnboardingViewModel.getSelectedInstituteName()?.name?.let {
         }
 
-        rv_institution_list.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvInstitutionList.layoutManager = LinearLayoutManager(requireContext())
 
     }
 
     private fun wireListener() {
         binding.clearSearch.setOnClickListener {
-            searchTextView.text.clear()
+            binding.searchTextView.text.clear()
         }
         binding.addSchoolContainer.setOnClickListener {
             AddNewInstitueDialogBox()
@@ -142,7 +135,7 @@ class AddGraduationInfoFragment : Fragment() {
 
     private fun wireObserver() {
 
-        searchTextView.textChanges().debounce(400)
+        binding.searchTextView.textChanges().debounce(400)
             .onEach { searchText ->
                 if (searchText.isNullOrBlank().not()) {
                     userOnboardingViewModel.getInstituteList(
@@ -155,13 +148,13 @@ class AddGraduationInfoFragment : Fragment() {
             }
             .launchIn(lifecycleScope)
 
-        searchTextView.setOnEditorActionListener { v, actionId, event ->
+        binding.searchTextView.setOnEditorActionListener { v, actionId, event ->
             var handled = false
             if (actionId == EditorInfo.IME_ACTION_SEND ||
                 actionId == EditorInfo.IME_ACTION_NEXT ||
                 actionId == EditorInfo.IME_ACTION_DONE
             ) {
-                searchTextView.hideKeyboard()
+                binding.searchTextView.hideKeyboard()
                 handled = true
             }
             handled
@@ -177,6 +170,8 @@ class AddGraduationInfoFragment : Fragment() {
                 }
                 is Failed -> {
                 }
+
+                else -> {}
             }
         }
 
@@ -199,6 +194,8 @@ class AddGraduationInfoFragment : Fragment() {
 //                        OnboardingUtils.saveUserOnboardedState(true)
 //                    }
                 }
+
+                else -> {}
             }
         }
 
@@ -237,7 +234,7 @@ class AddGraduationInfoFragment : Fragment() {
                                     onInstituteSelected(data)
                                 }
                             })
-                        rv_institution_list.adapter = adapter
+                        binding.rvInstitutionList.adapter = adapter
                     }
 
                 }
@@ -249,6 +246,7 @@ class AddGraduationInfoFragment : Fragment() {
 
                 }
 
+                else -> {}
             }
         }
 
@@ -291,25 +289,21 @@ class AddGraduationInfoFragment : Fragment() {
 
 
     private fun showEmptySearchView() {
-        empty_college_search_result_iv.visibility = View.VISIBLE
-        rv_institution_list.visibility = View.GONE
-        continue_button_container.visibility = View.GONE
-        addSchoolContainer.visibility = View.GONE
-        searchResultHeader.visibility = View.GONE
-        clearSearch.visibility = View.GONE
+        binding.emptyCollegeSearchResultIv.visibility = View.VISIBLE
+        binding.rvInstitutionList.visibility = View.GONE
+        binding.continueButtonContainer.visibility = View.GONE
+        binding.addSchoolContainer.visibility = View.GONE
+        binding.searchResultHeader.visibility = View.GONE
+        binding.clearSearch.visibility = View.GONE
     }
 
     private fun hidEmptySearchView() {
         enableContinueButtonIfApt()
-        addSchoolContainer.visibility = View.VISIBLE
-        searchResultHeader.visibility = View.VISIBLE
-        rv_institution_list.visibility = View.VISIBLE
-        clearSearch.visibility = View.VISIBLE
-        empty_college_search_result_iv.visibility = View.GONE
-    }
-
-    private fun initiateLogin(isLoggingIn: Boolean) {
-        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
+        binding.addSchoolContainer.visibility = View.VISIBLE
+        binding.searchResultHeader.visibility = View.VISIBLE
+        binding.rvInstitutionList.visibility = View.VISIBLE
+        binding.clearSearch.visibility = View.VISIBLE
+        binding.emptyCollegeSearchResultIv.visibility = View.GONE
     }
 
     @ExperimentalCoroutinesApi
@@ -349,7 +343,7 @@ class AddGraduationInfoFragment : Fragment() {
     fun AddNewInstitueDialogBox() {
         fragmentManager?.let {
             AddNewInstituteBottomsheet(
-                searchTextView.text.toString(),
+                binding.searchTextView.text.toString(),
                 newInstituteAddedListener
             ).show(
                 it, AddNewInstituteBottomsheet::class.simpleName

@@ -1,19 +1,21 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP
 
 
-import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.data.CustomRTMP
+import gg.turnip.streamer.databinding.BottomsheetCustomRtmpBinding
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment
-import kotlinx.android.synthetic.main.bottomsheet_custom_rtmp.*
 
 class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetCustomRtmpBinding by viewBinding(BottomsheetCustomRtmpBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -34,28 +36,28 @@ class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomShee
         super.onViewCreated(view, savedInstanceState)
 
         url?.let {
-            rtmp_url_value.setText(it)
+            mBinding.rtmpUrlValue.setText(it)
         }
         key?.let {
-            rtmp_key_value.setText(it)
+            mBinding.rtmpKeyValue.setText(it)
         }
 
-        rtmp_url_value.doOnTextChanged { text, start, before, count ->
+        mBinding.rtmpUrlValue.doOnTextChanged { text, start, before, count ->
             updateButtonState()
         }
 
-        rtmp_key_value.doOnTextChanged { text, start, before, count ->
+        mBinding.rtmpKeyValue.doOnTextChanged { text, start, before, count ->
             updateButtonState()
         }
 
-        add_link_button.setOnClickListener {
-            (parentFragment as? StreamerSetupFragment)?.onCustomRTMPAdded(CustomRTMP(rtmp_url_value.text.toString(),rtmp_key_value.text.toString()))
+        mBinding.addLinkButton.setOnClickListener {
+            (parentFragment as? StreamerSetupFragment)?.onCustomRTMPAdded(CustomRTMP(mBinding.rtmpUrlValue.text.toString(),mBinding.rtmpKeyValue.text.toString()))
             dismiss()
         }
     }
 
     private fun updateButtonState() {
-        add_link_button.isEnabled = (rtmp_key_value.text.isNullOrEmpty() || rtmp_url_value.text.isNullOrEmpty()).not()
+        mBinding.addLinkButton.isEnabled = (mBinding.rtmpKeyValue.text.isNullOrEmpty() || mBinding.rtmpUrlValue.text.isNullOrEmpty()).not()
     }
 
     companion object {

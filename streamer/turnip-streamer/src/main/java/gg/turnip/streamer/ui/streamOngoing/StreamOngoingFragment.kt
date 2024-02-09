@@ -8,22 +8,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
-import androidx.navigation.navGraphViewModels
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamAlreadyLiveBinding
 import gg.turnip.streamer.service.StreamService
 import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_stream_already_live.*
 
 
 class StreamOngoingFragment : BaseNavFragment() {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+    val mBinding : FragmentStreamAlreadyLiveBinding by viewBinding(FragmentStreamAlreadyLiveBinding::bind)
     private var alertDialog: AlertDialog? = null
 
     override fun onCreateView(
@@ -31,7 +30,7 @@ class StreamOngoingFragment : BaseNavFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_stream_already_live, container, false)
+        return mBinding.root
     }
 
 
@@ -41,14 +40,14 @@ class StreamOngoingFragment : BaseNavFragment() {
         requireActivity().window.statusBarColor =
             ContextCompat.getColor(requireContext(), R.color.color150)
         if (!StreamService.streamState.isStreaming()) {
-            btnEndStream.text = "Cancel Stream"
-            tvTitle.text = "Upcoming Live Stream"
-            tvDesc.text =
+            mBinding.btnEndStream.text = "Cancel Stream"
+            mBinding.tvTitle.text = "Upcoming Live Stream"
+            mBinding.tvDesc.text =
                 "Looks like you have an upcoming live stream. Cancel stream and try again."
 
         }
 
-        btnContinue.setOnClickListener {
+        mBinding.btnContinue.setOnClickListener {
             if (requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
                 requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
             )
@@ -59,7 +58,7 @@ class StreamOngoingFragment : BaseNavFragment() {
             }
         }
 
-        btnEndStream.setOnClickListener {
+        mBinding.btnEndStream.setOnClickListener {
             stopStreamConfirmationDialog(requireContext(), StreamService.streamState.isStreaming())
         }
 

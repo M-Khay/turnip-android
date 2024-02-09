@@ -18,6 +18,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.databinding.BottomsheetImageSearchBinding
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.LiveEvent
 import com.example.turnip_media_creator.network.Loading
@@ -33,7 +34,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils.hideKeyboard
 import com.turnipstyle.util.TextUtil.textChanges
-import kotlinx.android.synthetic.main.bottomsheet_image_search.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -47,6 +48,8 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     val imageSearchViewModel : ImageSearchViewModel by viewModels()
     var imageSearchAdapter : ImageSearchAdapter? = null
 
+    val mBinding : BottomsheetImageSearchBinding by viewBinding(BottomsheetImageSearchBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialogAdjustNothing)
@@ -57,7 +60,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_image_search,container,false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -79,7 +82,7 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
         imageSearchViewModel.searchImageList.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is Success<LiveEvent<ImageSearchResponse>> -> {
-                    progress_bar.visibility = View.GONE
+                    mBinding.progressBar.visibility = View.GONE
                     val searchedImages = it.data.peekContent().data
                     if (searchedImages.images.isNotEmpty()) {
                         showFreshSearchedResultsState(searchedImages)
@@ -88,11 +91,11 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
                     }
                 }
                 is Loading -> {
-                    progress_bar.visibility = View.VISIBLE
+                    mBinding.progressBar.visibility = View.VISIBLE
                 }
                 is Failed -> {
                     removeAllLoader()
-                    progress_bar.visibility = View.GONE
+                    mBinding.progressBar.visibility = View.GONE
                 }
                 else -> {
 
@@ -143,13 +146,13 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
 
     @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private fun wireListener() {
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
-                    empty_results_container.visibility = View.GONE
-                    searchCancel.visibility = View.VISIBLE
-                    imagesRecyclerView.visibility = View.VISIBLE
-                    images_source_title.visibility = View.VISIBLE
+                    mBinding.emptyResultsContainer.visibility = View.GONE
+                    mBinding.searchCancel.visibility = View.VISIBLE
+                    mBinding.imagesRecyclerView.visibility = View.VISIBLE
+                    mBinding.imagesSourceTitle.visibility = View.VISIBLE
                     imageSearchViewModel.getImageListForSearchText(it.toString().trim(), 1)
                 } else {
                     resetSearchListView()
@@ -157,11 +160,11 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
             .launchIn(lifecycleScope)
 
-        searchCancel.setOnClickListener {
+        mBinding.searchCancel.setOnClickListener {
             resetSearchListView()
         }
 
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             closeSearchListView()
         }
     }
@@ -174,32 +177,32 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun resetSearchListView() {
-        searchTextView.text.clear()
+        mBinding.searchTextView.text.clear()
         imageSearchAdapter?.clearSearchResults()
-        empty_results_container.visibility = View.VISIBLE
-        imagesRecyclerView.visibility = View.INVISIBLE
-        images_source_title.visibility = View.INVISIBLE
-        searchCancel.visibility = View.GONE
+        mBinding.imagesRecyclerView.visibility = View.VISIBLE
+        mBinding.imagesRecyclerView.visibility = View.INVISIBLE
+        mBinding.imagesSourceTitle.visibility = View.INVISIBLE
+        mBinding.searchCancel.visibility = View.GONE
     }
 
     private fun setupUI() {
-        searchTextView.requestFocus()
+        mBinding.searchTextView.requestFocus()
         val inputMethodManager =
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
-        inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+        inputMethodManager.showSoftInput(mBinding.searchTextView, InputMethodManager.SHOW_IMPLICIT)
 
         val layoutmanager =
              StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
         layoutmanager.gapStrategy = StaggeredGridLayoutManager.GAP_HANDLING_MOVE_ITEMS_BETWEEN_SPANS
-        imagesRecyclerView.layoutManager = layoutmanager
-        imagesRecyclerView.setHasFixedSize(true)
+        mBinding.imagesRecyclerView.layoutManager = layoutmanager
+        mBinding.imagesRecyclerView.setHasFixedSize(true)
 
         imageSearchAdapter = ImageSearchAdapter(requireContext(), mutableListOf(), object : ItemClickListener<SearchImageItem> {
 
             override fun onItemClick(data: SearchImageItem, index: Int) {
                 Log.d(TAG, "onItemClick: type : ${data.encodingFormat} url : ${data.contentUrl}  \n thumnail ${data.thumbnailUrl}")
                 //Toast.makeText(context, "type : ${data.encodingFormat} width : ${data.width} height : ${data.height}", Toast.LENGTH_LONG).show()
-                hideKeyboard(requireContext(),searchTextView)
+                hideKeyboard(requireContext(),mBinding.searchTextView)
                 downloadImage(data, index)
             }
 
@@ -208,18 +211,18 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
             }
         })
 
-        imagesRecyclerView.adapter = imageSearchAdapter
-        imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
+        mBinding.imagesRecyclerView.adapter = imageSearchAdapter
+        mBinding.imagesRecyclerView.addOnScrollListener(object : StaggeredPaginationScrollListener(layoutmanager) {
 
             override fun loadMoreItems() {
-                imageSearchViewModel.getImageListForSearchText(searchText = searchTextView.text.toString(), offset = nextOffset)
+                imageSearchViewModel.getImageListForSearchText(searchText = mBinding.searchTextView.text.toString(), offset = nextOffset)
             }
 
         })
     }
 
     override fun onDismiss(dialog: DialogInterface) {
-        hideKeyboard(requireContext(),searchTextView)
+        hideKeyboard(requireContext(),mBinding.searchTextView)
         super.onDismiss(dialog)
     }
 

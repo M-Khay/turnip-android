@@ -11,6 +11,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.View.*
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -22,11 +23,14 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.signature.ObjectKey
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamSetupBinding
+import gg.turnip.streamer.databinding.FragmentStreamerSetupGameDescriptionBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -38,8 +42,6 @@ import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.bottomSheet.Thumb
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_streamer_setup_game_description.*
-import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
 import okhttp3.ResponseBody
 import java.io.FileNotFoundException
 
@@ -56,6 +58,10 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     lateinit var newdescription: String
     lateinit var lastUsedDescription: String
 
+    val mBinding : FragmentStreamerSetupGameDescriptionBinding by viewBinding(FragmentStreamerSetupGameDescriptionBinding::bind)
+
+    lateinit var create_bt : TextView
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel.fetchThumbnailUploadUrl()
@@ -66,13 +72,14 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_streamer_setup_game_description, container, false)
+        return mBinding.root
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        create_bt = view.findViewById(R.id.create_bt)
         logAnalytics()
 
         showLoadingUI(true)//loader
@@ -95,10 +102,10 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
     private fun wireListeners() {
 
-        tvGuidelinesLabel.setOnClickListener {
+        mBinding.tvGuidelinesLabel.setOnClickListener {
             showGuidelines()
         }
-        btnBack.setOnClickListener {
+        mBinding.btnBack.setOnClickListener {
             AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_CLICK_BACK + Constants.TRACK_STREAM_DESCRIPTION
@@ -113,18 +120,18 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                 Constants.TRACK_CLICK_NEXT + Constants.TRACK_STREAM_DESCRIPTION
             )
 
-            if (viewModel.gameDesc.value?.data?.title != edStreamTitle.text.toString()) AnalyticsApiImpl.track(
+            if (viewModel.gameDesc.value?.data?.title != mBinding.edStreamTitle.text.toString()) AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_EDIT_STREAM_TITLE
             )
-            if (viewModel.gameDesc.value?.data?.description != edStreamDesc.text.toString()) AnalyticsApiImpl.track(
+            if (viewModel.gameDesc.value?.data?.description != mBinding.edStreamDesc.text.toString()) AnalyticsApiImpl.track(
                 requireContext(),
                 Constants.TRACK_EDIT_STREAM_DESCRIPTION
             )
 
             sharedViewModel.clearSelectedStreamAccount()
-            sharedViewModel.streamTitle = edStreamTitle.text.toString()
-            sharedViewModel.streamDescription = edStreamDesc.text.toString()
+            sharedViewModel.streamTitle = mBinding.edStreamTitle.text.toString()
+            sharedViewModel.streamDescription = mBinding.edStreamDesc.text.toString()
             sharedViewModel.isYtSelected.postValue(false)
             sharedViewModel.isFbSelected.postValue(false)
             sharedViewModel.isStreamPrivate = false
@@ -135,7 +142,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
 
         //scrollable editext
-        edStreamDesc.setOnTouchListener(OnTouchListener { v, event ->
+        mBinding.edStreamDesc.setOnTouchListener(OnTouchListener { v, event ->
             if (v.id == R.id.edStreamDesc) {
                 v.parent.requestDisallowInterceptTouchEvent(true)
                 when (event.action and MotionEvent.ACTION_MASK) {
@@ -146,7 +153,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             false
         })
 
-        addThumbnailLayout.setOnClickListener {
+        mBinding.addThumbnailLayout.setOnClickListener {
             val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
 
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -178,20 +185,20 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             }
         }
 
-        checkBoxStreamDescription.setOnCheckedChangeListener { buttonView, isChecked ->
+        mBinding.checkBoxStreamDescription.setOnCheckedChangeListener { buttonView, isChecked ->
             if (this::lastUsedDescription.isInitialized && lastUsedDescription.isEmpty().not())
                 if (isChecked)
-                    edStreamDesc.setText(lastUsedDescription)
+                    mBinding.edStreamDesc.setText(lastUsedDescription)
                 else
-                    edStreamDesc.setText(newdescription)
+                    mBinding.edStreamDesc.setText(newdescription)
         }
 
-        checkBoxStreamTitle.setOnCheckedChangeListener { buttonView, isChecked ->
+        mBinding.checkBoxStreamTitle.setOnCheckedChangeListener { buttonView, isChecked ->
             if (this::lastUsedTitle.isInitialized && lastUsedTitle.isEmpty().not())
                 if (isChecked)
-                    edStreamTitle.setText(lastUsedTitle)
+                    mBinding.edStreamTitle.setText(lastUsedTitle)
                 else
-                    edStreamTitle.setText(newtitle)
+                    mBinding.edStreamTitle.setText(newtitle)
         }
 
     }
@@ -199,7 +206,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     private fun wireObservers() {
         viewModel.existingThumbnailUrl.observe(viewLifecycleOwner, Observer {
             it?.let {
-                thumbnailImageProgressBar.visibility = VISIBLE
+                mBinding.thumbnailImageProgressBar.visibility = VISIBLE
                 sharedViewModel.thumbnailSet = true
                 setupChangeRemoveThumbnailView()
                 sharedViewModel.thumbnailUrl = it
@@ -230,7 +237,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                         }
 
                     })
-                    .into(ivThumbnail)
+                    .into(mBinding.ivThumbnail)
             }
         })
 
@@ -260,12 +267,12 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
             when {
                 it != null -> when {
                     sharedViewModel.streamTitle != null -> {
-                        edStreamTitle.setText(sharedViewModel.streamTitle)
-                        edStreamDesc.setText(sharedViewModel.streamDescription)
+                        mBinding.edStreamTitle.setText(sharedViewModel.streamTitle)
+                        mBinding.edStreamDesc.setText(sharedViewModel.streamDescription)
                     }
                     else -> {
-                        edStreamTitle.setText(it.data.title)
-                        edStreamDesc.setText(it.data.description)
+                        mBinding.edStreamTitle.setText(it.data.title)
+                        mBinding.edStreamDesc.setText(it.data.description)
                     }
                 }
             }
@@ -300,9 +307,9 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
         })
 
         viewModel.thumbnailDrawable.observe(viewLifecycleOwner, Observer {
-            thumbnailImageProgressBar?.visibility = GONE
+            mBinding.thumbnailImageProgressBar?.visibility = GONE
             it?.let {
-                ivThumbnail?.setImageDrawable(it)
+                mBinding.ivThumbnail?.setImageDrawable(it)
             }
         })
 
@@ -312,7 +319,7 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                 when (state) {
                     is Success<ResponseBody> -> {
                         if (sharedViewModel.thumbnailSet) {
-                            thumbnailImageProgressBar.visibility = VISIBLE
+                            mBinding.thumbnailImageProgressBar.visibility = VISIBLE
                             Glide.with(requireContext())
                                 .load(viewModel.thumbnailUploadUrl?.split("?")?.get(0))
                                 .diskCacheStrategy(DiskCacheStrategy.NONE)
@@ -341,25 +348,27 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
                                     }
 
                                 })
-                                .into(ivThumbnail)
-                            ivThumbnail.visibility = VISIBLE
+                                .into(mBinding.ivThumbnail)
+                            mBinding.ivThumbnail.visibility = VISIBLE
                             sharedViewModel.thumbnailUrl = viewModel.thumbnailUploadUrl
                             setupChangeRemoveThumbnailView()
                         }
                     }
                     is Loading -> {
-                        thumbnailImageProgressBar.visibility = VISIBLE
-                        ivThumbnail.visibility = GONE
-                        addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
-                        addThumbnailSubTitle.text =
+                        mBinding.thumbnailImageProgressBar.visibility = VISIBLE
+                        mBinding.ivThumbnail.visibility = GONE
+                        mBinding.addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
+                        mBinding.addThumbnailSubTitle.text =
                             resources.getString(R.string.thumbnail_uploading_label)
 
                     }
                     is Failed -> {
-                        thumbnailImageProgressBar.visibility = GONE
+                        mBinding.thumbnailImageProgressBar.visibility = GONE
                         // handle image s3 upload error state.
 
                     }
+
+                    else -> {}
                 }
             })
 
@@ -367,23 +376,23 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     }
 
     private fun hideLastUsedOptions() {
-        tvStreamDescriptionPreFilled.visibility = View.GONE
-        tvStreamTitlePreFilled.visibility = View.GONE
-        checkBoxStreamTitle.visibility = View.GONE
-        checkBoxStreamDescription.visibility = View.GONE
+        mBinding.tvStreamDescriptionPreFilled.visibility = View.GONE
+        mBinding.tvStreamTitlePreFilled.visibility = View.GONE
+        mBinding.checkBoxStreamTitle.visibility = View.GONE
+        mBinding.checkBoxStreamDescription.visibility = View.GONE
     }
 
     private fun setupChangeRemoveThumbnailView() {
-        addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
-        addThumbnailSubTitle.text = resources.getString(R.string.change_thumbnail_label)
-        ivThumbnail.visibility = VISIBLE
+        mBinding.addThumbnailtitle.text = resources.getString(R.string.thumbnail_preview)
+        mBinding.addThumbnailSubTitle.text = resources.getString(R.string.change_thumbnail_label)
+        mBinding.ivThumbnail.visibility = VISIBLE
 
     }
 
     private fun setupUploadThumbnailView() {
-        ivThumbnail.setImageResource(R.drawable.ic_upload_thumbnail)
-        addThumbnailtitle.text = resources.getString(R.string.upload_thumbnail_title)
-        addThumbnailSubTitle.text = resources.getString(R.string.upload_thumbnail_sub_title)
+        mBinding.ivThumbnail.setImageResource(R.drawable.ic_upload_thumbnail)
+        mBinding.addThumbnailtitle.text = resources.getString(R.string.upload_thumbnail_title)
+        mBinding.addThumbnailSubTitle.text = resources.getString(R.string.upload_thumbnail_sub_title)
 
     }
 
@@ -399,15 +408,15 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
 
     private fun showLoadingUI(isLoading: Boolean) {
         if (isLoading) {
-            llProgressBar.visibility = View.VISIBLE
-            nestedScrollView.visibility = View.GONE
+            mBinding.llProgressBar.visibility = View.VISIBLE
+            mBinding.nestedScrollView.visibility = View.GONE
             create_bt.visibility = View.GONE
-            btnBack.visibility = View.GONE
+            mBinding.btnBack.visibility = View.GONE
         } else {
-            llProgressBar.visibility = View.GONE
-            nestedScrollView.visibility = View.VISIBLE
+            mBinding.llProgressBar.visibility = View.GONE
+            mBinding.nestedScrollView.visibility = View.VISIBLE
             create_bt.visibility = View.VISIBLE
-            btnBack.visibility = View.VISIBLE
+            mBinding.btnBack.visibility = View.VISIBLE
 
         }
 

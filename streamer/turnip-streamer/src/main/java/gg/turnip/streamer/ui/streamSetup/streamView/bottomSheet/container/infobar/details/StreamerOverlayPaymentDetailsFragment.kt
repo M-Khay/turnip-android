@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -11,16 +12,16 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamerOverlayPaymentDetailsBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.SocialInfo
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.StreamAddOverlayWidgetContainerViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details.*
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_payment_details_item.view.*
 
 class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
@@ -33,15 +34,13 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     private val bottomSheetViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment().requireParentFragment().requireParentFragment() })
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
+    val binding : FragmentStreamerOverlayPaymentDetailsBinding by viewBinding(FragmentStreamerOverlayPaymentDetailsBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(
-            R.layout.fragment_streamer_overlay_payment_details,
-            container,
-            false
-        )
+        return binding.root
     }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
@@ -49,7 +48,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
         enableSave(false)
 
-        payment_and_social_detail_list.apply {
+        binding.paymentAndSocialDetailList.apply {
             layoutManager = StaggeredGridLayoutManager(2, StaggeredGridLayoutManager.VERTICAL)
             adapter =
                 StreamerOverlayPaymentDetailsListAdapter(
@@ -67,12 +66,12 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
             }
         }
 
-        btnBack.setOnClickListener {
+        binding.btnBack.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(),Constants.TRACK_CLICK_BACK +Constants.TRACK_INFOBAR)
             findNavController().navigate(R.id.action_StreamerOverlayPaymentDetailsFragment_to_StreamAddOverlayWidgetContainerFragment)
         }
 
-        btnSave.setOnClickListener {
+        binding.btnSave.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(),Constants.TRACK_SAVE +Constants.TRACK_INFOBAR)
 
             viewModel.saveData(getDataList())
@@ -87,14 +86,14 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     }
 
     private fun enableSave(isEnable: Boolean) {
-        btnSave.isEnabled = isEnable
-        if (isEnable) btnSave.alpha = 1f
-        else btnSave.alpha = 0.2f
+        binding.btnSave.isEnabled = isEnable
+        if (isEnable) binding.btnSave.alpha = 1f
+        else binding.btnSave.alpha = 0.2f
     }
 
     private fun getDataList(): MutableList<InfoWidgetData> {
         val _list =
-            (payment_and_social_detail_list.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
+            (binding.paymentAndSocialDetailList.adapter as StreamerOverlayPaymentDetailsListAdapter).widgetList
         var paytmInfo: String? = null
         var upiHandle: String? = null
         var twitterHandle: String? = null
@@ -103,7 +102,7 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
 
         val dataList = mutableListOf<InfoWidgetData>()
         for ((index, infoType) in _list.withIndex()) {
-            payment_and_social_detail_list.getChildAt(index)?.infoValue?.text?.let {
+            binding.paymentAndSocialDetailList.getChildAt(index)?.findViewById<TextView>(R.id.infoValue)?.text?.let {
                 when (_list[index]) {
                     WidgetInfoType.PAYTM -> paytmInfo = it.takeIf { it.isNotBlank() }?.toString()
                     WidgetInfoType.UPI_HANDLE -> upiHandle = it.takeIf { it.isNotBlank() }?.toString()

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.bottomsheet_thumbnail_error.*
 
 class ThumbnailErrorBottomSheet : BottomSheetDialogFragment() {
     lateinit var listener: ThumbnailErrorBottomSheetCallback
@@ -29,11 +28,11 @@ class ThumbnailErrorBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        tvGuidelinesLabel.setOnClickListener {
+        view.findViewById<View>(R.id.tvGuidelinesLabel).setOnClickListener {
             listener.showGuidelines()
             dismiss()
         }
-        btnUploadAgain.setOnClickListener {
+        view.findViewById<View>(R.id.btnUploadAgain).setOnClickListener {
             listener.uploadAgain()
             dismiss()
 

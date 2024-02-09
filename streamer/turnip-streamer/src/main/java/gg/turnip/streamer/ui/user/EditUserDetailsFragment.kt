@@ -1,6 +1,5 @@
 package gg.turnip.streamer.ui.user
 
-import android.Manifest
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -16,8 +15,13 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
@@ -25,6 +29,7 @@ import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
+import gg.turnip.streamer.databinding.FragmentEditProfileBinding
 import gg.turnip.streamer.network.data.UpdateUserRequest
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -32,8 +37,10 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.streamSetup.gameSelect.MeData
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamMeDataResponse
-import gg.turnip.streamer.utils.*
-import kotlinx.android.synthetic.main.fragment_edit_profile.*
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
 import java.io.File
 
 class EditUserDetailsFragment : BaseNavFragment() {
@@ -43,12 +50,14 @@ class EditUserDetailsFragment : BaseNavFragment() {
     private var newProfilePicUrl :String?= null
 
     var selectedImage: Image? = null
+
+    val mBinding : FragmentEditProfileBinding by viewBinding(FragmentEditProfileBinding::bind)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             selectedImage = firstImage
-            loading_view.visibility = View.VISIBLE
+            mBinding.loadingView.visibility = View.VISIBLE
             ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri,"profilePic")?.let {
                 editUserDetailsViewModel.getProfileImageUploadUrl(it)
             }
@@ -81,35 +90,37 @@ class EditUserDetailsFragment : BaseNavFragment() {
         editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner){
             if(it){
                 newProfilePicUrl= editUserDetailsViewModel.uploadImageUrl.value?.data?.uploadUrl
-                loading_view.visibility = View.GONE
+                mBinding.loadingView.visibility = View.GONE
 
                 Glide.with(requireContext()).load(newProfilePicUrl?.split("?")?.get(0))
                     .fitCenter()
                     .error(R.drawable.ic_turnip_icon_rounded)
                     .transform(CenterCrop(), RoundedCorners(72))
                     .placeholder(R.drawable.ic_turnip_icon_rounded)
-                    .into(ivProfilePic as ImageView)
+                    .into(mBinding.ivProfilePic as ImageView)
             }
         }
         editUserDetailsViewModel.editedUser.observe(viewLifecycleOwner, Observer {
             when (it) {
                 is Success<StreamMeDataResponse> -> {
                     updateUserDataInPrefs(it.data.data)
-                    loading_view.visibility = View.GONE
+                    mBinding.loadingView.visibility = View.GONE
                     Log.d("EditProfileFragment","User Name: " + Prefs.getString(Constants.USER_NAME))
                     findNavController().navigateUp()
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    mBinding.loadingView.visibility = View.VISIBLE
                 }
                 is Failed -> {
-                    loading_view.visibility = View.GONE
+                    mBinding.loadingView.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Something went wrong, Please try again later",
                         Toast.LENGTH_LONG
                     ).show()
                 }
+
+                else -> {}
             }
         })
     }
@@ -124,13 +135,13 @@ class EditUserDetailsFragment : BaseNavFragment() {
     }
 
     private fun wireListeners() {
-        ivBack.setOnClickListener { view ->
-            ivBack.hideKeyboard()
+        mBinding.ivBack.setOnClickListener { view ->
+            mBinding.ivBack.hideKeyboard()
             updateUserAndGoBack()
 
         }
 
-        ivProfilePic.setOnClickListener {
+        mBinding.ivProfilePic.setOnClickListener {
             val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
 
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -180,12 +191,12 @@ class EditUserDetailsFragment : BaseNavFragment() {
     }
 
     private fun updateUserAndGoBack() {
-        if (tvUserName.text?.trim().isNullOrEmpty()) {
+        if (mBinding.tvUserName.text?.trim().isNullOrEmpty()) {
             Toast.makeText(requireContext(), "Name field Cannot be empty", Toast.LENGTH_SHORT)
                 .show()
             return
         }
-        val enteredUserName = tvUserName.text?.trim().toString().split(" ")
+        val enteredUserName = mBinding.tvUserName.text?.trim().toString().split(" ")
         var firstName = ""
         var lastName = ""
 
@@ -214,13 +225,13 @@ class EditUserDetailsFragment : BaseNavFragment() {
             Prefs.getString(Constants.USER_NAME, "")
         userName?.trim()
         val profilePicUrl = Prefs.getString(Constants.PROFILE_PIC)
-        tvUserName.setText(userName)
+        mBinding.tvUserName.setText(userName)
         Glide.with(requireContext()).load(profilePicUrl)
             .fitCenter()
             .error(R.drawable.ic_turnip_icon_rounded)
             .transform(CenterCrop(), RoundedCorners(72))
             .placeholder(R.drawable.ic_turnip_icon_rounded)
-            .into(ivProfilePic as ImageView)
+            .into(mBinding.ivProfilePic as ImageView)
     }
 
     companion object {

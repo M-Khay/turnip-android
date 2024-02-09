@@ -1,7 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.gameSelect
 
 import android.content.DialogInterface
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
@@ -10,6 +9,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -27,6 +28,7 @@ import gg.turnip.platform.App
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.FragmentStreamGameSelectBinding
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.StreamGameInstallDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.moreGames.StreamMoreGamesDialog
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage.StreamSelectLanguageDialog
@@ -34,9 +36,7 @@ import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.InstalledAppInfo
 import gg.turnip.streamer.utils.ui.MarginItemDecoration
-import kotlinx.android.synthetic.main.fragment_stream_game_select.*
-import kotlinx.android.synthetic.main.stream_setup_footer_layout.*
-import java.util.*
+import java.util.Locale
 
 
 /**
@@ -46,6 +46,8 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+
+    val mBinding : FragmentStreamGameSelectBinding by viewBinding(FragmentStreamGameSelectBinding::bind)
     private var streamDescParam = StreamDescParam()
 
     private val bubbleDisappearingNotificationDevices = listOf<String>("xiaomi", "oppo")
@@ -57,11 +59,13 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
 
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_stream_game_select, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -70,11 +74,11 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         logAnalytics()
 
 
-        create_bt.text = resources.getString(R.string.next_stream_info_text)
+        mBinding.setupFooter.findViewById<TextView>(R.id.create_bt).text = resources.getString(R.string.next_stream_info_text)
 
 
         if (bubbleDisappearingNotificationDevices.contains(Build.MANUFACTURER.toLowerCase(Locale.ROOT))){
-            notification.visibility = View.VISIBLE
+            mBinding.notification.visibility = View.VISIBLE
         }
         configureUI()
         wireObservers()
@@ -92,7 +96,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
     }
 
     private fun wireListeners() {
-        notification.setOnClickListener {
+        mBinding.notification.setOnClickListener {
 
             when(Build.MANUFACTURER.toLowerCase(Locale.ROOT)){
                 "oppo"->{
@@ -163,7 +167,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
         showLoadingUI(true)  //loader
 
-        create_bt.setOnClickListener {
+        mBinding.setupFooter.findViewById<TextView>(R.id.create_bt).setOnClickListener {
             if (InstalledAppInfo.isAppAlreadyInstalled(
                     requireContext(),
                     sharedViewModel.selectedGamePackageName.value.toString()
@@ -193,7 +197,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
         }
 
-        tvMoreGames.setOnClickListener {
+        mBinding.tvMoreGames.setOnClickListener {
             AnalyticsApiImpl.track(requireContext(), Constants.TRACK_OPEN_MORE_GAMES)
             if (!dialogStreamMoreGames.isVisible && findNavController().currentDestination?.id == R.id.StreamGameSelectFragment) {
                 if (findNavController().currentDestination?.id == R.id.StreamGameSelectFragment)
@@ -202,12 +206,12 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         }
 
 
-        languageOptions.setOnClickListener {
+        mBinding.languageOptions.setOnClickListener {
             dialogSelectLanguage?.show(
                 childFragmentManager, tag
             )
         }
-        btnBack.setOnClickListener {
+        mBinding.btnBack.setOnClickListener {
             requireActivity().onBackPressed()
             AnalyticsApiImpl.track(
                 requireContext(),
@@ -230,7 +234,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         sharedViewModel.selectedGameFromMoreGames.observe(viewLifecycleOwner, Observer {
             when {
                 it != null -> {
-                    tvMoreGames.text =
+                    mBinding.tvMoreGames.text =
                         it.title
                     if (it.drawableImage == null) Glide.with(this)
                         .asBitmap()
@@ -261,9 +265,9 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
                     streamerGameListAdapter?.notifyDataSetChanged()
                 }
                 else -> {
-                    tvMoreGames.text =
+                    mBinding.tvMoreGames.text =
                         requireContext().resources.getString(R.string.more_games)
-                    tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+                    mBinding.tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
                         0,
                         0,
                         R.drawable.ic_down,
@@ -275,7 +279,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         })
 
         sharedViewModel.selectedLanguage.observe(viewLifecycleOwner, Observer<Languages> {
-            languageOptions.text = it.language
+            mBinding.languageOptions.text = it.language
             streamDescParam.language = it.language
             AnalyticsApiImpl.track(
                 requireContext(), Constants.TRACK_LANGUAGE,
@@ -286,7 +290,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private fun showMoodOptions(moods: ArrayList<Moods>) {
         val layoutManager = GridLayoutManager(requireContext(), 5)
-        mood_options.layoutManager = layoutManager
+        mBinding.moodOptions.layoutManager = layoutManager
         val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
         moods.forEach {
             moodOptions.add(
@@ -302,7 +306,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         if (moodOptions.isNotEmpty()) {
             onMoodSelected(("${moodOptions[0].contentText} ${moodOptions[0].descText}"))
         }
-        mood_options.adapter = StreamGameOptionsAdapter(
+        mBinding.moodOptions.adapter = StreamGameOptionsAdapter(
             requireContext(),
             moodOptions,
             object : StreamGameOptionsAdapter.OptionClickListener {
@@ -359,13 +363,13 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
             /**
              * sharing game list so more games bottomsheet could access it
              * */
-            if (rvGameList.adapter == null) {
-                this.rvGameList.layoutManager = GridLayoutManager(
+            if (mBinding.rvGameList.adapter == null) {
+                mBinding.rvGameList.layoutManager = GridLayoutManager(
                     requireContext(),
                     3
                 )
-                rvGameList.itemAnimator = null
-                rvGameList.addItemDecoration(
+                mBinding.rvGameList.itemAnimator = null
+                mBinding.rvGameList.addItemDecoration(
                     MarginItemDecoration(
                         resources.getDimension(R.dimen.eight_dp).toInt(), true
                     )
@@ -379,7 +383,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
                     requireContext(),
                     positionToSelect
                 )
-                rvGameList.adapter = streamerGameListAdapter
+                mBinding.rvGameList.adapter = streamerGameListAdapter
                 streamerGameListAdapter?.setListener(object : StreamerGameListAdapter.GameListener {
                     override fun onClick(game: Games) {
                         //selected game
@@ -390,7 +394,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
                     }
                 })
-                rvGameList.isNestedScrollingEnabled = true
+                mBinding.rvGameList.isNestedScrollingEnabled = true
 
                 if (games.isNotEmpty()) {
                     /**
@@ -415,7 +419,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
 
     private fun showTeamOptions(options: ArrayList<String>) {
         val layoutManager = GridLayoutManager(requireContext(), 5)
-        teamOptions.layoutManager = layoutManager
+        mBinding.teamOptions.layoutManager = layoutManager
         val moodOptions = mutableListOf<StreamGameOptionsAdapter.SelectionData>()
         options.forEach {
             val isSolo = it.toLowerCase(Locale.getDefault()) == "solo"
@@ -432,7 +436,7 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         if (moodOptions.isNotEmpty()) {
             onTeamOptionSelected(moodOptions[0].descText)
         }
-        teamOptions.adapter = StreamGameOptionsAdapter(
+        mBinding.teamOptions.adapter = StreamGameOptionsAdapter(
             requireContext(),
             moodOptions,
             object : StreamGameOptionsAdapter.OptionClickListener {
@@ -454,16 +458,19 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
     }
 
     private fun showLoadingUI(isLoading: Boolean) {
-        if (isLoading) {
-            llProgressBar.visibility = View.VISIBLE
-            nestedScrollView.visibility = View.GONE
-            create_bt.visibility = View.GONE
-            btnBack.visibility = View.GONE
-        } else {
-            llProgressBar.visibility = View.GONE
-            nestedScrollView.visibility = View.VISIBLE
-            btnBack.visibility = View.VISIBLE
-            create_bt.visibility = View.VISIBLE
+        with(mBinding) {
+            if (isLoading) {
+                llProgressBar.visibility = View.VISIBLE
+                nestedScrollView.visibility = View.GONE
+                setupFooter.findViewById<TextView>(R.id.create_bt).visibility = View.GONE
+                btnBack.visibility = View.GONE
+            } else {
+                llProgressBar.visibility = View.GONE
+                nestedScrollView.visibility = View.VISIBLE
+                btnBack.visibility = View.VISIBLE
+                setupFooter.findViewById<TextView>(R.id.create_bt).visibility =
+                    View.VISIBLE
+            }
         }
 
     }
@@ -475,8 +482,8 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
         val drawable: Drawable = BitmapDrawable(resources, resizedBitmap)
         val rightArrowIcon =
             ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
-        tvMoreGames.compoundDrawablePadding = 20
-        tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
+        mBinding.tvMoreGames.compoundDrawablePadding = 20
+        mBinding.tvMoreGames.setCompoundDrawablesWithIntrinsicBounds(
             drawable,
             null,
             rightArrowIcon,

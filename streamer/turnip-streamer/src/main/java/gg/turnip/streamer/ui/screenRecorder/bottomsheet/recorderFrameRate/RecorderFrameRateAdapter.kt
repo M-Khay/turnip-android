@@ -2,12 +2,11 @@ package gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate
 
 import android.content.Context
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality.StreamQualityModel
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
+import gg.turnip.streamer.databinding.RecordQualityItemBinding
 
 class RecorderFrameRateAdapter(private val frameRateQualityList: List<FrameRateModel>,
                                private val context: Context,
@@ -19,9 +18,7 @@ class RecorderFrameRateAdapter(private val frameRateQualityList: List<FrameRateM
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecorderFrameRateAdapter.DataObjectHolder {
-        return DataObjectHolder(
-            LayoutInflater.from(context).inflate(R.layout.record_quality_item, parent, false)
-        )
+        return DataObjectHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.record_quality_item, parent, false))
     }
     override fun getItemCount(): Int {
         return frameRateQualityList.size
@@ -72,8 +69,8 @@ class RecorderFrameRateAdapter(private val frameRateQualityList: List<FrameRateM
 
 
 
-    inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbStreamQuality = itemView.rbStreamQuality!!
+    inner class DataObjectHolder(itemView: RecordQualityItemBinding) : RecyclerView.ViewHolder(itemView.root) {
+        val rbStreamQuality = itemView.rbStreamQuality
     }
 
 }

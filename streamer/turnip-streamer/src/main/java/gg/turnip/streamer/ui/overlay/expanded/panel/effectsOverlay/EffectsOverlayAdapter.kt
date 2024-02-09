@@ -4,10 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.effects_overlay_item.view.*
 
 class EffectsOverlayAdapter(
     private val effects: List<EffectsOverlayModel>,
@@ -30,7 +30,7 @@ class EffectsOverlayAdapter(
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val ivUser = itemView.ivEffect!!
+        val ivUser = itemView.findViewById<ImageView>(R.id.ivEffect)
     }
 
 

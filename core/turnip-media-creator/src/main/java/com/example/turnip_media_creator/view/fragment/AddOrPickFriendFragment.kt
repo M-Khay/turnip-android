@@ -227,7 +227,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
             dismiss()
         }
         mBinding.searchTextView?.textChanges()?.debounce(400)
-            .onEach { searchedText ->
+            ?.onEach { searchedText ->
                 if (searchedText.isNullOrBlank().not()) {
                     mBinding.seperator.visibility = View.GONE
                     mBinding.searchResultHeader.visibility = View.VISIBLE
@@ -312,6 +312,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
                     mBinding.loadingView.visibility = View.GONE
                     mBinding.internetError.visibility = View.VISIBLE
                 }
+
+                else -> {}
             }
         }
     }

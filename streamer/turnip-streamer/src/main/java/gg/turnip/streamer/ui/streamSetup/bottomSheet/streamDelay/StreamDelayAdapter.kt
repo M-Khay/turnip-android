@@ -4,13 +4,12 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContentProviderCompat.requireContext
+import android.widget.ImageView
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.stream_delay_list_item.view.*
-
-import kotlinx.android.synthetic.main.stream_quality_item.view.*
 
 
 class StreamDelayAdapter(
@@ -82,10 +81,10 @@ class StreamDelayAdapter(
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbStreamDelay = itemView.rbStreamDelay!!
-        val tvStreamDelayTitle = itemView.tvStreamDelayTitle!!
-        val ivStreamDelay = itemView.ivStreamDelaySubTitle!!
-        val tvStreamDelaySubTitle = itemView.tvStreamDelaySubTitle!!
+        val rbStreamDelay = itemView.findViewById<RadioButton>(R.id.rbStreamDelay)!!
+        val tvStreamDelayTitle = itemView.findViewById<TextView>(R.id.tvStreamDelayTitle)
+        val ivStreamDelay = itemView.findViewById<ImageView>(R.id.ivStreamDelaySubTitle)
+        val tvStreamDelaySubTitle = itemView.findViewById<TextView>(R.id.tvStreamDelaySubTitle)
     }
 
 }

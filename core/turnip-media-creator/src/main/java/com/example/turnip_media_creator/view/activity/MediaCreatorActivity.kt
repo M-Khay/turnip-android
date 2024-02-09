@@ -33,8 +33,6 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
-import kotlinx.android.synthetic.main.activity_media_creator.*
-import kotlinx.android.synthetic.main.fragment_camera_capture.*
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer

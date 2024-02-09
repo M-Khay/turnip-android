@@ -23,9 +23,19 @@ import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.realtime.firebaseDatabase.data.*
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessage
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
+import gg.turnip.realtime.firebaseDatabase.data.ObjectProperties
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import gg.turnip.streamer.network.remote.ResponseHandler
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.coroutines.CoroutineContext
 
@@ -476,6 +486,8 @@ class ChatFileUploadService : LifecycleService() {
                         baseContext
                     )
                 }
+
+                else -> {}
             }
 
 

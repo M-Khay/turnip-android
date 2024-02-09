@@ -4,6 +4,9 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -11,8 +14,7 @@ import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.more_games_item.view.*
-import java.util.*
+import java.util.Objects
 
 class StreamMoreGamesAdapter(
     private val games: List<Games>,
@@ -60,9 +62,9 @@ class StreamMoreGamesAdapter(
     }
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val ivGame = itemView.ivGame!!
-        val tvGameName = itemView.tvGameName!!
-        val channelGameSelect = itemView.channelGameSelect!!
+        val ivGame = itemView.findViewById<ImageView>(R.id.ivGame)
+        val tvGameName = itemView.findViewById<TextView>(R.id.tvGameName)
+        val channelGameSelect = itemView.findViewById<RadioButton>(R.id.channelGameSelect)
     }
 
 

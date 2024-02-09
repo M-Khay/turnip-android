@@ -1,7 +1,6 @@
 package com.rooms.ui.Dialog
 
 import android.content.DialogInterface
-import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
@@ -13,14 +12,13 @@ import androidx.annotation.RequiresApi
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.AllInterestListDialogFragmentBinding
-import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.AllUserInterestGridListAdapter
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.home.HomeAllZapListFragment
 import gg.turnip.auth.network.data.UserInterestObject
-import kotlinx.android.synthetic.main.all_interest_list_dialog_fragment.*
 
 class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
+
     var allInterestList: MutableList<UserInterestObject> = ArrayList()
     var unselectedInterestList: MutableList<UserInterestObject> = ArrayList()
     var allInterestSelectedByUserList = emptyList<UserInterestObject>().toMutableList()
@@ -86,8 +84,8 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
             null
         )
         allUserInterestGridListAdapter?.setOnInterestItemClickListener(onInterestItemClickListener)
-        userInterestRV.layoutManager = gridLayoutManager
-        userInterestRV.adapter = allUserInterestGridListAdapter
+        binding.userInterestRV.layoutManager = gridLayoutManager
+        binding.userInterestRV.adapter = allUserInterestGridListAdapter
 
     }
 
@@ -107,36 +105,36 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
 
     fun updateUIOnInterestSelection() {
         if (shouldShowDoneWithZeroInterest == true) {
-            userInterestSelectionDone.isSelected = true
-            userInterestSelectionDone.isEnabled = true
+            binding.userInterestSelectionDone.isSelected = true
+            binding.userInterestSelectionDone.isEnabled = true
         } else {
-            userInterestSelectionDone.isSelected = newInterestSelectedByUserList.size > 0
-            userInterestSelectionDone.isEnabled = newInterestSelectedByUserList.size > 0
+            binding.userInterestSelectionDone.isSelected = newInterestSelectedByUserList.size > 0
+            binding.userInterestSelectionDone.isEnabled = newInterestSelectedByUserList.size > 0
         }
         if (shouldShowAllSelectedInterest == true) {
             if (allInterestSelectedByUserList.size > 0 ) {
-                selectInterestCount.text = resources.getString(
+                binding.selectInterestCount.text = resources.getString(
                     R.string.interest_selected_count_text,
                     if (shouldShowAllSelectedInterest == true) allInterestSelectedByUserList.size else newInterestSelectedByUserList.size
                 )
             } else {
-                selectInterestCount.text = resources.getString(R.string.pick_interest_text)
+                binding.selectInterestCount.text = resources.getString(R.string.pick_interest_text)
             }
         } else {
             if (newInterestSelectedByUserList.size > 0) {
-                selectInterestCount.text = resources.getString(
+                binding.selectInterestCount.text = resources.getString(
                     R.string.interest_selected_count_text,
                     if (shouldShowAllSelectedInterest == true) allInterestSelectedByUserList.size else newInterestSelectedByUserList.size
                 )
             } else {
-                selectInterestCount.text = resources.getString(R.string.pick_interest_text)
+                binding.selectInterestCount.text = resources.getString(R.string.pick_interest_text)
             }
         }
 
     }
 
     private fun wireListener() {
-        userInterestSelectionDone.setOnClickListener {
+        binding.userInterestSelectionDone.setOnClickListener {
             allInterestDialogInterface?.onCompletedSelectingInterest(
                 allInterestSelectedByUserList,
                 newInterestSelectedByUserList
@@ -144,7 +142,7 @@ class AllInterestListDialogFragment : TurnipBaseDialogFragment() {
 
             dismiss()
         }
-        closeAddInteretWindow.setOnClickListener {
+        binding.closeAddInteretWindow.setOnClickListener {
             undoSelectionOfInterest()
             allInterestDialogInterface?.onCancelSelectingInterest(newInterestSelectedByUserList)
             dismiss()

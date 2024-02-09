@@ -8,18 +8,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.RelativeLayout
 import androidx.annotation.MainThread
+import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.ImglyConfigManager
+import com.example.turnip_media_creator.databinding.WhosZappingViewBinding
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.fragment.AddTextDialog
 import com.turnipstyle.UiUtil
 import gg.turnip.auth.util.AuthPrefsUtil
-import kotlinx.android.synthetic.main.activity_media_creator.*
-import kotlinx.android.synthetic.main.imgly_activity_photo_editor.*
-import kotlinx.android.synthetic.main.whos_zapping_view.*
 import ly.img.android.pesdk.annotations.OnEvent
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
@@ -31,6 +30,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
 import ly.img.android.pesdk.ui.panels.OverlayToolPanel
 import ly.img.android.pesdk.ui.panels.TextToolPanel
+import ly.img.android.pesdk.ui.widgets.EditorRootView
 
 class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
@@ -38,9 +38,10 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     var selectedImageUri: Uri? = null
     var showDialog = true
     var fragment: AddTextDialog? = null
-    var whosZappingView: View? = null
+    var whosZappingView: WhosZappingViewBinding? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         imagePickerLauncher = registerImagePicker {
             if (it.isNotEmpty()) {
                 selectedImageUri = it[0].uri as Uri
@@ -51,58 +52,33 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     }
 
     private fun setupAdditionalViewItems() {
-        whosZappingView = LayoutInflater.from(this).inflate(R.layout.whos_zapping_view, null)
+        whosZappingView = DataBindingUtil.inflate(LayoutInflater.from(this),R.layout.whos_zapping_view, null, false)
         val params = RelativeLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
         );
         params.addRule(RelativeLayout.CENTER_HORIZONTAL, RelativeLayout.TRUE);
         params.addRule(RelativeLayout.ALIGN_PARENT_TOP, RelativeLayout.TRUE);
         params.topMargin = 32
-        rootView.addView(whosZappingView, params)
+        findViewById<EditorRootView>(R.id.rootView).addView(whosZappingView!!.root, params)
         val isZappingAnonymously = intent.getBooleanExtra(IS_ZAPPING_ANONYMOUSLY, false)
         setWhosZappingView(isZappingAnonymously, "")
 
     }
 
     private fun setWhosZappingView(isAnonymnous: Boolean, overlayVerb: String?) {
-//        if (isAnonymnous) {
-//            val zappingUser = intent.getStringExtra(ZAPPING_USER_NAME)
-//            val zappingUserImage = intent.getStringExtra(ZAPPING_USER_IMAGE)
-//            UiUtil.setBoldTextToTextView(
-//                "You",
-//                getString(
-//                    R.string.are_text,
-//                    overlayVerb
-//                ),
-//                zap_action_verb
-//            )
-//            Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon()).transform(CircleCrop())
-//                .into(zapper_profile_mine)
-//            if (zappingUser.isNullOrEmpty()) {
-//                zapper_profile_others.visibility = View.GONE
-//                zapper_profile_others_name.visibility = View.GONE
-//            }else{
-//                Glide.with(baseContext).load(zappingUserImage).transform(CircleCrop())
-//                    .into(zapper_profile_others)
-//                UiUtil.setBoldTextToTextView(
-//                    zappingUser,
-//                    "",
-//                    zapper_profile_others_name
-//                )
-//            }
-//        } else {
+        whosZappingView?.let { zappingView ->
         val zappingUser = intent.getStringExtra(ZAPPING_USER_NAME)
         val zappingUserImage = intent.getStringExtra(ZAPPING_USER_IMAGE)
 
         Glide.with(baseContext).load(AuthPrefsUtil.getPrimaryClubIcon())
             .transform(CircleCrop())
-            .into(zapper_profile_mine)
+            .into(zappingView.zapperProfileMine)
         if (zappingUser.isNullOrEmpty()) {
             if (overlayVerb.isNullOrEmpty() || overlayVerb.contains("zapping", true)) {
                 UiUtil.setBoldTextToTextView(
                     "You",
                     resources?.getString(R.string.user_zapping_with_emoji)?:"are zapping 💥",
-                    zap_action_verb
+                    zappingView.zapActionVerb
                 )
             } else {
                 UiUtil.setBoldTextToTextView(
@@ -111,27 +87,27 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
                         R.string.are_text,
                         overlayVerb
                     ),
-                    zap_action_verb
+                    zappingView.zapActionVerb
                 )
             }
-            zapper_profile_others.visibility = View.GONE
-            zapper_profile_others_name.visibility = View.GONE
+            zappingView.zapperProfileOthers.visibility = View.GONE
+            zappingView.zapperProfileOthersName.visibility = View.GONE
 
         } else {
             UiUtil.setBoldTextToTextView(
                 "You",
                 resources?.getString(R.string.user_zapping_without_emoji)?:"are zapping",
-                zap_action_verb
+                whosZappingView!!.zapActionVerb
             )
-            zapper_profile_others.visibility = View.VISIBLE
-            zapper_profile_others_name.visibility = View.VISIBLE
+            zappingView.zapperProfileOthers.visibility = View.VISIBLE
+            zappingView.zapperProfileOthersName.visibility = View.VISIBLE
             UiUtil.setBoldTextToTextView(
                 zappingUser,
                 "",
-                zapper_profile_others_name
+                zappingView.zapperProfileOthersName
             )
             Glide.with(baseContext).load(zappingUserImage).transform(CircleCrop())
-                .into(zapper_profile_others)
+                .into(zappingView.zapperProfileOthers)
         }
         if(isAnonymnous){
 //            val currentText =zap_action_verb.text.toString()
@@ -142,11 +118,11 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 //                updatedText,
 //                zap_action_verb
 //            )
-            zappingSecretly.visibility = View.VISIBLE
+            zappingView.zappingSecretly.visibility = View.VISIBLE
         }else {
-            zappingSecretly.visibility = View.GONE
+            zappingView.zappingSecretly.visibility = View.GONE
         }
-//        }
+        }
     }
 
     fun onStickerSelected(stickerSource: ImageSource) {
@@ -195,9 +171,9 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     internal fun enterToolCallback(menuState: UiStateMenu) {
         if (menuState.currentTool.javaClass == OverlayToolPanel::class.java) {
             // dont hide whos zapping view when showing overlays
-            whosZappingView?.visibility = View.VISIBLE
+            whosZappingView?.root?.visibility = View.VISIBLE
         } else {
-            whosZappingView?.visibility = View.GONE
+            whosZappingView?.root?.visibility = View.GONE
         }
         Log.d(TAG, "someCustomMethodName2: ")
         if (showDialog) {
@@ -219,7 +195,7 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
     @OnEvent(value = [UiStateMenu.Event.ACCEPT_AND_LEAVE], ignoreReverts = true)
     internal fun acceptAndLeaveCallback() {
-        whosZappingView?.visibility = View.VISIBLE
+        whosZappingView?.root?.visibility = View.VISIBLE
     }
 
     @OnEvent(value = [UiStateMenu.Event.CANCEL_CLICKED], ignoreReverts = true)
@@ -237,12 +213,12 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
     @OnEvent(value = [UiStateMenu.Event.LEAVE_AND_REVERT_TOOL], ignoreReverts = true)
     internal fun leaveAndRevertCallback() {
-        whosZappingView?.visibility = View.VISIBLE
+        whosZappingView?.root?.visibility = View.VISIBLE
     }
 
     @OnEvent(value = [UiStateMenu.Event.LEAVE_TOOL], ignoreReverts = true)
     internal fun leaveToolCallback(menuState: UiStateMenu) {
-        whosZappingView?.visibility = View.VISIBLE
+        whosZappingView?.root?.visibility = View.VISIBLE
     }
 
 

@@ -6,22 +6,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
-import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
+import gg.turnip.streamer.databinding.BottomsheetMoreGamesBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Games
 
 import gg.turnip.streamer.utils.Constants
 
 import gg.turnip.streamer.utils.Log
 
-import kotlinx.android.synthetic.main.bottomsheet_more_games.*
 
 class StreamMoreGamesDialog : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetMoreGamesBinding by viewBinding(BottomsheetMoreGamesBinding::bind)
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,7 +34,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_more_games, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,20 +42,20 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
         if (sharedViewModel.moreGames != null) {
             val list =
                 sharedViewModel.moreGames
-            if (list.isNotEmpty()) showMoreGames(list) else emptyState.visibility =
+            if (list.isNotEmpty()) showMoreGames(list) else mBinding.emptyState.visibility =
                 View.VISIBLE
         }
 
-        rlMore.setOnClickListener {
-            Log.e("-----", tvAppName.text.toString())
-            tvAppName.text.apply {
+        mBinding.rlMore.setOnClickListener {
+            Log.e("-----", mBinding.tvAppName.text.toString())
+            mBinding.tvAppName.text.apply {
                 if (this.toString() == context?.resources?.getString(R.string.more)) {
-                    tvAppName.text = context?.resources?.getString(R.string.less)
+                    mBinding.tvAppName.text = context?.resources?.getString(R.string.less)
                     showAllApps(sharedViewModel.allInstalledApps())
-                    rvAllApps.visibility= View.VISIBLE
+                    mBinding.rvAllApps.visibility= View.VISIBLE
                 } else {
-                    tvAppName.text = context?.resources?.getString(R.string.more)
-                    rvAllApps.visibility= View.GONE
+                    mBinding.tvAppName.text = context?.resources?.getString(R.string.more)
+                    mBinding.rvAllApps.visibility= View.GONE
                 }
             }
 
@@ -63,13 +64,13 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
     }
 
     private fun showMoreGames(list: ArrayList<Games>) {
-        if (rvMoreGames.adapter == null) {
-            rvMoreGames.layoutManager = LinearLayoutManager(
+        if (mBinding.rvMoreGames.adapter == null) {
+            mBinding.rvMoreGames.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            rvMoreGames.itemAnimator = null
+            mBinding.rvMoreGames.itemAnimator = null
 
-            rvMoreGames.adapter =
+            mBinding.rvMoreGames.adapter =
                 StreamMoreGamesAdapter(
                     list,
                     requireContext(),
@@ -79,7 +80,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                     sharedViewModel.selectedGameFromMoreGames.postValue(it)
                     dismiss()
                 }
-            rvMoreGames.isNestedScrollingEnabled = true
+            mBinding.rvMoreGames.isNestedScrollingEnabled = true
 
         }
 
@@ -92,13 +93,13 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
     }
 
     private fun showAllApps(list: ArrayList<Games>) {
-        if (rvAllApps.adapter == null) {
-            rvAllApps.layoutManager = LinearLayoutManager(
+        if (mBinding.rvAllApps.adapter == null) {
+            mBinding.rvAllApps.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            rvAllApps.itemAnimator = null
+            mBinding.rvAllApps.itemAnimator = null
 
-            rvAllApps.adapter =
+            mBinding.rvAllApps.adapter =
                 StreamMoreGamesAdapter(
                     list,
                     requireContext(),
@@ -108,7 +109,7 @@ class StreamMoreGamesDialog : BottomSheetDialogFragment() {
                     sharedViewModel.selectedGameFromMoreGames.postValue(it)
                     dismiss()
                 }
-            rvAllApps.isNestedScrollingEnabled = true
+            mBinding.rvAllApps.isNestedScrollingEnabled = true
 
         }
 }

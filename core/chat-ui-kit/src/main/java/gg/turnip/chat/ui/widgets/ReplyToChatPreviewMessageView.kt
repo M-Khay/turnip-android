@@ -150,6 +150,8 @@ class ReplyToChatPreviewMessageView @JvmOverloads constructor(
                             fileDataValueEventListener
                         )
                 }
+
+                else -> {}
             }
     }
 

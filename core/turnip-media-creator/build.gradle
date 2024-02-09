@@ -4,6 +4,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'ly.img.android.sdk'
     id 'kotlin-kapt'
+    id 'kotlin-parcelize'
 }
 
 // Configure the PESDKPlugin
@@ -118,6 +119,8 @@ dependencies {
 
     implementation "com.android.billingclient:billing:$billing_version"
     implementation "com.android.billingclient:billing-ktx:$billing_version"
+    implementation "com.github.Zhuinden:fragmentviewbindingdelegate-kt:$fragmentviewbindingdelegate"
+
 
 
 

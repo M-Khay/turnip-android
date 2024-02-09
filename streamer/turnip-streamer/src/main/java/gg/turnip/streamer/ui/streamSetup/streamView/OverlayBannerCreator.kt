@@ -13,15 +13,13 @@ import android.provider.MediaStore
 import android.util.Log
 import android.util.TypedValue
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.ContextCompat
 import androidx.core.view.updatePadding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
-import com.bumptech.glide.load.Key
-import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.gif.GifDrawable
 import com.bumptech.glide.request.RequestListener
@@ -31,7 +29,6 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.ImageUtil
-import kotlinx.android.synthetic.main.infobar_widget_layout.view.*
 import kotlin.math.max
 
 
@@ -73,16 +70,16 @@ fun setBitmapToViewFromURI(context: Context, view: View, imageUri: String): Bitm
             bitmap,
             screenWidth
         )
-        view.overlay_banner_background.setImageDrawable(
+        view.findViewById<ImageView>(R.id.overlay_banner_background).setImageDrawable(
             resultingBitmap
         )
 
         view.background = null
-        view.rupee.visibility = View.GONE
-        view.instagram.visibility = View.GONE
-        view.twitter.visibility = View.GONE
-        view.facebook.visibility = View.GONE
-        view.upi.visibility = View.GONE
+        view.findViewById<View>(R.id.rupee).visibility = View.GONE
+        view.findViewById<View>(R.id.instagram).visibility = View.GONE
+        view.findViewById<View>(R.id.twitter).visibility = View.GONE
+        view.findViewById<View>(R.id.facebook).visibility = View.GONE
+        view.findViewById<View>(R.id.upi).visibility = View.GONE
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
         gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
@@ -118,7 +115,7 @@ fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String)
             ): Boolean {
                 Handler().post {
                     Glide.with(context).load(imageUri).signature(ObjectKey(System.currentTimeMillis()))
-                        .into(view.overlay_banner_background)
+                        .into(view.findViewById<ImageView>(R.id.overlay_banner_background))
                 }
                 return false
             }
@@ -132,14 +129,14 @@ fun setBitmapToViewFromCustomURI(context: Context, view: View, imageUri: String)
             ): Boolean {
                 return false
             }
-        }).into(view.overlay_banner_background)
+        }).into(view.findViewById(R.id.overlay_banner_background))
 
         view.background = null
-        view.rupee.visibility = View.GONE
-        view.instagram.visibility = View.GONE
-        view.twitter.visibility = View.GONE
-        view.facebook.visibility = View.GONE
-        view.upi.visibility = View.GONE
+        view.findViewById<View>(R.id.rupee).visibility = View.GONE
+        view.findViewById<View>(R.id.instagram).visibility = View.GONE
+        view.findViewById<View>(R.id.twitter).visibility = View.GONE
+        view.findViewById<View>(R.id.facebook).visibility = View.GONE
+        view.findViewById<View>(R.id.upi).visibility = View.GONE
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
         gg.turnip.streamer.utils.Log.d("Exception while reading image", e.message!!)
@@ -151,13 +148,13 @@ fun setBitmapToViewFromCustomURIForURL(context: Context, view: View, url: String
 
     var resultingBitmap : BitmapDrawable? = null
     try {
-        Glide.with(context).load(url).into(view.overlay_banner_background)
+        Glide.with(context).load(url).into(view.findViewById(R.id.overlay_banner_background))
         view.background = null
-        view.rupee.visibility = View.GONE
-        view.instagram.visibility = View.GONE
-        view.twitter.visibility = View.GONE
-        view.facebook.visibility = View.GONE
-        view.upi.visibility = View.GONE
+        view.findViewById<View>(R.id.rupee).visibility = View.GONE
+        view.findViewById<View>(R.id.instagram).visibility = View.GONE
+        view.findViewById<View>(R.id.twitter).visibility = View.GONE
+        view.findViewById<View>(R.id.facebook).visibility = View.GONE
+        view.findViewById<View>(R.id.upi).visibility = View.GONE
     } catch (e: Exception) {
         TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)?.logException(e)
     }
@@ -166,7 +163,7 @@ fun setBitmapToViewFromCustomURIForURL(context: Context, view: View, url: String
 
 fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
 
-    view.overlay_banner_background.setImageDrawable(null)
+    view.findViewById<ImageView>(R.id.overlay_banner_background).setImageDrawable(null)
     fun getCurrentInfoBarResCategory(): InfoBarResolutionCategory {
         var category = InfoBarResolutionCategory.RES_2560
         val higherPixel = max(
@@ -277,38 +274,45 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
         return (sizeInDp * scale + 0.5f).toInt()
     }
 
+    val rupeeIcon = view.findViewById<ImageView>(R.id.rupee_icon)
+    val instagramIcon = view.findViewById<ImageView>(R.id.instagram_icon)
+    val facebookIcon = view.findViewById<ImageView>(R.id.facebook_icon)
+    val twitterIcon = view.findViewById<ImageView>(R.id.twitter_icon)
+    val upiIcon = view.findViewById<ImageView>(R.id.upi_icon)
+
     fun setImageViewSize(dimenMap: Map<UserInfoType, InfoBarElementDimens>?) {
         dimenMap?.get(UserInfoType.PAYMENT)?.let {
-            view.rupee_icon.setWidthAndHeight(
+            rupeeIcon.setWidthAndHeight(
                 it.logoSize,
                 it.logoSize
             )
         }
         dimenMap?.get(UserInfoType.INSTAGRAM)?.let {
-            view.instagram_icon.setWidthAndHeight(
+            instagramIcon.setWidthAndHeight(
                 it.logoSize,
                 it.logoSize
             )
         }
         dimenMap?.get(UserInfoType.FACEBOOK)?.let {
-            view.facebook_icon.setWidthAndHeight(
+            facebookIcon.setWidthAndHeight(
                 it.logoSize,
                 it.logoSize
             )
         }
         dimenMap?.get(UserInfoType.TWITTER)?.let {
-            view.twitter_icon.setWidthAndHeight(
+            twitterIcon.setWidthAndHeight(
                 it.logoSize,
                 it.logoSize
             )
         }
         dimenMap?.get(UserInfoType.UPI)?.let {
-            view.upi_icon.setWidthAndHeight(
+            upiIcon.setWidthAndHeight(
                 it.logoSize,
                 it.logoSize
             )
         }
     }
+
     infoBar?.let {
         val dimenMap = infoBarDimens[getCurrentInfoBarResCategory()]
         setImageViewSize(dimenMap)
@@ -317,96 +321,96 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
             InfoBarType.TYPE1 -> {
                 view.updatePadding(top = padding(12), bottom = padding(6))
                 view.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_ruppee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_ruppee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type1_upi_logo)
             }
             InfoBarType.TYPE2 -> {
                 view.updatePadding(top = padding(9), bottom = padding(12))
                 view.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type2_upi_logo)
             }
             InfoBarType.TYPE3 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context,R.drawable.infobar_type3_upi_logo)
             }
             InfoBarType.TYPE4 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type4_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type4_upi_logo)
             }
             InfoBarType.TYPE5 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type5_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type5_upi_logo)
             }
             InfoBarType.TYPE6 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type6_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type6_upi_logo)
             }
 
             InfoBarType.TYPE7 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type7_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type7_upi_logo)
             }
 
             InfoBarType.TYPE8 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type8_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type8_upi_logo)
             }
 
             InfoBarType.TYPE9 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type9_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type9_upi_logo)
             }
 
             InfoBarType.TYPE10 -> {
                 view.updatePadding(top = padding(9), bottom = padding(9))
                 view.background = AppCompatResources.getDrawable(context, R.drawable.infobar_type10_bg)
-                view.rupee_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_rupee_logo)
-                view.instagram_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_instagram_logo)
-                view.facebook_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_facebook_logo)
-                view.twitter_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_twitter_logo)
-                view.upi_icon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_upi_logo)
+                rupeeIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_rupee_logo)
+                instagramIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_instagram_logo)
+                facebookIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_facebook_logo)
+                twitterIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_twitter_logo)
+                upiIcon.background = AppCompatResources.getDrawable(context, R.drawable.ic_infobar_type10_upi_logo)
             }
         }
         it.userInfoList.forEach { userInfo ->
@@ -414,8 +418,8 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                 UserInfoType.PAYMENT -> {
                     dimenMap?.get(UserInfoType.PAYMENT)?.let { dimen ->
                         showView(
-                            view.rupee,
-                            (view.rupee_text as TextView),
+                            view.findViewById(R.id.rupee),
+                            (view.findViewById(R.id.rupee_text) as TextView),
                             userInfo.text.line1.text,
                             it.type,
                             dimen
@@ -425,8 +429,8 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                 UserInfoType.FACEBOOK -> {
                     dimenMap?.get(UserInfoType.FACEBOOK)?.let { dimen ->
                         showView(
-                            view.facebook,
-                            (view.facebook_text as TextView),
+                            view.findViewById(R.id.facebook),
+                            (view.findViewById(R.id.facebook_text) as TextView),
                             userInfo.text.line1.text,
                             it.type,
                             dimen
@@ -436,8 +440,8 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                 UserInfoType.TWITTER -> {
                     dimenMap?.get(UserInfoType.TWITTER)?.let { dimen ->
                         showView(
-                            view.twitter,
-                            (view.twitter_text as TextView),
+                            view.findViewById(R.id.twitter),
+                            (view.findViewById(R.id.twitter_text) as TextView),
                             userInfo.text.line1.text,
                             it.type,
                             dimen
@@ -447,8 +451,8 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                 UserInfoType.INSTAGRAM -> {
                     dimenMap?.get(UserInfoType.INSTAGRAM)?.let { dimen ->
                         showView(
-                            view.instagram,
-                            (view.instagram_text as TextView),
+                            view.findViewById(R.id.instagram),
+                            (view.findViewById(R.id.instagram_text) as TextView),
                             userInfo.text.line1.text,
                             it.type,
                             dimen
@@ -458,8 +462,8 @@ fun setBitmapToView(context: Context, view: View, infoBar: InfoBar?) {
                 UserInfoType.UPI -> {
                     dimenMap?.get(UserInfoType.UPI)?.let { dimen ->
                         showView(
-                            view.upi,
-                            (view.upi_text as TextView),
+                            view.findViewById(R.id.upi),
+                            (view.findViewById(R.id.upi_text) as TextView),
                             userInfo.text.line1.text,
                             it.type,
                             dimen

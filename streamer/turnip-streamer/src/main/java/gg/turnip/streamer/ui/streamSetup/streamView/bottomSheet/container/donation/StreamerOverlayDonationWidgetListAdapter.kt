@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.streamer.R
-import kotlinx.android.synthetic.main.fragment_streamer_overlay_donation_item.view.*
 
 class StreamerOverlayDonationWidgetListAdapter(val context: Context, val widgetList: List<DonationWidget>) :
     RecyclerView.Adapter<WidgetViewHolder>() {
@@ -32,7 +31,7 @@ class StreamerOverlayDonationWidgetListAdapter(val context: Context, val widgetL
 
 class WidgetViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     fun bind(image: Int) {
-        (itemView.widget_image as ImageView).setBackgroundResource(image)
+        itemView.findViewById<ImageView>(R.id.widget_image).setBackgroundResource(image)
     }
 }
 

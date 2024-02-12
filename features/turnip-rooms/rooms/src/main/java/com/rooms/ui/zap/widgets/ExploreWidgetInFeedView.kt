@@ -11,14 +11,7 @@ import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.ExploreWidgetViewBinding
-import com.google.android.exoplayer2.Player
-import com.google.android.exoplayer2.SimpleExoPlayer
-import com.google.android.exoplayer2.source.MediaSource
-import com.google.android.exoplayer2.source.ProgressiveMediaSource
-import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.exoplayer2.upstream.RawResourceDataSource
 import com.rooms.network.data.zap.BaseFeedObject
-import kotlinx.android.synthetic.main.explore_widget_view.view.*
 
 class ExploreWidgetInFeedView @JvmOverloads constructor(
     context: Context,

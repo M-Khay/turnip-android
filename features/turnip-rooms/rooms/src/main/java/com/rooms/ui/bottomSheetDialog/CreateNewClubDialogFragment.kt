@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetCreateNewClubBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.database.ClubIcons
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -17,11 +18,11 @@ import com.rooms.network.remote.data.CreateNewClub
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
 import com.rooms.ui.main.ClubSelected
 import com.rooms.ui.main.RoomsListFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.bottomsheet_create_new_club.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -37,6 +38,9 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
     private val scope = CoroutineScope(coroutineContext)
 
     lateinit var selectedIcon: String
+
+    val mBinding : BottomsheetCreateNewClubBinding by viewBinding(
+        BottomsheetCreateNewClubBinding::bind)
 
     companion object {
         fun newInstance(isAClubRoom: Boolean, clubName: String?): CreateNewClubDialogFragment =
@@ -65,10 +69,10 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
             val result = TurnipRoomDatabaseClient.instance.clubIconsDao().getAllIcons()
             showClubIconOptions(result)
         }
-        create_bt.setOnClickListener {
-            create_bt.isEnabled = false
-            create_bt.isClickable = false
-            room_or_club_name_et.text?.let {
+        mBinding.createBt.setOnClickListener {
+            mBinding.createBt.isEnabled = false
+            mBinding.createBt.isClickable = false
+            mBinding.roomOrClubNameEt.text?.let {
                 if (it.isEmpty()) {
                     Toast.makeText(
                         requireContext(),
@@ -97,7 +101,7 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
     private fun showClubIconOptions(icons: List<ClubIcons>) {
         selectedIcon = icons[0].activeDrawable
         val layoutManager = GridLayoutManager(requireContext(), 5)
-        room_icon_options_rv.layoutManager = layoutManager
+        mBinding.roomIconOptionsRv.layoutManager = layoutManager
         val moodOptions = mutableListOf<IconsOptionsAdapter.SelectionData>()
         icons.forEach {
             moodOptions.add(
@@ -107,7 +111,7 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
                 )
             )
         }
-        room_icon_options_rv.adapter = IconsOptionsAdapter(
+        mBinding.roomIconOptionsRv.adapter = IconsOptionsAdapter(
             requireContext(),
             moodOptions,
             object : IconsOptionsAdapter.OptionClickListener {
@@ -130,6 +134,8 @@ class CreateNewClubDialogFragment : BottomSheetDialogFragment() {
             }
             is Failed -> {
             }
+
+            else -> {}
         }
     }
 

@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentFollowRequestBinding
 import com.rooms.network.data.clubdetail.FollowProfileActionResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
@@ -19,10 +20,10 @@ import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_follow_request.*
 
 class FollowRequestFragment : BaseNavFragment() {
 
@@ -31,12 +32,15 @@ class FollowRequestFragment : BaseNavFragment() {
 
     private var adapter: FollowRequestAdapter? = null
 
+    val mBinding : FragmentFollowRequestBinding by viewBinding(
+        FragmentFollowRequestBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_follow_request, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -49,11 +53,11 @@ class FollowRequestFragment : BaseNavFragment() {
 
     private fun initView() {
 
-        back_icon.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
 
-        followRequestRV.layoutManager = LinearLayoutManager(requireContext())
+        mBinding.followRequestRV.layoutManager = LinearLayoutManager(requireContext())
 
         adapter = FollowRequestAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
@@ -116,7 +120,7 @@ class FollowRequestFragment : BaseNavFragment() {
                         }
 
                     })
-        followRequestRV.adapter = adapter
+        mBinding.followRequestRV.adapter = adapter
     }
 
     private fun wireObservers() {
@@ -125,9 +129,9 @@ class FollowRequestFragment : BaseNavFragment() {
             if (it is Success<FollowRequestsResponse>) {
                 val requests = it.data.data
                 if (requests.requests.isEmpty()){
-                    no_request_view.visibility = View.VISIBLE
+                    mBinding.noRequestView.visibility = View.VISIBLE
                 } else {
-                    no_request_view.visibility = View.GONE
+                    mBinding.noRequestView.visibility = View.GONE
                 }
                 adapter?.addAllFollowRequests(requests)
             }
@@ -156,6 +160,8 @@ class FollowRequestFragment : BaseNavFragment() {
                         }
                     }
                 }
+
+                else -> {}
             }
         }
 
@@ -176,7 +182,8 @@ class FollowRequestFragment : BaseNavFragment() {
                     }
                 }
                     //fetchFollowRequest()
-                }
+                else -> {}
+            }
         }
     }
 

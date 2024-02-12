@@ -16,7 +16,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
-import com.google.android.exoplayer2.SimpleExoPlayer
+import com.example.rooms_ui.databinding.FragmentMediaMessagePreviewBinding
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.ui.room.chat.ChatDetailsFragmentViewModel
 import com.rooms.ui.room.chat.RoomChatFragment
@@ -25,20 +25,12 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.RoomRemoteConfigHelper
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
-import kotlinx.android.synthetic.main.fragment_media_message_preview.*
-import kotlinx.android.synthetic.main.fragment_media_message_preview.character_count
-import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_Input_error_container
-import kotlinx.android.synthetic.main.fragment_media_message_preview.chat_text_container
-import kotlinx.android.synthetic.main.fragment_media_message_preview.payments_text
-import kotlinx.android.synthetic.main.fragment_media_message_preview.submit_btn
-import kotlinx.android.synthetic.main.fragment_media_message_preview.tv_chat_error
-import kotlinx.android.synthetic.main.fragment_media_message_preview.view.*
 
 class ImageMessagePreviewFragment : DialogFragment() {
     private var CHAT_TEXT_MAX_COUNT: Int = 500
 
-    var mView: View? = null
     var selectedMediaUri: String? = null
     var roomType: String? = null
     var roomChatMessage: RoomChatMessage? = null
@@ -47,8 +39,8 @@ class ImageMessagePreviewFragment : DialogFragment() {
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
-    private var videoPlayer: SimpleExoPlayer? = null
-
+    val mBinding : FragmentMediaMessagePreviewBinding by viewBinding(
+        FragmentMediaMessagePreviewBinding::bind)
 
     override fun onStart() {
         super.onStart()
@@ -70,8 +62,8 @@ class ImageMessagePreviewFragment : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView = inflater.inflate(R.layout.fragment_media_message_preview, container, false)
-        return mView
+
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -109,15 +101,15 @@ class ImageMessagePreviewFragment : DialogFragment() {
                 }
             }
         }
-        mView?.back_icon?.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             dismiss()
         }
-        mView?.submit_btn?.setOnClickListener {
+        mBinding.submitBtn.setOnClickListener {
 //            if (!TextUtils.isEmpty(payments_text.text)) {
             if (roomContainerViewModel.postingLinksAllowed.value == false) {
                 if (AudioRoomCommonUtils.hasBypassChatModerationPermission(permissions)
                         .not()
-                    && containsLink(payments_text.text.toString())
+                    && containsLink(mBinding.paymentsText.text.toString())
                 ) {
                     setChatInputViewState(
                         RoomChatFragment.ChatInputState.ERROR_CONTAINS_LINK,
@@ -134,7 +126,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
             }
 
             // enter caption into roomChatMessage object.
-            roomChatMessage?.message = payments_text.text.toString()
+            roomChatMessage?.message = mBinding.paymentsText.text.toString()
 //            when (previewMessageType) {
 //                PreviewMessageType.VIDEO -> {
                     mediaMessagePreviewCallback?.sendImageMessage(
@@ -155,14 +147,14 @@ class ImageMessagePreviewFragment : DialogFragment() {
             }
 //            }
 //        }
-        payments_text.addTextChangedListener {
+        mBinding.paymentsText.addTextChangedListener {
             when (it?.length) {
                 0, null -> {
-                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+                    mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
                     setChatInputViewState(RoomChatFragment.ChatInputState.TYPING_INITIALIZED, null)
                 }
                 CHAT_TEXT_MAX_COUNT -> { // ERROR_CHAR_LIMIT
-                    character_count.text =
+                    mBinding.characterCount.text =
                         "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         RoomChatFragment.ChatInputState.ERROR_CHAR_LIMIT,
@@ -175,7 +167,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
 
                 }
                 else -> { // TYPING_IN_PROGRESS
-                    character_count.text =
+                    mBinding.characterCount.text =
                         "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         RoomChatFragment.ChatInputState.TYPING_IN_PROGRESS,
@@ -202,7 +194,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
 //            }
 //            PreviewMessageType.IMAGE -> {
 //                video_player_view?.visibility = View.GONE
-                mView?.context?.let { Glide.with(it).load(selectedMediaUri).into(ivSentImage) }
+            Glide.with(requireContext()).load(selectedMediaUri).into(mBinding.ivSentImage)
 //            }
 //            else -> {
 //
@@ -229,7 +221,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
             }
         }
         if (AudioRoomCommonUtils.hasBypassMaxCharPermission(permissions).not())
-            payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
+            mBinding.paymentsText.maxLength(CHAT_TEXT_MAX_COUNT)
         setChatInputViewState(RoomChatFragment.ChatInputState.INITIALIZED, null)
 
 
@@ -255,19 +247,19 @@ class ImageMessagePreviewFragment : DialogFragment() {
                 }
                 RoomChatFragment.ChatInputState.KEYBOARD_OPEN -> {
                     if (AudioRoomCommonUtils.hasBypassMaxCharPermission(permissions)) {
-                        character_count.visibility = View.GONE
+                        mBinding.characterCount.visibility = View.GONE
                     } else {
 //                        if (timer_count.isVisible.not())
-                        character_count.visibility = View.VISIBLE
+                        mBinding.characterCount.visibility = View.VISIBLE
                     }
 
-                    submit_btn.visibility = View.VISIBLE
+                    mBinding.submitBtn.visibility = View.VISIBLE
 
                 }
 
                 RoomChatFragment.ChatInputState.KEYBOARD_CLOSED -> {
                     if (AudioRoomCommonUtils.hasBypassMaxCharPermission(permissions)) {
-                        character_count.visibility = View.GONE
+                        mBinding.characterCount.visibility = View.GONE
                     } else {
 //                        if (payments_text.text.isNullOrEmpty()) {
 //                            character_count.visibility = View.GONE
@@ -277,13 +269,13 @@ class ImageMessagePreviewFragment : DialogFragment() {
                     }
 //                    // only hide submit button if no text is present on screen
 //                    if (payments_text.text.isEmpty())
-//                        submit_btn.visibility = View.GONE
+//                        mBinding.submitBtn.visibility = View.GONE
                 }
 
                 RoomChatFragment.ChatInputState.TYPING_INITIALIZED -> {
 //                    if (roomChatVieModel.isSlowModeTimeOver()) {
-//                        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-                    character_count.visibility = View.VISIBLE
+//                        mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
+                    mBinding.characterCount.visibility = View.VISIBLE
 //                        timer_count.visibility = View.GONE
                     showSendChatView()
                     showChatInputError(false, null)
@@ -292,9 +284,9 @@ class ImageMessagePreviewFragment : DialogFragment() {
 
                 RoomChatFragment.ChatInputState.TYPING_IN_PROGRESS -> {
 //                    if (roomChatVieModel.isSlowModeTimeOver()) {
-//                        character_count.text =
+//                        mBinding.characterCount.text =
 //                            "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
-                    character_count.visibility = View.VISIBLE
+                    mBinding.characterCount.visibility = View.VISIBLE
 //                        timer_count.visibility = View.GONE
                     showSendChatView()  // TYPING_IN_PROGRESS
                     showChatInputError(false, null)
@@ -305,8 +297,6 @@ class ImageMessagePreviewFragment : DialogFragment() {
                             permissions
                         ).not()
                     ) {
-//                        character_count.text =
-//                            "${inputStateMetaData?.textLength}/$CHAT_TEXT_MAX_COUNT"
                         showSendChatView()
                         showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
                     }
@@ -316,37 +306,39 @@ class ImageMessagePreviewFragment : DialogFragment() {
                     showEnterChatView()
                     showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
                 }
+
+                else -> {}
             }
         }
     }
 
     private fun initializeChatInputView() {
         if (AudioRoomCommonUtils.hasBypassMaxCharPermission(permissions))
-            character_count.visibility = View.GONE
+            mBinding.characterCount.visibility = View.GONE
         else
-            character_count.visibility = View.VISIBLE
+            mBinding.characterCount.visibility = View.VISIBLE
 
-        if (character_count.text.isEmpty())
-            character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+        if (mBinding.characterCount.text.isEmpty())
+            mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
 
 //        if (payments_text.text.isEmpty()) {
 //            submit_btn.visibility = View.GONE
 //            showEnterChatView()
 //        } else {
-        submit_btn.visibility = View.VISIBLE
+        mBinding.submitBtn.visibility = View.VISIBLE
         showSendChatView()
 //        }
         showChatInputError(false, null)
 //        timer_count.visibility = View.GONE
 
         //enable submit_btn to handle edge case.
-        submit_btn.isEnabled = true
-        submit_btn.isClickable = true
+        mBinding.submitBtn.isEnabled = true
+        mBinding.submitBtn.isClickable = true
 //        roomChatVieModel.setIsSlowModeTimeOver(true)
     }
 
     private fun showSendChatView() {
-        submit_btn?.setImageResource(R.drawable.ic_send_button_with_accent_background)
+        mBinding.submitBtn.setImageResource(R.drawable.ic_send_button_with_accent_background)
 //        if (AudioRoomCommonUtils.hasEditRoomPermissions(permissions ?: emptyList())) {
 //            pin_place.visibility = View.GONE
 //            create_poll.visibility = View.GONE
@@ -355,7 +347,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
 
 
     private fun showEnterChatView() {
-        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
+        mBinding.submitBtn.setImageResource(R.drawable.ic_send_chat_disable)
 //        if (AudioRoomCommonUtils.hasEditRoomPermissions(permissions ?: emptyList())) {
 //            pin_place.visibility = View.VISIBLE
 //            create_poll.visibility = View.VISIBLE
@@ -365,13 +357,13 @@ class ImageMessagePreviewFragment : DialogFragment() {
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
 //        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
         if (show) {
-            tv_chat_error.text = errorMessage
-            chat_Input_error_container.visibility = View.VISIBLE
-            chat_text_container.background =
+            mBinding.tvChatError.text = errorMessage
+            mBinding.chatInputErrorContainer.visibility = View.VISIBLE
+            mBinding.chatTextContainer.background =
                 resources.getDrawable(R.drawable.send_message_background_grey_darkest_rounded_border_yellow)
         } else {
-            chat_Input_error_container.visibility = View.GONE
-            chat_text_container.background =
+            mBinding.chatInputErrorContainer.visibility = View.GONE
+            mBinding.chatTextContainer.background =
                 resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
         }
     }
@@ -395,11 +387,11 @@ class ImageMessagePreviewFragment : DialogFragment() {
 
     private fun hideOverlay() {
 
-        ivSentImageOVerlay.visibility  = View.GONE
+        mBinding.ivSentImageOVerlay.visibility  = View.GONE
     }
 
     private fun showOverLay() {
-        ivSentImageOVerlay.visibility  = View.VISIBLE
+        mBinding.ivSentImageOVerlay.visibility  = View.VISIBLE
     }
     companion object {
 

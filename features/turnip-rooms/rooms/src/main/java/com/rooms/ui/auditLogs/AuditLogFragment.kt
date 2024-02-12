@@ -93,7 +93,7 @@ class AuditLogFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-         view?.findViewById<View>(R.id.back_icon).setOnClickListener {
+         view?.findViewById<View>(R.id.back_icon)?.setOnClickListener {
              findNavController().popBackStack()
          }
     }

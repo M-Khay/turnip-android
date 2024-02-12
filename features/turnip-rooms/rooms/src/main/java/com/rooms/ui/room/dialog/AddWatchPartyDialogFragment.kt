@@ -3,11 +3,15 @@ package com.rooms.ui.room.dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.EditText
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.R
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import kotlinx.android.synthetic.main.dialog_add_watch_party.*
 
 class AddWatchPartyDialogFragment : DialogFragment() {
 
@@ -34,8 +38,8 @@ class AddWatchPartyDialogFragment : DialogFragment() {
     }
 
     private fun setupView() {
-        play_button.setOnClickListener {
-            (parentFragment as? RoomAudioLobbyFragment)?.addWatchParty(watch_party_et.text.toString())
+        view?.findViewById<View>(R.id.play_button)?.setOnClickListener {
+            (parentFragment as? RoomAudioLobbyFragment)?.addWatchParty(view?.findViewById<EditText>(R.id.watch_party_et)?.text.toString())
             dismiss()
         }
     }

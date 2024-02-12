@@ -2,15 +2,12 @@ package com.rooms.ui.zap.viewHolder
 
 import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
-import com.rooms.network.data.zap.BaseFeedObject
 import com.rooms.network.data.zap.Profile
 import com.rooms.network.data.zap.RecommendedProfileList
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.zap.adapter.OnFeedItemClickListener
 import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
 import com.rooms.ui.zap.widgets.TurnipRecommendedProfileInFeedView
-import kotlinx.android.synthetic.main.turnip_recommended_profile_in_feed_view.view.*
 
 class RecommendedProfileViewHolder(viewDataBinding: ViewDataBinding) :
     RecommendationBaseViewHolder(viewDataBinding) {

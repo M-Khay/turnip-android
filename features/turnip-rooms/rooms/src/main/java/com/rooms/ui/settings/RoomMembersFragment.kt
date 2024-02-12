@@ -23,6 +23,7 @@ import com.rooms.ui.settings.adapter.AudioRoomMembersListAdapter
 import com.rooms.ui.settings.adapter.ChatRoomMemberListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
 import com.rooms.util.AudioRoomCommonUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -37,6 +38,9 @@ class RoomMembersFragment : BaseNavFragment() {
     private var chatRoomMemberListAdapter: ChatRoomMemberListAdapter? = null
     private var roomMembers: RoomMembersList? = null
     private val args: RoomMembersFragmentArgs by navArgs()
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
 
     override fun onCreateView(
         inflater: LayoutInflater,

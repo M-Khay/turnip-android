@@ -41,7 +41,7 @@ import java.net.URI
 
 class UploadAiCoverFacesWorker(
     val appContext: Context,
-    params: WorkerParameters
+    params: WorkerParameters, override val lifecycle: Lifecycle
 ) : CoroutineWorker(appContext, params), LifecycleOwner {
 
     companion object {
@@ -69,9 +69,6 @@ class UploadAiCoverFacesWorker(
     var parentZapId: String? = null
 
 
-    override fun getLifecycle(): Lifecycle {
-        return lifecycleRegistry
-    }
 
     private val notificationBuilder =
         NotificationCompat.Builder(applicationContext, FileDownloadWorker.CHANNEL_ID)

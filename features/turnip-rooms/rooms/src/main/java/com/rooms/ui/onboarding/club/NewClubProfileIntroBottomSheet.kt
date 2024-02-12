@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_club_profile_onboarding.*
 
 
 class NewClubProfileIntroBottomSheet : BottomSheetDialogFragment() {
@@ -32,7 +31,7 @@ class NewClubProfileIntroBottomSheet : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        done_button.setOnClickListener {
+        view.findViewById<View>(R.id.done_button).setOnClickListener {
             dismiss()
         }
     }

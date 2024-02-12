@@ -5,7 +5,6 @@ import android.text.method.ScrollingMovementMethod
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
@@ -13,31 +12,26 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomInfoBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.registration.EndRegistrationRequest
 import com.rooms.network.data.registration.RegistrationStateRequest
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.util.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.RoomInfoContainerDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomInfoMoreOptionsDialogFragment
-import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.DateTimeUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_room_info.*
-import kotlinx.android.synthetic.main.fragment_room_info.club_name
-import kotlinx.android.synthetic.main.fragment_room_info.iv_room_cover
-import kotlinx.android.synthetic.main.fragment_room_info.loading_view
-import kotlinx.android.synthetic.main.fragment_room_info.room_name
-import kotlinx.android.synthetic.main.registration_state_view.*
-import kotlinx.android.synthetic.main.room_info_actions_view.*
 
 
 private const val NEWLY_CREATED_ROOM = "newly_created_room"
@@ -49,6 +43,9 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
     val roomRegistrationDetailsViewModel: RoomRegistrationDetailsViewModel by viewModels({ this })
     val roomInfoViewModel: RoomInfoViewModel by viewModels()
 
+    private val binding : FragmentRoomInfoBinding by viewBinding(FragmentRoomInfoBinding::bind)
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
@@ -59,7 +56,7 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_room_info, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -67,13 +64,13 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
         initView()
         wireObserver()
         wireListeners()
-        iv_room_cover.initialize(this)
+        binding.ivRoomCover.initialize(this)
     }
 
     fun initView() {
-        loading_view.visibility = View.GONE
+        binding.loadingView.visibility = View.GONE
         setupRoomInfoView()
-        close_button.setOnClickListener {
+        binding.closeButton.setOnClickListener {
             dismiss()
         }
     }
@@ -112,6 +109,8 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
                         roomInfo = state.data.data
                         setupRoomInfoView()
                     }
+
+                    else -> {}
                 }
             })
 
@@ -128,6 +127,8 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
                     is Failed -> {
                         Log.d("RoomRegistration", "FAILED")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -144,6 +145,8 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
                     is Failed -> {
                         Log.d("RoomRegistration", "FAILED")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -152,29 +155,29 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
     private fun showRegistrationState(state: RegistrationState) {
         when (state) {
             RegistrationState.SOLD_OUT -> {
-                registrationState.visibility = View.VISIBLE
-                userRegisteredStateContainer.visibility = View.GONE
-                roomRegistrationStateContainer.visibility = View.VISIBLE
-                roomRegistrationStateTitle.text = resources.getString(R.string.registration_full)
-                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_full)
+                binding.registrationState.root.visibility = View.VISIBLE
+                binding.registrationState.userRegisteredStateContainer.visibility = View.GONE
+                binding.registrationState.roomRegistrationStateContainer.visibility = View.VISIBLE
+                binding.registrationState.roomRegistrationStateTitle.text = resources.getString(R.string.registration_full)
+                binding.registrationState.roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_full)
             }
             RegistrationState.INACTIVE -> {
-                registrationState.visibility = View.VISIBLE
-                userRegisteredStateContainer.visibility = View.GONE
-                roomRegistrationStateContainer.visibility = View.VISIBLE
-                roomRegistrationStateTitle.text = resources.getString(R.string.registration_ended)
-                roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_ended)
+                binding.registrationState.root.visibility = View.VISIBLE
+                binding.registrationState.userRegisteredStateContainer.visibility = View.GONE
+                binding.registrationState.roomRegistrationStateContainer.visibility = View.VISIBLE
+                binding.registrationState.roomRegistrationStateTitle.text = resources.getString(R.string.registration_ended)
+                binding.registrationState.roomRegistrationStateIcon.setImageResource(R.drawable.ic_registration_ended)
             }
 
             RegistrationState.REGISTERED -> {
-                registrationState.visibility = View.VISIBLE
-                userRegisteredStateContainer.visibility = View.VISIBLE
-                roomRegistrationStateContainer.visibility = View.GONE
+                binding.registrationState.root.visibility = View.VISIBLE
+                binding.registrationState.userRegisteredStateContainer.visibility = View.VISIBLE
+                binding.registrationState.roomRegistrationStateContainer.visibility = View.GONE
             }
             else -> {
                 // when room does not have any state left don't show anything.
-                userRegisteredStateContainer.visibility = View.GONE
-                registrationState.visibility = View.GONE
+                binding.registrationState.userRegisteredStateContainer.visibility = View.GONE
+                binding.registrationState.root.visibility = View.GONE
             }
         }
     }
@@ -187,7 +190,7 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
                 .show(childFragmentManager, tag)
         }
 
-        controls_view.visibility = if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
+        binding.controlsView.root.visibility = if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: arrayListOf()))  View.VISIBLE else View.GONE
 
         if (roomInfo?.hasRegistration == true) {
             getRegistrationItemDetails()?.let { registrationDetails ->
@@ -214,123 +217,123 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
                 }
                 // slot view
                 if (registrationDetails.limitedInventory) {
-                    event_slot_container.visibility = View.VISIBLE
-                    event_slot_tv.text =
+                    binding.eventSlotContainer.visibility = View.VISIBLE
+                    binding.eventSlotTv.text =
                         "${registrationDetails.totalInventory - registrationDetails.inventoryBought} / ${registrationDetails.totalInventory}"
                 } else {
-                    event_slot_container.visibility = View.GONE
+                    binding.eventSlotContainer.visibility = View.GONE
                 }
 
                 // entry price view
                 if (registrationDetails.price > 0) {
-                    paymentDetails.visibility = View.VISIBLE
-                    entryFeeTV.text =
+                    binding.controlsView.paymentDetails.visibility = View.VISIBLE
+                    binding.controlsView.entryFeeTV.text =
                         resources.getString(
                             R.string.entry_amount_text,
                             registrationDetails.price.toInt()
                         )
                 } else {
-                    paymentDetails.visibility = View.GONE
+                    binding.controlsView.paymentDetails.visibility = View.GONE
                 }
 
                 // only visible if the user is host, since the entire view is invisible to non host users.
-                more_options.visibility = View.VISIBLE
-                add_edit_details.text = resources.getString(R.string.edit_details_text)
+                binding.controlsView.moreOptions.visibility = View.VISIBLE
+                binding.controlsView.addEditDetails.text = resources.getString(R.string.edit_details_text)
             }
         } else {
             // No type of registration exists, show UI accordingly.
-            event_slot_container.visibility = View.GONE
-            paymentDetails.visibility = View.GONE
-            more_options.visibility = View.GONE
+            binding.eventSlotContainer.visibility = View.GONE
+            binding.controlsView.paymentDetails.visibility = View.GONE
+            binding.controlsView.moreOptions.visibility = View.GONE
             showRegistrationState(RegistrationState.ACTIVE)
-            add_edit_details.text = resources.getString(R.string.add_details_text)
+            binding.controlsView.addEditDetails.text = resources.getString(R.string.add_details_text)
         }
 
         roomInfo?.club?.name?.let {
-            club_header_container.visibility = View.VISIBLE
+            binding.clubHeaderContainer.visibility = View.VISIBLE
 
-            club_name.visibility = View.VISIBLE
-            club_name.text = it
+            binding.clubName.visibility = View.VISIBLE
+            binding.clubName.text = it
         }
         roomInfo?.club?.thumbnailUrl?.let {
-            club_icon.visibility = View.VISIBLE
+            binding.clubIcon.visibility = View.VISIBLE
             Glide.with(this).load(it)
                 .transform(CenterCrop(), RoundedCorners(18))
                 .error(
                     Glide.with(this).load(R.drawable.ic_placeholder_room_club)
                         .transform(CenterCrop(), RoundedCorners(18))
                 )
-                .into(club_icon)
+                .into(binding.clubIcon)
         }
-        roomInfo?.thumbnailUrl?.let {
-            room_icon.visibility = View.VISIBLE
+        roomInfo.thumbnailUrl?.let {
+            binding.roomIcon.visibility = View.VISIBLE
             Glide.with(this).load(it)
                 .transform(CenterCrop(), RoundedCorners(96))
                 .error(
                     Glide.with(this).load(R.drawable.ic_placeholder_room_club)
                         .transform(CenterCrop(), RoundedCorners(96))
                 )
-                .into(room_icon)
+                .into(binding.roomIcon)
         }
 
         roomInfo?.name?.let {
-            room_name.visibility = View.VISIBLE
-            room_name.text = it
+            binding.roomName.visibility = View.VISIBLE
+            binding.roomName.text = it
         }
 
         roomInfo?.details?.eventTime?.let {
-            event_time_container.visibility = View.VISIBLE
-            event_time_tv.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it)
-            event_time_tv.movementMethod = ScrollingMovementMethod()
-            add_edit_details.text = resources.getString(R.string.edit_details_text)
+            binding.eventTimeContainer.visibility = View.VISIBLE
+            binding.eventTimeTv.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it)
+            binding.eventTimeTv.movementMethod = ScrollingMovementMethod()
+            binding.controlsView.addEditDetails.text = resources.getString(R.string.edit_details_text)
 
         }
         roomInfo?.details?.prizeMoney?.let {
-            event_price_container.visibility = View.VISIBLE
-            event_price_tv.text = "₹ $it"
-            add_edit_details.text = resources.getString(R.string.edit_details_text)
+            binding.eventPriceContainer.visibility = View.VISIBLE
+            binding.eventPriceTv.text = "₹ $it"
+            binding.controlsView.addEditDetails.text = resources.getString(R.string.edit_details_text)
 
         }
 
         roomInfo?.details?.description?.let {
             if (it.isNotEmpty()) {
-                event_details_container.visibility = View.VISIBLE
-                event_details_tv.text = it
-                add_edit_details.text = resources.getString(R.string.edit_details_text)
+                binding.eventDetailsContainer.visibility = View.VISIBLE
+                binding.eventDetailsTv.text = it
+                binding.controlsView.addEditDetails.text = resources.getString(R.string.edit_details_text)
             }
         }
         roomInfo?.details?.coverImageUrl?.let {
             if(it.isNotEmpty()){
-                roomCoverImageIv.visibility = View.VISIBLE
+                binding.roomCoverImageIv.visibility = View.VISIBLE
                 Glide.with(requireContext())
                     .load(it)
                     .transform(CenterCrop(), RoundedCorners(36))
-                    .into(roomCoverImageIv as ImageView)
+                    .into(binding.roomCoverImageIv)
             }
         }
         if(roomInfo?.details?.coverImageUrl==null){
-            roomCoverImageIv.visibility = View.GONE
+            binding.roomCoverImageIv.visibility = View.GONE
 
         }
 
 
-        iv_room_cover.visibility  = if(AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions)) View.VISIBLE else View.GONE
-        iv_room_cover.setDataAndListener(
+        binding.ivRoomCover.visibility  = if(AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions)) View.VISIBLE else View.GONE
+        binding.ivRoomCover.setDataAndListener(
             TurnipBannerView.BannerViewData(roomInfo?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   roomInfo?._id,null),turnipBannerViewCallback)
     }
 
     fun wireListeners() {
-        club_header_container.setOnClickListener {
+        binding.clubHeaderContainer.setOnClickListener {
             findNavController().apply {
                 navigate(RoomDetailsContainerFragmentDirections.actionRoomDetailsContainerFragmentToClubDetailsFragment(roomInfo.club?._id?:""))
             }
         }
-        add_edit_details.setOnClickListener {
+        binding.controlsView.addEditDetails.setOnClickListener {
             RoomInfoContainerDialogFragment.newInstance(roomInfo)
                 .show(childFragmentManager, tag)
         }
-        more_options.setOnClickListener {
+        binding.controlsView.moreOptions.setOnClickListener {
             RoomInfoMoreOptionsDialogFragment.newInstance(
                 this,
                 getRegistrationItemDetails()?.state,
@@ -366,16 +369,16 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
         override fun onUploadSuccessful() {
-            loading_view.visibility = View.GONE
+            binding.loadingView.visibility = View.GONE
             roomContainerViewModel.getRoomDetails(roomInfo?._id,requireActivity())
         }
 
         override fun onUploadFailed() {
-            loading_view.visibility = View.GONE
+            binding.loadingView.visibility = View.GONE
         }
 
         override fun onUploadingStarted() {
-            loading_view.visibility = View.VISIBLE
+            binding.loadingView.visibility = View.VISIBLE
 
         }
         override fun onRemoveSuccessful() {

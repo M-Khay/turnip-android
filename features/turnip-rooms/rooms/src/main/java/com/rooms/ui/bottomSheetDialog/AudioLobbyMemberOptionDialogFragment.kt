@@ -8,11 +8,12 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetAudioRoomMemberOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.util.AudioRoomCommonUtils
-import kotlinx.android.synthetic.main.bottomsheet_audio_room_member_option.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class AudioLobbyMemberOptionDialogFragment(
     val user: RoomMemberInfo?,
@@ -20,6 +21,8 @@ class AudioLobbyMemberOptionDialogFragment(
     val isMuted: Boolean?,
     val permissions: List<String>?
 ) : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetAudioRoomMemberOptionBinding by viewBinding(BottomsheetAudioRoomMemberOptionBinding::bind)
 
 
     constructor():this(null,null,null,null)
@@ -33,7 +36,7 @@ class AudioLobbyMemberOptionDialogFragment(
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_audio_room_member_option, container, false)
+        return mBinding.root
     }
 
 
@@ -44,7 +47,7 @@ class AudioLobbyMemberOptionDialogFragment(
     }
 
     private fun wireListeners() {
-        mute_action_container.setOnClickListener {
+        mBinding.muteActionContainer.setOnClickListener {
             if (isMuted?.not()==true) {
                 (parentFragment as? RoomAudioLobbyFragment)?.muteUser(
                     userId = user?.id?:""
@@ -54,7 +57,7 @@ class AudioLobbyMemberOptionDialogFragment(
 
         }
 
-        audio_looby_role_container.setOnClickListener {
+        mBinding.audioLoobyRoleContainer.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.changeUserRole(
                 userId = user?.id?:"",
                 isPublisher = user?.publisher?.not()?:false
@@ -62,22 +65,22 @@ class AudioLobbyMemberOptionDialogFragment(
             dismiss()
         }
 
-        remove_container.setOnClickListener {
+        mBinding.removeContainer.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.kickUser(userId = user?.id?:"")
             dismiss()
 
         }
-        report_container.setOnClickListener {
+        mBinding.reportContainer.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.reportUser(userId = user?.id?:"")
             dismiss()
         }
 
-        ban_container.setOnClickListener {
+        mBinding.banContainer.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.banUser(userId = user?.id?:"")
             dismiss()
         }
 
-        club_role_container.setOnClickListener {
+        mBinding.clubRoleContainer.setOnClickListener {
             AudioRoomCommonUtils.isAdmin(user?.role)
             (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
                 userId =  user?.id?:"",
@@ -86,7 +89,7 @@ class AudioLobbyMemberOptionDialogFragment(
             dismiss()
         }
 
-        userVolumeSlider.addOnChangeListener { slider, value, fromUser ->
+        mBinding.userVolumeSlider.addOnChangeListener { slider, value, fromUser ->
             (parentFragment as? RoomAudioLobbyFragment)?.changeOtherMemberAudioVolume(
                 user?.id?:"",
                 user?.agoraUid?:-999,
@@ -94,7 +97,7 @@ class AudioLobbyMemberOptionDialogFragment(
             )
         }
 
-        block_container.setOnClickListener {
+        mBinding.blockContainer.setOnClickListener {
             (parentFragment as? RoomAudioLobbyFragment)?.blockUser(user?.firstName)
             dismiss()
         }
@@ -105,76 +108,76 @@ class AudioLobbyMemberOptionDialogFragment(
     private fun setupView() {
         Glide.with(requireContext()).load(user?.profilePicUrl)
             .transform(CenterCrop(), RoundedCorners(40))
-            .into(user_image)
-        user_name.text = user?.firstName
+            .into(mBinding.userImage)
+        mBinding.userName.text = user?.firstName
 
 
         if (hasAudience==true) {
             if (AudioRoomCommonUtils.hasUpdatePublisherRoomPermission(permissions ?: emptyList())) {
-                audio_looby_role_container.visibility = View.VISIBLE
+                mBinding.audioLoobyRoleContainer.visibility = View.VISIBLE
                 if (user?.publisher==true) {
-                    mute_action_container.visibility = View.VISIBLE
-                    role_text.text = resources.getString(R.string.move_audience_text)
+                    mBinding.muteActionContainer.visibility = View.VISIBLE
+                    mBinding.roleText.text = resources.getString(R.string.move_audience_text)
                 } else {
-                    mute_action_container.visibility = View.GONE
-                    role_image.setImageDrawable(resources.getDrawable(R.drawable.ic_publisher))
-                    role_text.text = resources.getString(R.string.move_publisher_text)
+                    mBinding.muteActionContainer.visibility = View.GONE
+                    mBinding.roleImage.setImageDrawable(resources.getDrawable(R.drawable.ic_publisher))
+                    mBinding.roleText.text = resources.getString(R.string.move_publisher_text)
                 }
             }
 
         } else {
-            audio_looby_role_container.visibility = View.GONE
-            mute_action_container.visibility = View.VISIBLE
+            mBinding.audioLoobyRoleContainer.visibility = View.GONE
+            mBinding.muteActionContainer.visibility = View.VISIBLE
         }
 
 
 
         if (AudioRoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
-            club_role_container.visibility = View.VISIBLE
+            mBinding.clubRoleContainer.visibility = View.VISIBLE
         } else {
-            club_role_container.visibility = View.GONE
+            mBinding.clubRoleContainer.visibility = View.GONE
         }
         if (AudioRoomCommonUtils.hasBanMemeberPermission(
                 permissions ?: emptyList()
             ) && AudioRoomCommonUtils.isOwner(user?.role).not()
         ) {
-            ban_container.visibility = View.VISIBLE
+            mBinding.banContainer.visibility = View.VISIBLE
         } else {
-            ban_container.visibility = View.GONE
+            mBinding.banContainer.visibility = View.GONE
         }
 
 
         if (AudioRoomCommonUtils.isAdmin(user?.role)) {
             Glide.with(requireContext()).load(R.drawable.ic_admin_remove)
-                .into(room_role_iv)
-            room_role_tv.text = resources.getString(R.string.remove_club_admin)
+                .into(mBinding.roomRoleIv)
+            mBinding.roomRoleTv.text = resources.getString(R.string.remove_club_admin)
         } else {
-            room_role_tv.text = resources.getString(R.string.make_club_admin)
+            mBinding.roomRoleTv.text = resources.getString(R.string.make_club_admin)
             Glide.with(requireContext()).load(R.drawable.ic_admin)
-                .into(room_role_iv)
+                .into(mBinding.roomRoleIv)
         }
 
         if (AudioRoomCommonUtils.hasMuteUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user?.role).not() && isMuted?.not()== true
         ) {
-            mute_action_container.visibility = View.VISIBLE
+            mBinding.muteActionContainer.visibility = View.VISIBLE
         } else {
-            mute_action_container.visibility = View.GONE
+            mBinding.muteActionContainer.visibility = View.GONE
         }
 
         if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions) && AudioRoomCommonUtils.isOwner(user?.role)
                 .not()
         ) {
-            remove_container.visibility = View.VISIBLE
+            mBinding.removeContainer.visibility = View.VISIBLE
         } else {
-            remove_container.visibility = View.GONE
+            mBinding.removeContainer.visibility = View.GONE
         }
 
         if (user?.publisher==true) {
-            user_volume_container.visibility = View.VISIBLE
-            userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
-            userVolumeSlider.value = user?.audioOutputVolumeInfo?.toFloat() ?: 100.0F
+            mBinding.userVolumeContainer.visibility = View.VISIBLE
+            mBinding.userVolumeSlider.setLabelFormatter { value -> "${value.toInt()}%" }
+            mBinding.userVolumeSlider.value = user.audioOutputVolumeInfo?.toFloat() ?: 100.0F
         } else {
-            user_volume_container.visibility = View.GONE
+            mBinding.userVolumeContainer.visibility = View.GONE
         }
 
     }

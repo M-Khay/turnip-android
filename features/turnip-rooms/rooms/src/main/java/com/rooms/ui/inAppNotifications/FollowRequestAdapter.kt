@@ -7,17 +7,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemFollowRequestNotificationBinding
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.notificaton.FollowRequestItem
 import com.rooms.network.data.notificaton.FollowRequests
-import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
-import kotlinx.android.synthetic.main.item_follow_request_notification.view.*
+import com.turnipstyle.adapter.BaseViewHolder
 
 class FollowRequestAdapter (val context: Context, var list : MutableList<FollowRequestItem>,
                             val itemClickListener : OnNotificationClickListener
@@ -25,7 +26,7 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
     RecyclerView.Adapter<BaseViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        return FollowRequestVH(LayoutInflater.from(context).inflate(R.layout.item_follow_request_notification,parent,false), context,itemClickListener)
+        return FollowRequestVH(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_follow_request_notification,parent,false), context,itemClickListener)
     }
 
     override fun onBindViewHolder(holder: BaseViewHolder, position: Int) {
@@ -78,18 +79,17 @@ class FollowRequestAdapter (val context: Context, var list : MutableList<FollowR
 }
 
 class FollowRequestVH(
-    val itemView: View,
+    val viewBinding: ItemFollowRequestNotificationBinding,
     val context: Context,
     private val itemClickListener: OnNotificationClickListener
-) : BaseViewHolder(itemView) {
+) : BaseViewHolder(viewBinding.root) {
 
     override fun bind(data: Any?) {
         if (data is FollowRequestItem) {
 
-
-            itemView.user_name.text = data.followerName
-            itemView.desc.text = data.followerUsername
-            itemView.time_passed.text = UiUtil.getTimeElapsedInString(data.timestamp)
+            viewBinding.userName.text = data.followerName
+            viewBinding.desc.text = data.followerUsername
+            viewBinding.timePassed.text = UiUtil.getTimeElapsedInString(data.timestamp)
 
             Glide.with(context).load(data.followerProfilePic)
                 .transform(CircleCrop())
@@ -105,7 +105,7 @@ class FollowRequestVH(
 
             val followBtn = itemView.findViewById<TextView>(R.id.follow_btn)
 
-            itemView.delete_request.setOnClickListener {
+            viewBinding.deleteRequest.setOnClickListener {
                 itemClickListener.deleteFollowRequest(data.followerProfileId, data.followerName,data.myFollowState,data.profileFollowState)
             }
 
@@ -143,9 +143,9 @@ class FollowRequestVH(
     }
 
     private fun updateFollowButton(data: FollowRequestItem, followBtn : TextView ) {
-        itemView.delete_request.visibility = View.GONE
+        viewBinding.deleteRequest.visibility = View.GONE
         if (data.profileFollowState == FollowState.REQUESTED.state) {
-            itemView.delete_request.visibility = View.VISIBLE
+            viewBinding.deleteRequest.visibility = View.VISIBLE
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.confirm )
             followBtn.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_rounded_corner_white_14dp,null)

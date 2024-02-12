@@ -6,15 +6,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.bottomSheetDialog.adapter.Testimonail
 import com.rooms.ui.bottomSheetDialog.adapter.TestimonialAdapter
-import kotlinx.android.synthetic.main.bottomsheet_what_are_clubs.*
 
 class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -43,6 +44,7 @@ class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val testimonial_rv = view.findViewById<RecyclerView>(R.id.testimonial_rv)
         testimonial_rv.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
@@ -80,7 +82,7 @@ class WhatAreClubsDialogFragment : BottomSheetDialogFragment() {
                 )
             )
         )
-        got_it_tv.setOnClickListener {
+        view.findViewById<View>(R.id.got_it_tv).setOnClickListener {
             dismiss()
         }
 

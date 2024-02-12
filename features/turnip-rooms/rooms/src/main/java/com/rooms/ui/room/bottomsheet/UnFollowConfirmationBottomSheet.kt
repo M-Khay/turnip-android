@@ -5,13 +5,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.rooms.ui.navcontainer.ZapContainerFragment
-import com.rooms.ui.zap.ZapEventTrackerHelper
-import kotlinx.android.synthetic.main.bottomsheet_unfollow_confirmation.*
 
 class UnFollowConfirmationBottomSheet(
     val clubId: String,
@@ -35,14 +33,16 @@ class UnFollowConfirmationBottomSheet(
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val cancel = view.findViewById<TextView>(R.id.cancel)
+
         cancel.paintFlags = cancel.paintFlags or Paint.UNDERLINE_TEXT_FLAG
         cancel.setOnClickListener {
             dismiss()
         }
 
-        Glide.with(requireContext()).load(thumbnail).transform(CircleCrop()).into(room_icon)
+        Glide.with(requireContext()).load(thumbnail).transform(CircleCrop()).into(view.findViewById(R.id.room_icon))
 
-        unfollow_btn.setOnClickListener {
+        view.findViewById<View>(R.id.unfollow_btn).setOnClickListener {
             //analytics not needed
             listener.onUnFollowConfirmed(clubId, thumbnail)
             dismiss()

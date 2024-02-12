@@ -149,6 +149,9 @@ dependencies {
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
 
     implementation "com.airbnb.android:lottie:$lottieVersion"
+    implementation "com.github.Zhuinden:fragmentviewbindingdelegate-kt:$fragmentviewbindingdelegate"
+    annotationProcessor 'com.android.databinding:compiler:3.5.1'
+
 
 
 }

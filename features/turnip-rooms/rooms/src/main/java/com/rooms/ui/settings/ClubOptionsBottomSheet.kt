@@ -12,10 +12,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import com.rooms.util.AudioRoomCommonUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val isOwner : Boolean?) : BottomSheetDialogFragment() {
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     constructor(): this(null, null)
     override fun onCreate(savedInstanceState: Bundle?) {

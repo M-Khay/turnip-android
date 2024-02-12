@@ -9,11 +9,15 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.android.synthetic.main.bottomsheet_report_user.*
 
 const val USER_ID = "AUDIO_SOURCE"
 
 class ReportUserDialogFragment : BottomSheetDialogFragment() {
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
 
     companion object {
         fun newInstance(userId: String): ReportUserDialogFragment =

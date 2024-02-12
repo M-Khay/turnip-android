@@ -1,28 +1,35 @@
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context="com.rooms.ui.club.SneakPeakFragment">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvLeaderBoard"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/note"
-        app:layout_constraintStart_toStartOf="parent"
+    <data>
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp" />
+        android:layout_height="match_parent"
+        tools:context="com.rooms.ui.club.SneakPeakFragment">
 
-    <TextView
-        android:id="@+id/note"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        style="@style/Rubik12spWhiteMedium"
-        android:paddingEnd="@dimen/twenty_six_dp"
-        android:paddingStart="@dimen/twenty_six_dp"
-        android:paddingTop="@dimen/sixteen_dp"
-        android:paddingBottom="@dimen/sixteen_dp"
-        android:text="📌 Note: Leaderboard will be updated everyday at 10am" />
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvLeaderBoard"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/note"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            style="@style/Rubik12spWhiteMedium"
+            android:paddingEnd="@dimen/twenty_six_dp"
+            android:paddingStart="@dimen/twenty_six_dp"
+            android:paddingTop="@dimen/sixteen_dp"
+            android:paddingBottom="@dimen/sixteen_dp"
+            android:text="📌 Note: Leaderboard will be updated everyday at 10am" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

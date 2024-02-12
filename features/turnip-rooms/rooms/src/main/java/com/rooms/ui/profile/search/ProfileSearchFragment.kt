@@ -9,24 +9,23 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.Toast
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentProfileSearchBinding
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.profile.SearchProfileResponse
-import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.network.data.search.FollowRecommendationProfile
+import com.rooms.network.data.search.FollowRecommendationResponse
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.profile.search.adapter.ProfileSearchListAdapter
@@ -34,20 +33,23 @@ import com.rooms.ui.profile.search.adapter.RecommendedProfileActionListener
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.util.Analytics
+import com.turnipstyle.util.TextUtil.textChanges
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
-import com.turnipstyle.util.TextUtil.textChanges
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_profile_search.*
-import kotlinx.android.synthetic.main.pn_permission_nudge_header.*
-import kotlinx.android.synthetic.main.sync_contact_header_view.*
-import kotlinx.android.synthetic.main.sync_contact_header_view.goToSettings
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.invoke
+import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 class ProfileSearchFragment : BaseNavFragment() {
@@ -62,23 +64,26 @@ class ProfileSearchFragment : BaseNavFragment() {
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
     private val scope = CoroutineScope(coroutineContext)
 
+    val mBinding : FragmentProfileSearchBinding by viewBinding(
+        FragmentProfileSearchBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_profile_search, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        rvProfileList.layoutManager =
+        mBinding.rvProfileList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         adapter = ProfileSearchListAdapter(requireContext())
         adapter?.setOnProfileClickListener(onProfileIconClickListener)
         adapter?.setOnRemoveProfileClickListener(onRemoveProfileClickListener)
         adapter?.setRecommendedProfileActionListener(profileActionListener)
-        rvProfileList.adapter = adapter
+        mBinding.rvProfileList.adapter = adapter
         wireObserver()
         wireListener()
         profileSearchViewModel.getRecommendedFriends()
@@ -93,10 +98,10 @@ class ProfileSearchFragment : BaseNavFragment() {
     }
 
     private fun setupUI() {
-        searchTextView.requestFocus()
+        mBinding.searchTextView.requestFocus()
         val inputMethodManager =
             context?.getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
-        inputMethodManager.showSoftInput(searchTextView, InputMethodManager.SHOW_IMPLICIT)
+        inputMethodManager.showSoftInput(mBinding.searchTextView, InputMethodManager.SHOW_IMPLICIT)
         if (UserUtil.hasUserSyncedContactList().not()) {
             if (PermissionHelper.hasPermissionsGranted(
                     requireContext(), listOf(Manifest.permission.READ_CONTACTS)
@@ -132,7 +137,7 @@ class ProfileSearchFragment : BaseNavFragment() {
 
 
     private fun wireListener() {
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach {
                 if (it.isNullOrBlank().not()) {
                     profileSearchViewModel.getProfileListForSearchText(it.toString().trim())
@@ -142,15 +147,15 @@ class ProfileSearchFragment : BaseNavFragment() {
             }
             .launchIn(lifecycleScope)
 
-        searchCancel.setOnClickListener {
+        mBinding.searchCancel.setOnClickListener {
             resetSearchListView()
         }
 
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             closeSearchListView()
         }
 
-        addFriends.setOnClickListener {
+        mBinding.syncContactHearder.addFriends.setOnClickListener {
             PermissionHelper.requestPermissions(
                 this,
                 listOf(Manifest.permission.READ_CONTACTS),
@@ -158,14 +163,14 @@ class ProfileSearchFragment : BaseNavFragment() {
             )
         }
 
-        goToSettings.setOnClickListener {
+        mBinding.syncContactHearder.goToSettings.setOnClickListener {
             val i = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + requireContext().packageName)
             )
             startActivity(i)
         }
-        pnGoToSettings.setOnClickListener {
+        mBinding.pnPermissionHeader.pnGoToSettings.setOnClickListener {
             val i = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + requireContext().packageName)
@@ -173,7 +178,7 @@ class ProfileSearchFragment : BaseNavFragment() {
             startActivity(i)
         }
 
-        turn_on_pn_notification.setOnClickListener {
+        mBinding.pnPermissionHeader.turnOnPnNotification.setOnClickListener {
             getPNPermission()
         }
 
@@ -192,10 +197,10 @@ class ProfileSearchFragment : BaseNavFragment() {
                     }
                 }
                 is Loading -> {
-                    searchProgressBar.visibility = View.VISIBLE
+                    mBinding.searchProgressBar.visibility = View.VISIBLE
                 }
                 is Failed -> {
-                    searchProgressBar.visibility = View.GONE
+                    mBinding.searchProgressBar.visibility = View.GONE
                 }
                 else -> {
 
@@ -240,19 +245,21 @@ class ProfileSearchFragment : BaseNavFragment() {
 
                     }
                 }
+
+                else -> {}
             }
         }
     }
 
     private fun showNoResultsState() {
-        searchProgressBar?.visibility = View.GONE
-        noResultsTV?.visibility = View.VISIBLE
+        mBinding.searchProgressBar?.visibility = View.GONE
+        mBinding.noResultsTV?.visibility = View.VISIBLE
         adapter?.clearSearchResults()
-        noResultsTV?.text = "No results found for \"${searchTextView.text.trim()}\""
+        mBinding.noResultsTV?.text = "No results found for \"${mBinding.searchTextView.text.trim()}\""
     }
 
     private fun resetSearchListView() {
-        searchTextView.text.clear()
+        mBinding.searchTextView.text.clear()
         adapter?.clearSearchResults()
         if (recommendedProfiles.isNullOrEmpty().not()) {
             showRecommendedProfiles()
@@ -306,27 +313,27 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     private fun setupEmptySearchView() {
 //        clearRecentSearch.visibility = View.GONE
-        searchProgressBar?.visibility = View.GONE
-        noResultsTV?.visibility = View.GONE
-        noResultsTV?.text = "No results found"
-        emptySearchView?.visibility = View.VISIBLE
+        mBinding.searchProgressBar?.visibility = View.GONE
+        mBinding.noResultsTV?.visibility = View.GONE
+        mBinding.noResultsTV?.text = "No results found"
+        mBinding.emptySearchView?.visibility = View.VISIBLE
     }
 
     private fun setupSearchResultView() {
 //        clearRecentSearch.visibility = View.GONE
-        emptySearchView?.visibility = View.GONE
-        searchProgressBar?.visibility = View.GONE
-        noResultsTV?.visibility = View.GONE
-        noResultsTV?.text = "No results found"
+        mBinding.emptySearchView?.visibility = View.GONE
+        mBinding.searchProgressBar?.visibility = View.GONE
+        mBinding.noResultsTV?.visibility = View.GONE
+        mBinding.noResultsTV?.text = "No results found"
     }
 
     private fun setupSavedSearchResultView() {
         if (adapter?.getIsFreshResultShowing() == false) {
 //            clearRecentSearch.visibility = View.VISIBLE
-            emptySearchView?.visibility = View.GONE
-            searchProgressBar?.visibility = View.GONE
-            noResultsTV?.visibility = View.GONE
-            noResultsTV?.text = "No results found"
+            mBinding.emptySearchView?.visibility = View.GONE
+            mBinding.searchProgressBar?.visibility = View.GONE
+            mBinding.noResultsTV?.visibility = View.GONE
+            mBinding.noResultsTV?.text = "No results found"
         }
     }
 
@@ -433,47 +440,47 @@ class ProfileSearchFragment : BaseNavFragment() {
 
 
     private fun showContactPermissionFromSettings() {
-        syncContactHearder.visibility = View.VISIBLE
-        addFriends?.visibility = View.GONE
-        sync_contact_image?.visibility = View.GONE
-        sync_contact_failed_image?.visibility = View.VISIBLE
-        goToSettings?.visibility = View.VISIBLE
-        sync_contact_image?.setImageResource(R.drawable.ic_sync_contact_failed_header)
-        sync_contact_sub_header?.text =
+        mBinding.syncContactHearder.root.visibility = View.VISIBLE
+        mBinding.syncContactHearder.addFriends?.visibility = View.GONE
+        mBinding.syncContactHearder.syncContactImage?.visibility = View.GONE
+        mBinding.syncContactHearder.syncContactFailedImage?.visibility = View.VISIBLE
+        mBinding.syncContactHearder.goToSettings?.visibility = View.VISIBLE
+        mBinding.syncContactHearder.syncContactImage?.setImageResource(R.drawable.ic_sync_contact_failed_header)
+        mBinding.syncContactHearder.syncContactSubHeader?.text =
             requireContext().getText(R.string.enable_contact_from_setting)
-        sync_contact_header?.text = getString(R.string.see_who_you_know)
+        mBinding.syncContactHearder.syncContactHeader?.text = getString(R.string.see_who_you_know)
     }
 
     private fun showContactPermissionHeader() {
-        syncContactHearder?.visibility = View.VISIBLE
-        addFriends?.visibility = View.VISIBLE
-        sync_contact_image?.visibility = View.VISIBLE
-        sync_contact_failed_image?.visibility = View.GONE
-        goToSettings?.visibility = View.GONE
-        sync_contact_image?.setImageResource(R.drawable.ic_sync_contct_header)
-        sync_contact_sub_header?.text = requireContext().getText(R.string.take_a_peek_text)
-        sync_contact_header?.text = getString(R.string.who_else_zapping_text)
+        mBinding.syncContactHearder.root.visibility = View.VISIBLE
+        mBinding.syncContactHearder.addFriends?.visibility = View.VISIBLE
+        mBinding.syncContactHearder.syncContactImage?.visibility = View.VISIBLE
+        mBinding.syncContactHearder.syncContactFailedImage.visibility = View.GONE
+        mBinding.syncContactHearder.goToSettings?.visibility = View.GONE
+        mBinding.syncContactHearder.syncContactImage?.setImageResource(R.drawable.ic_sync_contct_header)
+        mBinding.syncContactHearder.syncContactSubHeader?.text = requireContext().getText(R.string.take_a_peek_text)
+        mBinding.syncContactHearder.syncContactHeader?.text = getString(R.string.who_else_zapping_text)
     }
 
 
     private fun hideContactPermissionHeader() {
-        syncContactHearder?.visibility = View.GONE
+        mBinding.syncContactHearder.root.visibility = View.GONE
     }
 
     private fun showRequestPnPermissionHeader() {
-        pnPermissionHeader?.visibility = View.VISIBLE
-        turn_on_pn_notification.visibility = View.VISIBLE
-        pnGoToSettings.visibility = View.GONE
+        mBinding.pnPermissionHeader.root.visibility = View.VISIBLE
+        mBinding.pnPermissionHeader.turnOnPnNotification.visibility = View.VISIBLE
+        mBinding.pnPermissionHeader.pnGoToSettings.visibility = View.GONE
     }
 
     private fun showEnablePnPermissionFromSettingsHeader() {
-        pnPermissionHeader?.visibility = View.VISIBLE
-        turn_on_pn_notification.visibility = View.GONE
-        pnGoToSettings.visibility = View.VISIBLE
+        mBinding.pnPermissionHeader.root.visibility = View.VISIBLE
+        mBinding.pnPermissionHeader.turnOnPnNotification.visibility = View.GONE
+        mBinding.pnPermissionHeader.pnGoToSettings.visibility = View.VISIBLE
     }
 
     private fun hidePnPermissionHeader() {
-        pnPermissionHeader?.visibility = View.GONE
+        mBinding.pnPermissionHeader.root.visibility = View.GONE
     }
 
     private fun startContactSyncWorker() {

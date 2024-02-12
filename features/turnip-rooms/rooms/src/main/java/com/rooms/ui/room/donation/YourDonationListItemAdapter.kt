@@ -9,7 +9,6 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.your_donation_item_view.view.*
 
 class YourDonationListItemAdapter(
     val context: Context,
@@ -44,7 +43,7 @@ class YourDonationItemViewHolder(
 
         Glide.with(itemView.context).load(donationItem.imageUrl)
             .transform(CenterCrop(), RoundedCorners(80))
-            .into(itemView.donation_iv)
+            .into(itemView.findViewById(R.id.donation_iv))
 
 
     }

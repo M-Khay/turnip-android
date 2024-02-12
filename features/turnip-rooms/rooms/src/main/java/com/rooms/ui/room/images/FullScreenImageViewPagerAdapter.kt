@@ -7,6 +7,8 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.viewpager.widget.PagerAdapter
 import com.bumptech.glide.Glide
@@ -16,14 +18,11 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import kotlinx.android.synthetic.main.layout_fullscreen_image.view.*
-import java.util.*
+import java.util.Objects
 
 
 class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMessageData>) :
@@ -54,6 +53,9 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
         mView =
             mLayoutInflater!!.inflate(R.layout.layout_fullscreen_image, container, false)
 
+        val ivSentImage = mView!!.findViewById<ImageView>(R.id.ivSentImage)
+        val message = mView!!.findViewById<TextView>(R.id.message)
+
         try {
             mView?.let {mView->
                 android.os.Handler(Looper.getMainLooper()).post {
@@ -79,12 +81,12 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
                                 isFirstResource: Boolean
                             ): Boolean {
 
-                                mView.ivSentImage.setImageDrawable(resource)
+                                ivSentImage.setImageDrawable(resource)
                                 return false
                             }
                         })
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .into(mView.ivSentImage).getSize { width, height ->
+                        .into(ivSentImage).getSize { width, height ->
                             Log.d("OriginalSize image", "$width $height")
                         }
 
@@ -98,8 +100,8 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
                             it.result?.getValue(RoomChatMessage::class.java)
 
                         if (data?.message?.isNotEmpty() == true) {
-                            mView?.message?.text = data?.message
-                            mView?.message?.visibility = View.VISIBLE
+                            message?.text = data.message
+                            message?.visibility = View.VISIBLE
 
                         }
 

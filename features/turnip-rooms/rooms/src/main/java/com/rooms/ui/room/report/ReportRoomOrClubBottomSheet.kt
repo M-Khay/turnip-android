@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.android.synthetic.main.bottomsheet_report_user.*
 
 const val CLUB_ID = "club_id"
@@ -17,6 +18,9 @@ class ReportRoomOrClubBottomSheet : BottomSheetDialogFragment() {
         fun reportRoomOrClub()
     }
     var listener : ReportRoomOrClubBottomsheetListener? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
     companion object {
         fun newInstance(reportRoomOrClubBottomsheetListener: ReportRoomOrClubBottomsheetListener)=  ReportRoomOrClubBottomSheet().apply {
             listener = reportRoomOrClubBottomsheetListener

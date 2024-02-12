@@ -5,35 +5,35 @@ import android.view.View
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomListClubItemViewBinding
 import com.rooms.network.data.roomhome.Club
 import com.rooms.util.Analytics
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
-import kotlinx.android.synthetic.main.fragment_room_list_club_item_view.view.*
 
 
 class ClubListItemViewHolder(
-    itemView: View,
+    val viewBinding: FragmentRoomListClubItemViewBinding,
     val itemSelectedListener: (clubSelected: ClubSelected?) -> Unit
-) : ClubListBaseViewHolder(itemView) {
-    override fun bind(data: Any?,position:Int) {
+) : ClubListBaseViewHolder(viewBinding.root) {
 
+    override fun bind(data: Any?,position:Int) {
 
         if (data is Club) {
             sendClubIconImpressionEvent(itemView.context,data,position)
-            itemView.club_active_indicator.visibility =
+            viewBinding.clubActiveIndicator.visibility =
                 if (data.score != null && data.score > 0) View.VISIBLE else View.GONE
 
             if (data.thumbnailUrl.isNullOrEmpty()) {
-                itemView.clubImage.setImageResource(R.drawable.ic_personal_club)
+                viewBinding.clubImage.setImageResource(R.drawable.ic_personal_club)
                 } else {
                 Glide.with(itemView.context).load(data.thumbnailUrl)
                     .transform(CircleCrop())
                     .error(Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
                         .transform(CircleCrop()))
-                    .into(itemView.clubImage)
+                    .into(viewBinding.clubImage)
             }
-            itemView.clubName.text = data.name
+            viewBinding.clubName.text = data.name
             itemView.setOnClickListener {
 
                 sendClubIconClickEvent(itemView.context,data,position)

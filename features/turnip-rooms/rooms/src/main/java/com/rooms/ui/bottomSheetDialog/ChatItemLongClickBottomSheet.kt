@@ -5,10 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetChatItemLongClickBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
-import kotlinx.android.synthetic.main.bottomsheet_chat_item_long_click.*
 
 class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickListener {
 
@@ -50,6 +51,9 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         fun onReplyToChatIntent(message: RoomChatMessage?)
     }
 
+    val mBinding : BottomsheetChatItemLongClickBinding by viewBinding(
+        BottomsheetChatItemLongClickBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
@@ -66,42 +70,42 @@ class ChatItemLongClickBottomSheet : BottomSheetDialogFragment(), View.OnClickLi
         super.onViewCreated(view, savedInstanceState)
         setupView()
 
-        ic_reaction_like.setOnClickListener(reactionLikeClickListener)
-        tv_reaction_like.setOnClickListener(reactionLikeClickListener)
+        mBinding.icReactionLike.setOnClickListener(reactionLikeClickListener)
+        mBinding.tvReactionLike.setOnClickListener(reactionLikeClickListener)
 
-        ic_reply_to_chat.setOnClickListener(replyToChatClickListener)
-        tv_reply_to_chat.setOnClickListener(replyToChatClickListener)
+        mBinding.icReplyToChat.setOnClickListener(replyToChatClickListener)
+        mBinding.tvReplyToChat.setOnClickListener(replyToChatClickListener)
 
-        ic_copy.setOnClickListener(copyClickListener)
-        tv_copy.setOnClickListener(copyClickListener)
+        mBinding.icCopy.setOnClickListener(copyClickListener)
+        mBinding.tvCopy.setOnClickListener(copyClickListener)
 
-        ic_delete.setOnClickListener(deleteClickListener)
-        tv_delete.setOnClickListener(deleteClickListener)
+        mBinding.icDelete.setOnClickListener(deleteClickListener)
+        mBinding.tvDelete.setOnClickListener(deleteClickListener)
 
-        ic_download.setOnClickListener(downloadClickListener)
-        tv_download.setOnClickListener(downloadClickListener)
+        mBinding.icDownload.setOnClickListener(downloadClickListener)
+        mBinding.tvDownload.setOnClickListener(downloadClickListener)
     }
 
     private fun setupView() {
         when(message?.type){
             ChatMessageType.IMAGE.value,ChatMessageType.FILE.value->{
-                ic_copy.visibility = View.GONE
-                tv_copy.visibility = View.GONE
+                mBinding.icCopy.visibility = View.GONE
+                mBinding.tvCopy.visibility = View.GONE
             }
             ChatMessageType.CHAT.value->{
-                ic_download.visibility = View.GONE
-                tv_download.visibility = View.GONE
+                mBinding.icDownload.visibility = View.GONE
+                mBinding.tvDownload.visibility = View.GONE
             }
         }
 
         if(showDelete == true){
-            ic_delete.visibility = View.VISIBLE
-            tv_delete.visibility = View.VISIBLE
+            mBinding.icDelete.visibility = View.VISIBLE
+            mBinding.tvDelete.visibility = View.VISIBLE
         }
 
         if(message?.userReaction!=null){
-            ic_reaction_like.setImageResource(R.drawable.ic_emoji_like)
-            tv_reaction_like.text = "Unlike"
+            mBinding.icReactionLike.setImageResource(R.drawable.ic_emoji_like)
+            mBinding.tvReactionLike.text = "Unlike"
 
         }
     }

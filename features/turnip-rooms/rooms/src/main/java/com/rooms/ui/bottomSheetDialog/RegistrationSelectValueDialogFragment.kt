@@ -6,9 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetRegistrationSelectValueBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.Fields
-import kotlinx.android.synthetic.main.bottomsheet_registration_select_value.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
 
@@ -18,6 +19,9 @@ class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
     private var filed : Fields?= null
     private var selectedValue : Int? = null
     private var listener : RegistrationValueListener? = null
+
+    val mBinding : BottomsheetRegistrationSelectValueBinding by viewBinding(
+        BottomsheetRegistrationSelectValueBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,19 +36,19 @@ class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
          it as Fields
         }
 
-        title.setText(filed?.name)
-        subtitle.setText(filed?.placeholder)
+        mBinding.title.setText(filed?.name)
+        mBinding.subtitle.setText(filed?.placeholder)
         showAllValues(filed?.values)
     }
 
     private fun showAllValues(list: List<String>?) {
-        if (selectValues.adapter == null) {
-            selectValues.layoutManager = LinearLayoutManager(
+        if (mBinding.selectValues.adapter == null) {
+            mBinding.selectValues.layoutManager = LinearLayoutManager(
                 requireContext()
             )
-            selectValues.itemAnimator = null
+            mBinding.selectValues.itemAnimator = null
 
-            selectValues.adapter =
+            mBinding.selectValues.adapter =
                 RegistrationSelectValueAdapter(
                     list,
                     requireContext(),
@@ -53,7 +57,7 @@ class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
                     listener?.registrationValueSelected(it)
                     dismiss()
                 }
-            selectValues.isNestedScrollingEnabled = true
+            mBinding.selectValues.isNestedScrollingEnabled = true
 
         }
 

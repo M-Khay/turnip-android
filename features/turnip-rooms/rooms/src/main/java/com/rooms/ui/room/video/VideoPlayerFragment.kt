@@ -17,6 +17,7 @@ import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.streamer.utils.Log
@@ -31,6 +32,8 @@ class VideoPlayerFragment : DialogFragment() {
 
 
     var roomChatMessage: RoomChatMessage? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

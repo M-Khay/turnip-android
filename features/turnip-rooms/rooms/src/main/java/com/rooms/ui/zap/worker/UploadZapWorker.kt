@@ -87,10 +87,6 @@ class UploadZapWorker(
         MutableLiveData<ZapImageUploadUrlResponse>()
     private lateinit var lifecycleRegistry: LifecycleRegistry
 
-    override fun getLifecycle(): Lifecycle {
-        return lifecycleRegistry
-    }
-
     private val notificationBuilder =
         NotificationCompat.Builder(applicationContext, FileDownloadWorker.CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_image_upload_icon)
@@ -555,5 +551,8 @@ class UploadZapWorker(
             }
         }
     }
+
+    override val lifecycle: Lifecycle
+        get() = lifecycleRegistry
 
 }

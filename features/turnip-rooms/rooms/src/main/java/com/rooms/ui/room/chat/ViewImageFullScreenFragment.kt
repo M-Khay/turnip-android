@@ -16,17 +16,17 @@ import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentFullScreenImagePreviewBinding
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preview.view.*
 
 class ViewImageFullScreenFragment : DialogFragment() {
 
@@ -42,17 +42,18 @@ class ViewImageFullScreenFragment : DialogFragment() {
 
     }
 
-    var mView: View? = null
+    val mBinding : FragmentFullScreenImagePreviewBinding by viewBinding(
+        FragmentFullScreenImagePreviewBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView = inflater.inflate(R.layout.fragment_full_screen_image_preview, container, false)
-        mView?.back_icon?.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             dismiss()
         }
-        return mView
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -85,11 +86,11 @@ class ViewImageFullScreenFragment : DialogFragment() {
                 val data: RoomChatMessage? = snapshot.result?.getValue(RoomChatMessage::class.java)
 
                 if (data?.message?.isNotEmpty() == true) {
-                    mView?.message?.text = data?.message
-                    mView?.message?.visibility = View.VISIBLE
+                    mBinding?.message?.text = data?.message
+                    mBinding?.message?.visibility = View.VISIBLE
 
                 }
-                mView?.sender_name?.text = data?.sender
+                mBinding.senderName.text = data?.sender
 
 
             } catch (e: Exception) {
@@ -107,10 +108,10 @@ class ViewImageFullScreenFragment : DialogFragment() {
 
 
 
-                mView?.timestamp?.text =
+                mBinding.timestamp.text =
                     DateTimeUtil.getChatMessageTimeStamp(data?.serverTimestamp ?: 0L)
 
-                mView?.let {
+                mBinding.let {
                     Glide.with(requireContext()).load(data?.thumbnailUrl?.split("?")?.get(0))
                         .into(it.ivSentImage)
 

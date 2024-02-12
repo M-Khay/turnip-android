@@ -18,7 +18,11 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.example.rooms_ui.R
 import com.example.turnip_media_creator.api.MediaCreatorAPI
-import com.example.turnip_media_creator.data.*
+import com.example.turnip_media_creator.data.AICoverZapInfo
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.data.CustomZapAssetsResponse
+import com.example.turnip_media_creator.data.OverlayCategory
+import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
@@ -159,6 +163,8 @@ open class BaseZapFragment : BaseNavFragment() {
                     }
                     onZapReactionsFetched(reactions)
                 }
+
+                else -> {}
             }
         }
     }

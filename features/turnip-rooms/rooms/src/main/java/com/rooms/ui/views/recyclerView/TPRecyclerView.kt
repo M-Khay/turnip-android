@@ -7,10 +7,9 @@ import androidx.annotation.Nullable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import com.rooms.network.data.zap.BaseFeedObject
+import com.example.rooms_ui.R
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.zap.viewHolder.BaseViewHolder
-import kotlinx.android.synthetic.main.fragment_zap.view.*
 
 class TPRecyclerView : RecyclerView {
     var initilized = false
@@ -32,6 +31,8 @@ class TPRecyclerView : RecyclerView {
         context!!, attrs, defStyle
     ) {
     }
+
+    var rvZaps : RecyclerView = findViewById(R.id.rvZaps)
 
     init {
         addCustomOnScrollListener()

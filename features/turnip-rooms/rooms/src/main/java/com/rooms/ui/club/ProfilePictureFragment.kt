@@ -12,7 +12,6 @@ import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.ui.BaseNavFragment
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_profile_picture.*
 
 class ProfilePictureFragment : BaseNavFragment() {
 
@@ -29,7 +28,7 @@ class ProfilePictureFragment : BaseNavFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        back_icon.setOnClickListener {
+        view.findViewById<View>(R.id.back_icon).setOnClickListener {
             findNavController().popBackStack()
         }
 
@@ -37,7 +36,7 @@ class ProfilePictureFragment : BaseNavFragment() {
         ) {
             val data = (it as? Success<LiveEvent<ClubDetailsResponse>>)?.data?.peekContent()?.data;
             (data?.originalProfilePic ?: data?.thumbnailUrl)?.let { url ->
-                Glide.with(requireContext()).load(url).into(profile_icon)
+                Glide.with(requireContext()).load(url).into(view.findViewById(R.id.profile_icon))
             }
 
         }

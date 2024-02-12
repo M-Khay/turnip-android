@@ -30,6 +30,7 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.Analytics
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
@@ -42,6 +43,9 @@ class AllZapBackListFragment : BaseZapFragment() {
     val arguments: AllZapBackListFragmentArgs by navArgs()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
     var adapter: ZapListAdapter? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?

@@ -7,10 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentAddRoomPaymentBinding
+import com.example.rooms_ui.databinding.PaymentsComingSoonViewBinding
+import com.example.rooms_ui.databinding.ViewSetUpPaymentsBinding
+import com.example.turnip_app_style.databinding.ViewUpdateKycBinding
 import com.rooms.network.data.registration.PriceUpdate
 import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.RegistrationState
@@ -18,16 +23,18 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.util.AudioRoomCommonUtils.isOwner
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.auth.util.UserUtil
-import kotlinx.android.synthetic.main.fragment_add_room_payment.*
-import kotlinx.android.synthetic.main.fragment_add_room_payment.registration_closed_view
-import kotlinx.android.synthetic.main.registration_closed_view.view.*
-import kotlinx.android.synthetic.main.view_set_up_payments.*
+
 
 class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener?) :
     InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+
+    private val mBinding : FragmentAddRoomPaymentBinding by viewBinding(FragmentAddRoomPaymentBinding::bind)
+
+    var bindingPayments: ViewSetUpPaymentsBinding? = null
 
     constructor() : this(null)
 
@@ -40,7 +47,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_add_room_payment, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -55,6 +62,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         roomInfo?.let {
             setupView(it)
         }
+
         wireObservers()
     }
 
@@ -62,46 +70,48 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
         when(UserUtil.getUserCountry(requireContext()).toLowerCase()){
             "in",""->{
                 if (roomInfo.kycStatus == "completed") {
-                    view_stub.layoutResource = R.layout.view_set_up_payments
-                    view_stub.inflate()
+                    mBinding.viewStub.viewStub?.layoutResource = R.layout.view_set_up_payments
+                    val view = mBinding.viewStub.viewStub!!.inflate()
+
+                    bindingPayments = DataBindingUtil.bind(view)
 
                     val registrationDetails = roomInfo.registrationDetails
                     registrationDetails?.get(0)?.let {
                         if (it.state == RegistrationState.INACTIVE.value) {
-                            registration_closed_view.visibility = View.VISIBLE
-                            registration_closed_view.userRegisteredStatetitle.text = resources.getString(R.string.cannot_edit_payment_title)
-                            registration_closed_view.userRegisteredStateSubTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
-                            payment_container_view.visibility = View.GONE
+                            mBinding.registrationClosedView.root.visibility = View.VISIBLE
+                            mBinding.registrationClosedView.userRegisteredStatetitle.text = resources.getString(R.string.cannot_edit_payment_title)
+                            mBinding.registrationClosedView.userRegisteredStateSubTitle.text = resources.getString(R.string.cannot_edit_payment_subtitle)
+                            bindingPayments?.paymentContainerView?.visibility = View.GONE
                             return
                         }
                         val price = it.price
                         price.let {
                             if (it > 0) {
-                                payment_details_container.visibility = View.VISIBLE
-                                paymentSwitch.isChecked = true
-                                amount_et.setText(it.toInt().toString())
+                                bindingPayments?.paymentDetailsContainer?.visibility = View.VISIBLE
+                                bindingPayments?.paymentSwitch?.isChecked = true
+                                bindingPayments?.amountEt?.setText(it.toInt().toString())
                             }
                         }
                     }
                     wireListenersForPaymentsView()
                 } else {
                     if (isOwner(roomInfo.role)) {
-                        view_stub.layoutResource =  R.layout.view_update_kyc
-                        view_stub.inflate()
+                        mBinding.viewStub.viewStub?.layoutResource =  R.layout.view_update_kyc
+                        mBinding.viewStub.viewStub?.inflate()
 
                         view?.findViewById<TextView>(R.id.launch_kyc)?.setOnClickListener {
                             findNavController().navigate(R.id.KYCRegistrationFragment)
                         }
                     } else {
-                        view_stub.layoutResource = R.layout.view_payment_kyc_owner_note
-                        view_stub.inflate()
+                        mBinding.viewStub.viewStub?.layoutResource = R.layout.view_payment_kyc_owner_note
+                        mBinding.viewStub.viewStub?.inflate()
                     }
                     wireListenersDefaultView()
                 }
             }
             else->{
-                view_stub.layoutResource = R.layout.payments_coming_soon_view
-                view_stub.inflate()
+                mBinding.viewStub.viewStub?.layoutResource = R.layout.payments_coming_soon_view
+                mBinding.viewStub.viewStub?.inflate()
                 wireListenersDefaultView()
             }
         }
@@ -112,7 +122,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
     private fun wireListenersDefaultView() {
-        done.setOnClickListener {
+        mBinding.done.setOnClickListener {
             mContainerFragmentListener?.onDoneClicked()
         }
     }
@@ -132,26 +142,26 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     }
 
     private fun wireListenersForPaymentsView() {
-        paymentSwitch.setOnCheckedChangeListener { _, isChecked ->
+        bindingPayments?.paymentSwitch?.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                payment_details_container.visibility = View.VISIBLE
-                paySubtitle.text = resources.getString(R.string.payment_enable_subtitle)
+                bindingPayments?.paymentDetailsContainer?.visibility = View.VISIBLE
+                bindingPayments?.paySubtitle?.text = resources.getString(R.string.payment_enable_subtitle)
 
             } else {
-                payment_details_container.visibility = View.GONE
-                paySubtitle.text = resources.getString(R.string.payment_disable_subtitle)
+                bindingPayments?.paymentDetailsContainer?.visibility = View.GONE
+                bindingPayments?.paySubtitle?.text = resources.getString(R.string.payment_disable_subtitle)
             }
         }
 
-        done.setOnClickListener {
+        mBinding.done.setOnClickListener {
             // if state is inactive, just dismiss the bottom sheet.
             if(roomInfo?.registrationDetails?.getOrNull(0)?.state == RegistrationState.INACTIVE.value){
                 mContainerFragmentListener?.onDoneClicked()
                 return@setOnClickListener
             }
 
-            if (paymentSwitch.isChecked) {
-                if (amount_et.text.isNullOrEmpty() || amount_et.text.toString().toInt() < 2) {
+            if (bindingPayments?.paymentSwitch?.isChecked == true) {
+                if (bindingPayments?.amountEt?.text.isNullOrEmpty() || bindingPayments?.amountEt?.text.toString().toInt() < 2) {
                     Toast.makeText(
                         requireContext(),
                         "Price Should be minimum ₹2",
@@ -159,7 +169,7 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
                     ).show()
                     return@setOnClickListener
                 }
-                updatePriceInfo(amount_et.text.toString())
+                updatePriceInfo(bindingPayments?.amountEt?.text.toString())
             } else if (roomInfo?.hasRegistration == true) {
                 updatePriceInfo(0.toString())
             } else {

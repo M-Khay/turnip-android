@@ -1,6 +1,5 @@
 package com.rooms.ui.club
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -11,20 +10,24 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentClubRoomsListBinding
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
-import com.rooms.ui.main.*
+import com.rooms.ui.main.ContentType
+import com.rooms.ui.main.RoomListAdapter
+import com.rooms.ui.main.RoomSelected
+import com.rooms.ui.main.RoomSharedViewModel
+import com.rooms.ui.main.RoomsListWithType
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.AudioRoomCommonUtils.launchShareRoom
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_club_rooms_list.*
 
 class ClubRoomsListFragment : Fragment(),
     RoomListAdapter.RoomListItemSelectedListener {
@@ -35,12 +38,15 @@ class ClubRoomsListFragment : Fragment(),
 
     private var clubDetails: ClubDetails? = null
 
+    val mBinding : FragmentClubRoomsListBinding by viewBinding(
+        FragmentClubRoomsListBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_club_rooms_list, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -62,9 +68,9 @@ class ClubRoomsListFragment : Fragment(),
     }
 
     private fun setRoomListToAdapter(roomListWithType: MutableList<RoomsListWithType>) {
-        if (clubRoomList.adapter == null) {
-            clubRoomList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-            clubRoomList.adapter = RoomListAdapter(
+        if (mBinding.clubRoomList.adapter == null) {
+            mBinding.clubRoomList.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
+            mBinding.clubRoomList.adapter = RoomListAdapter(
                 requireContext(),
                 roomListWithType,
                 this,
@@ -72,7 +78,7 @@ class ClubRoomsListFragment : Fragment(),
                 null
             )
         } else {
-            (clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
+            (mBinding.clubRoomList.adapter as RoomListAdapter).updateRoomListData(roomListWithType)
         }
     }
 
@@ -123,6 +129,8 @@ class ClubRoomsListFragment : Fragment(),
             is Failed -> {
 
             }
+
+            else -> {}
         }
     }
 

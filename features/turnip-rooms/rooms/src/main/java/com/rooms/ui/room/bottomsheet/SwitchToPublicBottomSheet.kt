@@ -1,6 +1,5 @@
 package com.rooms.ui.room.bottomsheet
 
-import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,7 +7,6 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.club.setting.ClubSettingsFragment
-import kotlinx.android.synthetic.main.bottomsheet_switch_public.*
 
 class SwitchToPublicBottomSheet : BottomSheetDialogFragment() {
 
@@ -28,12 +26,12 @@ class SwitchToPublicBottomSheet : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        switch_to_public.setOnClickListener {
+        view.findViewById<View>(R.id.switch_to_public).setOnClickListener {
             (parentFragment as? ClubSettingsFragment)?.enablePublicConfirmed()
             dismiss()
         }
 
-        cancel.setOnClickListener {
+        view.findViewById<View>(R.id.cancel).setOnClickListener {
             dismiss()
         }
 

@@ -7,13 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ImageView
+import android.widget.TextView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.rooms.network.data.roomInvite.InvitedRoomDetails
 import com.rooms.ui.signInDialog.SignInDialogFragment
-import kotlinx.android.synthetic.main.fragment_room_list_other_room_item.*
 
 class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
 
@@ -65,10 +65,10 @@ class SignupToJoinRoomDialogFragment : SignInDialogFragment(){
         val invitedRoomDetails = arguments?.getParcelable<InvitedRoomDetails>(ROOM_DETAILS)
 
         Glide.with(requireContext()).load(invitedRoomDetails?.thumbnailUrl).circleCrop()
-            .into(room_image as ImageView)
+            .into(view.findViewById(R.id.room_image) as ImageView)
 
-        room_name.text = invitedRoomDetails?.name
-        room_member_count.text = "${invitedRoomDetails?.memberCount} inside"
+        view.findViewById<TextView>(R.id.room_name).text = invitedRoomDetails?.name
+        view.findViewById<TextView>(R.id.room_member_count).text = "${invitedRoomDetails?.memberCount} inside"
 
     }
 }

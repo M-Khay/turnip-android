@@ -1,68 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="@dimen/eighty_dp"
-    android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
-    android:paddingStart="@dimen/sixteen_dp"
-    android:paddingEnd="@dimen/sixteen_dp">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/paymentContainer"
-        android:layout_width="wrap_content"
-        android:visibility="gone"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/eighty_dp"
+        android:background="@drawable/background_rounded_corners_top_left_and_right_gray_black_20dp"
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingEnd="@dimen/sixteen_dp">
 
-        <ImageView
-            android:id="@+id/ivPayment"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/two_dp"
-            android:src="@drawable/ic_registration_fee"
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/paymentContainer"
+            android:layout_width="wrap_content"
+            android:visibility="gone"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivPayment"
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/two_dp"
+                android:src="@drawable/ic_registration_fee"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/entryTitle"
+                style="@style/SpaceSemiBold14spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/twelve_dp"
+                android:text="@string/entry_fee_text"
+                app:layout_constraintStart_toEndOf="@id/ivPayment"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <TextView
+                android:id="@+id/entryFee"
+                style="@style/SpaceBold16spWhiteNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/twelve_dp"
+                android:layout_marginTop="@dimen/two_dp"
+                app:layout_constraintStart_toEndOf="@id/ivPayment"
+                app:layout_constraintTop_toBottomOf="@id/entryTitle"
+                tools:text="Rs 100" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
-            android:id="@+id/entryTitle"
-            style="@style/SpaceSemiBold14spGreyMediumNormal"
+            android:id="@+id/register"
+            style="@style/SpaceBold14spWhiteNormal"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
-            android:text="@string/entry_fee_text"
-            app:layout_constraintStart_toEndOf="@id/ivPayment"
+            android:layout_height="@dimen/forty_dp"
+            android:background="@drawable/background_round_corner_accent_20_dp"
+            android:drawableRight="@drawable/ic_enter_room"
+            android:drawablePadding="@dimen/eight_dp"
+            android:gravity="center"
+            android:paddingStart="@dimen/twenty_four_dp"
+            android:paddingEnd="@dimen/twenty_four_dp"
+            android:text="@string/register_text"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/entryFee"
-            style="@style/SpaceBold16spWhiteNormal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/twelve_dp"
-            android:layout_marginTop="@dimen/two_dp"
-            app:layout_constraintStart_toEndOf="@id/ivPayment"
-            app:layout_constraintTop_toBottomOf="@id/entryTitle"
-            tools:text="Rs 100" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <TextView
-        android:id="@+id/register"
-        style="@style/SpaceBold14spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="@dimen/forty_dp"
-        android:background="@drawable/background_round_corner_accent_20_dp"
-        android:drawableRight="@drawable/ic_enter_room"
-        android:drawablePadding="@dimen/eight_dp"
-        android:gravity="center"
-        android:paddingStart="@dimen/twenty_four_dp"
-        android:paddingEnd="@dimen/twenty_four_dp"
-        android:text="@string/register_text"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

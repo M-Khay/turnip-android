@@ -46,14 +46,14 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
 
     override fun bind(data: Any?) {
         if (data is PollInfoData) {
-            itemView.creator_name.text = data.createdBy?.name
+            itemView.findViewById<TextView>(R.id.creator_name).text = data.createdBy?.name
             Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
-                .into(itemView.creator_avi)
-            itemView.question.text = data.title
+                .into(itemView.findViewById(R.id.creator_avi))
+            itemView.findViewById<TextView>(R.id.question).text = data.title
 
-            itemView.vote_count.text =
+            itemView.findViewById<TextView>(R.id.vote_count).text =
                 context.getString(R.string.x_votes, data.responseCount.toString())
-            itemView.time.text =
+            itemView.findViewById<TextView>(R.id.time).text =
                 UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss",
                     UiUtil.getShortDateFormatToShow(data.createdAt)
                 )

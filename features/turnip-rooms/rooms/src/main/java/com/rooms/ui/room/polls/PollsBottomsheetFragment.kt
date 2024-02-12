@@ -24,6 +24,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.android.synthetic.main.fragment_room_files_list.*
 import kotlinx.android.synthetic.main.item_members_list_view.view.*
 import kotlinx.android.synthetic.main.item_poll_view.view.*
@@ -36,6 +37,9 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     val viewModel : PollBottomsheetViewModel by viewModels()
 
     private var scrollToUnVoted = true
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

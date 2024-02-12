@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -11,7 +12,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowMember
 import com.turnipstyle.adapter.BaseViewHolder
-import kotlinx.android.synthetic.main.item_follow_member.view.*
 
 class ClubMembersAdapter(
     val context: Context,
@@ -56,12 +56,12 @@ class ClubMembersAdapter(
         override fun bind(data: Any?) {
             if (data is FollowMember) {
 
-                view.tvUserName.text = data.name
+                view.findViewById<TextView>(R.id.tvUserName).text = data.name
                 Glide.with(context).load(data.thumbnailUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)
                         .transform(CenterCrop(), RoundedCorners(48)))
                     .transform(CenterCrop(), RoundedCorners(48))
-                    .into(view.display_pic)
+                    .into(view.findViewById(R.id.display_pic))
                 itemView.setOnClickListener {
                     listener.onItemClicked(data)
                 }

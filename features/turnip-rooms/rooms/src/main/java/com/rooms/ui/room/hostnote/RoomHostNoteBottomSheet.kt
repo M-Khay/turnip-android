@@ -6,11 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetHostNoteBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
-import kotlinx.android.synthetic.main.bottomsheet_host_note.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragment() {
+
+    private val binding : BottomsheetHostNoteBinding by viewBinding(BottomsheetHostNoteBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,21 +31,21 @@ class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragme
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        message_note.doOnTextChanged { text, start, before, count ->
-            add_note_button.isEnabled = !text.isNullOrEmpty()
+        binding.messageNote.doOnTextChanged { text, start, before, count ->
+            binding.addNoteButton.isEnabled = !text.isNullOrEmpty()
         }
 
-        add_note_button.setOnClickListener {
-            (parentFragment as? RoomChatFragment)?.addTextNoteFromHost(message_note.text.toString())
+        binding.addNoteButton.setOnClickListener {
+            (parentFragment as? RoomChatFragment)?.addTextNoteFromHost(binding.messageNote.text.toString())
             dismiss()
         }
 
         presetText?.let {
 
-            message_note.setText("")
-            message_note.append(it)
-            add_note_text.text = getString(R.string.edit_note)
-            add_note_button.text = getString(R.string.save)
+            binding.messageNote.setText("")
+            binding.messageNote.append(it)
+            binding.addNoteText.text = getString(R.string.edit_note)
+            binding.addNoteButton.text = getString(R.string.save)
         }
     }
 

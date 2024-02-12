@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentInappNotificationsBinding
 import com.rooms.network.data.clubdetail.FollowProfileActionResponse
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.notificaton.FollowRequestsResponse
@@ -31,21 +32,23 @@ import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_inapp_notifications.*
-import kotlinx.android.synthetic.main.fragment_inapp_notifications.pnPermissionHeader
-import kotlinx.android.synthetic.main.pn_permission_nudge_header.*
+
 
 class InAppNotificationsFragment : BaseNavFragment() {
 
     private val viewModel: InAppNotificationsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels()
     private var adapter: InAppNotificationsAdapter? = null
+
+    val mBinding : FragmentInappNotificationsBinding by viewBinding(
+        FragmentInappNotificationsBinding::bind)
 
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
     val callback: OnBackPressedCallback =
@@ -60,7 +63,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_inapp_notifications, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -71,7 +74,7 @@ class InAppNotificationsFragment : BaseNavFragment() {
     }
 
     private fun wireListener() {
-        pnGoToSettings.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.pnGoToSettings).setOnClickListener {
             val i = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:" + requireContext().packageName)
@@ -79,14 +82,14 @@ class InAppNotificationsFragment : BaseNavFragment() {
             startActivity(i)
         }
 
-        turn_on_pn_notification.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.turn_on_pn_notification).setOnClickListener {
             getPNPermission()
         }
     }
 
     private fun initView() {
-        notifications_rv.layoutManager = LinearLayoutManager(requireContext())
-        swipe_refresh.setOnRefreshListener { fetchNotifications() }
+        mBinding.notificationsRv.layoutManager = LinearLayoutManager(requireContext())
+        mBinding.swipeRefresh.setOnRefreshListener { fetchNotifications() }
 
         adapter = InAppNotificationsAdapter(requireContext(), mutableListOf(),
             object : OnNotificationClickListener {
@@ -146,8 +149,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 }
             })
 
-        notifications_rv.adapter = adapter
-        shimmerLayout.startShimmer();
+        mBinding.notificationsRv.adapter = adapter
+        mBinding.shimmerLayout.startShimmer();
 
     }
 
@@ -181,9 +184,9 @@ class InAppNotificationsFragment : BaseNavFragment() {
 //                swipe_refresh.isRefreshing = false
 
                 if (it.data.data.isEmpty()) {
-                    empty_notifications.visibility = View.VISIBLE
+                    mBinding.emptyNotifications.visibility = View.VISIBLE
                 } else {
-                    empty_notifications.visibility = View.GONE
+                    mBinding.emptyNotifications.visibility = View.GONE
                 }
 
                 if ((adapter?.itemCount ?: 0) < 2) {
@@ -192,12 +195,12 @@ class InAppNotificationsFragment : BaseNavFragment() {
                     populateNotifications(it.data.data)
                     //adapter!!.onListUpdated(it.data.data)
                 }
-                shimmerLayout.visibility = View.GONE
-                shimmerLayout.stopShimmer();
+                mBinding.shimmerLayout.visibility = View.GONE
+                mBinding.shimmerLayout.stopShimmer();
             } else {
                 if((adapter?.itemCount ?: 0) == 0) {
-                    shimmerLayout.visibility = View.VISIBLE
-                    shimmerLayout.startShimmer();
+                    mBinding.shimmerLayout.visibility = View.VISIBLE
+                    mBinding.shimmerLayout.startShimmer();
                 }
 //                swipe_refresh.isRefreshing = it is Loading
             }
@@ -229,6 +232,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                         fetchNotifications()
                     }
                 }
+
+                else -> {}
             }
         }
 
@@ -255,6 +260,8 @@ class InAppNotificationsFragment : BaseNavFragment() {
                         fetchNotifications()
                     }
                 }
+
+                else -> {}
             }
         }
     }
@@ -400,19 +407,19 @@ class InAppNotificationsFragment : BaseNavFragment() {
 
 
     private fun showRequestPnPermissionHeader() {
-        pnPermissionHeader?.visibility = View.VISIBLE
-        turn_on_pn_notification.visibility = View.VISIBLE
-        pnGoToSettings.visibility = View.GONE
+        mBinding.pnPermissionHeader.root.visibility = View.VISIBLE
+        mBinding.root.findViewById<View>(R.id.turn_on_pn_notification).visibility = View.VISIBLE
+        mBinding.root.findViewById<View>(R.id.pnGoToSettings).visibility = View.GONE
     }
 
     private fun showEnablePnPermissionFromSettingsHeader() {
-        pnPermissionHeader?.visibility = View.VISIBLE
-        turn_on_pn_notification.visibility = View.GONE
-        pnGoToSettings.visibility = View.VISIBLE
+        mBinding.pnPermissionHeader.root.visibility = View.VISIBLE
+        mBinding.root.findViewById<View>(R.id.turn_on_pn_notification).visibility = View.GONE
+        mBinding.root.findViewById<View>(R.id.pnGoToSettings).visibility = View.VISIBLE
     }
 
     private fun hidePnPermissionHeader() {
-        pnPermissionHeader?.visibility = View.GONE
+        mBinding.pnPermissionHeader.root.visibility = View.GONE
     }
 
     private fun getPNPermission() {

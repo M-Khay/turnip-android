@@ -3,8 +3,10 @@ package com.rooms.ui.room.files
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.AllFileListItemBinding
 import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.data.DownloadState
@@ -12,7 +14,6 @@ import gg.turnip.chat.ui.data.FileChatMessageData
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.all_file_list_item.view.*
 
 class AllFilesListAdapter : RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -20,14 +21,15 @@ class AllFilesListAdapter : RecyclerView.Adapter<BaseViewHolder>() {
     private var itemClickListener: OnItemClickListener<FileChatMessageData>? = null
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        val itemView = LayoutInflater.from(parent.context)
-            .inflate(R.layout.all_file_list_item, parent, false)
 
-       val viewHolder = FilesListViewHolder(
-            itemView
-        )
-
-        return viewHolder
+        return FilesListViewHolder(
+             DataBindingUtil.inflate(
+                 LayoutInflater.from(parent.context),
+                 R.layout.all_file_list_item,
+                 parent,
+                 false
+             )
+         )
 
     }
 
@@ -53,20 +55,20 @@ class AllFilesListAdapter : RecyclerView.Adapter<BaseViewHolder>() {
         this.itemClickListener = listener
     }
 
-    class FilesListViewHolder(val view: View) : BaseViewHolder(view) {
+    class FilesListViewHolder(val view: AllFileListItemBinding) : BaseViewHolder(view.root) {
 
         override fun bind(data: Any?) {
 
             if (data is FileChatMessageData) {
 
-                view.file_mime_type?.text = FileUtil.humanReadableMimeType(data.mimeType ?: "")
-                view.file_size?.text =
+                view.fileMimeType?.text = FileUtil.humanReadableMimeType(data.mimeType ?: "")
+                view.fileSize?.text =
                     FileUtil.humanReadableByteCountBin(data.fileSize.toLong() ?: 0L)
-                view.tv_file?.text = data?.fileName
-                view.ic_file?.setImageDrawable(
+                view.tvFile?.text = data?.fileName
+                view.icFile?.setImageDrawable(
                     FileUtil.getfileThumbnail(
                         data?.mimeType ?: "",
-                        view.context
+                        view.root.context
                     )
                 )
 

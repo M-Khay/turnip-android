@@ -14,6 +14,7 @@ import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.BaseNavFragment
 import com.turnipstyle.util.RandomUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_room_all_polls.*
 
@@ -24,6 +25,8 @@ class RoomAllPollsFragment : BaseNavFragment() {
 
     val args : RoomAllPollsFragmentArgs by navArgs()
     private var mPollsAdapter : AllPollsAdapter? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {

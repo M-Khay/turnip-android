@@ -1,182 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/bottomsheet_background_with_highlighted_header">
-
-    <include
-        android:id="@+id/bottom_sheet_handle"
-        layout="@layout/bottomsheet_handle"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/four_dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
-        android:layout_marginBottom="40dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_close_icon" />
-
+    xmlns:bind="http://schemas.android.com/apk/res-auto">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/mainContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle">
+        android:background="@drawable/bottomsheet_background_with_highlighted_header">
 
-        <TextView
-            android:id="@+id/create_room_title"
-            style="@style/SpaceBold16spWhiteNormal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/sixteen_dp"
-
-            android:layout_marginTop="@dimen/thirty_two_dp"
-            android:letterSpacing="0.02"
-            android:lineSpacingExtra="2.8sp"
-            android:text="@string/room_about_text"
-            android:textSize="@dimen/sixteen_sp"
+        <include
+            android:id="@+id/bottom_sheet_handle"
+            layout="@layout/bottomsheet_handle"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/four_dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="40dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/ic_close_icon" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/roomNameOptionsRV"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/eight_dp"
-            android:layout_marginTop="@dimen/four_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            app:layout_constraintTop_toBottomOf="@id/create_room_title" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/roomTitleContainer"
+            android:id="@+id/mainContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/eight_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
-            android:padding="@dimen/twelve_dp"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/create_room_title"
-            tools:visibility="visible">
+            app:layout_constraintTop_toBottomOf="@id/bottom_sheet_handle">
 
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/roomTitleTv"
-                style="@style/SpaceSemiBold16spWhiteNormal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/four_dp"
-                android:layout_marginEnd="@dimen/twenty_four_dp"
-                android:background="@null"
-                android:hint="Add Title"
-                android:textColorHint="@color/turnipGreyMedium"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/deleteText"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:text="Gaming together w/ teammates" />
-
-            <ImageView
-                android:id="@+id/deleteText"
-                android:layout_width="@dimen/twenty_four_dp"
-                android:layout_height="@dimen/twenty_four_dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_cross_with_rounded_border" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-
-
-        <!--        <androidx.core.widget.NestedScrollView-->
-        <!--            android:id="@+id/select_club_container"-->
-        <!--            android:layout_width="match_parent"-->
-        <!--            android:layout_height="wrap_content"-->
-        <!--            android:overScrollMode="never"-->
-        <!--            app:layout_constraintTop_toBottomOf="@id/roomTitleContainer">-->
-
-        <LinearLayout
-            android:id="@+id/select_club_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:maxHeight="256dp"
-            android:orientation="vertical"
-            app:layout_constraintHeight_max="256dp"
-            app:layout_constraintTop_toBottomOf="@id/roomTitleContainer"
-            tools:visibility="visible">
-            <!---->
             <TextView
-                android:id="@+id/choose_club_title"
+                android:id="@+id/create_room_title"
                 style="@style/SpaceBold16spWhiteNormal"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sixteen_dp"
+
                 android:layout_marginTop="@dimen/thirty_two_dp"
                 android:letterSpacing="0.02"
                 android:lineSpacingExtra="2.8sp"
-                android:text="@string/where_text"
+                android:text="@string/room_about_text"
                 android:textSize="@dimen/sixteen_sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_club_list"
+                android:id="@+id/roomNameOptionsRV"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:nestedScrollingEnabled="true"
-                app:layout_behavior="@string/appbar_scrolling_view_behavior"
-                app:layout_constraintTop_toBottomOf="@id/roomTitleContainer" />
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginTop="@dimen/four_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                app:layout_constraintTop_toBottomOf="@id/create_room_title" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/roomTitleContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:background="@drawable/background_rounded_corner_grey_darkest_with_border_grey_black"
+                android:padding="@dimen/twelve_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/create_room_title"
+                tools:visibility="visible">
 
 
-        </LinearLayout>
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/roomTitleTv"
+                    style="@style/SpaceSemiBold16spWhiteNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/four_dp"
+                    android:layout_marginEnd="@dimen/twenty_four_dp"
+                    android:background="@null"
+                    android:hint="Add Title"
+                    android:textColorHint="@color/turnipGreyMedium"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/deleteText"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    tools:text="Gaming together w/ teammates" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/anyone_can_post_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_two_dp"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingEnd="@dimen/sixteen_dp"
-            app:layout_constraintTop_toBottomOf="@id/select_club_container"
-            tools:visibility="visible">
+                <ImageView
+                    android:id="@+id/deleteText"
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:srcCompat="@drawable/ic_cross_with_rounded_border" />
 
-            <TextView
-                android:id="@+id/tvPrivilegedChat"
-                style="@style/SpaceBold16spWhiteNormal"
-                android:layout_width="wrap_content"
-                android:text="@string/anyone_can_post"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/privilegedChatSwitch"
-                android:layout_width="@dimen/forty_two_dp"
-                android:layout_height="@dimen/twenty_four_dp"
-                android:checked="true"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_marginEnd="@dimen/twelve_dp"
-                android:background="@drawable/toggle_switch_background_selector"
-                android:gravity="center"
-                android:theme="@style/Theme.AppCompat"
-                android:thumb="@null"
-                app:track="@null" />
 
+            <LinearLayout
+                android:id="@+id/select_club_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:maxHeight="256dp"
+                android:orientation="vertical"
+                app:layout_constraintHeight_max="256dp"
+                app:layout_constraintTop_toBottomOf="@id/roomTitleContainer"
+                tools:visibility="visible">
+                <!---->
+                <TextView
+                    android:id="@+id/choose_club_title"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/thirty_two_dp"
+                    android:letterSpacing="0.02"
+                    android:lineSpacingExtra="2.8sp"
+                    android:text="@string/where_text"
+                    android:textSize="@dimen/sixteen_sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rv_club_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="true"
+                    app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                    app:layout_constraintTop_toBottomOf="@id/roomTitleContainer" />
+
+
+            </LinearLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/anyone_can_post_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/thirty_two_dp"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/sixteen_dp"
+                android:paddingEnd="@dimen/sixteen_dp"
+                app:layout_constraintTop_toBottomOf="@id/select_club_container"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/tvPrivilegedChat"
+                    style="@style/SpaceBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:text="@string/anyone_can_post"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/privilegedChatSwitch"
+                    android:layout_width="@dimen/forty_two_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    android:checked="true"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:layout_marginEnd="@dimen/twelve_dp"
+                    android:background="@drawable/toggle_switch_background_selector"
+                    android:gravity="center"
+                    android:theme="@style/Theme.AppCompat"
+                    android:thumb="@null"
+                    app:track="@null" />
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
         <TextView
             android:id="@+id/privilegedChatNote"
@@ -275,7 +269,8 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/select_club_container" />
+            app:layout_constraintTop_toBottomOf="parent"
+            />
 
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

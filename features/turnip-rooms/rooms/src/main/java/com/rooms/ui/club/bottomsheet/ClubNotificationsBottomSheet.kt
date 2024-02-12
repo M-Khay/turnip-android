@@ -7,13 +7,16 @@ import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetClubNotificationsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.ui.club.ClubDetailsFragment
-import kotlinx.android.synthetic.main.bottomsheet_club_notifications.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class ClubNotificationsBottomSheet(var currentSelection: NotificationType) : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetClubNotificationsBinding by viewBinding(
+        BottomsheetClubNotificationsBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,25 +28,25 @@ class ClubNotificationsBottomSheet(var currentSelection: NotificationType) : Bot
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_club_notifications,container,false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        all_events_tv.setOnClickListener {
+        mBinding.allEventsTv.setOnClickListener {
             currentSelection = NotificationType.always
             changeViewForSelection()
             closeSheet()
         }
 
-        some_events_tv.setOnClickListener {
+        mBinding.someEventsTv.setOnClickListener {
             currentSelection = NotificationType.sometimes
             changeViewForSelection()
             closeSheet()
         }
 
-        no_events_tv.setOnClickListener {
+        mBinding.noEventsTv.setOnClickListener {
             currentSelection = NotificationType.never
             changeViewForSelection()
             closeSheet()
@@ -67,19 +70,19 @@ class ClubNotificationsBottomSheet(var currentSelection: NotificationType) : Bot
     private fun changeViewForSelection() {
         when (currentSelection) {
              NotificationType.always -> {
-                 all_events_tv.isSelected = true
-                 some_events_tv.isSelected = false
-                 no_events_tv.isSelected = false
+                 mBinding.allEventsTv.isSelected = true
+                 mBinding.someEventsTv.isSelected = false
+                 mBinding.noEventsTv.isSelected = false
              }
             NotificationType.sometimes -> {
-                all_events_tv.isSelected = false
-                some_events_tv.isSelected = true
-                no_events_tv.isSelected = false
+                mBinding.allEventsTv.isSelected = false
+                mBinding.someEventsTv.isSelected = true
+                mBinding.noEventsTv.isSelected = false
             }
             NotificationType.never -> {
-                all_events_tv.isSelected = false
-                some_events_tv.isSelected = false
-                no_events_tv.isSelected = true
+                mBinding.allEventsTv.isSelected = false
+                mBinding.someEventsTv.isSelected = false
+                mBinding.noEventsTv.isSelected = true
             }
         }
     }

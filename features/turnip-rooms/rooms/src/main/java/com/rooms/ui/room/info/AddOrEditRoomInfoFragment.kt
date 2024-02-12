@@ -9,17 +9,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentAddOrEditRoomInfoBinding
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
 import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomInfo
-import com.rooms.util.DateTimeUtil
 import com.rooms.ui.bottomSheetDialog.EnterPrizeMoneyDialogFragment
+import com.rooms.util.DateTimeUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_add_or_edit_room_info.*
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 
 
 class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentListener?) :
@@ -39,11 +40,14 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
 
     constructor() : this(null)
 
+    private val mBinding : FragmentAddOrEditRoomInfoBinding by viewBinding(FragmentAddOrEditRoomInfoBinding::bind)
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_add_or_edit_room_info, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -57,35 +61,35 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
 
     private fun setupView() {
         roomInfo?.details?.description?.let {
-            description_et.setText(it)
+            mBinding.descriptionEt.setText(it)
         }
 
         roomInfo?.details?.eventTime?.let {
             selectedDate = DateTimeUtil.getDateTimeInUTC(it)
-            time_value.isSelected = true
-            time_value.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it) ?: "Add"
+            mBinding.timeValue.isSelected = true
+            mBinding.timeValue.text = DateTimeUtil.getFormattedDateTimeAsDateAndTime(it) ?: "Add"
         }
 
 
         roomInfo?.details?.prizeMoney?.let {
             prizeValueAmount = it.toString()
-            prize_value.text = it.toString()
-            prize_value.isSelected = true
+            mBinding.prizeValue.text = it.toString()
+            mBinding.prizeValue.isSelected = true
         }
 
     }
 
     private fun wireListeners() {
-        done.setOnClickListener {
+        mBinding.done.setOnClickListener {
             val roomName = roomInfo?.name
             val roomId = roomInfo?._id
             var prizeMoney: Int? = null
             if (prizeValueAmount != null) {
-                prizeMoney = prize_value.text.toString().toInt()
+                prizeMoney = mBinding.prizeValue.text.toString().toInt()
             }
             if (!roomName.isNullOrEmpty() && roomId != null) {
                 val roomDetails = RoomDetails(
-                    description_et?.text?.toString(),
+                    mBinding.descriptionEt?.text?.toString(),
                     selectedDate,
                     prizeMoney,
                     null
@@ -100,15 +104,15 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
         }
 
 
-        event_time_container.setOnClickListener {
+        mBinding.eventTimeContainer.setOnClickListener {
             openDatePickerDialog()
         }
-        event_prize_container.setOnClickListener {
+        mBinding.eventPrizeContainer.setOnClickListener {
             openPrizeMoneyDialog()
         }
-        time_value.addTextChangedListener(textWatcher)
-        prize_value.addTextChangedListener(textWatcher)
-        description_et.addTextChangedListener(textWatcher)
+        mBinding.timeValue.addTextChangedListener(textWatcher)
+        mBinding.prizeValue.addTextChangedListener(textWatcher)
+        mBinding.descriptionEt.addTextChangedListener(textWatcher)
     }
 
     private fun openPrizeMoneyDialog() {
@@ -158,8 +162,8 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
                     } else {
                         if (hourOfDay <= 12) "$hourOfDay am" else "${hourOfDay - 12} pm"
                     }
-                time_value.text = " $date $month | $time"
-                time_value.isSelected = true
+                mBinding.timeValue.text = " $date $month | $time"
+                mBinding.timeValue.isSelected = true
 
                 val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.UK)
                 val cal = Calendar.getInstance()
@@ -188,8 +192,8 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     }
 
     override fun enteredAmount(amount: String) {
-        prize_value.text = amount
-        prize_value.isSelected = true
+        mBinding.prizeValue.text = amount
+        mBinding.prizeValue.isSelected = true
         prizeValueAmount = amount
 
     }
@@ -199,13 +203,13 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            done.isSelected =
-                (roomInfo?.details?.description != description_et.text.toString() ||
-                        roomInfo?.details?.prizeMoney.toString() != prize_value.text.toString() ||
-                        DateTimeUtil.getFormattedDateTimeAsDateAndTime(roomInfo?.details?.eventTime) != time_value.text.toString()
+            mBinding.done.isSelected =
+                (roomInfo?.details?.description != mBinding.descriptionEt.text.toString() ||
+                        roomInfo?.details?.prizeMoney.toString() != mBinding.prizeValue.text.toString() ||
+                        DateTimeUtil.getFormattedDateTimeAsDateAndTime(roomInfo?.details?.eventTime) != mBinding.timeValue.text.toString()
                         )
-            done.isClickable = done.isSelected
-            done.visibility = View.VISIBLE
+            mBinding.done.isClickable = mBinding.done.isSelected
+            mBinding.done.visibility = View.VISIBLE
         }
 
         override fun afterTextChanged(s: Editable?) {

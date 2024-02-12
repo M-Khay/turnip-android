@@ -10,7 +10,6 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.About
 import com.rooms.network.data.clubdetail.Banners
 import com.turnipstyle.adapter.BaseViewHolder
-import kotlinx.android.synthetic.main.sneakpeak_list_item_view.view.*
 
 class SneakPeakAdapter(
     val context: Context,
@@ -52,7 +51,7 @@ class SneakPeakAdapter(
                     listener.onItemClicked(data.imageCTA)
                 }
                 Glide.with(context).load(data.imageUrl)
-                    .into(view.sneakPeakIv)
+                    .into(view.findViewById(R.id.sneakPeakIv))
             }
         }
     }

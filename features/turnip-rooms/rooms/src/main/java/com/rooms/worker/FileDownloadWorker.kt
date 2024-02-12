@@ -250,7 +250,7 @@ class FileDownloadWorker(
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
                 Log.d("WorkerProgress", "Sent 50")
 
-                ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
+                ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
                     saveImageToDevice(it, extension)
@@ -267,7 +267,7 @@ class FileDownloadWorker(
             try {
                 Log.d(TAG, "download overlay")
                 val extension = MimeTypeMap.getFileExtensionFromUrl(it)
-                ResponseHandler(apiClient.downloadFile(it.split("?")?.get(0))).handleResponse(
+                ResponseHandler(apiClient.downloadFile(it.split("?")[0])).handleResponse(
                     appContext
                 )?.let {
 

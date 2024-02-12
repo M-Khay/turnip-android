@@ -14,11 +14,14 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.helper.activity.SignInActivity
 import kotlinx.android.synthetic.main.dialog_bottom_sheet_sign_in.*
 
 
 open class SignInDialogFragment : BottomSheetDialogFragment() {
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

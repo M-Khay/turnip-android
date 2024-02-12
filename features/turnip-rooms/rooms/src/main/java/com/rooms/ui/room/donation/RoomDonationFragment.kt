@@ -9,6 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentDonationParticipantsBinding
 import com.rooms.network.data.donation.GetDonationResponse
 import com.rooms.network.data.roomdetails.ItemType
 import com.rooms.network.data.roomdetails.RoomDetailsResponse
@@ -19,12 +20,11 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.AudioRoomCommonUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.enable_donation_view.*
-import kotlinx.android.synthetic.main.fragment_donation_participants.*
 
 class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemClickListener {
 
@@ -34,21 +34,23 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     private var roomInfo: RoomInfo? = null
     private var donationResponse: GetDonationResponse? = null
 
+    val mBinding : FragmentDonationParticipantsBinding by viewBinding(
+        FragmentDonationParticipantsBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_donation_participants, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val donationLayoutManager = GridLayoutManager(requireContext(), 3)
-        donation_stickers_rv.layoutManager = donationLayoutManager
+        mBinding.donationStickersRv.layoutManager = donationLayoutManager
         val receivedLayoutManager = GridLayoutManager(requireContext(), 3)
-        received_donation_rv.layoutManager = receivedLayoutManager
+        mBinding.donationStickersRv.layoutManager = receivedLayoutManager
         setupObserver()
         wireListener()
     }
@@ -61,7 +63,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     private fun wireListener() {
-        all_donation_tv.setOnClickListener {
+        mBinding.allDonationTv.setOnClickListener {
             val donationItemList = arrayListOf<DonationItems>()
 
             roomInfo?.let {
@@ -87,7 +89,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             }
         }
 
-        donation_sent.setOnClickListener {
+        mBinding.donationSent.setOnClickListener {
 
             val donationItemList = arrayListOf<DonationItems>()
             donationResponse?.data?.sent?.let {
@@ -110,7 +112,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
         }
 
-        enable_donation_bt.setOnClickListener {
+        mBinding.enableDonation.enableDonationBt.setOnClickListener {
             roomInfo?.let {
                 roomDonationViewModel.enableDonations(it._id, requireContext())
             }
@@ -124,7 +126,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        loading_view.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         roomInfo = state.data.data
                         if (roomInfo?.hasDonation == true)
                             fetchDonations()
@@ -132,14 +134,15 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        loading_view.visibility = View.GONE
-                        donation_view_participant.visibility = View.GONE
-                        donation_view_owner.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.donationViewParticipant.visibility = View.GONE
+                        mBinding.donationViewOwner.visibility = View.GONE
                     }
 
+                    else -> {}
                 }
             })
 
@@ -147,24 +150,26 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<GetDonationResponse>> { state ->
                 when (state) {
                     is Success<GetDonationResponse> -> {
-                        loading_view.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         donationResponse = state.data
                         setupView()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        loading_view.visibility = View.GONE
-                        donation_view_participant.visibility = View.GONE
-                        donation_view_owner.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.donationViewParticipant.visibility = View.GONE
+                        mBinding.donationViewOwner.visibility = View.GONE
                     }
+
+                    else -> {}
                 }
             })
 
         roomDonationViewModel.roomDetails.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<RoomDetailsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
                         roomInfo = state.data.data
@@ -174,24 +179,27 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        loading_view.visibility = View.GONE
-                        donation_view_participant.visibility = View.GONE
-                        donation_view_owner.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.donationViewParticipant.visibility = View.GONE
+                        mBinding.donationViewOwner.visibility = View.GONE
                     }
+
+                    else -> {}
                 }
             })
 
     }
 
     private fun setupEnableDonationView() {
-        enable_donation.visibility = View.VISIBLE
+        mBinding.enableDonation.root.visibility = View.VISIBLE
         if (AudioRoomCommonUtils.isOwner(roomInfo?.role ?: "").not()) {
-            enable_donation_streamer_view.visibility = View.GONE
+            mBinding.enableDonation.enableDonationStreamerView.visibility = View.GONE
         } else {
-            enable_donation_visitor_view.visibility = View.GONE
+            mBinding.enableDonation
+            mBinding.enableDonation.enableDonationVisitorView.visibility = View.GONE
         }
     }
 
@@ -202,7 +210,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
     }
 
     private fun setupView() {
-        enable_donation.visibility = View.GONE
+        mBinding.enableDonation.root.visibility = View.GONE
         roomInfo?.let { roomInfo ->
             val donationItemList = mutableListOf<DonationItems>()
             roomInfo.registrationDetails?.forEach {
@@ -220,29 +228,30 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             }
             donationResponse?.let {
                 if (AudioRoomCommonUtils.isAdminOrOwner(roomInfo.role)) {
-                    donation_view_participant.visibility = View.GONE
-                    donation_view_owner.visibility = View.VISIBLE
+                    mBinding.donationViewParticipant.visibility = View.GONE
+                    mBinding.donationViewOwner.visibility = View.VISIBLE
 
                     //when empty
                     if (it.data.received?.isNotEmpty() == false ) {
-                        donation_received_tv.visibility = View.GONE
-                        all_donation_tv.visibility = View.GONE
+
+                        mBinding.donationReceivedTv.visibility = View.GONE
+                        mBinding.allDonationTv.visibility = View.GONE
                         val adapter =
                             AllStickerListItemAdapter(requireContext(), donationItemList)
-                        received_donation_rv.adapter = adapter
-                        empty_donation_container.visibility = View.VISIBLE
-                        all_stickers_tv.visibility = View.VISIBLE
+                        mBinding.receivedDonationRv.adapter = adapter
+                        mBinding.emptyDonationContainer.visibility = View.VISIBLE
+                        mBinding.allStickersTv.visibility = View.VISIBLE
 
                     } else {
                         val donationReceivedItemList = mutableListOf<DonationReceivedItem>()
-                        donation_received_tv.text = resources.getString(
+                        mBinding.donationReceivedTv.text = resources.getString(
                             R.string.sticker_received,
                             it.data.received?.size
                         )
-                        empty_donation_container.visibility = View.GONE
-                        all_stickers_tv.visibility = View.GONE
-                        donation_received_tv.visibility = View.VISIBLE
-                        all_donation_tv.visibility = View.VISIBLE
+                        mBinding.emptyDonationContainer.visibility = View.GONE
+                        mBinding.allStickersTv.visibility = View.GONE
+                        mBinding.donationReceivedTv.visibility = View.VISIBLE
+                        mBinding.allDonationTv.visibility = View.VISIBLE
 
                         it.data.received?.forEach { donationItem ->
                             donationReceivedItemList.add(
@@ -258,21 +267,21 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             requireContext(),
                             donationReceivedItemList
                         )
-                        received_donation_rv.adapter = adapter
+                        mBinding.receivedDonationRv.adapter = adapter
                     }
                 } else {
-                    donation_view_participant.visibility = View.VISIBLE
-                    donation_view_owner.visibility = View.GONE
+                    mBinding.donationViewParticipant.visibility = View.VISIBLE
+                    mBinding.donationViewOwner.visibility = View.GONE
                     val adapter =
                         DonationListItemAdapter(requireContext(), donationItemList, this)
-                    donation_stickers_rv.adapter = adapter
+                    mBinding.donationStickersRv.adapter = adapter
 
                     if (it.data.sent?.isNotEmpty() == false) {
-                        donation_sent.visibility = View.GONE
+                        mBinding.donationSent.visibility = View.GONE
                     } else {
-                        donation_sent.visibility = View.VISIBLE
+                        mBinding.donationSent.visibility = View.VISIBLE
                     }
-                    donation_sent.text =
+                    mBinding.donationSent.text =
                         resources.getString(R.string.donation_sent, it.data.sent?.size)
                 }
             }

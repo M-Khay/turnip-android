@@ -7,13 +7,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetEnterPrizeAmountBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.textfield.TextInputEditText
-import kotlinx.android.synthetic.main.bottomsheet_enter_prize_amount.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
 
     var mListener : PrizeMoneyDialogFragmentListener? = null
+
+    val mBinding : BottomsheetEnterPrizeAmountBinding by viewBinding(
+        BottomsheetEnterPrizeAmountBinding::bind)
     interface PrizeMoneyDialogFragmentListener {
         fun enteredAmount(amount: String)
     }
@@ -39,10 +43,10 @@ class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        context?.showKeyboard(price_et)
-        save.setOnClickListener {
-            if(price_et.text.isNullOrEmpty().not()){
-                mListener?.enteredAmount(price_et.text.toString())
+        context?.showKeyboard(mBinding.priceEt)
+        mBinding.save.setOnClickListener {
+            if(mBinding.priceEt.text.isNullOrEmpty().not()){
+                mListener?.enteredAmount(mBinding.priceEt.text.toString())
             }
             dismiss()
         }

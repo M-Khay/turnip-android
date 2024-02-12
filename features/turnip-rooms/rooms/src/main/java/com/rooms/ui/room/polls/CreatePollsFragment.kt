@@ -7,24 +7,30 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.*
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.children
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentCreatePollBinding
 import com.rooms.network.data.poll.PollOption
 import com.rooms.ui.BaseNavFragment
 import com.turnipstyle.util.RandomUtils.hideKeyboard
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_create_poll.*
-import kotlinx.android.synthetic.main.fragment_room_members.back_icon
 
 class CreatePollsFragment : BaseNavFragment() {
 
     var optionsCount : Int = 1
     val viewModel : AddPollViewModel by viewModels()
     val args : CreatePollsFragmentArgs by navArgs()
+
+    private val binding : FragmentCreatePollBinding by viewBinding(FragmentCreatePollBinding::bind)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,24 +43,24 @@ class CreatePollsFragment : BaseNavFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_create_poll, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        back_icon.setOnClickListener { findNavController().popBackStack() }
-        options_container.removeAllViews()
+        binding.backIcon.setOnClickListener { findNavController().popBackStack() }
+        binding.optionsContainer.removeAllViews()
         setUpDefaultState()
-        add_option_container.setOnClickListener {
+        binding.addOptionContainer.setOnClickListener {
             addPollOptionView()
         }
-        add_Poll_button.setOnClickListener {
-            add_Poll_button.isClickable = false
+        binding.addPollButton.setOnClickListener {
+            binding.addPollButton.isClickable = false
             addPoll()
         }
 
-        question_text.onFocusChangeListener = focusChangeListener
+        binding.questionText.onFocusChangeListener = focusChangeListener
         wireObservers()
 
     }
@@ -62,12 +68,12 @@ class CreatePollsFragment : BaseNavFragment() {
     val focusChangeListener = View.OnFocusChangeListener { v, hasFocus -> if (!hasFocus)hideKeyboard(requireContext(),v) }
 
     private fun addPoll() {
-        viewModel.addPoll(requireContext(),args.roomId,args.clubId,question_text.text.toString(),"",getAllPollOptions())
+        viewModel.addPoll(requireContext(),args.roomId,args.clubId,binding.questionText.text.toString(),"",getAllPollOptions())
     }
 
     private fun getAllPollOptions(): List<PollOption> {
         val pollOptions : MutableList<PollOption> = mutableListOf()
-        options_container.children.forEach {
+        binding.optionsContainer.children.forEach {
             val text = it.findViewById<EditText>(R.id.option_text).text.toString()
             if (text.isNotEmpty()) {
                 pollOptions.add(PollOption(text))
@@ -82,13 +88,13 @@ class CreatePollsFragment : BaseNavFragment() {
     }
 
     private fun checkEnableDoneButton() {
-        add_Poll_button.isEnabled = question_text.text.isNotEmpty() && atLeastTwoOptionsFilled()
+        binding.addPollButton.isEnabled = binding.questionText.text.isNotEmpty() && atLeastTwoOptionsFilled()
     }
 
     private fun atLeastTwoOptionsFilled(): Boolean {
         var optionsFilled = 0
-        if (options_container.childCount > 0) {
-            options_container.children.forEach {
+        if (binding.optionsContainer.childCount > 0) {
+            binding.optionsContainer.children.forEach {
                 if (it.findViewById<EditText>(R.id.option_text).text.isNullOrEmpty()) {
                     return false
                 } else {
@@ -130,13 +136,13 @@ class CreatePollsFragment : BaseNavFragment() {
         optionsET.onFocusChangeListener = focusChangeListener
 
         if (optionsCount > 3) {
-            add_option_container.visibility = View.GONE
+            binding.addOptionContainer.visibility = View.GONE
         }
         option.layoutParams = params
         if (optionsCount > 2) {
             option.requestFocus()
         }
-        options_container.addView(option)
+        binding.optionsContainer.addView(option)
         optionsCount++
     }
 
@@ -160,7 +166,7 @@ class CreatePollsFragment : BaseNavFragment() {
             }
         })
 
-        question_text.addTextChangedListener(object : TextWatcher {
+        binding.questionText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
             }
 
@@ -169,7 +175,7 @@ class CreatePollsFragment : BaseNavFragment() {
 
             override fun afterTextChanged(s: Editable?) {
                 val length : Int = s?.length ?:0
-                question_charactors.text = "${length}/100"
+                binding.questionCharactors.text = "${length}/100"
                 checkEnableDoneButton()
             }
 

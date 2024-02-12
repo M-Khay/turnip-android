@@ -4,15 +4,15 @@ import android.view.View
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemRecommendedProfileBinding
+import com.example.rooms_ui.databinding.ItemViewallBannerBinding
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.profile.Profile
 import com.rooms.network.data.search.FollowRecommendationProfile
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
-import kotlinx.android.synthetic.main.item_recommended_profile.view.*
-import kotlinx.android.synthetic.main.item_viewall_banner.view.*
 
-class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemView) {
+class RecommendedProfileViewHolder(val dataBinding: ItemRecommendedProfileBinding) : RecyclerView.ViewHolder(dataBinding.root) {
 
     fun bind(
         data: Any,
@@ -21,12 +21,12 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
     ) {
         if (data is FollowRecommendationProfile) {
 
-            itemView.user_name.text = data.name
-            itemView.desc.text = data.subText
+            dataBinding.userName.text = data.name
+            dataBinding.desc.text = data.subText
             Glide.with(itemView.context).load(data.thumbnailUrl)
                 .circleCrop()
                 .placeholder(R.drawable.background_rounded_circle_filled_grey)
-                .into(itemView.user_image)
+                .into(dataBinding.userImage)
             itemView.setOnClickListener {
                 onProfileItemClickListener?.onItemClick(
                     it,
@@ -36,8 +36,8 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
             }
 
             val context = itemView.context
-            itemView.follow_btn.visibility = View.VISIBLE
-            itemView.follow_btn.setOnClickListener {
+            dataBinding.followBtn.visibility = View.VISIBLE
+            dataBinding.followBtn.setOnClickListener {
 
                 ZapEventTrackerHelper(context).trackClickFollow(
                     page_type = "search_page",
@@ -51,30 +51,30 @@ class RecommendedProfileViewHolder(val itemView: View) : RecyclerView.ViewHolder
                     recommendedProfileActionListener?.followProfile(data.profileId, true)
                     if (data.private) {
                         data.myFollowState = FollowState.REQUESTED.state
-                        itemView.follow_btn.text = context.getText(R.string.requested)
-                        itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipGreyMedium))
+                        dataBinding.followBtn.text = context.getText(R.string.requested)
+                        dataBinding.followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyMedium))
                     } else {
                         data.myFollowState = FollowState.FOLLOWING.state
-                        itemView.follow_btn.text = context.getText(R.string.following)
-                        itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                        dataBinding.followBtn.text = context.getText(R.string.following)
+                        dataBinding.followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                     }
                 } else {
                     data.myFollowState = FollowState.NOT_FOLLOWING.state
                     recommendedProfileActionListener?.followProfile(data.profileId, false)
-                    itemView.follow_btn.text = context.getText(R.string.follow)
-                    itemView.follow_btn.setTextColor(context.resources.getColor(R.color.turnipWhite))
+                    dataBinding.followBtn.text = context.getText(R.string.follow)
+                    dataBinding.followBtn.setTextColor(context.resources.getColor(R.color.turnipWhite))
                 }
             }
-            itemView.shimmer_view_placeholder.visibility = View.GONE
-            itemView.shimmer_layout.hideShimmer()
+            dataBinding.shimmerViewPlaceholder.visibility = View.GONE
+            dataBinding.shimmerLayout.hideShimmer()
         } else {
-            itemView.shimmer_view_placeholder.visibility = View.VISIBLE
-            itemView.shimmer_layout.startShimmer()
+            dataBinding.shimmerViewPlaceholder.visibility = View.VISIBLE
+            dataBinding.shimmerLayout.startShimmer()
         }
     }
 }
 
-class ResultBannerViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemView) {
+class ResultBannerViewHolder(val dataBinding: ItemViewallBannerBinding) : RecyclerView.ViewHolder(dataBinding.root) {
 
     fun bind(
         showViewAll: Boolean,
@@ -82,13 +82,13 @@ class ResultBannerViewHolder(val itemView: View) : RecyclerView.ViewHolder(itemV
         bannerData: String
     ) {
         if (showViewAll) {
-            itemView.view_all_tv.visibility = View.VISIBLE
-            itemView.view_all_tv.setOnClickListener {
+            dataBinding.viewAllTv.visibility = View.VISIBLE
+            dataBinding.viewAllTv.setOnClickListener {
                 recommendedProfileActionListener?.openViewAllSearches()
             }
         } else {
-            itemView.view_all_tv.visibility = View.GONE
+            dataBinding.viewAllTv.visibility = View.GONE
         }
-        itemView.searchHeader.text = bannerData
+        dataBinding.searchHeader.text = bannerData
     }
 }

@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
-import kotlinx.android.synthetic.main.bottomsheet_room_ended.*
 
 class RoomEndedBottomsheet : BottomSheetDialogFragment() {
 
@@ -29,11 +28,11 @@ class RoomEndedBottomsheet : BottomSheetDialogFragment() {
     }
 
     private fun initView() {
-        leave_cancel.setOnClickListener {
+        view?.findViewById<View>(R.id.leave_cancel)?.setOnClickListener {
             dismiss()
         }
 
-        leave_confirm.setOnClickListener {
+        view?.findViewById<View>(R.id.leave_confirm)?.setOnClickListener {
             (parentFragment as? RoomDetailsContainerFragment?)?.onLeaveChannelClick()
             dismiss()
         }

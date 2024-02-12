@@ -37,6 +37,7 @@ import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
@@ -55,6 +56,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
     var adapter: ZapListAdapter? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

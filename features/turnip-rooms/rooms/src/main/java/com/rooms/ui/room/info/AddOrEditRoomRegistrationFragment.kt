@@ -10,20 +10,25 @@ import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentAddOrEditRegistrationBinding
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
 import com.rooms.network.data.registration.CreateRoomRegistration
 import com.rooms.network.data.registration.CreateRoomRegistrationRequest
-import com.rooms.network.data.roomdetails.*
+import com.rooms.network.data.roomdetails.Fields
+import com.rooms.network.data.roomdetails.RegistrationState
+import com.rooms.network.data.roomdetails.RegistrationTemplate
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.bottomSheetDialog.ConfirmationDialogFragment
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_add_or_edit_registration.*
 
 class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener?) :
     InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener,
@@ -37,20 +42,23 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     val usedRegistrationItems = mutableListOf<Fields>()
     val unUsedRegistrationItems = mutableListOf<Fields>()
 
+    private val mbinding : FragmentAddOrEditRegistrationBinding by viewBinding(FragmentAddOrEditRegistrationBinding::bind)
+
+
     constructor() : this(null)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_add_or_edit_registration, container, false)
+        return mbinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         viewModel.getAllRegistrationFields(requireContext())
-        unselectedRegistrationItem.layoutManager = GridLayoutManager(requireContext(), 2)
-        selectedRegistrationItem.layoutManager = LinearLayoutManager(requireContext())
+        mbinding.unselectedRegistrationItem.layoutManager = GridLayoutManager(requireContext(), 2)
+        mbinding.selectedRegistrationItem.layoutManager = LinearLayoutManager(requireContext())
 
         roomInfo = arguments?.getSerializable(ROOM_INFO)?.let {
             it as RoomInfo
@@ -67,11 +75,11 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         usedRegistrationItems.clear()
         getRoomItemFromItems()?.let {
             if (it.state == RegistrationState.INACTIVE.value) {
-                registration_closed_view.visibility = View.VISIBLE
-                registration_view_container.visibility = View.GONE
+                mbinding.registrationClosedView.root.visibility = View.VISIBLE
+                mbinding.registrationViewContainer.visibility = View.GONE
                 return
             }
-            registrationSwitch.isChecked = it.registrationRequired
+            mbinding.registrationSwitch.isChecked = it.registrationRequired
             if (it.registrationTemplate != null && it.registrationTemplate.fields.isNotEmpty()) {
                 it.registrationTemplate.fields.forEach {
                     getFieldItemWithIdexFrom(it)?.let {
@@ -80,8 +88,8 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 }
             }
             if (it.limitedInventory) {
-                slotSwitch.isChecked = it.limitedInventory
-                slot_et.setText(it.totalInventory.toString())
+                mbinding.slotSwitch.isChecked = it.limitedInventory
+                mbinding.slotEt.setText(it.totalInventory.toString())
             }
         }
 
@@ -93,11 +101,11 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
         unUsedRegistrationItems.addAll(
             allRegistrationItems.minus(usedRegistrationItems) { it.name })
-        unselectedRegistrationItem.adapter =
+        mbinding.unselectedRegistrationItem.adapter =
             RegistrationUnselectedItemAdapter(
                 unUsedRegistrationItems, this
             )
-        selectedRegistrationItem.adapter =
+        mbinding.selectedRegistrationItem.adapter =
             RegistrationSelectedItemAdapter(
                 usedRegistrationItems, this, requireContext()
             )
@@ -133,12 +141,14 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                             Toast.LENGTH_SHORT
                         ).show()
                     }
+
+                    else -> {}
                 }
             })
 
         viewModel.allRegistrationFields.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<AllRegistrationFieldsResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<AllRegistrationFieldsResponse> -> {
                         Log.d("RegistrationField", state.data.toString())
@@ -156,13 +166,15 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     is Failed -> {
                         Log.d("RoomRegistration", "FAILED")
                     }
+
+                    else -> {}
                 }
             })
 
     }
 
     private fun wireListeners() {
-        registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
+        mbinding.registrationSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (!isChecked && getRoomItemFromItems()?.registrationRequired == true) {
                 val data = ConfirmationDialogFragment.ConfirmationDialogData(
                     resources.getString(R.string.disable_registration_title),
@@ -174,13 +186,13 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 confirmationDialogFragment.isCancelable = false
                 confirmationDialogFragment.show(childFragmentManager, tag)
             } else
-                registration_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
+                mbinding.registrationDetailsView.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
-        slotSwitch.setOnCheckedChangeListener { _, isChecked ->
-            slot_details_view.visibility = if (isChecked) View.VISIBLE else View.GONE
+        mbinding.slotSwitch.setOnCheckedChangeListener { _, isChecked ->
+            mbinding.slotDetailsView.visibility = if (isChecked) View.VISIBLE else View.GONE
         }
 
-        done.setOnClickListener {
+        mbinding.done.setOnClickListener {
             // if state is inactive, just dismiss the bottom sheet.
             val registrationItem = getRoomItemFromItems()
             if (registrationItem?.state == RegistrationState.INACTIVE.value) {
@@ -188,13 +200,13 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                 return@setOnClickListener
             }
 
-            if (registrationSwitch.isChecked.not() && slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
+            if (mbinding.registrationSwitch.isChecked.not() && mbinding.slotSwitch.isChecked.not() && roomInfo?.hasRegistration == false) {
                 mContainerFragmentListener?.onDoneClicked()
                 return@setOnClickListener
             }
             if (validateInput()) {
-                val limitedInventory = slotSwitch.isChecked
-                val registrationRequired = registrationSwitch.isChecked
+                val limitedInventory = mbinding.slotSwitch.isChecked
+                val registrationRequired = mbinding.registrationSwitch.isChecked
                 val price = getRoomItemFromItems()?.price?.toInt() ?: 0
                 var totalInventory: Int? = null
                 val fields = mutableListOf<Fields>()
@@ -206,7 +218,7 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
                     registrationTemplate = RegistrationTemplate(fields)
                 }
                 if (limitedInventory) {
-                    totalInventory = slot_et.text.toString().toInt()
+                    totalInventory = mbinding.slotEt.text.toString().toInt()
                 }
                 val createRoomRegistrationRequest = CreateRoomRegistrationRequest(
                     CreateRoomRegistration(
@@ -232,11 +244,11 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
     private fun getRoomItemFromItems() = roomInfo?.registrationDetails?.firstOrNull { it.type == "roomEntry" }
 
     private fun validateInput(): Boolean {
-        if (slotSwitch.isChecked && slot_et.text.toString().isNullOrEmpty()) {
+        if (mbinding.slotSwitch.isChecked && mbinding.slotEt.text.toString().isNullOrEmpty()) {
             Toast.makeText(context, "Please enter total slots", Toast.LENGTH_SHORT).show()
             return false
         }
-        if (registrationSwitch.isChecked && usedRegistrationItems.size == 0) {
+        if (mbinding.registrationSwitch.isChecked && usedRegistrationItems.size == 0) {
             Toast.makeText(
                 context,
                 "Please select at least on registration field",
@@ -256,16 +268,16 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
             unUsedRegistrationItems.sortBy { it.index }
             usedRegistrationItems.add(item)
             usedRegistrationItems.sortBy { it.index }
-            selectedRegistrationItem.adapter?.notifyDataSetChanged()
-            unselectedRegistrationItem.adapter?.notifyDataSetChanged()
+            mbinding.selectedRegistrationItem.adapter?.notifyDataSetChanged()
+            mbinding.unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         } else {
             val item = usedRegistrationItems.elementAt(position)
             usedRegistrationItems.removeAt(position)
             usedRegistrationItems.sortBy { it.index }
             unUsedRegistrationItems.add(item)
             unUsedRegistrationItems.sortBy { it.index }
-            selectedRegistrationItem.adapter?.notifyDataSetChanged()
-            unselectedRegistrationItem.adapter?.notifyDataSetChanged()
+            mbinding.selectedRegistrationItem.adapter?.notifyDataSetChanged()
+            mbinding.unselectedRegistrationItem.adapter?.notifyDataSetChanged()
         }
     }
 
@@ -285,14 +297,14 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
         filter { t -> elements.none { selector(it) == selector(t) } }
 
     override fun onPositiveButtonClicked() {
-        registrationSwitch.isChecked = false
-        registration_details_view.visibility = View.GONE
+        mbinding.registrationSwitch.isChecked = false
+        mbinding.registrationDetailsView.visibility = View.GONE
 
 
     }
 
     override fun onNegativeButtonClicked() {
-        registrationSwitch.isChecked = true
-        registration_details_view.visibility = View.VISIBLE
+        mbinding.registrationSwitch.isChecked = true
+        mbinding.registrationDetailsView.visibility = View.VISIBLE
     }
 }

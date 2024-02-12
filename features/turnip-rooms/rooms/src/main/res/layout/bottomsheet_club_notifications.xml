@@ -1,107 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/child_container"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
-        android:paddingStart="@dimen/sixteen_dp"
-        android:paddingEnd="@dimen/sixteen_dp"
-        android:paddingBottom="@dimen/twenty_four_dp"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <TextView
-            android:id="@+id/sheet_title"
-            style="@style/Space20spWhiteBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_two_dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@id/icons_container"
-            android:layout_marginBottom="@dimen/twenty_four_dp"
-            android:text="@string/notify_me_for" />
+        android:layout_height="match_parent">
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/icons_container"
+            android:id="@+id/child_container"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/sixteen_dp"
-            app:layout_constraintBottom_toTopOf="@id/desc"
-            app:layout_constraintHorizontal_chainStyle="spread_inside">
+            android:layout_height="0dp"
+            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+            android:paddingStart="@dimen/sixteen_dp"
+            android:paddingEnd="@dimen/sixteen_dp"
+            android:paddingBottom="@dimen/twenty_four_dp"
+            app:layout_constraintBottom_toBottomOf="parent">
 
             <TextView
-                android:id="@+id/all_events_tv"
-                style="@style/SpaceBold12spWhiteNormal"
-                android:layout_width="0dp"
+                android:id="@+id/sheet_title"
+                style="@style/Space20spWhiteBold"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:lineHeight="@dimen/sixteen_dp"
-                android:text="@string/all_events"
-                app:drawableTopCompat="@drawable/selector_notifications_all"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/some_events_tv"
-                app:layout_constraintTop_toTopOf="parent"
-                android:gravity="center"/>
-
-            <TextView
-                android:id="@+id/some_events_tv"
-                style="@style/SpaceBold12spWhiteNormal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:lineHeight="@dimen/sixteen_dp"
-                android:text="@string/important_events"
-                app:drawableTopCompat="@drawable/selector_notifications_important"
-                app:layout_constraintStart_toEndOf="@id/all_events_tv"
-                app:layout_constraintEnd_toStartOf="@id/no_events_tv"
-                app:layout_constraintTop_toTopOf="parent"
-                android:gravity="center"/>
-
-            <TextView
-                android:id="@+id/no_events_tv"
-                style="@style/SpaceBold12spWhiteNormal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:lineHeight="@dimen/sixteen_dp"
-                android:text="@string/don_t_notify"
-                app:drawableTopCompat="@drawable/selector_notifications_none"
-                app:layout_constraintStart_toEndOf="@id/some_events_tv"
+                android:layout_marginTop="@dimen/thirty_two_dp"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                android:gravity="center"/>
+                app:layout_constraintBottom_toTopOf="@id/icons_container"
+                android:layout_marginBottom="@dimen/twenty_four_dp"
+                android:text="@string/notify_me_for" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/icons_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/sixteen_dp"
+                app:layout_constraintBottom_toTopOf="@id/desc"
+                app:layout_constraintHorizontal_chainStyle="spread_inside">
+
+                <TextView
+                    android:id="@+id/all_events_tv"
+                    style="@style/SpaceBold12spWhiteNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:lineHeight="@dimen/sixteen_dp"
+                    android:text="@string/all_events"
+                    app:drawableTopCompat="@drawable/selector_notifications_all"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/some_events_tv"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/some_events_tv"
+                    style="@style/SpaceBold12spWhiteNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:lineHeight="@dimen/sixteen_dp"
+                    android:text="@string/important_events"
+                    app:drawableTopCompat="@drawable/selector_notifications_important"
+                    app:layout_constraintStart_toEndOf="@id/all_events_tv"
+                    app:layout_constraintEnd_toStartOf="@id/no_events_tv"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:gravity="center" />
+
+                <TextView
+                    android:id="@+id/no_events_tv"
+                    style="@style/SpaceBold12spWhiteNormal"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:lineHeight="@dimen/sixteen_dp"
+                    android:text="@string/don_t_notify"
+                    app:drawableTopCompat="@drawable/selector_notifications_none"
+                    app:layout_constraintStart_toEndOf="@id/some_events_tv"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:gravity="center" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            <TextView
+                android:id="@+id/desc"
+                style="@style/Rubik12spGreyMediumNormal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:lineHeight="@dimen/sixteen_dp"
+                android:text="@string/press_the_bell_desc"
+                app:layout_constraintBottom_toBottomOf="parent" />
+
+            <include
+                android:id="@+id/close_button"
+                layout="@layout/bottomsheet_handle"
+                android:layout_width="@dimen/twenty_four_dp"
+                android:layout_height="@dimen/four_dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="40dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_close_icon" />
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-        <TextView
-            android:id="@+id/desc"
-            style="@style/Rubik12spGreyMediumNormal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:lineHeight="@dimen/sixteen_dp"
-            android:text="@string/press_the_bell_desc"
-            app:layout_constraintBottom_toBottomOf="parent" />
-
-        <include
-            android:id="@+id/close_button"
-            layout="@layout/bottomsheet_handle"
-            android:layout_width="@dimen/twenty_four_dp"
-            android:layout_height="@dimen/four_dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginBottom="40dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_close_icon" />
-
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

@@ -11,6 +11,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentClubMembersBinding
 import com.rooms.network.data.clubdetail.ClubMemberResponse
 import com.rooms.network.data.clubdetail.FollowMember
 import com.rooms.network.data.clubdetail.FollowersListItem
@@ -18,10 +19,10 @@ import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.RoomSettingsFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_club_members.*
 
 class ClubMembersFragment : BaseNavFragment() {
 
@@ -31,19 +32,22 @@ class ClubMembersFragment : BaseNavFragment() {
     private var followMembers : FollowersListItem? = null
     private val args : ClubMembersFragmentArgs by navArgs()
 
+    val mBinding : FragmentClubMembersBinding by viewBinding(
+        FragmentClubMembersBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_club_members,container,false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initAdapter()
-        back_icon.setOnClickListener { findNavController().popBackStack() }
-        textView11.text = if (args.showFollowing) getString(R.string.following) else getString(R.string.followers)
+        mBinding.backIcon.setOnClickListener { findNavController().popBackStack() }
+        mBinding.textView11.text = if (args.showFollowing) getString(R.string.following) else getString(R.string.followers)
         wireObservers()
 
         if (args.showFollowing) {
@@ -54,7 +58,7 @@ class ClubMembersFragment : BaseNavFragment() {
     }
 
     private fun initAdapter() {
-        members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
+        mBinding.membersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         mMembersViewAdapter = ClubMembersAdapter(
             requireContext(), mutableListOf() ,args.isOwner,object :
 
@@ -64,7 +68,7 @@ class ClubMembersFragment : BaseNavFragment() {
                 }
             }
         )
-        members_recycler_view.adapter = mMembersViewAdapter
+        mBinding.membersRecyclerView.adapter = mMembersViewAdapter
     }
 
     private fun wireObservers() {
@@ -82,6 +86,8 @@ class ClubMembersFragment : BaseNavFragment() {
                 is Failed -> {
                     Log.d(RoomSettingsFragment.TAG, "error api failed")
                 }
+
+                else -> {}
             }
         }
 
@@ -92,6 +98,8 @@ class ClubMembersFragment : BaseNavFragment() {
                     followMembers = it.data.data
                     onRoomDataUpdated()
                 }
+
+                else -> {}
             }
         }
     }

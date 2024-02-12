@@ -1,139 +1,139 @@
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnipGreyNewDarkest"
-    android:padding="@dimen/sixteen_dp"
-    tools:context="com.rooms.ui.profile.search.ProfileSearchFragment">
-
-    <include
-        android:id="@+id/syncContactHearder"
-        android:layout_height="wrap_content"
-        android:layout_width="match_parent"
-        layout="@layout/sync_contact_header_view"
-        android:layout_marginTop="@dimen/eight_dp"
-        app:layout_constraintTop_toBottomOf="@id/bottomSearchView"
-        />
-
-    <include
-        android:id="@+id/pnPermissionHeader"
-        android:layout_height="wrap_content"
-        android:layout_width="match_parent"
-        layout="@layout/pn_permission_nudge_header"
-        android:layout_marginTop="@dimen/eight_dp"
-        app:layout_constraintTop_toBottomOf="@id/bottomSearchView"
-        />
-
-    <TextView
-        android:id="@+id/searchHeader"
-        style="@style/RubikMedium16spWhite"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader" />
-
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twelve_dp"
-        android:visibility="gone"
-        android:id="@+id/noResultsTV"
-        style="@style/Rubik14spWhiteNormal"
-        app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader"
-        />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvProfileList"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="@dimen/twelve_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/noResultsTV"
-        app:layout_constraintVertical_bias="0.0"
-        tools:layout_editor_absoluteX="17dp" />
+    xmlns:tools="http://schemas.android.com/tools">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/bottomSearchView"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/eight_dp"
-        android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
-        android:paddingStart="@dimen/twelve_dp"
-        android:paddingTop="@dimen/eight_dp"
-        android:paddingEnd="@dimen/twelve_dp"
-        android:paddingBottom="@dimen/eight_dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/cancelSearch"
-        app:layout_constraintStart_toStartOf="parent">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipGreyNewDarkest"
+        android:padding="@dimen/sixteen_dp"
+        tools:context="com.rooms.ui.profile.search.ProfileSearchFragment">
 
-        <ImageView
-            android:id="@+id/searchIcon"
-            android:layout_width="@dimen/twenty_dp"
-            android:layout_height="@dimen/twenty_dp"
-            android:src="@drawable/ic_search_white"
+        <include
+            android:id="@+id/syncContactHearder"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            layout="@layout/sync_contact_header_view"
+            android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintTop_toBottomOf="@id/bottomSearchView" />
+
+        <include
+            android:id="@+id/pnPermissionHeader"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            layout="@layout/pn_permission_nudge_header"
+            android:layout_marginTop="@dimen/eight_dp"
+            app:layout_constraintTop_toBottomOf="@id/bottomSearchView" />
+
+        <TextView
+            android:id="@+id/searchHeader"
+            style="@style/RubikMedium16spWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader" />
+
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:visibility="gone"
+            android:id="@+id/noResultsTV"
+            style="@style/Rubik14spWhiteNormal"
+            app:layout_constraintTop_toBottomOf="@id/pnPermissionHeader" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvProfileList"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/twelve_dp"
             app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/noResultsTV"
+            app:layout_constraintVertical_bias="0.0"
+            tools:layout_editor_absoluteX="17dp" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/bottomSearchView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/eight_dp"
+            android:background="@drawable/background_rounded_corners_gray_darkest_20dp"
+            android:paddingStart="@dimen/twelve_dp"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingEnd="@dimen/twelve_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/cancelSearch"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:id="@+id/searchIcon"
+                android:layout_width="@dimen/twenty_dp"
+                android:layout_height="@dimen/twenty_dp"
+                android:src="@drawable/ic_search_white"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <EditText
+                android:id="@+id/searchTextView"
+                style="@style/Rubik16spWhiteNormal"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:background="@null"
+                android:gravity="bottom"
+                android:hint="@string/find_friend"
+                app:layout_constraintBottom_toBottomOf="parent"
+                android:inputType="textCapSentences"
+                android:singleLine="true"
+                app:layout_constraintEnd_toStartOf="@id/searchCancel"
+                app:layout_constraintStart_toEndOf="@id/searchIcon"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/searchCancel"
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:src="@drawable/ic_cancel"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/cancelSearch"
+            style="@style/Rubik16spWhiteNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/cancel"
+            app:layout_constraintBottom_toBottomOf="@id/bottomSearchView"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/bottomSearchView" />
+
+        <ProgressBar
+            android:id="@+id/searchProgressBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <EditText
-            android:id="@+id/searchTextView"
-            style="@style/Rubik16spWhiteNormal"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/eight_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:background="@null"
-            android:gravity="bottom"
-            android:hint="@string/find_friend"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:inputType="textCapSentences"
-            android:singleLine="true"
-            app:layout_constraintEnd_toStartOf="@id/searchCancel"
-            app:layout_constraintStart_toEndOf="@id/searchIcon"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/searchCancel"
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            android:src="@drawable/ic_cancel"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+        <include
+            android:id="@+id/emptySearchView"
+            layout="@layout/empty_search_list_view"
+            app:layout_constraintBottom_toTopOf="@id/bottomSearchView"
+            android:layout_height="0dp"
+            app:layout_constraintTop_toBottomOf="@id/syncContactHearder"
+            android:layout_width="match_parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <TextView
-        android:id="@+id/cancelSearch"
-        style="@style/Rubik16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/cancel"
-        app:layout_constraintBottom_toBottomOf="@id/bottomSearchView"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/bottomSearchView" />
-
-    <ProgressBar
-        android:id="@+id/searchProgressBar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <include
-        android:id="@+id/emptySearchView"
-        layout="@layout/empty_search_list_view"
-        app:layout_constraintBottom_toTopOf="@id/bottomSearchView"
-        android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/syncContactHearder"
-        android:layout_width="match_parent"/>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

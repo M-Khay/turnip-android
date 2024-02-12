@@ -1,19 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:background="@color/turnipGreyDarkest">
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <TextView
-        android:id="@+id/header_title"
-        style="@style/SpaceMedium12spGreyMediumNormal"
-        android:layout_width="match_parent"
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="@dimen/one_dp"
-        android:padding="@dimen/eight_dp"
-        android:text="name"
-        android:background="@color/turnipGreyBlack"
-        android:textIsSelectable="true">
+        android:background="@color/turnipGreyDarkest">
 
-    </TextView>
-</LinearLayout>
+        <TextView
+            android:id="@+id/header_title"
+            style="@style/SpaceMedium12spGreyMediumNormal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/one_dp"
+            android:padding="@dimen/eight_dp"
+            android:text="name"
+            android:background="@color/turnipGreyBlack"
+            android:textIsSelectable="true">
+
+        </TextView>
+    </LinearLayout>
+</layout>

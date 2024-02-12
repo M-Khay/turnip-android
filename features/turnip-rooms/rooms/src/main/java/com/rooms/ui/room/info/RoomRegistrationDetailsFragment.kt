@@ -12,27 +12,29 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomRegistrationDetailsBinding
 import com.rooms.network.data.registration.RegistrationResponse
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_room_registration_details.*
-import kotlinx.android.synthetic.main.item_registration_response_content.view.*
-import kotlinx.android.synthetic.main.item_registration_response_header.view.*
 
 class RoomRegistrationDetailsFragment : BaseNavFragment() {
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val args: RoomRegistrationDetailsFragmentArgs by navArgs()
 
+    private val binding : FragmentRoomRegistrationDetailsBinding by viewBinding(FragmentRoomRegistrationDetailsBinding::bind)
+
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_room_registration_details, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -69,19 +71,19 @@ class RoomRegistrationDetailsFragment : BaseNavFragment() {
             return
         }
 
-        registration_table.removeAllViews()
+        binding.registrationTable.removeAllViews()
 
-        registration_table.isStretchAllColumns = true
+        binding.registrationTable.isStretchAllColumns = true
         val headers = registrationResponse.headers
         val headersLength = headers.size
 
         val headerRow = TableRow(requireContext())
         headers.forEach {
             val textView = TextView.inflate(requireContext(),R.layout.item_registration_response_header,null)
-            textView.header_title.text = it
+            textView.findViewById<TextView>(R.id.header_title).text = it
             headerRow.addView(textView)
         }
-        registration_table.addView(headerRow)
+        binding.registrationTable.addView(headerRow)
 
         registrationResponse.values.forEach { row ->
             val valueRow = TableRow(requireContext())
@@ -95,15 +97,15 @@ class RoomRegistrationDetailsFragment : BaseNavFragment() {
             }
             rowValues.forEach {
                 val textView = TextView.inflate(requireContext(),R.layout.item_registration_response_content,null)
-                textView.content_text.text = it
+                textView.findViewById<TextView>(R.id.content_text).text = it
                 valueRow.addView(textView)
             }
-            registration_table.addView(valueRow)
+            binding.registrationTable.addView(valueRow)
         }
     }
 
     private fun initListeners() {
-        back_icon.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
     }

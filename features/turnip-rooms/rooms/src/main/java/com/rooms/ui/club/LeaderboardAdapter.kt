@@ -10,7 +10,6 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.Boards
 import com.rooms.network.data.clubdetail.LeaderBoard
 import com.turnipstyle.adapter.BaseViewHolder
-import kotlinx.android.synthetic.main.leaderboard_list_item_view.view.*
 
 class LeaderboardAdapter(
     val context: Context,
@@ -52,7 +51,7 @@ class LeaderboardAdapter(
                     listener.onItemClicked(data.imageUrl)
                 }
                 Glide.with(context).load(data.imageUrl)
-                    .into(view.leadboardIv)
+                    .into(view.findViewById(R.id.leadboardIv))
 
 
             }

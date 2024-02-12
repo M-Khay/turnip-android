@@ -5,8 +5,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetChangeChatSettingsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_change_chat_settings.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 const val SLOW_MODE_ENABLED = "slow_mode_enabled"
 const val SENDING_LINK_ALLOWED = "sending_link_allowed"
@@ -17,6 +18,9 @@ class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
     interface ChatSettingListener {
         fun onDoneClicked(slowModeEnabled: Boolean, linkSendingAllowed: Boolean)
     }
+
+    val mBinding : BottomsheetChangeChatSettingsBinding by viewBinding(
+        BottomsheetChangeChatSettingsBinding::bind)
 
     companion object {
         fun newInstance(
@@ -50,25 +54,25 @@ class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         val slowModeEnabled = arguments?.getBoolean(SLOW_MODE_ENABLED, false) ?: false
         val sendingLinkAllowed = arguments?.getBoolean(SENDING_LINK_ALLOWED, false) ?: false
-        enableSlowModeSwitch.isChecked = slowModeEnabled
-        enableSendingLinkSwitch.isChecked = sendingLinkAllowed
+        mBinding.enableSlowModeSwitch.isChecked = slowModeEnabled
+        mBinding.enableSendingLinkSwitch.isChecked = sendingLinkAllowed
         if(slowModeEnabled){
-            infoContainer.visibility = View.VISIBLE
+            mBinding.infoContainer.visibility = View.VISIBLE
         }
 
-        enableSlowModeSwitch.setOnCheckedChangeListener { _, isChecked ->
+        mBinding.enableSlowModeSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                infoContainer.visibility = View.VISIBLE
+                mBinding.infoContainer.visibility = View.VISIBLE
             } else {
-                infoContainer.visibility = View.GONE
+                mBinding.infoContainer.visibility = View.GONE
             }
         }
 
-        enableSendingLinkSwitch.setOnCheckedChangeListener { _, isChecked ->
+        mBinding.enableSendingLinkSwitch.setOnCheckedChangeListener { _, isChecked ->
 
         }
-        done.setOnClickListener {
-            chatSettingListener?.onDoneClicked(enableSlowModeSwitch.isChecked,enableSendingLinkSwitch.isChecked)
+        mBinding.done.setOnClickListener {
+            chatSettingListener?.onDoneClicked(mBinding.enableSlowModeSwitch.isChecked,mBinding.enableSendingLinkSwitch.isChecked)
             dismiss()
         }
 

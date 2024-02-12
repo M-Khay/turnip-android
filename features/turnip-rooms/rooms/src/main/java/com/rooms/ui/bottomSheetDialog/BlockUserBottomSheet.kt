@@ -5,11 +5,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetBlockUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_block_user.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 const val USER_NAME= "user_name"
 class BlockUserBottomSheet : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetBlockUserBinding by viewBinding(
+        BottomsheetBlockUserBinding::bind)
+
 
     var listener : BlockUSerBottomSheetListener? = null
     interface BlockUSerBottomSheetListener{
@@ -34,7 +39,7 @@ class BlockUserBottomSheet : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_block_user, container, false)
+        return mBinding.root
     }
 
 
@@ -46,15 +51,15 @@ class BlockUserBottomSheet : BottomSheetDialogFragment() {
     private fun setupView() {
         val userName = arguments?.getString(USER_NAME)
 
-        tvTitle.text = "Block $userName"
+        mBinding.tvTitle.text = "Block $userName"
 
 
-        block_confirm.setOnClickListener {
+        mBinding.blockConfirm.setOnClickListener {
             listener?.showBlockUserNotification(userName)
             dismiss()
         }
 
-        block_cancel.setOnClickListener {
+        mBinding.blockCancel.setOnClickListener {
             dismiss()
         }
     }

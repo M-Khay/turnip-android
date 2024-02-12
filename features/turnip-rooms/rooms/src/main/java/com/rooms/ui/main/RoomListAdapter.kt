@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.Keep
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.google.android.gms.tasks.OnCompleteListener
@@ -12,7 +13,6 @@ import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.UserOption
 import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.ui.room.polls.PollSelectionListener
-
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
@@ -105,34 +105,31 @@ class RoomListAdapter(
             ContentType.CHAT_ROOMS_WITHOUT_CLUB.value -> {
                 holder = ChatRoomsWithoutClubViewHolder(
                     context,
-                    LayoutInflater.from(context)
-                        .inflate(R.layout.fragment_chat_room_without_club_item, parent, false),
+                    DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.fragment_chat_room_without_club_item, parent, false),
                     {
                         roomListItemSelectedListener.onRoomSelected(it, false)
-                    }, { name, inviteDynamicLink ->
-                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                    })
+                    }) { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                }
             }
             ContentType.CHAT_ROOMS_WITH_CLUB.value -> {
                 holder = ChatRoomsWithClubViewHolder(
-                    LayoutInflater.from(context)
-                        .inflate(R.layout.fragment_chat_room_with_club_item, parent, false),
+                    DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.fragment_chat_room_with_club_item, parent, false),
                     {
                         roomListItemSelectedListener.onRoomSelected(it, false)
-                    }, { name, inviteDynamicLink ->
-                        roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                    })
+                    }) { name, inviteDynamicLink ->
+                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+                }
             }
             ContentType.POLL_ITEM.value -> holder = RoomPollItemViewHolder(
                 context,
-                LayoutInflater.from(context)
-                    .inflate(R.layout.item_home_poll_item, parent, false)
+                DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_home_poll_item, parent, false)
                 ,pollListener,
                 {
                     roomListItemSelectedListener.onRoomSelected(it,false)
-                }, { name, inviteDynamicLink ->
-                    roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
-                })
+                }) { name, inviteDynamicLink ->
+                roomListItemSelectedListener.onShareButtonClicked(name, inviteDynamicLink)
+            }
 
         }
         return holder!!

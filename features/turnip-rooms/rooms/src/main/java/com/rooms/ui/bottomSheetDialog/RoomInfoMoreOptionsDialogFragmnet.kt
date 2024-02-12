@@ -4,11 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RegistrationState
 import com.rooms.ui.room.info.RoomInfoFragment
-import kotlinx.android.synthetic.main.bottomsheet_room_info_more_options.*
 
 class RoomInfoMoreOptionsDialogFragment : BottomSheetDialogFragment(),
     ConfirmationDialogFragment.PositiveNegativeConfirmationListener {
@@ -55,6 +55,8 @@ class RoomInfoMoreOptionsDialogFragment : BottomSheetDialogFragment(),
         super.onViewCreated(view, savedInstanceState)
         val registrationState = arguments?.getString(REGISTRATION_STATE)
         val totalEntries = arguments?.getInt(ENTRIES_COUNT)
+        val all_entries = view.findViewById<TextView>(R.id.all_entries)
+        val end_registration = view.findViewById<View>(R.id.end_registration)
         totalEntries?.let {
             all_entries.text = resources.getString(R.string.all_entries_text_with_count, it)
         }

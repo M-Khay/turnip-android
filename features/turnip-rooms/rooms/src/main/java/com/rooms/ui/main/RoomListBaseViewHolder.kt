@@ -10,10 +10,14 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.GranularRoundedCorners
 import com.example.rooms_ui.R
-import com.rooms.network.data.roomdetails.*
+import com.rooms.network.data.roomdetails.ItemType
+import com.rooms.network.data.roomdetails.RegistrationDetails
+import com.rooms.network.data.roomdetails.RoomDetails
+import com.rooms.network.data.roomdetails.RoomState
+import com.rooms.network.data.roomdetails.WatchParty
 import com.rooms.network.data.roomhome.RoomShortInfo
-import com.rooms.util.DateTimeUtil
 import com.rooms.util.Analytics
+import com.rooms.util.DateTimeUtil
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.DateFormats.MILLISECONDS_FORMAT
 import com.turnipstyle.UiUtil.DateFormats.MONTH_DATE
@@ -21,19 +25,7 @@ import com.turnipstyle.UiUtil.getPresentationStringForCount
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthUtils
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.*
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.add_members
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_price_container
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_prize_tv
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_container
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.event_time_tv
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.poll_tag
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_without_club_item.view.*
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_image
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_joined_indicator
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_member_count
-import kotlinx.android.synthetic.main.fragment_room_list_my_room_item.view.room_name
-import java.util.*
+import java.util.Locale
 
 abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
     abstract fun bind(data: Any?, position: Int, currentDestinationId: Int?)
@@ -45,12 +37,12 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                 Glide.with(itemView.context).load(R.drawable.ic_placeholder_room_club)
                     .transform(CircleCrop())
             )
-            .into(itemView.room_image)
+            .into(itemView.findViewById(R.id.room_image))
     }
 
     fun updateRoomName(name: String?) {
         val roomName = name?.substring(0, 1)?.toUpperCase(Locale.ROOT) + name?.substring(1)
-        itemView.room_name.text = roomName
+        itemView.findViewById<TextView>(R.id.room_name).text = roomName
     }
 
     fun updateClubName(clubName: String?) {
@@ -60,7 +52,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
     fun updateMemberJoinedText(memberCount: Int?, joined: Boolean?, isEnded: Boolean) {
         when {
             memberCount ?: 0 > 0 -> {
-                itemView.room_member_count.text =
+                itemView.findViewById<TextView>(R.id.room_member_count).text =
                     when (memberCount) {
                         1 -> if (joined == true) "You are inside " else "1 person inside"
                         2 -> if (joined == true) "You and ${memberCount - 1} other inside" else "${memberCount} inside"
@@ -68,17 +60,17 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                     }
             }
             isEnded.not() -> {
-                itemView.room_member_count.text = "No one's inside"
+                itemView.findViewById<TextView>(R.id.room_member_count).text = "No one's inside"
             }
             else -> {
-                itemView.room_member_count.visibility = View.GONE
+                itemView.findViewById<TextView>(R.id.room_member_count).visibility = View.GONE
             }
         }
-        itemView.room_joined_indicator.visibility = if (joined == true) View.VISIBLE else View.GONE
+        itemView.findViewById<TextView>(R.id.room_joined_indicator).visibility = if (joined == true) View.VISIBLE else View.GONE
     }
 
     fun updateMemberCountText(unReadChatCount: Int?) {
-        itemView.room_member_count.text =
+        itemView.findViewById<TextView>(R.id.room_member_count).text =
             if (unReadChatCount ?: 0 > 0) "$unReadChatCount unread messages" else null
     }
 
@@ -86,17 +78,17 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         details: RoomDetails?
     ) {
         if (details?.prizeMoney != null) {
-            itemView.event_prize_tv.text = details.prizeMoney.toString()
-            itemView.event_price_container.visibility = View.VISIBLE
+            itemView.findViewById<TextView>(R.id.event_prize_tv).text = details.prizeMoney.toString()
+            itemView.findViewById<TextView>(R.id.event_price_container).visibility = View.VISIBLE
         } else {
-            itemView.event_price_container.visibility = View.GONE
+            itemView.findViewById<TextView>(R.id.event_price_container).visibility = View.GONE
         }
         if (details?.eventTime != null) {
-            itemView.event_time_tv.text =
+            itemView.findViewById<TextView>(R.id.event_time_tv).text =
                 DateTimeUtil.getFormattedDateTimeAsDateAndTime(details.eventTime)
-            itemView.event_time_container.visibility = View.VISIBLE
+            itemView.findViewById<TextView>(R.id.event_time_container).visibility = View.VISIBLE
         } else {
-            itemView.event_time_container.visibility = View.GONE
+            itemView.findViewById<TextView>(R.id.event_time_container).visibility = View.GONE
         }
 
     }
@@ -161,16 +153,16 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         val roomEntryDetails: RegistrationDetails? =
             registrationDetails?.firstOrNull { it.type == ItemType.ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
-            itemView.event_registration_container.visibility = View.GONE
+            itemView.findViewById<View>(R.id.event_registration_container).visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
-                    itemView.room_member_count.text =
+                    itemView.findViewById<TextView>(R.id.room_member_count).text =
                         "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
                 }
                 if (it.price > 0) {
-                    itemView.event_registration_container.visibility = View.VISIBLE
-                    itemView.registration_fee_tv.text =
+                    itemView.findViewById<View>(R.id.event_registration_container).visibility = View.VISIBLE
+                    itemView.findViewById<TextView>(R.id.registration_fee_tv).text =
                         itemView.context.resources.getString(
                             (R.string.entry_amount_text),
                             it.price.toInt()
@@ -184,16 +176,16 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
         var roomEntryDetails: RegistrationDetails? =
             registrationDetails?.firstOrNull { it.type == ItemType.ROOM_ENTRY.value }
         if (roomEntryDetails == null) {
-            itemView.event_registration_container_without_club.visibility = View.GONE
+            itemView.findViewById<View>(R.id.event_registration_container_without_club).visibility = View.GONE
         } else {
             roomEntryDetails.let {
                 if (it.limitedInventory) {
-                    itemView.room_member_count.text =
+                    itemView.findViewById<TextView>(R.id.room_member_count).text =
                         "${it.totalInventory - it.inventoryBought}/${it.totalInventory} slots left"
                 }
                 if (it.price > 0) {
-                    itemView.event_registration_container_without_club.visibility = View.VISIBLE
-                    itemView.registration_fee_tv_without_club.text =
+                    itemView.findViewById<View>(R.id.event_registration_container_without_club).visibility = View.VISIBLE
+                    itemView.findViewById<TextView>(R.id.registration_fee_tv_without_club).text =
                         itemView.context.resources.getString(
                             (R.string.entry_amount_text),
                             it.price.toInt()
@@ -228,7 +220,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                 )
             )
         }
-        itemView.add_members.setOnClickListener {
+        itemView.findViewById<View>(R.id.add_members).setOnClickListener {
             sendShareAudioRoomEvent(
                 itemView.context,
                 roomShortInfo,
@@ -266,7 +258,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                 )
             )
         }
-        itemView.add_members.setOnClickListener {
+        itemView.findViewById<View>(R.id.add_members).setOnClickListener {
             sendShareChatRoomEvent(
                 itemView.context,
                 roomShortInfo,
@@ -279,8 +271,8 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
     }
 
     fun updateCardTags(watchParty: WatchParty?, activePollList: List<String>?) {
-        itemView.live.visibility = if (watchParty == null) View.GONE else View.VISIBLE
-        itemView.poll_tag.visibility =
+        itemView.findViewById<View>(R.id.live).visibility = if (watchParty == null) View.GONE else View.VISIBLE
+        itemView.findViewById<View>(R.id.poll_tag).visibility =
             if (activePollList?.isEmpty() == true) View.GONE else View.VISIBLE
     }
 

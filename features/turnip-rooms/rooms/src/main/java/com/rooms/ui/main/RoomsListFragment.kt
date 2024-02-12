@@ -10,7 +10,6 @@ import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.fragment.app.viewModels
@@ -22,6 +21,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.R.id.roomsListFragment
+import com.example.rooms_ui.databinding.FragmentRoomsListBinding
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
 import com.rooms.appState.AppEventListener
@@ -77,6 +77,7 @@ import com.skydoves.balloon.balloon
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.MyClubInfo
@@ -95,24 +96,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.SOFT_UPDATE_COOLDOWN
-import kotlinx.android.synthetic.main.error_tryagain_state_rooms.try_again_btn
-import kotlinx.android.synthetic.main.fragment_rooms_list.clubList
-import kotlinx.android.synthetic.main.fragment_rooms_list.create_fab
-import kotlinx.android.synthetic.main.fragment_rooms_list.create_fab_option
-import kotlinx.android.synthetic.main.fragment_rooms_list.error_view
-import kotlinx.android.synthetic.main.fragment_rooms_list.fab_overlay
-import kotlinx.android.synthetic.main.fragment_rooms_list.ivProfile
-import kotlinx.android.synthetic.main.fragment_rooms_list.loading_view
-import kotlinx.android.synthetic.main.fragment_rooms_list.login_signup_bottom_view
-import kotlinx.android.synthetic.main.fragment_rooms_list.login_signup_view
-import kotlinx.android.synthetic.main.fragment_rooms_list.roomList
-import kotlinx.android.synthetic.main.fragment_rooms_list.room_announcement
-import kotlinx.android.synthetic.main.fragment_rooms_list.room_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_rooms_list.what_are_clubs
-import kotlinx.android.synthetic.main.rooms_login_signpu_view.claim_my_club_view
-import kotlinx.android.synthetic.main.rooms_login_signpu_view.login_tv
-import kotlinx.android.synthetic.main.rooms_login_signpu_view.what_are_club_view
-import kotlinx.android.synthetic.main.rooms_login_signup_footer_view.tvSignupButton
 
 class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelectedListener,
     ClubListAdapter.ClubListItemSelectedListener,
@@ -132,6 +115,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
     private var roomListAdapter: RoomListAdapter? = null
 
+    val mBinding : FragmentRoomsListBinding by viewBinding(
+        FragmentRoomsListBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         subscribeToPusherChannels()
@@ -142,7 +128,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_rooms_list, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -154,9 +140,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             Constants.PROP_AUDIO_ROOMS_LIST
         )
 
-        roomList.layoutManager =
+        mBinding.roomList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        clubList.layoutManager =
+        mBinding.clubList.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         handleInviteCode()
         wireObservers()
@@ -212,19 +198,19 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun initListeners() {
-        tvSignupButton.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.tvSignupButton).setOnClickListener {
             initiateLogin(false)
         }
-        ivProfile.setOnClickListener {
+        mBinding.ivProfile.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
                 AnalyticsApiImpl.track(requireContext(), Constants.PROFILE)
                 openClubDetails(AuthPrefsUtil.getPrimaryClubId())
             }
         }
-        try_again_btn.setOnClickListener { fetchRoomsList() }
-        create_fab.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.try_again_btn).setOnClickListener { fetchRoomsList() }
+        mBinding.createFab.setOnClickListener {
             if (AuthUtils.isUserTokenPresent()) {
-                if (create_fab_option.visibility == View.VISIBLE) {
+                if (mBinding.createFabOption.visibility == View.VISIBLE) {
                     dismissFab()
                 } else {
                     showFab()
@@ -233,7 +219,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 initiateLogin(false)
             }
         }
-        create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
+        mBinding.createFabOption.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -247,7 +233,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             )
         }
 
-        create_fab_option.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
+        mBinding.createFabOption.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -260,32 +246,32 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             )
         }
 
-        fab_overlay.setOnClickListener {
+        mBinding.fabOverlay.setOnClickListener {
             dismissFab()
         }
 
-        claim_my_club_view.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.claim_my_club_view).setOnClickListener {
             initiateLogin(false)
         }
 
-        what_are_club_view.setOnClickListener {
+        mBinding.whatAreClubs.setOnClickListener {
             WhatAreClubsDialogFragment().show(
                 this@RoomsListFragment.requireParentFragment()
                     .requireParentFragment().childFragmentManager, tag
             )
         }
 
-        login_tv.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.login_tv).setOnClickListener {
             initiateLogin(true)
         }
 
-        what_are_clubs.setOnClickListener {
+        mBinding.whatAreClubs.setOnClickListener {
             WhatAreClubsDialogFragment().show(
                 this@RoomsListFragment.requireParentFragment()
                     .requireParentFragment().childFragmentManager, tag
             )
         }
-        room_list_swipe_container.setOnRefreshListener { fetchRoomsList() }
+        mBinding.roomListSwipeContainer.setOnRefreshListener { fetchRoomsList() }
 
     }
 
@@ -315,10 +301,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     showAnnouncementBottomSheet(it, announcementTitle, announcementType)
                 }
             } else if (it.isNotEmpty()) {
-                room_announcement.visibility = View.VISIBLE
-                room_announcement.findViewById<TextView>(R.id.announcement_text).text =
+                mBinding.roomAnnouncement.visibility = View.VISIBLE
+                mBinding.roomAnnouncement.findViewById<TextView>(R.id.announcement_text).text =
                     if (announcementTitle.isNullOrEmpty()) it else announcementTitle
-                room_announcement.setOnClickListener {
+                mBinding.roomAnnouncement.setOnClickListener {
                     showAnnouncementBottomSheet(
                         announcement,
                         announcementTitle,
@@ -392,8 +378,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                     viewModel._joinRoomDetails.value = null
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    mBinding.loadingView.visibility = View.VISIBLE
                 }
+
+                else -> {}
             }
         }
         with(viewModel) {
@@ -406,8 +394,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         clearLastInvitedClubDetails()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
+
+                    else -> {}
                 }
             }
             invitedRoomDetails.observe(
@@ -419,8 +409,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         _invitedRoomDetails.value = null
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
+
+                    else -> {}
                 }
             }
 
@@ -429,10 +421,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 Observer { state ->
                     when (state) {
                         is Success<LiveEvent<RoomsHomeResponse>> -> {
-                            room_list_swipe_container.isRefreshing = false
-                            loading_view.visibility = View.GONE
-                            error_view.visibility = View.GONE
-                            roomList.visibility = View.VISIBLE
+                            mBinding.roomListSwipeContainer.isRefreshing = false
+                            mBinding.loadingView.visibility = View.GONE
+                            mBinding.errorView.root.visibility = View.GONE
+                            mBinding.roomList.visibility = View.VISIBLE
                             userUpdatedRoomList.clear()
                             val roomsHomeData = state.data.getContentIfNotHandled()
                             Log.d(
@@ -490,10 +482,10 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                             }
                         }
                         is Loading -> {
-                            room_list_swipe_container.isRefreshing = true
+                            mBinding.roomListSwipeContainer.isRefreshing = true
                         }
                         else -> {
-                            room_list_swipe_container.isRefreshing = false
+                            mBinding.roomListSwipeContainer.isRefreshing = false
                         }
                     }
                 })
@@ -514,6 +506,8 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                         onMyClubsFetched(it.clubs)
                     }
                 }
+
+                else -> {}
             }
         }
     }
@@ -525,7 +519,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 //                    view, event -> Log.d("outside of ", "baloon touched") })
                 val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
                 clubOnboardingCoachmark?.showAlignBottom(
-                    clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: clubList
+                    mBinding.clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: mBinding.clubList
                 )
 
                 val next: TextView? =
@@ -537,7 +531,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                 next?.setOnClickListener {
                     clubOnboardingCoachmark?.dismiss()
-                    roomList?.let {
+                    mBinding.roomList?.let {
                         roomOnboardingCoachmark?.showAlignBottom(
                             it.findViewHolderForAdapterPosition(0)?.itemView ?: it
                         )
@@ -594,7 +588,7 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
             if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.COACHMARK_PROFILE_ICON)) {
                 val sourceString =
                     "${getString(R.string.club_position_coachmark)}<b>${getString(R.string.explore_my_clubs)}</b>"
-                showSimpleTextCoachmark(Html.fromHtml(sourceString), null, ivProfile)
+                showSimpleTextCoachmark(Html.fromHtml(sourceString), null, mBinding.ivProfile)
             }
         }
     }
@@ -604,24 +598,24 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun setProfileIcon(uri: String?) {
-        ivProfile.visibility = View.VISIBLE
+        mBinding.ivProfile.visibility = View.VISIBLE
         Glide.with(requireContext()).load(uri)
             .fitCenter()
             .error(R.drawable.ic_profile_placeholder)
             .transform(CenterCrop(), RoundedCorners(40))
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
-            .into(ivProfile as ImageView)
+            .into(mBinding.ivProfile)
     }
 
     private fun setUpClubAdapter(clubsList: MutableList<Club>) {
-        if (clubList.adapter == null) {
-            clubList.adapter = ClubListAdapter(
+        if (mBinding.clubList.adapter == null) {
+            mBinding.clubList.adapter = ClubListAdapter(
                 context = requireContext(),
                 clubList = clubsList,
                 clubListItemSelectedListener = this
             )
         } else {
-            (clubList.adapter as ClubListAdapter).onUpdatedClubList(clubsList)
+            (mBinding.clubList.adapter as ClubListAdapter).onUpdatedClubList(clubsList)
         }
     }
 
@@ -632,9 +626,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
         val currentJoinedChannel = getCurrentlyJoinedChannel()
 
         allRoomsList.let {
-            login_signup_view.visibility = View.GONE
+            mBinding.loginSignupView.visibility = View.GONE
 
-            what_are_clubs.visibility = View.VISIBLE
+            mBinding.whatAreClubs.visibility = View.VISIBLE
             if (AuthUtils.isUserTokenPresent()) {
                 roomListWithType.add(
                     RoomsListWithType(
@@ -711,14 +705,14 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
                 }
             }
             if (AuthUtils.isUserTokenPresent().not()) {
-                login_signup_bottom_view.visibility = View.VISIBLE
-                create_fab.visibility = View.GONE
-                clubList.visibility = View.GONE
+                mBinding.loginSignupBottomView.visibility = View.VISIBLE
+                mBinding.createFab.visibility = View.GONE
+                mBinding.clubList.visibility = View.GONE
 
             } else {
-                login_signup_bottom_view.visibility = View.GONE
-                create_fab.visibility = View.VISIBLE
-                clubList.visibility = View.VISIBLE
+                mBinding.loginSignupBottomView.visibility = View.GONE
+                mBinding.createFab.visibility = View.VISIBLE
+                mBinding.clubList.visibility = View.VISIBLE
             }
 
             setRoomListAdapter(roomListWithType)
@@ -757,9 +751,9 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
 
                 }
             )
-            roomList.adapter = roomListAdapter
+            mBinding.roomList.adapter = roomListAdapter
         } else {
-            roomList.adapter = roomListAdapter
+            mBinding.roomList.adapter = roomListAdapter
             roomListAdapter?.updateRoomListData(roomListWithType)
         }
     }
@@ -1047,20 +1041,20 @@ class RoomsListFragment : BaseNavFragment(), RoomListAdapter.RoomListItemSelecte
     }
 
     private fun dismissFab() {
-        create_fab.setImageResource(R.drawable.ic_fab_open)
-        create_fab_option.visibility = View.GONE
-        create_fab.backgroundTintList =
+        mBinding.createFab.setImageResource(R.drawable.ic_fab_open)
+        mBinding.createFabOption.visibility = View.GONE
+        mBinding.createFab.backgroundTintList =
             ColorStateList.valueOf(resources.getColor(R.color.colorAccent))
-        fab_overlay.visibility = View.GONE
+        mBinding.fabOverlay.visibility = View.GONE
 
     }
 
     private fun showFab() {
-        create_fab.backgroundTintList =
+        mBinding.createFab.backgroundTintList =
             ColorStateList.valueOf(resources.getColor(R.color.turnipGreyBlack))
-        create_fab.setImageResource(R.drawable.ic_fab_close)
-        create_fab_option.visibility = View.VISIBLE
-        fab_overlay.visibility = View.VISIBLE
+        mBinding.createFab.setImageResource(R.drawable.ic_fab_close)
+        mBinding.createFabOption.visibility = View.VISIBLE
+        mBinding.fabOverlay.visibility = View.VISIBLE
     }
 
 

@@ -2,21 +2,29 @@ package com.rooms.ui.main
 
 import android.content.Context
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentChatRoomWithClubItemBinding
+import com.example.rooms_ui.databinding.FragmentChatRoomWithoutClubItemBinding
+import com.example.rooms_ui.databinding.ItemHomePollItemBinding
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.network.data.roomList.Room
 import com.rooms.network.data.roomdetails.RoomState
 import com.rooms.network.data.roomhome.RoomShortInfo
 import com.rooms.network.data.roomhome.RoomsActivity
 import com.rooms.ui.room.polls.PollSelectionListener
-import com.rooms.util.AnalyticsProperties.PROPERTY_POLL_ID
+import com.rooms.util.Analytics.TRACK_POLL_CARD_CLICK
+import com.rooms.util.Analytics.TRACK_POLL_CARD_HOME
+import com.rooms.util.Analytics.TRACK_POLL_CARD_SHARE
+import com.rooms.util.Analytics.TRACK_POLL_CARD_VOTE
 import com.rooms.util.AnalyticsProperties.PROPERTY_CLUB_ID
 import com.rooms.util.AnalyticsProperties.PROPERTY_INDEX
+import com.rooms.util.AnalyticsProperties.PROPERTY_POLL_ID
 import com.rooms.util.AnalyticsProperties.PROPERTY_POSITION
 import com.rooms.util.AnalyticsProperties.PROPERTY_ROOM_ID
 import com.rooms.util.AnalyticsProperties.PROPERTY_STATE
@@ -25,32 +33,13 @@ import com.rooms.util.AnalyticsProperties.PROPERTY_VALUE_SIGNED_IN
 import com.rooms.util.AnalyticsProperties.PROPERTY_VALUE_SIGNED_OUT
 import com.rooms.util.AnalyticsProperties.PROPERTY_VALUE_VOTED
 import com.rooms.util.AnalyticsProperties.PROPERTY_VOTED_STATUS
-import com.rooms.util.Analytics.TRACK_POLL_CARD_CLICK
-import com.rooms.util.Analytics.TRACK_POLL_CARD_HOME
-import com.rooms.util.Analytics.TRACK_POLL_CARD_SHARE
-import com.rooms.util.Analytics.TRACK_POLL_CARD_VOTE
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
-import gg.turnip.auth.util.AuthPrefsUtil
-
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_chat_room_with_club_item.view.*
-import kotlinx.android.synthetic.main.fragment_room_list_all_room_item.view.live
-import kotlinx.android.synthetic.main.fragment_room_list_header_item.view.*
-import kotlinx.android.synthetic.main.item_home_poll_item.view.*
-import kotlinx.android.synthetic.main.item_home_poll_item.view.title_container
-import kotlinx.android.synthetic.main.item_home_poll_view.view.*
-import kotlinx.android.synthetic.main.item_poll_view.view.creator_avi
-import kotlinx.android.synthetic.main.item_poll_view.view.creator_name
-import kotlinx.android.synthetic.main.item_poll_view.view.optionsContainer
-import kotlinx.android.synthetic.main.item_poll_view.view.question
-import kotlinx.android.synthetic.main.item_poll_view.view.time
-import kotlinx.android.synthetic.main.item_poll_view.view.vote_count
-import kotlinx.android.synthetic.main.item_poll_view.view.vote_ended_et
-import kotlinx.android.synthetic.main.item_poll_view.view.vote_separator
 
 const val TAG = "RoomListViewHolder"
 
@@ -143,10 +132,10 @@ class AudioRoomsWithoutClubViewHolder(
 
 
 class ChatRoomsWithClubViewHolder(
-    itemView: View,
+    val viewBinding: FragmentChatRoomWithClubItemBinding,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : RoomListBaseViewHolder(itemView) {
+) : RoomListBaseViewHolder(viewBinding.root) {
     override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
 
         if (data is RoomsActivity) {
@@ -178,24 +167,24 @@ class ChatRoomsWithClubViewHolder(
 
     private fun updateOnlineMemberCount(count: Int?) {
         count?.takeIf { it > 0 } ?.let {
-            itemView.dot.visibility = itemView.room_member_count.visibility
-            itemView.dot.visibility = if(itemView.room_member_count.text.isNullOrEmpty()) View.GONE else View.VISIBLE
-            itemView.member_online.visibility = View.VISIBLE
-            itemView.member_online.text = "$count here"
+            viewBinding.dot.visibility = viewBinding.roomMemberCount.visibility
+            viewBinding.dot.visibility = if(viewBinding.roomMemberCount.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            viewBinding.memberOnline.visibility = View.VISIBLE
+            viewBinding.memberOnline.text = "$count here"
         } ?: run {
-            itemView.dot.visibility = View.GONE
-            itemView.member_online.visibility = View.GONE
+            viewBinding.dot.visibility = View.GONE
+            viewBinding.memberOnline.visibility = View.GONE
         }
     }
 }
 
 
 class RoomPollItemViewHolder(
-    val context: Context, val itemView: View,
+    val context: Context, val dataBinding: ItemHomePollItemBinding,
     val pollListener: PollSelectionListener?,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : RoomListBaseViewHolder(itemView) {
+) : RoomListBaseViewHolder(dataBinding.root) {
 
 override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
         Log.d(TAG, "bind: position : $data ")
@@ -208,7 +197,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
                 setMargins(0, dpToPixel(16, context), 0, 0)
             }
 
-            itemView.share_room.setOnClickListener {
+            dataBinding.shareRoom.setOnClickListener {
                 shareRoomIconSelectedListener(data.room!!.name!!, data.room!!.inviteDynamicLink!!)
 
                 data.pollDetails?.let {
@@ -225,13 +214,13 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
             }
 
-            itemView.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
+            dataBinding.live.visibility = if (data.watchParty == null) View.GONE else View.VISIBLE
 
             loadThumbnail(data.room?.thumbnailUrl)
             updateRoomName(data.room?.name)
             updateClubName(data.club?.name)
 
-            itemView.title_container.setOnClickListener {
+            dataBinding.titleContainer.setOnClickListener {
                 data.room?.let {
                     itemSelectedListener(
                         RoomSelected(
@@ -260,11 +249,11 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
             if (data.pollDetails != null) {
                 drawUI(data.pollDetails!!,cardPosition)
-                itemView.card_content.visibility = View.VISIBLE
-                itemView.shimmer_view_container.hideShimmer()
+                dataBinding.root.findViewById<View>(R.id.card_content).visibility = View.VISIBLE
+                dataBinding.shimmerViewContainer.hideShimmer()
             } else {
-                itemView.card_content.visibility = View.INVISIBLE
-                itemView.shimmer_view_container.showShimmer(true)
+                dataBinding.root.findViewById<View>(R.id.card_content).visibility = View.INVISIBLE
+                dataBinding.shimmerViewContainer.showShimmer(true)
             }
         }
     }
@@ -273,22 +262,24 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
     private fun drawUI(data: PollInfoData, cardPosition: Int) {
 
-        itemView.creator_name.text = data.createdBy?.name
+        itemView.findViewById<TextView>(R.id.creator_name).text = data.createdBy?.name
         Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
-            .into(itemView.creator_avi)
-        itemView.question.text = data.title
+            .into(itemView.findViewById<ImageView>(R.id.creator_avi))
+        itemView.findViewById<TextView>(R.id.question).text = data.title
 
-        itemView.vote_count.text =
+        itemView.findViewById<TextView>(R.id.vote_count).text =
             context.getString(R.string.x_votes, data.responseCount.toString())
-        itemView.time.text =
+        itemView.findViewById<TextView>(R.id.time).text =
             UiUtil.changeUTCDateFormat(
                 data.createdAt, "yyyy-MM-dd'T'HH:mm:ss",
                 UiUtil.getShortDateFormatToShow(data.createdAt)
             )
+        val optionsContainer = dataBinding.root.findViewById<LinearLayout>(R.id.optionsContainer)
+
         if (data.userResponse.option.isEmpty()) {
-            showViewForToBeVoted(data,cardPosition)
+            showViewForToBeVoted(data,cardPosition,optionsContainer)
         } else {
-            showViewForAlreadyVoted(data,cardPosition)
+            showViewForAlreadyVoted(data,cardPosition, optionsContainer)
         }
 
         trackImpression(data,cardPosition)
@@ -319,8 +310,12 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
         )
     }
 
-    private fun showViewForToBeVoted(data: PollInfoData, cardPosition: Int) {
-        itemView.optionsContainer.removeAllViews()
+    private fun showViewForToBeVoted(
+        data: PollInfoData,
+        cardPosition: Int,
+        optionsContainer: LinearLayout
+    ) {
+        optionsContainer.removeAllViews()
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -342,13 +337,17 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
             option.setOnClickListener { _ ->
                 onPollOptionSelected(data, it.value._id,index + 1,cardPosition)
             }
-            itemView.optionsContainer.addView(option)
-            itemView.vote_ended_et.visibility = View.GONE
-            itemView.vote_separator.visibility = View.GONE
+            optionsContainer.addView(option)
+            dataBinding.root.findViewById<View>(R.id.vote_ended_et).visibility = View.GONE
+            dataBinding.root.findViewById<View>(R.id.vote_separator).visibility = View.GONE
         }
     }
 
-    private fun showViewForAlreadyVoted(data: PollInfoData, cardPosition: Int) {
+    private fun showViewForAlreadyVoted(
+        data: PollInfoData,
+        cardPosition: Int,
+        optionsContainer: LinearLayout
+    ) {
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -364,7 +363,7 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
         val maxFillViewWidth: Int = screenWidth - 2 * dpToPixel(16, context)
 
-        itemView.optionsContainer.removeAllViews()
+        optionsContainer.removeAllViews()
 
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
 
@@ -393,10 +392,10 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
                     null
                 )
             }
-            itemView.optionsContainer.addView(option)
+            optionsContainer.addView(option)
 
-            itemView.vote_ended_et.visibility = View.GONE
-            itemView.vote_separator.visibility = View.GONE
+            dataBinding.root.findViewById<View>(R.id.vote_ended_et).visibility = View.GONE
+            dataBinding.root.findViewById<View>(R.id.vote_separator).visibility = View.GONE
         }
     }
 
@@ -422,10 +421,10 @@ override fun bind(data: Any?, cardPosition: Int, currentDestinationId: Int?) {
 
 class ChatRoomsWithoutClubViewHolder(
     val context: Context,
-    itemView: View,
+    val dataBinding: FragmentChatRoomWithoutClubItemBinding,
     val itemSelectedListener: (roomSelected: RoomSelected) -> Unit,
     val shareRoomIconSelectedListener: (roomName: String, inviteDynamicLink: String) -> Unit
-) : RoomListBaseViewHolder(itemView) {
+) : RoomListBaseViewHolder(dataBinding.root) {
     override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
 
         if (data is RoomsActivity) {
@@ -456,13 +455,13 @@ class ChatRoomsWithoutClubViewHolder(
 
     private fun updateOnlineMemberCount(count: Int?) {
         count?.takeIf { it > 0 } ?.let {
-            itemView.dot.visibility = itemView.room_member_count.visibility
-            itemView.dot.visibility = if(itemView.room_member_count.text.isNullOrEmpty()) View.GONE else View.VISIBLE
-            itemView.member_online.visibility = View.VISIBLE
-            itemView.member_online.text = "$count here"
+            dataBinding.dot.visibility = dataBinding.roomMemberCount.visibility
+            dataBinding.dot.visibility = if(dataBinding.roomMemberCount.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+            dataBinding.memberOnline.visibility = View.VISIBLE
+            dataBinding.memberOnline.text = "$count here"
         } ?: run {
-            itemView.dot.visibility = View.GONE
-            itemView.member_online.visibility = View.GONE
+            dataBinding.dot.visibility = View.GONE
+            dataBinding.memberOnline.visibility = View.GONE
         }
     }
 }
@@ -473,7 +472,7 @@ class RoomsHeadViewHolder(
 ) : RoomListBaseViewHolder(itemView) {
     override fun bind(data: Any?,position: Int,currentDestinationId: Int?) {
         val data = data as String
-        itemView.userRegisteredStatetitle.text = data
+        itemView.findViewById<TextView>(R.id.userRegisteredStatetitle).text = data
     }
 }
 

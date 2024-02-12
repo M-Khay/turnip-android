@@ -1,151 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnip_grey_darkest">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/see_stats_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-
-        <ImageView
-            android:id="@+id/image"
-            android:layout_width="@dimen/one_hundred_sixty_dp"
-            android:layout_height="@dimen/one_hundred_sixty_dp"
-            android:layout_marginTop="132dp"
-            android:src="@drawable/ended_room"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/room_ended_title"
-            style="@style/Space20spWhiteBold"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/four_dp"
-            android:lineHeight="@dimen/twenty_eight_dp"
-            android:text="@string/room_just_ended"
-            android:textFontWeight="700"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/image" />
+        android:background="@color/turnip_grey_darkest">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/see_stats_container"
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/four_dp"
-            android:visibility="visible"
+            android:layout_height="match_parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/room_ended_title">
-
-            <TextView
-                android:id="@+id/desc_text"
-                style="@style/Rubik14spGreyMediumNormal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:paddingStart="@dimen/sixteen_dp"
-                android:paddingEnd="@dimen/sixteen_dp"
-                android:text="@string/end_room_stats_desc" />
-
-            <TextView
-                android:id="@+id/see_stats_cta"
-                style="@style/Space14spWhiteRegular"
-                android:layout_width="@dimen/one_hundred_fifty_eight"
-                android:layout_height="@dimen/forty_dp"
-                android:layout_marginTop="@dimen/twenty_four_dp"
-                android:background="@drawable/background_rounded_corners_gray_black_16dp"
-                android:gravity="center"
-                android:text="@string/see_stats"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/desc_text" />
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/see_stats_footer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/sixteen_dp"
-                android:layout_marginEnd="@dimen/sixteen_dp"
-                android:layout_marginBottom="@dimen/sixteen_dp"
-                android:background="@drawable/border_rounded_corder_2dp_16_grey_black"
-                android:padding="@dimen/twelve_dp"
-                app:layout_constraintBottom_toBottomOf="parent">
+            app:layout_constraintTop_toTopOf="parent">
 
 
-                <TextView
-                    android:id="@+id/see_stats_btn"
-                    style="@style/SpaceBold14spWhiteNormal"
-                    android:layout_width="@dimen/eighty_six_dp"
-                    android:layout_height="@dimen/forty_dp"
-                    android:layout_marginTop="@dimen/twenty_four_dp"
-                    android:background="@drawable/background_rounded_corners_gray_black_16dp"
-                    android:drawableStart="@drawable/ic_stats_white_small"
-                    android:gravity="center"
-                    android:padding="@dimen/twelve_dp"
-                    android:text="Stats"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/desc_text" />
-
-                <TextView
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/fourteen_dp"
-                    android:text="The room has ended. Take a look at the stats 👉🏼"
-                    app:layout_constraintEnd_toStartOf="@id/see_stats_btn"
-                    app:layout_constraintStart_toStartOf="parent"/>
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/member_view_container"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/four_dp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/textView1">
-
-            <TextView
-                android:id="@+id/desc_text_member"
-                style="@style/Rubik14spGreyMediumNormal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:paddingStart="@dimen/sixteen_dp"
-                android:paddingEnd="@dimen/sixteen_dp"
-                android:text="@string/member_desc_ended_room"
+            <ImageView
+                android:id="@+id/image"
+                android:layout_width="@dimen/one_hundred_sixty_dp"
+                android:layout_height="@dimen/one_hundred_sixty_dp"
+                android:layout_marginTop="132dp"
+                android:src="@drawable/ended_room"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                style="@style/Rubik14spWhiteNormal"
+                android:id="@+id/room_ended_title"
+                style="@style/Space20spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/four_dp"
+                android:lineHeight="@dimen/twenty_eight_dp"
+                android:text="@string/room_just_ended"
+                android:textFontWeight="700"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/image" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/see_stats_container_2"
                 android:layout_width="match_parent"
-                android:layout_height="@dimen/forty_dp"
-                android:background="@color/turnipGreyBlack"
-                android:gravity="center"
-                android:text="@string/room_ended_footer"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/four_dp"
+                android:visibility="visible"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/room_ended_title">
+
+                <TextView
+                    android:id="@+id/desc_text"
+                    style="@style/Rubik14spGreyMediumNormal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingEnd="@dimen/sixteen_dp"
+                    android:text="@string/end_room_stats_desc" />
+
+                <TextView
+                    android:id="@+id/see_stats_cta"
+                    style="@style/Space14spWhiteRegular"
+                    android:layout_width="@dimen/one_hundred_fifty_eight"
+                    android:layout_height="@dimen/forty_dp"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:background="@drawable/background_rounded_corners_gray_black_16dp"
+                    android:gravity="center"
+                    android:text="@string/see_stats"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/desc_text" />
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/see_stats_footer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/sixteen_dp"
+                    android:layout_marginEnd="@dimen/sixteen_dp"
+                    android:layout_marginBottom="@dimen/sixteen_dp"
+                    android:background="@drawable/border_rounded_corder_2dp_16_grey_black"
+                    android:padding="@dimen/twelve_dp"
+                    app:layout_constraintBottom_toBottomOf="parent">
+
+
+                    <TextView
+                        android:id="@+id/see_stats_btn"
+                        style="@style/SpaceBold14spWhiteNormal"
+                        android:layout_width="@dimen/eighty_six_dp"
+                        android:layout_height="@dimen/forty_dp"
+                        android:layout_marginTop="@dimen/twenty_four_dp"
+                        android:background="@drawable/background_rounded_corners_gray_black_16dp"
+                        android:drawableStart="@drawable/ic_stats_white_small"
+                        android:gravity="center"
+                        android:padding="@dimen/twelve_dp"
+                        android:text="Stats"
+                        app:layout_constraintEnd_toEndOf="parent" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/fourteen_dp"
+                        android:text="The room has ended. Take a look at the stats"
+                        app:layout_constraintEnd_toStartOf="@id/see_stats_btn"
+                        app:layout_constraintStart_toStartOf="parent" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/member_view_container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/four_dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent">
+
+                <TextView
+                    android:id="@+id/desc_text_member"
+                    style="@style/Rubik14spGreyMediumNormal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingEnd="@dimen/sixteen_dp"
+                    android:text="@string/member_desc_ended_room"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    style="@style/Rubik14spWhiteNormal"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/forty_dp"
+                    android:background="@color/turnipGreyBlack"
+                    android:gravity="center"
+                    android:text="@string/room_ended_footer"
+                    app:layout_constraintBottom_toBottomOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

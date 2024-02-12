@@ -10,11 +10,12 @@ import android.view.ViewGroup
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetRoomSwitchBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.main.RoomSelected
-import kotlinx.android.synthetic.main.bottomsheet_room_switch.view.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 interface RoomSwitchConfirmationListener {
     fun onConfirmed(roomSelected: RoomSelected)
@@ -27,13 +28,16 @@ class RoomSwitchConfirmationDialogFragment(
 
     constructor(): this(null,null)
 
+    val mBinding : BottomsheetRoomSwitchBinding by viewBinding(
+        BottomsheetRoomSwitchBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        return inflater.inflate(R.layout.bottomsheet_room_switch, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -41,13 +45,13 @@ class RoomSwitchConfirmationDialogFragment(
 
         val event = getCurrentChannelInfo()
         if (event != null && event is RoomEvent) {
-            view.userRegisteredStatetitle.text = getString(R.string.leave_room_of, event.channelName)
+            mBinding.userRegisteredStatetitle.text = getString(R.string.leave_room_of, event.channelName)
             val glideOptions = RequestOptions().fitCenter().circleCrop()
             Glide.with(requireContext()).load(event.channelThumbnail).apply(glideOptions)
-                .into(view.image_owner)
+                .into(mBinding.imageOwner)
             Glide.with(requireContext()).load(event.channelThumbnail).apply(glideOptions)
-                .into(view.image_self)
-            view.continue_action.setOnClickListener { onRoomSwitchConfirmed() }
+                .into(mBinding.imageSelf)
+            mBinding.continueAction.setOnClickListener { onRoomSwitchConfirmed() }
         } else {
             Log.e(TAG, "onViewCreated: RoomEvent is null")
         }

@@ -8,22 +8,22 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.viewpager.widget.ViewPager
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentFullScreenImagePreivewScrollableBinding
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.*
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.back_icon
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.sender_name
-import kotlinx.android.synthetic.main.fragment_full_screen_image_preivew_scrollable.view.timestamp
 
 class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
     var imageList: List<ImageChatMessageData>? = null
     var startPosition: Int = 0
+
+    private val binding : FragmentFullScreenImagePreivewScrollableBinding by viewBinding(FragmentFullScreenImagePreivewScrollableBinding::bind)
+
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
@@ -41,26 +41,22 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView = inflater.inflate(
-            R.layout.fragment_full_screen_image_preivew_scrollable,
-            container,
-            false
-        )
-        mView?.back_icon?.setOnClickListener {
+
+        binding.backIcon.setOnClickListener {
             dismiss()
         }
-        return mView
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val adapter = FullScreenImageViewPagerAdapter(requireContext(), imageList!!)
-        view.imageViewPager.adapter = adapter
+        binding.imageViewPager.adapter = adapter
         val listOfImage = arguments?.getParcelableArrayList<ImageChatMessageData>(IMAGE_URL)
         adapter.setImageList(listOfImage!!, clubId = arguments?.getString(CLUB_ID,""),arguments?.getString(
             ROOM_ID,""))
         adapter.notifyDataSetChanged()
-        view.imageViewPager.currentItem = startPosition
+        binding.imageViewPager.currentItem = startPosition
 
         TurnipPlatformApiImpl.getApp().getAPI(TurnipRealTimeApi::class.java)
             ?.getChatMessage(
@@ -75,7 +71,7 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 //            ?.let { com.rooms.util.DateTimeUtil.getFormattedDateTime(it.toString()) }
 //
 
-        view.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+        binding.imageViewPager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrolled(
                 position: Int,
                 positionOffset: Float,
@@ -105,8 +101,8 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
             try {
                 val data: RoomChatMessage? = snapshot.result?.getValue(RoomChatMessage::class.java)
 
-                mView?.sender_name?.text = data?.sender
-                mView?.timestamp?.text =data?.serverTimestamp
+                binding.senderName.text = data?.sender
+                binding.timestamp.text =data?.serverTimestamp
                     ?.let { com.rooms.util.DateTimeUtil.getFormattedDateTimeAsDateAndTime(it.toString()) }
 
 

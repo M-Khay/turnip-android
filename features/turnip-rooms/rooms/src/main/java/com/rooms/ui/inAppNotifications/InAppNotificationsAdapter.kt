@@ -10,22 +10,27 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import androidx.annotation.Keep
 import androidx.core.content.res.ResourcesCompat
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemFollowNotificationBinding
+import com.example.rooms_ui.databinding.ItemFollowRequestGroupBinding
 import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.notificaton.*
-import com.turnipstyle.adapter.BaseViewHolder
+import com.rooms.network.data.notificaton.FollowRequestItem
+import com.rooms.network.data.notificaton.FollowRequests
+import com.rooms.network.data.notificaton.FollowRequestsResponse
+import com.rooms.network.data.notificaton.InAppNotificationItem
+import com.rooms.network.data.notificaton.NotificationType
+import com.rooms.network.data.notificaton.ProfileInfo
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.UiUtil.setHTMLToTextView
-import kotlinx.android.synthetic.main.item_follow_notification.view.*
-import kotlinx.android.synthetic.main.item_follow_request_group.view.*
-import kotlinx.android.synthetic.main.item_follow_request_group.view.user_image
+import com.turnipstyle.adapter.BaseViewHolder
 
 class InAppNotificationsAdapter(val context: Context, var list : MutableList<NotificationListItem>,
                                 private val itemClickListener : OnNotificationClickListener
@@ -34,13 +39,13 @@ class InAppNotificationsAdapter(val context: Context, var list : MutableList<Not
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         return if (viewType == NotificationItemType.FOLLOW_REQUEST_GROUP.type) {
-            FollowRequestGroupViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_request_group,parent,false),context,itemClickListener)
+            FollowRequestGroupViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_follow_request_group,parent,false),context,itemClickListener)
         } else if (viewType == NotificationItemType.BANNER_ITEM.type) {
             BannerNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_banner_view,parent,false), context)
         } else if (viewType == NotificationItemType.FOLLOW_ITEM.type) {
-            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+            FollowNotificationViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_follow_notification,parent,false), context,itemClickListener)
         } else if (viewType == NotificationItemType.FOLLOW_REQUEST.type) {
-            FollowNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_follow_notification,parent,false), context,itemClickListener)
+            FollowNotificationViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_follow_notification,parent,false), context,itemClickListener)
         } else if (viewType == NotificationItemType.ZAP_GUESS_RESULT.type) {
             ZapNotificationViewHolder(LayoutInflater.from(context).inflate(R.layout.item_inapp_guess_result,parent,false), context,itemClickListener)
         } else {
@@ -253,10 +258,10 @@ class ZapNotificationViewHolder(
 }
 
 class FollowNotificationViewHolder(
-    val itemView: View,
+    val viewBinding: ItemFollowNotificationBinding,
     context: Context,
     private val itemClickListener: OnNotificationClickListener
-) : BaseNotificationViewHolder(itemView,context) {
+) : BaseNotificationViewHolder(viewBinding.root,context) {
 
     override fun bind(data: Any?) {
         if (data is InAppNotificationItem) {
@@ -314,7 +319,7 @@ class FollowNotificationViewHolder(
                 updateFollowButton( followBtn, profile, isFollowRequest)
             }
 
-            itemView.delete_request.setOnClickListener {
+            viewBinding.deleteRequest.setOnClickListener {
                 itemClickListener.deleteFollowRequest(profile.profileId,profile.profileName,profile.myFollowState,"requested")
             }
 
@@ -327,9 +332,9 @@ class FollowNotificationViewHolder(
         profile: ProfileInfo,
         isFollowRequest: Boolean
     ) {
-        itemView.delete_request.visibility = View.GONE
+        viewBinding.deleteRequest.visibility = View.GONE
         if (profile.accepted.not() && isFollowRequest) {
-            itemView.delete_request.visibility = View.VISIBLE
+            viewBinding.deleteRequest.visibility = View.VISIBLE
             followBtn.setTextColor(context.resources.getColor(R.color.turnipGreyDarkest))
             followBtn.text = context.getText(R.string.confirm)
             followBtn.background = ResourcesCompat.getDrawable(
@@ -375,10 +380,10 @@ class BannerNotificationViewHolder(val itemView : View, val context: Context) : 
 }
 
 class FollowRequestGroupViewHolder(
-    val itemView: View,
+    val viewBinding: ItemFollowRequestGroupBinding,
     context: Context,
     val itemClickListener: OnNotificationClickListener?
-) : BaseNotificationViewHolder(itemView,context) {
+) : BaseNotificationViewHolder(viewBinding.root,context) {
 
     override fun bind(data: Any?) {
         if (data is FollowRequests) {
@@ -386,14 +391,14 @@ class FollowRequestGroupViewHolder(
                 itemClickListener?.launchFollowRequestPage()
             }
             if (data.requests.isEmpty()) {
-                itemView.no_requests_view.visibility = View.VISIBLE
-                itemView.request_group_view.visibility = View.GONE
+                viewBinding.noRequestsView.visibility = View.VISIBLE
+                viewBinding.requestGroupView.visibility = View.GONE
             } else {
-                itemView.no_requests_view.visibility = View.GONE
-                itemView.request_group_view.visibility = View.VISIBLE
-                itemView.follow_message.text = data.metaData.message
+                viewBinding.noRequestsView.visibility = View.GONE
+                viewBinding.requestGroupView.visibility = View.VISIBLE
+                viewBinding.followMessage.text = data.metaData.message
 
-                setProfileForPeople(createProfileUrls(data.requests),itemView.user_image,itemView.profiles_collage)
+                setProfileForPeople(createProfileUrls(data.requests),viewBinding.userImage,viewBinding.profilesCollage)
             }
         }
     }

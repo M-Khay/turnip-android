@@ -29,6 +29,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.util.Analytics
 import com.turnipstyle.util.TextUtil.textChanges
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -45,6 +46,8 @@ class InviteContactsFragment : BaseNavFragment() {
 
     private val inviteContactsViewModel: InviteContactsViewModel by viewModels()
     private var inviteContactListAdapter: InviteContactListAdapter? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

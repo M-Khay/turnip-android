@@ -17,7 +17,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomhome.Club
 import com.turnipstyle.adapter.BaseViewHolder
-import kotlinx.android.synthetic.main.create_room_for_club_list_item.view.*
 
 
 data class OwnedClubListItem(val club: Club, var isSelected: Boolean)
@@ -71,11 +70,11 @@ class OwnedClubListAdapter(
         override fun bind(data: Any?) {
             if (data is OwnedClubListItem) {
                 if (data.isSelected) {
-                    itemView.club_active_indicator.visibility = View.VISIBLE
+                    itemView.findViewById<View>(R.id.club_active_indicator).visibility = View.VISIBLE
                     itemView.findViewById<ImageView>(R.id.clubImage).setTint(null)
                     itemView.findViewById<TextView>(R.id.clubName).setTextColor(ContextCompat.getColor(itemView.context,R.color.white))
                 } else {
-                    itemView.club_active_indicator.visibility = View.GONE
+                    itemView.findViewById<View>(R.id.club_active_indicator).visibility = View.GONE
                     itemView.findViewById<TextView>(R.id.clubName).setTextColor(ContextCompat.getColor(itemView.context,R.color.turnipGreyMedium))
                     itemView.findViewById<ImageView>(R.id.clubImage)
                         .setTint(ContextCompat.getColor(itemView.context,R.color.turnipBlackOpacity70))

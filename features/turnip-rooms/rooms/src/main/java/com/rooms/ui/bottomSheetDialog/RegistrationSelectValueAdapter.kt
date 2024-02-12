@@ -4,9 +4,10 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioButton
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.registration_select_value_list_item.view.*
 
 class RegistrationSelectValueAdapter(
 private val values: List<String>?,
@@ -62,7 +63,7 @@ private val valueSelected: (value: String?) -> Unit
 
 
     inner class DataObjectHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val rbValue = itemView.rb_value
-        val tvValue = itemView.tv_value
+        val rbValue = itemView.findViewById<RadioButton>(R.id.rb_value)
+        val tvValue = itemView.findViewById<TextView>(R.id.tv_value)
     }
 }

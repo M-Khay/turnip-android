@@ -8,7 +8,6 @@ import android.view.View
 import android.view.Window
 import com.example.rooms_ui.R
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
-import kotlinx.android.synthetic.main.invite_all_confirmation_dialog.*
 
 class InviteAllConfirmationDialog(val context: Context) {
 
@@ -24,14 +23,14 @@ class InviteAllConfirmationDialog(val context: Context) {
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.setCancelable(false)
         dialog.setContentView(R.layout.invite_all_confirmation_dialog)
-        dialog.inviteAll.setOnClickListener(object : TurnipSingleClickListener() {
+        dialog.findViewById<View>(R.id.inviteAll).setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 inviteAllConfirmationDialogListener.onInviteAllButtonClicked()
                 dialog.dismiss()
             }
         })
 
-        dialog.cancel.setOnClickListener {
+        dialog.findViewById<View>(R.id.cancel).setOnClickListener {
             inviteAllConfirmationDialogListener.onCancelButtonClicked()
 
             dialog.cancel()

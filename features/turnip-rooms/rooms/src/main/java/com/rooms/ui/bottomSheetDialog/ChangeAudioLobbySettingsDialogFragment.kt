@@ -5,13 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetChangeAudioRoomSettingsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.android.synthetic.main.bottomsheet_change_audio_room_settings.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 const val HAS_AUDIENCE = "has_audience"
 const val MEMBER_COUNT = "member_count"
 
 class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
+
 
     interface AudioRoomSettingListener {
         fun onDoneClicked(audienceEnabled: Boolean)
@@ -19,6 +21,9 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
 
     var audioRoomSettingListener: AudioRoomSettingListener? = null
     var memberCount = 0
+
+    val mBinding : BottomsheetChangeAudioRoomSettingsBinding by viewBinding(
+        BottomsheetChangeAudioRoomSettingsBinding::bind)
 
     companion object {
         fun newInstance(
@@ -45,19 +50,19 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_change_audio_room_settings, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         memberCount = arguments?.getInt(MEMBER_COUNT, 1) ?: 1
         val hasAudience = arguments?.getBoolean(HAS_AUDIENCE, false) ?: false
-        enableAudienceSwitch.isChecked = hasAudience
+        mBinding.enableAudienceSwitch.isChecked = hasAudience
         if(hasAudience){
-            infoContainer.visibility = View.VISIBLE
+            mBinding.infoContainer.visibility = View.VISIBLE
         }
 
-        enableAudienceSwitch.setOnCheckedChangeListener { _, isChecked ->
+        mBinding.enableAudienceSwitch.setOnCheckedChangeListener { _, isChecked ->
 //            if (memberCount > 1) {
 //                Toast.makeText(
 //                    requireContext(),
@@ -69,15 +74,15 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
 //            }
 
             if (isChecked) {
-                infoContainer.visibility = View.VISIBLE
+                mBinding.infoContainer.visibility = View.VISIBLE
             } else {
-                infoContainer.visibility = View.GONE
+                mBinding.infoContainer.visibility = View.GONE
             }
         }
 
-        done.setOnClickListener {
+        mBinding.done.setOnClickListener {
 //            if (memberCount <= 1) {
-                audioRoomSettingListener?.onDoneClicked(enableAudienceSwitch.isChecked)
+                audioRoomSettingListener?.onDoneClicked(mBinding.enableAudienceSwitch.isChecked)
 //            }
             dismiss()
         }

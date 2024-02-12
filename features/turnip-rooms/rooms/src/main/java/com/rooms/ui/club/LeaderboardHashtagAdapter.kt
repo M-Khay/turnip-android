@@ -4,11 +4,11 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.Boards
 import com.rooms.network.data.clubdetail.LeaderBoard
-import kotlinx.android.synthetic.main.leaderboard_hashtag_list_item_view.view.*
 
 class LeaderboardHashtagAdapter(
     val context: Context,
@@ -47,11 +47,11 @@ class LeaderboardHashtagAdapter(
         private val listener: HashtagClickListener
     ) : RecyclerView.ViewHolder(view)  {
 
-
          fun bind(data: Any?,isSelected: Boolean) {
             if (data is Boards) {
-                view.hashtag.text = data.title
-                view.hashtag.isSelected= isSelected
+                val tv =view.findViewById<TextView>(R.id.hashtag)
+                tv.text = data.title
+                tv.isSelected= isSelected
 
             }
         }

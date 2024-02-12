@@ -26,6 +26,7 @@ import com.rooms.ui.room.polls.response.PollResponseBottomsheet
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.getScreenWidth
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_polls_responses.*
 import kotlinx.android.synthetic.main.item_summary_poll_users.view.*
@@ -35,6 +36,8 @@ class PollsResponseFragment : BaseNavFragment() {
     val args: PollsResponseFragmentArgs by navArgs()
     val viewModel: PollsResponseViewModel by viewModels()
     val commonViewModel : PollBottomsheetViewModel by viewModels()
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
 
     override fun onCreateView(

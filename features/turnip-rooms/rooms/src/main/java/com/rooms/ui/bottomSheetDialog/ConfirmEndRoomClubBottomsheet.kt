@@ -7,8 +7,6 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
-import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import kotlinx.android.synthetic.main.bottomsheet_confirm_end_club.*
 
 class ConfirmEndRoomClubBottomsheet(private val isChatRoom : Boolean) : BottomSheetDialogFragment() {
 
@@ -33,15 +31,15 @@ class ConfirmEndRoomClubBottomsheet(private val isChatRoom : Boolean) : BottomSh
 
     private fun initView() {
         if (isChatRoom) {
-            end_room_rules.visibility = View.GONE
-            end_room_rules_chat.visibility = View.VISIBLE
+            view?.findViewById<View>(R.id.end_room_rules)?.visibility = View.GONE
+            view?.findViewById<View>(R.id.end_room_rules_chat)?.visibility = View.VISIBLE
         }
 
-        leave_cancel.setOnClickListener {
+        view?.findViewById<View>(R.id.leave_cancel)?.setOnClickListener {
             dismiss()
         }
 
-        leave_confirm.setOnClickListener {
+        view?.findViewById<View>(R.id.leave_confirm)?.setOnClickListener {
             (parentFragment as? RoomDetailsContainerFragment?)?.endRoomConfirm()
             dismiss()
         }

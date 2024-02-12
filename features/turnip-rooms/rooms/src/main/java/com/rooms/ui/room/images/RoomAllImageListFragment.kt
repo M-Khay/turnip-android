@@ -8,13 +8,12 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomAllImageListBinding
 import com.rooms.ui.BaseNavFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_room_all_image_list.*
-import kotlinx.android.synthetic.main.fragment_room_all_image_list.back_icon
 
 class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageChatMessageData> {
 
@@ -25,22 +24,23 @@ class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageCh
     private val args: RoomAllImageListFragmentArgs by navArgs()
     private val imageList = mutableListOf<ImageChatMessageData>()
 
+    private val binding : FragmentRoomAllImageListBinding by viewBinding(FragmentRoomAllImageListBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_room_all_image_list, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
-        back_icon.setOnClickListener { findNavController().popBackStack() }
+        binding.backIcon.setOnClickListener { findNavController().popBackStack() }
         roomImageListViewModel.subscribeToFirebaseDB(args.roomId, args.clubId)
          val layoutManager = GridLayoutManager(requireContext(), 3)
-        imageListRV.layoutManager = layoutManager
+        binding.imageListRV.layoutManager = layoutManager
 
     }
 
@@ -71,7 +71,7 @@ class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageCh
             allImageListAdapter = AllImageListAdapter()
             allImageListAdapter?.setOnItemClickListener(this)
             allImageListAdapter?.setImageList(imageList)
-            imageListRV.adapter = allImageListAdapter
+            binding.imageListRV.adapter = allImageListAdapter
             allImageListAdapter?.notifyDataSetChanged()
         } else {
 

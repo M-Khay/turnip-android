@@ -9,22 +9,23 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemAllPollViewBinding
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.PollState
-import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil
-import kotlinx.android.synthetic.main.item_poll_view.view.*
+import com.turnipstyle.adapter.BaseViewHolder
 
 class AllPollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<AllPollViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AllPollViewHolder {
-        return AllPollViewHolder(context,LayoutInflater.from(context).inflate(R.layout.item_all_poll_view, parent,false), isAdmin, pollListener)
+        return AllPollViewHolder(context,DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.item_all_poll_view, parent,false), isAdmin, pollListener)
     }
 
     override fun onBindViewHolder(holder: AllPollViewHolder, position: Int) {
@@ -42,46 +43,48 @@ class AllPollsAdapter(val context : Context, var pollsList: MutableList<PollInfo
     }
 }
 
-class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: Boolean,val pollListener : PollSelectionListener) : BaseViewHolder(itemView) {
+class AllPollViewHolder(
+    val context: Context, val binding: ItemAllPollViewBinding, val isAdmin: Boolean,
+    val pollListener: PollSelectionListener) : BaseViewHolder(binding.root) {
 
     override fun bind(data: Any?) {
         if (data is PollInfoData) {
-            itemView.creator_name.text = data.createdBy?.name
+            binding.creatorName.text = data.createdBy?.name
             Glide.with(context).load(data.createdBy?.thumbnailUrl).circleCrop()
-                .into(itemView.creator_avi)
-            itemView.question.text = data.title
+                .into(binding.creatorAvi)
+            binding.question.text = data.title
 
-            itemView.vote_count.text =
+            binding.voteCount.text =
                 context.getString(R.string.x_votes, data.responseCount.toString())
-            itemView.time.text =
+            binding.time.text =
                 UiUtil.changeUTCDateFormat(data.createdAt, "yyyy-MM-dd'T'HH:mm:ss", UiUtil.getShortDateFormatToShow(data.createdAt))
 
             if (isAdmin) {
-                itemView.poll_actions.visibility = View.VISIBLE
-                val actionsView = itemView.actions_container
-                itemView.poll_actions.setOnClickListener {
+                binding.pollActions.visibility = View.VISIBLE
+                val actionsView = binding.actionsContainer
+                binding.pollActions.setOnClickListener {
                     actionsView.visibility = View.VISIBLE
                 }
 
                 actionsView.setOnClickListener {
                     actionsView.visibility = View.GONE
                 }
-                itemView.see_responses.setOnClickListener {
+                binding.seeResponses.setOnClickListener {
                     pollListener.seeResponses(data._id)
                     actionsView.visibility = View.GONE
                 }
                 if (data.state != PollState.ENDED.state) {
-                    itemView.end_poll.visibility = View.VISIBLE
-                    itemView.end_poll.setOnClickListener {
+                    binding.endPoll.visibility = View.VISIBLE
+                    binding.endPoll.setOnClickListener {
                         pollListener.endPoll(data._id)
                         actionsView.visibility = View.GONE
                     }
                 } else {
-                    itemView.end_poll.visibility = View.GONE
+                    binding.endPoll.visibility = View.GONE
                 }
 
 
-                itemView.delete_poll.setOnClickListener {
+                binding.deletePoll.setOnClickListener {
                     pollListener.deletePoll(data._id)
                     actionsView.visibility = View.GONE
                 }
@@ -96,7 +99,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
     }
 
     private fun showViewForToBeVoted(data: PollInfoData) {
-        itemView.optionsContainer.removeAllViews()
+        binding.optionsContainer.removeAllViews()
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -118,9 +121,9 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             option.setOnClickListener { view ->
                 onPollOptionSelected(data._id, it.value._id)
             }
-            itemView.optionsContainer.addView(option)
-            itemView.vote_ended_et.visibility = View.GONE
-            itemView.vote_separator.visibility = View.GONE
+            binding.optionsContainer.addView(option)
+            binding.voteEndedEt.visibility = View.GONE
+            binding.voteSeparator.visibility = View.GONE
         }
     }
 
@@ -132,7 +135,7 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
 
         val maxFillViewWidth : Int= (UiUtil.getScreenWidth() - 2* AudioRoomCommonUtils.dpToPixel(36,context))
 
-        itemView.optionsContainer.removeAllViews()
+        binding.optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
 
         optionsListSorted?.forEach {
@@ -154,10 +157,10 @@ class AllPollViewHolder(val context: Context, val itemView : View, val isAdmin: 
             if (data.userResponse.option == it.value._id) {
                 bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
             }
-            itemView.optionsContainer.addView(option)
+            binding.optionsContainer.addView(option)
 
-            itemView.vote_ended_et.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
-            itemView.vote_separator.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            binding.voteEndedEt.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            binding.voteSeparator.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
         }
     }
 

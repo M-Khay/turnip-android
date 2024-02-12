@@ -9,13 +9,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemAudioLobbyAudienceViewBinding
+import com.example.rooms_ui.databinding.ItemAudioLobbyPublisherViewBinding
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.roomreactions.RoomReactions
 import com.rooms.ui.room.roomreactions.getInteractionDrawable
 import com.rooms.util.AudioRoomCommonUtils
-import kotlinx.android.synthetic.main.item_audio_lobby_audience_view.view.*
-import kotlinx.android.synthetic.main.item_audio_lobby_publisher_view.view.*
-import kotlinx.android.synthetic.main.item_audio_lobby_header_view.view.*
 
 
 abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -24,12 +23,12 @@ abstract class BaseViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 }
 
 open class PublisherViewHolder(
-    val view: View,
+    val binding: ItemAudioLobbyPublisherViewBinding,
     private val roomMembersViewAdapter: RoomMembersViewAdapter,
     val context: Context,
     val onItemClick: (user: RoomMemberInfo, isMuted: Boolean) -> Unit,
     val roleIconMap: Map<String, String>?
-) : BaseViewHolder(view) {
+) : BaseViewHolder(binding.root) {
     override fun bind(data: Any?) {
         val roomMemberInfo = data as RoomMemberInfo
 
@@ -45,48 +44,48 @@ open class PublisherViewHolder(
         context: Context,
         animation: Animation
     ) {
-        if (view.tag != member.agoraUid.toString().plus(member.role)) {
-            view.tag = member.agoraUid.toString().plus(member.role)
+        if (binding.root.tag != member.agoraUid.toString().plus(member.role)) {
+            binding.root.tag = member.agoraUid.toString().plus(member.role)
             AudioRoomCommonUtils.setRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,
-                view.name,
+                binding.name,
                 roleIconMap
             )
 
             Glide.with(context).load(member.profilePicUrl)
                 .transform(CircleCrop())
                 .placeholder(R.drawable.ic_turnip_logo)
-                .into(view.profile_icon)
+                .into(binding.profileIcon)
         }
 
-        view.person_view.setOnClickListener {
+        binding.personView.setOnClickListener {
                 onItemClick(member, member.muted)
         }
 
-        view.user_mute_state.visibility = if (member.muted) View.VISIBLE else View.GONE
+        binding.userMuteState.visibility = if (member.muted) View.VISIBLE else View.GONE
         if (member.isSpeaking()) {
-            if (view.speech_indicator.visibility == View.GONE) {
-                view.speech_indicator.visibility = View.VISIBLE
-                view.speech_indicator.startAnimation(animation)
+            if (binding.speechIndicator.visibility == View.GONE) {
+                binding.speechIndicator.visibility = View.VISIBLE
+                binding.speechIndicator.startAnimation(animation)
             }
         } else {
-            view.speech_indicator.visibility = View.GONE
+            binding.speechIndicator.visibility = View.GONE
         }
         setUpReaction(member.interaction)
     }
 
     private fun setUpReaction(interaction: String?) {
         if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
-            view.reaction_publisher.visibility = View.GONE
-            view.reaction_publisher.tag = RoomReactions.NONE.reaction
-        } else if (view.reaction_publisher.tag != interaction){
-            view.reaction_publisher.tag = interaction
-            view.reaction_publisher.visibility = View.VISIBLE
-            view.reaction_publisher.setImageResource(getInteractionDrawable(interaction))
+            binding.reactionPublisher.visibility = View.GONE
+            binding.reactionPublisher.tag = RoomReactions.NONE.reaction
+        } else if (binding.reactionPublisher.tag != interaction){
+            binding.reactionPublisher.tag = interaction
+            binding.reactionPublisher.visibility = View.VISIBLE
+            binding.reactionPublisher.setImageResource(getInteractionDrawable(interaction))
             val animation = AnimationUtils.loadAnimation(context,R.anim.reactions_scale_animation)
-            view.reaction_publisher.startAnimation(animation)
+            binding.reactionPublisher.startAnimation(animation)
         }
     }
 }
@@ -105,12 +104,12 @@ class AudienceCounterViewHolder(
 
 
 class AudienceViewHolder(
-    private val view: View,
+    private val binding: ItemAudioLobbyAudienceViewBinding,
     private val roomMembersViewAdapter: RoomMembersViewAdapter,
     private val context: Context,
     private val onItemClick: (user: RoomMemberInfo, isMuted: Boolean) -> Unit,
     private val roleIconMap: Map<String, String>?
-) : BaseViewHolder(view) {
+) : BaseViewHolder(binding.root) {
     override fun bind(data: Any?) {
         val roomMemberInfo = data as RoomMemberInfo
 
@@ -126,49 +125,49 @@ class AudienceViewHolder(
         context: Context,
         animation: Animation
     ) {
-        if (view.tag != member.agoraUid.toString().plus(member.role)) {
-            view.tag = member.agoraUid.toString().plus(member.role)
+        if (binding.root.tag != member.agoraUid.toString().plus(member.role)) {
+            binding.root.tag = member.agoraUid.toString().plus(member.role)
             AudioRoomCommonUtils.setRoomDisplayName(
                 context,
                 member.role,
                 member.firstName,
-                view.name_audience,
+                binding.nameAudience,
                 roleIconMap
             )
 
             Glide.with(context).load(member.profilePicUrl)
                 .transform(CircleCrop())
                 .placeholder(R.drawable.ic_turnip_logo)
-                .into(view.profile_icon_audience)
+                .into(binding.profileIconAudience)
 
         }
 
-        view.person_view_audience.setOnClickListener {
+        binding.personViewAudience.setOnClickListener {
                 onItemClick(member, member.muted)
         }
 
         if (member.isSpeaking()) {
-            if (view.speech_indicator_audienece.visibility == View.GONE) {
-                view.speech_indicator_audienece.visibility = View.VISIBLE
-                view.speech_indicator_audienece.startAnimation(animation)
+            if (binding.speechIndicatorAudienece.visibility == View.GONE) {
+                binding.speechIndicatorAudienece.visibility = View.VISIBLE
+                binding.speechIndicatorAudienece.startAnimation(animation)
             }
         } else {
-            view.speech_indicator_audienece.visibility = View.GONE
+            binding.speechIndicatorAudienece.visibility = View.GONE
         }
-        view.hand_audience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
+        binding.handAudience.visibility = if (member.handRaised == true)  View.VISIBLE else View.GONE
         setUpReaction(member.interaction)
     }
 
     private fun setUpReaction(interaction: String?) {
         if (interaction.isNullOrEmpty() || interaction == RoomReactions.NONE.reaction) {
-            view.reaction_audience.visibility = View.GONE
-            view.reaction_audience.tag = RoomReactions.NONE.reaction
-        } else if (view.reaction_audience.tag != interaction){
-            view.reaction_audience.tag = interaction
-            view.reaction_audience.visibility = View.VISIBLE
-            view.reaction_audience.setImageResource(getInteractionDrawable(interaction))
+            binding.reactionAudience.visibility = View.GONE
+            binding.reactionAudience.tag = RoomReactions.NONE.reaction
+        } else if (binding.reactionAudience.tag != interaction){
+            binding.reactionAudience.tag = interaction
+            binding.reactionAudience.visibility = View.VISIBLE
+            binding.reactionAudience.setImageResource(getInteractionDrawable(interaction))
             val animation = AnimationUtils.loadAnimation(context,R.anim.reactions_scale_animation)
-            view.reaction_audience.startAnimation(animation)
+            binding.reactionAudience.startAnimation(animation)
         }
     }
 }
@@ -178,6 +177,6 @@ class HeaderViewHolder(
 ) : BaseViewHolder(view) {
 
     override fun bind(data: Any?) {
-        view.audience_header.text = "Audience (${roomMembersViewAdapter.getAudienceCount()})"
+        view.findViewById<TextView>(R.id.audience_header).text = "Audience (${roomMembersViewAdapter.getAudienceCount()})"
     }
 }

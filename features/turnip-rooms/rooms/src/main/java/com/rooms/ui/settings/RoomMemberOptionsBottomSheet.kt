@@ -11,6 +11,7 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.util.AudioRoomCommonUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.*
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.club_role_container
 import kotlinx.android.synthetic.main.bottomsheet_member_list_options.remove_container
@@ -19,6 +20,8 @@ import kotlinx.android.synthetic.main.bottomsheet_member_list_options.room_role_
 
 class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
     BottomSheetDialogFragment() {
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

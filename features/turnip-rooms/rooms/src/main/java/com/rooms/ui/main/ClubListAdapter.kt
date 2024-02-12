@@ -3,6 +3,7 @@ package com.rooms.ui.main
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomhome.Club
@@ -18,8 +19,9 @@ class ClubListAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClubListBaseViewHolder {
+
         return ClubListItemViewHolder(
-            LayoutInflater.from(context).inflate(R.layout.fragment_room_list_club_item_view, parent, false)) {
+            DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.fragment_room_list_club_item_view, parent, false)) {
             clubListItemSelectedListener.onClubSelected(it)
         }
     }

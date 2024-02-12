@@ -10,7 +10,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -28,7 +27,12 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
 import com.example.rooms_ui.R.id.clubDetailsFragment
-import com.rooms.network.data.clubdetail.*
+import com.example.rooms_ui.databinding.FragmentClubDetailsBinding
+import com.rooms.network.data.clubdetail.ClubDetails
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.data.clubdetail.FollowProfileActionResponse
+import com.rooms.network.data.clubdetail.FollowProfileResponse
+import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.clubsettings.NotificationType
 import com.rooms.network.data.pusher.RoomPusherEvent
 import com.rooms.network.data.roomList.Room
@@ -73,6 +77,7 @@ import com.rooms.util.RoomCommonUtil
 import com.rooms.util.RoomCommonUtil.getScopeURLYoutube
 import com.skydoves.balloon.balloon
 import com.turnipstyle.UiUtil.setBoldTextToTextView
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.YoutubeBrandSignInHelper
@@ -91,8 +96,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.empty_club_view_with_button.*
-import kotlinx.android.synthetic.main.fragment_club_details.*
 
 val TAG = ClubDetailsFragment::class.java.name
 
@@ -120,12 +123,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     val clubList = AuthPrefsUtil.getClubsList()
 
+    val mBinding : FragmentClubDetailsBinding by viewBinding(
+        FragmentClubDetailsBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_club_details, container, false)
+        return mBinding.root
     }
 
 
@@ -143,7 +149,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         super.onViewCreated(view, savedInstanceState)
         wireObservers()
         initListeners()
-        iv_club_cover.initialize(this)
+        mBinding.ivClubCover.initialize(this)
         scheduleFetchClubDetails()
         setupFragments()
         activity?.actionBar?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
@@ -152,7 +158,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     override fun onStart() {
         super.onStart()
         if (linkYoutubeInitiated) {
-            linkingProgressBar.visibility = View.VISIBLE
+            mBinding.linkingProgressBar.visibility = View.VISIBLE
             Handler(Looper.getMainLooper()).postDelayed({
                 checkYoutubeLinking()
             }, 6000)
@@ -160,14 +166,14 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun initListeners() {
-        greduation_info_tv.setOnClickListener {
+        mBinding.greduationInfoTv.setOnClickListener {
             gotoTagFeedPage()
         }
-        greduation_info_iv.setOnClickListener {
+        mBinding.greduationInfoIv.setOnClickListener {
             gotoTagFeedPage()
 
         }
-        addInterestContainer.setOnClickListener {
+        mBinding.addInterestContainer.setOnClickListener {
             val openTime = System.currentTimeMillis()
             val allInterestDialog = AllInterestListDialogFragment.newInstance(
                 homeZapSharedViewModel.allInterestList?.data?.topics,
@@ -182,8 +188,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                         allInterestSelectedByUserList?.let {
                             homeZapSharedViewModel.setUserInterest(it)
                             adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
-                            myInterestContainer.visibility = View.VISIBLE
-                            addInterestContainer.visibility = View.GONE
+                            mBinding.myInterestContainer.visibility = View.VISIBLE
+                            mBinding.addInterestContainer.visibility = View.GONE
                             // locally show the result of selected interest items and wait if the response is successfule good,
                             // else revert it back to add interest thing showing some toast message.
                         }
@@ -220,30 +226,30 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             allInterestDialog.show(childFragmentManager, tag)
 
         }
-        back_icon.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             onBackPressed()
         }
 
-        addNewRoomToClub.setOnClickListener {
-            if (create_fab_option.visibility == View.VISIBLE) {
+        mBinding.addNewRoomToClub.setOnClickListener {
+            if (mBinding.createFabOption.visibility == View.VISIBLE) {
                 dismissFab()
             } else {
                 showFab()
             }
         }
 
-        createZapFAB.setOnClickListener {
+        mBinding.createZapFAB.setOnClickListener {
             clubDetailsFragmentList.forEach { fragment ->
                 if (fragment is AllZapListFragment) {
                     fragment.launchZapCreation()
                 }
             }
         }
-        fab_overlay.setOnClickListener {
+        mBinding.fabOverlay.setOnClickListener {
             dismissFab()
         }
 
-        create_fab_option.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
+        mBinding.createFabOption.findViewById<ConstraintLayout>(R.id.audio_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -256,7 +262,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-        create_fab_option.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
+        mBinding.createFabOption.findViewById<ConstraintLayout>(R.id.chat_room).setOnClickListener {
             dismissFab()
             CreateNewRoomDialogFragment.newInstance(
                 true,
@@ -269,7 +275,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-        empty_ghost_view_cta.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.empty_ghost_view_cta).setOnClickListener {
             CreateNewRoomDialogFragment.newInstance(
                 true,
                 getSelectedClubId(),
@@ -282,7 +288,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             )
         }
 
-        setting.setOnClickListener {
+        mBinding.setting.setOnClickListener {
             clubDetails?.let {
                 ClubOptionsDialog.newInstance(
                     it,
@@ -293,23 +299,23 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
         }
 
-        share_room.setOnClickListener {
+        mBinding.shareRoom.setOnClickListener {
             shareClubLink()
         }
 
-        notification_iv.setOnClickListener {
+        mBinding.notificationIv.setOnClickListener {
             openNotificationsBottomSheet()
         }
 
-        bestie_iv.setOnClickListener {
+        mBinding.bestieIv.setOnClickListener {
             //clubDetails?.let { details -> AddBestieDialog.newInstance(details).show(parentFragmentManager,AddBestieDialog.TAG) }
         }
 
-        edit_details_btn.setOnClickListener {
+        mBinding.editDetailsBtn.setOnClickListener {
             navigateToSettings()
         }
 
-        follow_state_button.setOnClickListener {
+        mBinding.followStateButton.setOnClickListener {
             if (clubDetails!!.myFollowState == FollowState.FOLLOWING.state && clubDetails!!.private) {
                 UnFollowConfirmationBottomSheet.newInstance(clubDetails!!._id,
                     clubDetails!!.thumbnailUrl,
@@ -324,7 +330,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             }
         }
 
-        clubImage.setOnClickListener {
+        mBinding.clubImage.setOnClickListener {
             findNavController().navigate(R.id.profilePictureFragment)
         }
 
@@ -417,18 +423,18 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             if (clubDetails?.youtubeTierIntegration == true && AudioRoomCommonUtils.isYoutubeLinked()
                     .not()
             ) {
-                link_button.setOnClickListener {
+                mBinding.linkButton.setOnClickListener {
                     linkYoutubeInitiated = true
                     linkYoutube()
                 }
-                link_youtube_action.visibility = View.VISIBLE
+                mBinding.linkYoutubeAction.visibility = View.VISIBLE
             } else if (linkYoutubeInitiated && youtubeLinkNotificationShown.not()) {
                 showNotification(getString(R.string.youtube_linked))
-                linkingProgressBar.visibility = View.GONE
-                link_youtube_action.visibility = View.GONE
+                mBinding.linkingProgressBar.visibility = View.GONE
+                mBinding.linkYoutubeAction.visibility = View.GONE
             } else {
-                linkingProgressBar.visibility = View.GONE
-                link_youtube_action.visibility = View.GONE
+                mBinding.linkingProgressBar.visibility = View.GONE
+                mBinding.linkYoutubeAction.visibility = View.GONE
             }
         }
 
@@ -520,7 +526,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
         viewModel.clubDeleteResponse.observe(
             viewLifecycleOwner,
-            Observer<StatefulResult<Any>> { state ->
+            { state ->
                 when (state) {
                     is Success<Any> -> {
                         if (deletedClub) {
@@ -535,6 +541,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     is Failed -> {
                         Log.d(RoomSettingsFragment.TAG, "club delete api failed")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -576,6 +584,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     }
                     updateFollowButtonState()
                 }
+
+                else -> {}
             }
         }
 
@@ -605,6 +615,8 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                             }
                     }
                 }
+
+                else -> {}
             }
         }
     }
@@ -693,8 +705,10 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                     showLoadingEffectWithShimmer()
                 }
                 is Failed -> {
-                    empty_room_list_ghost_view.visibility = View.VISIBLE
+                    mBinding.emptyRoomListGhostView.visibility = View.VISIBLE
                 }
+
+                else -> {}
             }
         }
 
@@ -704,48 +718,48 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
             showSelectedFragmentView(0)
             Glide.with(requireContext()).load(it.thumbnailUrl)
                 .transform(CircleCrop())
-                .into(clubImage as ImageView)
-            clubName.text = it.name
-            clubHandle.text = "@${it.username}"
+                .into(mBinding.clubImage)
+            mBinding.clubName.text = it.name
+            mBinding.clubHandle.text = "@${it.username}"
             val birthdate = DateTimeUtil.getDateAndMonth(it?.birthDate)
 
             it.following?.let { following ->
-                followingCount.text = RoomCommonUtil.getFormattedCount(following.toLong())
+                mBinding.followingCount.text = RoomCommonUtil.getFormattedCount(following.toLong())
             }
             it?.institute?.shortForm?.let {
-                greduation_info_iv.visibility = View.VISIBLE
-                greduation_info_tv.text = it
+                mBinding.greduationInfoIv.visibility = View.VISIBLE
+                mBinding.greduationInfoTv.text = it
             }
             if (birthdate != null) {
-                birthday_info_iv.visibility = View.VISIBLE
-                birthday_info_tv.text = "" + birthdate?.first + " " + birthdate?.second
+                mBinding.birthdayInfoIv.visibility = View.VISIBLE
+                mBinding.birthdayInfoTv.text = "" + birthdate?.first + " " + birthdate?.second
             }
 
 
             it.followers?.let { followers ->
-                followerCount.text =
+                mBinding.followerCount.text =
                     RoomCommonUtil.getFormattedCount(followers.toLong())
             }
 
             if (it.details?.coverImageUrl != null) {
-                clubCoverIv.visibility = View.VISIBLE
+                mBinding.clubCoverIv.visibility = View.VISIBLE
                 Glide.with(requireContext()).load(it.details.coverImageUrl)
                     .transform(CenterCrop())
-                    .into(clubCoverIv as ImageView)
+                    .into(mBinding.clubCoverIv)
             } else {
-                clubCoverIv.visibility = View.GONE
+                mBinding.clubCoverIv.visibility = View.GONE
             }
 
             if (it.details?.description.isNullOrEmpty().not()) {
-                clubDescriptionTv.visibility = View.VISIBLE
-                clubDescriptionTv.text = it.details?.description
+                mBinding.clubDescriptionTv.visibility = View.VISIBLE
+                mBinding.clubDescriptionTv.text = it.details?.description
             } else {
-                clubDescriptionTv.visibility = View.GONE
+                mBinding.clubDescriptionTv.visibility = View.GONE
             }
 
-            iv_club_cover.visibility =
+            mBinding.ivClubCover.visibility =
                 if (AudioRoomCommonUtils.hasEditClubPermissions(it.permissions)) View.VISIBLE else View.GONE
-            iv_club_cover.setDataAndListener(
+            mBinding.ivClubCover.setDataAndListener(
                 TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
                 TurnipBannerView.UploadBannerRequestData(
                     "image/jpeg",
@@ -758,73 +772,73 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
             updateNotificationIcon(it.notificationSubscriptionType)
             updateFollowButtonState()
-            followers_container.visibility = View.VISIBLE
-            following_container.visibility = View.VISIBLE
-            follow_container.visibility = View.VISIBLE
+            mBinding.followersContainer.visibility = View.VISIBLE
+            mBinding.followingContainer.visibility = View.VISIBLE
+            mBinding.followContainer.visibility = View.VISIBLE
 
-            following_container.setOnClickListener {
+            mBinding.followingContainer.setOnClickListener {
                 navigateToClubMembers(true)
             }
 
-            followers_container.setOnClickListener {
+            mBinding.followersContainer.setOnClickListener {
                 navigateToClubMembers(false)
             }
 
             if (it.private && it.myFollowState != FollowState.FOLLOWING.state) {
-                view_pager_header.visibility = View.GONE
+                mBinding.viewPagerHeader.visibility = View.GONE
             } else {
-                view_pager_header.visibility = View.VISIBLE
+                mBinding.viewPagerHeader.visibility = View.VISIBLE
             }
 
             if (it.profileFollowState == FollowState.REQUESTED.state) {
-                follow_request_container.visibility = View.VISIBLE
+                mBinding.followRequestContainer.visibility = View.VISIBLE
 
-                setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), text_title)
+                setBoldTextToTextView(it.name, getString(R.string.wants_to_follow_you), mBinding.textTitle)
 
-                delete_icon.setOnClickListener { view ->
+                mBinding.deleteIcon.setOnClickListener { view ->
                     sharedViewModel.followAction(it._id, false)
                     clubDetails!!.profileFollowState = FollowState.NOT_FOLLOWING.state
-                    follow_request_container.visibility = View.GONE
+                    mBinding.followRequestContainer.visibility = View.GONE
                     updateFollowButtonState()
                 }
 
-                confirm_button.setOnClickListener { view ->
+                mBinding.confirmButton.setOnClickListener { view ->
                     sharedViewModel.followAction(it._id, true)
                     clubDetails!!.profileFollowState = FollowState.FOLLOWING.state
-                    follow_request_container.visibility = View.GONE
+                    mBinding.followRequestContainer.visibility = View.GONE
                     updateFollowButtonState()
                 }
             }
-            myInterestRV.adapter = adapter
-            myInterestRV.layoutManager =
+            mBinding.myInterestRV.adapter = adapter
+            mBinding.myInterestRV.layoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             if (UserUtil.hasZapFeatureFlagEnabled()) {
-                myInterestContainer.visibility = View.VISIBLE
+                mBinding.myInterestContainer.visibility = View.VISIBLE
                 if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
                     val userSelectedInterestList =
                         homeZapSharedViewModel.getUserSelectedInterestList()
                     if (userSelectedInterestList.isNullOrEmpty().not()) {
                         adapter.setUserSelectedInterestList(userSelectedInterestList ?: emptyList())
-                        myInterestContainer.visibility = View.VISIBLE
-                        addInterestContainer.visibility = View.GONE
+                        mBinding.myInterestContainer.visibility = View.VISIBLE
+                        mBinding.addInterestContainer.visibility = View.GONE
                     } else {
-                        addInterestContainer.visibility = View.VISIBLE
-                        myInterestContainer.visibility = View.GONE
+                        mBinding.addInterestContainer.visibility = View.VISIBLE
+                        mBinding.myInterestContainer.visibility = View.GONE
                     }
                 } else {
                     val userSelectedInterestList =
                         homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
                     if (userSelectedInterestList.isNullOrEmpty().not()) {
                         adapter.setUserSelectedInterestList(userSelectedInterestList)
-                        myInterestContainer.visibility = View.VISIBLE
-                        addInterestContainer.visibility = View.GONE
+                        mBinding.myInterestContainer.visibility = View.VISIBLE
+                        mBinding.addInterestContainer.visibility = View.GONE
                     } else {
-                        myInterestContainer.visibility = View.GONE
-                        addInterestContainer.visibility = View.GONE
+                        mBinding.myInterestContainer.visibility = View.GONE
+                        mBinding.addInterestContainer.visibility = View.GONE
                     }
                 }
             } else {
-                myInterestContainer.visibility = View.GONE
+                mBinding.myInterestContainer.visibility = View.GONE
             }
             updateBestieView(it)
         }
@@ -832,33 +846,33 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private fun updateBestieView(details: ClubDetails) {
         if (details.owner.not() && (details.hasBestiedMe == true || details.isBestie == true)) {
-            bestie_iv?.let { imageVIew ->
+            mBinding.bestieIv?.let { imageVIew ->
                 Glide.with(requireContext()).asGif()
                     .load(if (details.isBestie == true) R.drawable.ic_doggie_for_bestie else R.drawable.bestie_disabled)
                     .into(imageVIew)
             }
-            bestie_iv.visibility = View.VISIBLE
+            mBinding.bestieIv.visibility = View.VISIBLE
         }
     }
 
     private fun updateFollowButtonState() {
         if (clubDetails?.owner == true) {
-            edit_details_btn.visibility = View.VISIBLE
-            follow_state_button.visibility = View.GONE
+            mBinding.editDetailsBtn.visibility = View.VISIBLE
+            mBinding.followStateButton.visibility = View.GONE
         } else {
-            follow_state_button.visibility = View.VISIBLE
-            edit_details_btn.visibility = View.GONE
+            mBinding.followStateButton.visibility = View.VISIBLE
+            mBinding.editDetailsBtn.visibility = View.GONE
             if (clubDetails?.myFollowState != FollowState.NOT_FOLLOWING.state) {
-                follow_state_button.setTextColor(resources.getColor(R.color.turnipWhite))
-                follow_state_button.text =
+                mBinding.followStateButton.setTextColor(resources.getColor(R.color.turnipWhite))
+                mBinding.followStateButton.text =
                     getText(if (clubDetails?.myFollowState == FollowState.FOLLOWING.state) R.string.following else R.string.requested)
-                follow_state_button.background =
+                mBinding.followStateButton.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_gray_black_14dp)
             } else {
-                follow_state_button.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
-                follow_state_button.text =
+                mBinding.followStateButton.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
+                mBinding.followStateButton.text =
                     getText(if (clubDetails?.profileFollowState == FollowState.FOLLOWING.state) R.string.follow_back else R.string.follow)
-                follow_state_button.background =
+                mBinding.followStateButton.background =
                     resources.getDrawable(R.drawable.background_rounded_corner_white_14dp)
             }
         }
@@ -867,13 +881,13 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun updateNotificationIcon(notificationSubscriptionType: NotificationType?) {
         when (notificationSubscriptionType) {
             NotificationType.always -> {
-                notification_iv.setImageResource(R.drawable.ic_notifications_all)
+                mBinding.notificationIv.setImageResource(R.drawable.ic_notifications_all)
             }
             NotificationType.never -> {
-                notification_iv.setImageResource(R.drawable.ic_notifications_off)
+                mBinding.notificationIv.setImageResource(R.drawable.ic_notifications_off)
             }
             else -> {
-                notification_iv.setImageResource(R.drawable.ic_notifications_some)
+                mBinding.notificationIv.setImageResource(R.drawable.ic_notifications_some)
             }
         }
     }
@@ -882,12 +896,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         clubDetailsFragmentList.clear()
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
             clubDetailsFragmentList.add(AllZapListFragment.newInstance())
-            zapsListTitle.visibility = View.VISIBLE
+            mBinding.zapsListTitle.visibility = View.VISIBLE
         }
 
         if (Prefs.getBoolean(FEATURE_ROOMS)) {
             clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
-            roomsListTitle.visibility = View.VISIBLE
+            mBinding.roomsListTitle.visibility = View.VISIBLE
         }
 
 //        if (clubDetails?.about?.banners?.isNotEmpty() == true) {
@@ -895,7 +909,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //            sneakPeakTitle.text = clubDetails?.about?.title
 //            sneakPeakTitle.visibility = View.VISIBLE
 //        } else {
-        sneakPeakTitle.visibility = View.GONE
+        mBinding.sneakPeakTitle.visibility = View.GONE
 //        }
 //
 //        if (clubDetails?.leaderBoard?.boards?.isNotEmpty() == true) {
@@ -903,12 +917,12 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 //            leaderboardTitle.visibility = View.VISIBLE
 //            leaderboardTitle.text = clubDetails?.leaderBoard?.title
 //        } else {
-        leaderboardTitle.visibility = View.GONE
+        mBinding.leaderboardTitle.visibility = View.GONE
 //        }
         val adapter = ContainerFragmentPagerAdapter(this, clubDetailsFragmentList)
-        clubViewPager.adapter = adapter
-        clubViewPager.isUserInputEnabled = false
-        clubViewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+        mBinding.clubViewPager.adapter = adapter
+        mBinding.clubViewPager.isUserInputEnabled = false
+        mBinding.clubViewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
 
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -941,15 +955,15 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         // make this tab visible based on the page is
         // zaps or rooms not by hardcoding position.
             if (page == 1) {
-                addNewRoomToClub.visibility = View.VISIBLE
+                mBinding.addNewRoomToClub.visibility = View.VISIBLE
             } else {
-                addNewRoomToClub.visibility = View.GONE
+                mBinding.addNewRoomToClub.visibility = View.GONE
             }
 
         if (page == 0 && clubDetails?.userId == AuthPrefsUtil.getUserId() && UserUtil.hasZapFeatureFlagEnabled()) {
-            createZapFAB.visibility = View.VISIBLE
+            mBinding.createZapFAB.visibility = View.VISIBLE
         } else {
-            createZapFAB.visibility = View.GONE
+            mBinding.createZapFAB.visibility = View.GONE
         }
     }
 
@@ -961,22 +975,22 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     }
 
     private fun setupNavigatonHeaderWithViewPager() {
-        zapsListTitle.setOnClickListener {
-            clubViewPager.currentItem = 0
+        mBinding.zapsListTitle.setOnClickListener {
+            mBinding.clubViewPager.currentItem = 0
         }
-        roomsListTitle.setOnClickListener {
-            clubViewPager.currentItem = 1
+        mBinding.roomsListTitle.setOnClickListener {
+            mBinding.clubViewPager.currentItem = 1
         }
-        sneakPeakTitle.setOnClickListener {
-            clubViewPager.currentItem = 2
+        mBinding.sneakPeakTitle.setOnClickListener {
+            mBinding.clubViewPager.currentItem = 2
         }
-        leaderboardTitle.setOnClickListener {
-            clubViewPager.currentItem = 3
+        mBinding.leaderboardTitle.setOnClickListener {
+            mBinding.clubViewPager.currentItem = 3
         }
-        headerList.add(zapsListTitle)
-        headerList.add(roomsListTitle)
-        headerList.add(sneakPeakTitle)
-        headerList.add(leaderboardTitle)
+        headerList.add(mBinding.zapsListTitle)
+        headerList.add(mBinding.roomsListTitle)
+        headerList.add(mBinding.sneakPeakTitle)
+        headerList.add(mBinding.leaderboardTitle)
     }
 
     private fun shareClubLink() {
@@ -1109,37 +1123,29 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
         }
     }
 
-    fun hideClubHeaders() {
-        clubImage.visibility = View.GONE
-        clubName.visibility = View.GONE
-        clubDescriptionTv.visibility = View.GONE
-        followers_container.visibility = View.GONE
-        following_container.visibility = View.GONE
-    }
-
     fun showClubHeaders() {
-        clubImage.visibility = View.VISIBLE
-        clubName.visibility = View.VISIBLE
-        clubDescriptionTv.visibility = View.VISIBLE
-        following_container.visibility = View.VISIBLE
-        followers_container.visibility = View.VISIBLE
+        mBinding.clubImage.visibility = View.VISIBLE
+        mBinding.clubName.visibility = View.VISIBLE
+        mBinding.clubDescriptionTv.visibility = View.VISIBLE
+        mBinding.followingContainer.visibility = View.VISIBLE
+        mBinding.followersContainer.visibility = View.VISIBLE
     }
 
     private fun dismissFab() {
-        ivAddNewRoom.setImageResource(R.drawable.ic_fab_open)
-        tvAddNewRoom.visibility = View.VISIBLE
-        addNewRoomToClub.setBackgroundResource(R.drawable.background_round_corner_accent_18dp)
-        fab_overlay.visibility = View.GONE
-        create_fab_option.visibility = View.GONE
+        mBinding.ivAddNewRoom.setImageResource(R.drawable.ic_fab_open)
+        mBinding.tvAddNewRoom.visibility = View.VISIBLE
+        mBinding.addNewRoomToClub.setBackgroundResource(R.drawable.background_round_corner_accent_18dp)
+        mBinding.fabOverlay.visibility = View.GONE
+        mBinding.createFabOption.visibility = View.GONE
 
     }
 
     private fun showFab() {
-        addNewRoomToClub.setBackgroundResource(R.drawable.background_rounded_corner_gray_black_14dp)
-        ivAddNewRoom.setImageResource(R.drawable.ic_fab_close)
-        tvAddNewRoom.visibility = View.GONE
-        create_fab_option.visibility = View.VISIBLE
-        fab_overlay.visibility = View.VISIBLE
+        mBinding.addNewRoomToClub.setBackgroundResource(R.drawable.background_rounded_corner_gray_black_14dp)
+        mBinding.ivAddNewRoom.setImageResource(R.drawable.ic_fab_close)
+        mBinding.tvAddNewRoom.visibility = View.GONE
+        mBinding.createFabOption.visibility = View.VISIBLE
+        mBinding.fabOverlay.visibility = View.VISIBLE
     }
 
     fun showAuditLogs() {
@@ -1182,20 +1188,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback {
         override fun onUploadSuccessful() {
-            loading_view_2.visibility = View.GONE
+            mBinding.loadingView2.visibility = View.GONE
             viewModel.getClubDetails(getSelectedClubId())
         }
 
         override fun onRemoveSuccessful() {
-            loading_view_2.visibility = View.GONE
+            mBinding.loadingView2.visibility = View.GONE
         }
 
         override fun onUploadFailed() {
-            loading_view_2.visibility = View.GONE
+            mBinding.loadingView2.visibility = View.GONE
         }
 
         override fun onUploadingStarted() {
-            loading_view_2.visibility = View.VISIBLE
+            mBinding.loadingView2.visibility = View.VISIBLE
 
         }
     }
@@ -1225,20 +1231,20 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
 
 
     private fun showLoadingEffectWithShimmer() {
-        shimmerLayout.visibility = View.VISIBLE
-        back_icon.visibility = View.GONE
-        share_room.visibility = View.GONE
-        setting.visibility = View.GONE
-        shimmerLayout.startShimmer()
+        mBinding.shimmerLayout.visibility = View.VISIBLE
+        mBinding.backIcon.visibility = View.GONE
+        mBinding.shareRoom.visibility = View.GONE
+        mBinding.setting.visibility = View.GONE
+        mBinding.shimmerLayout.startShimmer()
     }
 
     private fun stopLoadingEffectWithShimmer() {
 //        Handler().postDelayed({
-        shimmerLayout?.stopShimmer()
-        shimmerLayout?.visibility = View.GONE
-        back_icon.visibility = View.VISIBLE
-        share_room.visibility = View.VISIBLE
-        setting.visibility = View.VISIBLE
+        mBinding.shimmerLayout?.stopShimmer()
+        mBinding.shimmerLayout?.visibility = View.GONE
+        mBinding.backIcon.visibility = View.VISIBLE
+        mBinding.shareRoom.visibility = View.VISIBLE
+        mBinding.setting.visibility = View.VISIBLE
 //        },200)
 
     }

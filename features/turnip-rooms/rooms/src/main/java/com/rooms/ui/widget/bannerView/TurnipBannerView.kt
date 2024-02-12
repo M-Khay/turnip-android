@@ -1,6 +1,5 @@
 package com.rooms.ui.widget.bannerView
 
-import android.Manifest
 import android.annotation.TargetApi
 import android.content.Context
 import android.os.Build
@@ -162,6 +161,8 @@ class TurnipBannerView : LinearLayout {
                 is Failed -> {
                     turnipBannerViewCallback?.onUploadFailed()
                 }
+
+                else -> {}
             }
 
         }
@@ -220,6 +221,8 @@ class TurnipBannerView : LinearLayout {
                 is Failed -> {
                     turnipBannerViewCallback?.onUploadFailed()
                 }
+
+                else -> {}
             }
 
         }
@@ -237,6 +240,8 @@ class TurnipBannerView : LinearLayout {
                 is Failed -> {
                     turnipBannerViewCallback?.onUploadFailed()
                 }
+
+                else -> {}
             }
         }
         viewModel?.removeRoomBannerResponse?.observe(findViewTreeLifecycleOwner()!!) {
@@ -252,6 +257,8 @@ class TurnipBannerView : LinearLayout {
                 is Failed -> {
                     turnipBannerViewCallback?.onUploadFailed()
                 }
+
+                else -> {}
             }
 
         }
@@ -270,6 +277,8 @@ class TurnipBannerView : LinearLayout {
                 is Failed -> {
                     turnipBannerViewCallback?.onUploadFailed()
                 }
+
+                else -> {}
             }
         }
     }

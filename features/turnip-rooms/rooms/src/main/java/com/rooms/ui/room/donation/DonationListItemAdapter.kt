@@ -4,15 +4,13 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.all_donation_list_item.view.*
-import kotlinx.android.synthetic.main.donation_item_view.view.*
-import kotlinx.android.synthetic.main.donation_item_view.view.donation_iv
-import kotlinx.android.synthetic.main.donation_item_view.view.donation_left_tv
+import com.example.rooms_ui.databinding.DonationItemViewBinding
 
 class DonationListItemAdapter(
     val context: Context,
@@ -26,9 +24,8 @@ class DonationListItemAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DonationItemViewHolder {
         return DonationItemViewHolder(
-            LayoutInflater.from(parent.context).inflate(
-                R.layout.donation_item_view, parent, false
-            ), listener
+            DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.donation_item_view, parent, false)
+            , listener
         )
     }
 
@@ -44,9 +41,9 @@ class DonationListItemAdapter(
 }
 
 class DonationItemViewHolder(
-    itemView: View,
+    val binding: DonationItemViewBinding,
     val onItemClick: DonationListItemAdapter.DonationItemClickListener?
-) : RecyclerView.ViewHolder(itemView) {
+) : RecyclerView.ViewHolder(binding.root) {
 
     fun bind(donationItem: DonationItems) {
         itemView.setOnClickListener {
@@ -55,12 +52,12 @@ class DonationItemViewHolder(
 
         Glide.with(itemView.context).load(donationItem.imageUrl)
             .transform(CenterCrop(), RoundedCorners(80))
-            .into(itemView.donation_iv)
+            .into(binding.donationIv)
 
         if (donationItem.price.toInt() == 0) {
-            itemView.donation_price_tv.text = "FREE"
+            binding.donationPriceTv.text = "FREE"
         } else {
-            itemView.donation_price_tv.text = itemView.context.resources.getString(
+            binding.donationPriceTv.text = itemView.context.resources.getString(
                 (R.string.entry_amount_text),
                 donationItem.price.toInt()
             )
@@ -68,14 +65,14 @@ class DonationItemViewHolder(
         }
 
         if (!donationItem.limitedInventory) {
-            itemView.donation_left_tv.visibility = View.GONE
+            binding.donationLeftTv.visibility = View.GONE
         } else {
             val donationItemLeft = donationItem.totalInventory - donationItem.inventoryBought
             if (donationItemLeft == 1) {
-                itemView.donation_left_tv.text = "Only 1 Left"
+                binding.donationLeftTv.text = "Only 1 Left"
 
             } else {
-                itemView.donation_left_tv.text = " $donationItemLeft Left"
+                binding.donationLeftTv.text = " $donationItemLeft Left"
 
             }
 

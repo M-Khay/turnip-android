@@ -3,13 +3,17 @@ package com.rooms.ui.room.dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.*
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.DialogRoomDetialsOptionsBinding
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.util.AudioRoomCommonUtils
-import kotlinx.android.synthetic.main.dialog_room_detials_options.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class RoomOptionDialogFragment(
     private val info: RoomInfo?, private val roomType: RoomType?,
@@ -33,12 +37,15 @@ class RoomOptionDialogFragment(
         fun onEndRoomClicked()
     }
 
+    val mBinding : DialogRoomDetialsOptionsBinding by viewBinding(
+        DialogRoomDetialsOptionsBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_room_detials_options, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -54,66 +61,66 @@ class RoomOptionDialogFragment(
             it.attributes = params
         }
 
-        delete_room.setOnClickListener {
+        mBinding.deleteRoom.setOnClickListener {
             listener?.deleteRoom()
             dismiss()
         }
 
-        share_room.setOnClickListener {
+        mBinding.shareRoom.setOnClickListener {
             listener?.shareRoomInvite()
             dismiss()
         }
 
-        room_members.setOnClickListener {
+        mBinding.roomMembers.setOnClickListener {
             listener?.showRoomMembersList()
             dismiss()
         }
 
-        audio_lobby_settings.setOnClickListener {
+        mBinding.audioLobbySettings.setOnClickListener {
             listener?.audioLobbySettingsClicked()
             dismiss()
         }
-        report_room.setOnClickListener {
+        mBinding.reportRoom.setOnClickListener {
             listener?.reportRoom()
         }
-        chat_settings.setOnClickListener {
+        mBinding.chatSettings.setOnClickListener {
             listener?.chatSettingsClicked()
             dismiss()
         }
-        room_audit.setOnClickListener {
+        mBinding.roomAudit.setOnClickListener {
             listener?.auditLogClicked()
             dismiss()
         }
-        tv_view_files.setOnClickListener {
+        mBinding.tvViewFiles.setOnClickListener {
             listener?.viewAllFilesClicked()
             dismiss()
         }
 
-        tv_view_images.setOnClickListener {
+        mBinding.tvViewImages.setOnClickListener {
             listener?.viewAllImagesClicked()
             dismiss()
         }
 
-        viewAllPoll.setOnClickListener {
+        mBinding.viewAllPoll.setOnClickListener {
             listener?.onClickedViewAllPoll()
             dismiss()
         }
 
-        room_info.setOnClickListener {
+        mBinding.roomInfo.setOnClickListener {
             listener?.onRoomInfoClicked()
             dismiss()
         }
 
-        end_room.setOnClickListener {
+        mBinding.endRoom.setOnClickListener {
             listener?.onEndRoomClicked()
             dismiss()
         }
 
         if (info?.isRoomEnded() == true) {
-            edit_room.visibility = View.GONE
-            edit_icon.visibility = View.GONE
+            mBinding.editRoom.visibility = View.GONE
+            mBinding.editIcon.visibility = View.GONE
         } else {
-            edit_room.setOnClickListener {
+            mBinding.editRoom.setOnClickListener {
                 listener?.editRoom()
                 dismiss()
             }
@@ -122,43 +129,43 @@ class RoomOptionDialogFragment(
 
     private fun setupView() {
         if (AudioRoomCommonUtils.hasDeleteRoomPermission(info?.permissions)) {
-            delete_room.visibility = View.VISIBLE
+            mBinding.deleteRoom.visibility = View.VISIBLE
         } else {
-            delete_room.visibility = View.GONE
+            mBinding.deleteRoom.visibility = View.GONE
         }
 
         if (AudioRoomCommonUtils.hasFetchMemberPermission(info?.permissions)) {
-            room_members.visibility = View.VISIBLE
+            mBinding.roomMembers.visibility = View.VISIBLE
         } else {
-            room_members.visibility = View.GONE
-            members_icon.visibility = View.GONE
+            mBinding.roomMembers.visibility = View.GONE
+            mBinding.membersIcon.visibility = View.GONE
         }
 
         if (AudioRoomCommonUtils.hasEditRoomPermissions(info?.permissions).not()) {
-            audio_lobby_settings.visibility = View.GONE
-            audio_lobby_settings_icon.visibility = View.GONE
-            edit_room.visibility = View.GONE
-            edit_icon.visibility = View.GONE
-            chat_settings.visibility = View.GONE
-            chat_settings_icon.visibility = View.GONE
-            room_audit.visibility = View.GONE
+            mBinding.audioLobbySettings.visibility = View.GONE
+            mBinding.audioLobbySettingsIcon.visibility = View.GONE
+            mBinding.editRoom.visibility = View.GONE
+            mBinding.editIcon.visibility = View.GONE
+            mBinding.chatSettings.visibility = View.GONE
+            mBinding.chatSettingsIcon.visibility = View.GONE
+            mBinding.roomAudit.visibility = View.GONE
         }
 
 
         if (info?.isRoomEnded() == true || AudioRoomCommonUtils.isAuthorisedToEndRoom(info?.permissions).not()) {
-            end_room.visibility = View.GONE
-            end_icon.visibility = View.GONE
+            mBinding.endRoom.visibility = View.GONE
+            mBinding.endIcon.visibility = View.GONE
 
             if (AudioRoomCommonUtils.hasDeleteRoomPermission(info?.permissions).not()) {
-                separator.visibility = View.GONE
+                mBinding.separator.visibility = View.GONE
             } else {
-                separator.visibility = View.VISIBLE
+                mBinding.separator.visibility = View.VISIBLE
             }
         }
 
         if (roomType == RoomType.CHAT) {
-            audio_lobby_settings.visibility = View.GONE
-            audio_lobby_settings_icon.visibility = View.GONE
+            mBinding.audioLobbySettings.visibility = View.GONE
+            mBinding.audioLobbySettingsIcon.visibility = View.GONE
         }
 
 

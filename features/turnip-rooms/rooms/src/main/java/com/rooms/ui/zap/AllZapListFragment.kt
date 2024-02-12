@@ -38,6 +38,7 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -60,6 +61,8 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private var clubDetails: ClubDetails? = null
     var zapListAdapter: ZapListAdapter? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

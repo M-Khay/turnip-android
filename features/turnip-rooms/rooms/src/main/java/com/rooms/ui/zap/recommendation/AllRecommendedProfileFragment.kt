@@ -8,6 +8,7 @@ import androidx.core.os.bundleOf
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
@@ -20,7 +21,6 @@ import com.rooms.ui.zap.adapter.RecommendedProfileListInFeedAdapter
 import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_all_recommended_profile.*
 
 class AllRecommendedProfileFragment : BaseZapFragment() {
 
@@ -49,6 +49,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
         adapter?.setRecommedationCTAClickListener(onRecommendationCTAClickListener)
         adapter?.setRemoveRecommendationClickListener(removeRecommendationClickListener)
         adapter?.setOnUserProfileClickListener(onRecommendedUserProfileClickListener)
+        val rvAllRecommendation = view.findViewById<RecyclerView>(R.id.rvAllRecommendation)
         rvAllRecommendation.layoutManager = layoutManager;
         rvAllRecommendation.adapter = adapter;
         wireObserver()
@@ -56,7 +57,7 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
     }
 
     private fun wireListener() {
-        back.setOnClickListener {
+        requireView().findViewById<View>(R.id.back).setOnClickListener {
             findNavController().popBackStack()
         }
     }
@@ -90,6 +91,8 @@ class AllRecommendedProfileFragment : BaseZapFragment() {
                             }
                     }
                 }
+
+                else -> {}
             }
         }
     }

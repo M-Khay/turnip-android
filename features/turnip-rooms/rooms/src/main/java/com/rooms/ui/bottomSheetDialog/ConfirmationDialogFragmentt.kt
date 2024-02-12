@@ -6,7 +6,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetConfirmationFragmentBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.parcelize.Parcelize
 
 class ConfirmationDialogFragment : BottomSheetDialogFragment() {
@@ -26,6 +28,9 @@ class ConfirmationDialogFragment : BottomSheetDialogFragment() {
     ) : Parcelable
 
     private var listener: PositiveNegativeConfirmationListener? = null
+
+    val mBinding : BottomsheetConfirmationFragmentBinding by viewBinding(
+        BottomsheetConfirmationFragmentBinding::bind)
 
     companion object {
         fun newInstance(
@@ -60,12 +65,12 @@ class ConfirmationDialogFragment : BottomSheetDialogFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView(arguments?.getParcelable<ConfirmationDialogData>(DATA))
-        positive_tv.setOnClickListener {
+        mBinding.positiveTv.setOnClickListener {
             listener?.onPositiveButtonClicked()
             dismiss()
         }
 
-        negative_tv.setOnClickListener {
+        mBinding.negativeTv.setOnClickListener {
             listener?.onNegativeButtonClicked()
             dismiss()
         }
@@ -73,10 +78,10 @@ class ConfirmationDialogFragment : BottomSheetDialogFragment() {
 
     private fun initView(data: ConfirmationDialogData?) {
         data?.let {
-            userRegisteredStatetitle.text = data.title
-            description.text = data.description
-            positive_tv.text = data.positiveButtonText
-            negative_tv.text = data.negativeButtonText
+            mBinding.userRegisteredStatetitle.text = data.title
+            mBinding.description.text = data.description
+            mBinding.positiveTv.text = data.positiveButtonText
+            mBinding.negativeTv.text = data.negativeButtonText
         }
     }
 

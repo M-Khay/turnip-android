@@ -1,180 +1,187 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnip_grey_darkest"
-    android:padding="@dimen/sixteen_dp"
-    android:clickable="true"
-    android:focusable="true"
-    android:focusableInTouchMode="true" >
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <ImageView
-        android:id="@+id/back_icon"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/back_black" />
+    <data>
 
-    <LinearLayout
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="@id/back_icon"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/back_icon">
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnip_grey_darkest"
+        android:padding="@dimen/sixteen_dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:focusableInTouchMode="true">
 
         <ImageView
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            app:srcCompat="@drawable/ic_solid_poll"/>
+            android:id="@+id/back_icon"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:srcCompat="@drawable/back_black" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="@id/back_icon"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/back_icon">
+
+            <ImageView
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                app:srcCompat="@drawable/ic_solid_poll" />
+
+            <TextView
+                style="@style/Space16spWhiteBold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:text="Ask a Question" />
+
+        </LinearLayout>
 
         <TextView
+            android:id="@+id/question_tag"
             style="@style/Space16spWhiteBold"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/eight_dp"
-            android:text="Ask a Question"/>
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:text="Question"
+            app:layout_constraintStart_toStartOf="@id/back_icon"
+            app:layout_constraintTop_toBottomOf="@id/back_icon" />
 
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/question_tag"
-        style="@style/Space16spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/thirty_two_dp"
-        android:text="Question"
-        app:layout_constraintStart_toStartOf="@id/back_icon"
-        app:layout_constraintTop_toBottomOf="@id/back_icon"/>
-
-    <TextView
-        android:id="@+id/question_charactors"
-        style="@style/SpaceMedium14spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="0/100"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/question_tag"/>
-
-    <LinearLayout
-        android:id="@+id/question_et_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/forty_eight_dp"
-        android:maxHeight="@dimen/ninety_six_dp"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/question_tag">
+        <TextView
+            android:id="@+id/question_charactors"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="0/100"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/question_tag" />
 
         <LinearLayout
+            android:id="@+id/question_et_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_edittext_rounded_12dp">
+            android:minHeight="@dimen/forty_eight_dp"
+            android:maxHeight="@dimen/ninety_six_dp"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toBottomOf="@id/question_tag">
 
-        <EditText
-            android:id="@+id/question_text"
-            style="@style/SpaceSemiBold16spWhiteNormal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@null"
-            android:gravity="center_vertical"
-            android:hint="Ask a Question..."
-            android:lineHeight="@dimen/twenty_four_dp"
-            android:imeActionLabel="Send"
-            android:imeOptions="flagNoFullscreen|actionDone"
-            android:maxLines="5"
-            android:minLines="2"
-            android:paddingStart="@dimen/sixteen_dp"
-            android:paddingTop="@dimen/eight_dp"
-            android:maxLength="100"
-            android:paddingBottom="@dimen/eight_dp"
-            android:textColorHint="@color/turnipGreyMedium"
-            android:theme="@style/AppTheme"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/character_count" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_edittext_rounded_12dp">
+
+                <EditText
+                    android:id="@+id/question_text"
+                    style="@style/SpaceSemiBold16spWhiteNormal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@null"
+                    android:gravity="center_vertical"
+                    android:hint="Ask a Question..."
+                    android:lineHeight="@dimen/twenty_four_dp"
+                    android:imeActionLabel="Send"
+                    android:imeOptions="flagNoFullscreen|actionDone"
+                    android:maxLines="5"
+                    android:minLines="2"
+                    android:paddingStart="@dimen/sixteen_dp"
+                    android:paddingTop="@dimen/eight_dp"
+                    android:maxLength="100"
+                    android:paddingBottom="@dimen/eight_dp"
+                    android:textColorHint="@color/turnipGreyMedium"
+                    android:theme="@style/AppTheme"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toLeftOf="@id/character_count" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
 
-    <TextView
-        android:id="@+id/options_tag"
-        style="@style/Space16spWhiteBold"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:text="Options"
-        app:layout_constraintStart_toStartOf="@id/back_icon"
-        app:layout_constraintTop_toBottomOf="@id/question_et_container"/>
-
-    <ScrollView
-        android:id="@+id/options_container_scroll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/options_tag">
-
-    <LinearLayout
-        android:id="@+id/options_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:orientation="vertical"/>
-
-    </ScrollView>
-
-    <LinearLayout
-        android:id="@+id/add_option_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:background="@drawable/bg_edittext_rounded_12dp"
-        android:orientation="horizontal"
-        app:layout_constraintTop_toBottomOf="@id/options_container_scroll">
-
-
-        <ImageView
-            android:layout_width="@dimen/sixteen_dp"
-            android:layout_height="@dimen/sixteen_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
+        <TextView
+            android:id="@+id/options_tag"
+            style="@style/Space16spWhiteBold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:layout_marginBottom="@dimen/sixteen_dp"
-            app:srcCompat="@drawable/ic_add_circle"/>
+            android:text="Options"
+            app:layout_constraintStart_toStartOf="@id/back_icon"
+            app:layout_constraintTop_toBottomOf="@id/question_et_container" />
+
+        <ScrollView
+            android:id="@+id/options_container_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintTop_toBottomOf="@id/options_tag">
+
+            <LinearLayout
+                android:id="@+id/options_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:orientation="vertical" />
+
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/add_option_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:background="@drawable/bg_edittext_rounded_12dp"
+            android:orientation="horizontal"
+            app:layout_constraintTop_toBottomOf="@id/options_container_scroll">
+
+
+            <ImageView
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:layout_marginBottom="@dimen/sixteen_dp"
+                app:srcCompat="@drawable/ic_add_circle" />
+
+
+            <TextView
+                android:id="@+id/add_option_text"
+                style="@style/SpaceSemiBold16spWhiteNormal"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@null"
+                android:gravity="center_vertical"
+                android:hint="Add option"
+                android:paddingTop="@dimen/eight_dp"
+                android:paddingBottom="@dimen/eight_dp"
+                android:textColorHint="@color/turnipGreyMedium"
+                android:theme="@style/AppTheme"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintHorizontal_bias="1.0"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/character_count"
+                app:layout_constraintVertical_bias="0.0" />
+        </LinearLayout>
 
 
         <TextView
-            android:id="@+id/add_option_text"
-            style="@style/SpaceSemiBold16spWhiteNormal"
+            android:id="@+id/add_Poll_button"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@null"
-            android:gravity="center_vertical"
-            android:hint="Add option"
-            android:paddingTop="@dimen/eight_dp"
-            android:paddingBottom="@dimen/eight_dp"
-            android:textColorHint="@color/turnipGreyMedium"
-            android:theme="@style/AppTheme"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="@dimen/sixteen_dp"
+            android:text="Start A Poll"
+            android:textStyle="bold"
+            android:enabled="false"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toLeftOf="@id/character_count"
-            app:layout_constraintVertical_bias="0.0"/>
-    </LinearLayout>
+            style="@style/ButtonStatePolls" />
 
-
-    <TextView
-        android:id="@+id/add_Poll_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:padding="@dimen/sixteen_dp"
-        android:text="Start A Poll"
-        android:textStyle="bold"
-        android:enabled="false"
-        app:layout_constraintBottom_toBottomOf="parent"
-        style="@style/ButtonStatePolls" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

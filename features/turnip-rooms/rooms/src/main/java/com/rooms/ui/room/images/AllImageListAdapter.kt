@@ -9,7 +9,6 @@ import com.example.rooms_ui.R
 import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
-import kotlinx.android.synthetic.main.all_image_list_item.view.*
 
 class AllImageListAdapter: RecyclerView.Adapter<BaseViewHolder>() {
 
@@ -57,7 +56,7 @@ class AllImageListAdapter: RecyclerView.Adapter<BaseViewHolder>() {
             if (data is ImageChatMessageData) {
 
                 Glide.with(view.context).load(data?.imageUrl?.split("?")?.get(0))
-                    .into(view!!.ivSentImage)
+                    .into(view.findViewById(R.id.ivSentImage))
 
             }
         }

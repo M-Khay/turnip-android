@@ -8,11 +8,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import android.widget.TextView
+import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetCreateNewRoomBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.Gson
 import com.rooms.database.RoomIcons
@@ -24,15 +28,17 @@ import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.CreateNewClubOrRoomViewModel
 import com.rooms.ui.bottomSheetDialog.SelectClubDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.KEY_SUGGESTED_ROOM_NAME_LIST
 import gg.turnip.streamer.utils.StreamerRemoteConfig
-import kotlinx.android.synthetic.main.bottomsheet_create_new_room.*
-import kotlinx.android.synthetic.main.no_club_owned_with_button_view.*
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlin.coroutines.CoroutineContext
 
 const val IS_A_CLUB_ROOM = "is_a_club_room"
@@ -128,6 +134,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             }
     }
 
+    val mBinding : BottomsheetCreateNewRoomBinding by viewBinding(
+        BottomsheetCreateNewRoomBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
@@ -137,7 +146,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_create_new_room, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -168,14 +177,14 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
 
     private fun wireListeners() {
-        empty_club_view_cta.setOnClickListener {
+         mBinding.root.findViewById<View>(R.id.empty_club_view_cta).setOnClickListener {
             listener?.startClubCreationFlow()
             dismiss()
         }
-        create_bt.setOnClickListener {
-            create_bt.isClickable = false
+        mBinding.root.findViewById<View>(R.id.create_bt).setOnClickListener {
+            it.isClickable = false
             val type = "Room"
-            val name = roomTitleTv.text.toString()
+            val name = mBinding.roomTitleTv.text.toString()
             val thumbnailType = "image"
             val thumbnailUrl = selectedIcon
             val clubID: String? = selectedClubId
@@ -186,7 +195,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
             createNewClubOrRoomViewModel.createNewRoom(createNewRoomRequest)
         }
 
-        create_bt_disabled.setOnClickListener {
+        mBinding.root.findViewById<View>(R.id.create_bt_disabled).setOnClickListener {
             // do nothing.
         }
 
@@ -201,18 +210,18 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 //            showSuggestedRoomNameView()
 //        }
 
-        deleteText.setOnClickListener {
-            roomTitleTv.setText("")
+        mBinding.deleteText.setOnClickListener {
+            mBinding.roomTitleTv.setText("")
             hideSoftKeyboard()
             showCreateAudioRoomFromHomePageFlow()
         }
 
-        roomTitleTv.addTextChangedListener(textWatcher)
+        mBinding.roomTitleTv.addTextChangedListener(textWatcher)
 
-        privilegedChatSwitch.setOnCheckedChangeListener { _, isChecked ->
+        mBinding.root.findViewById<SwitchCompat>(R.id.privilegedChatSwitch).setOnCheckedChangeListener { view, isChecked ->
             privilegedChatDisabled = isChecked
 
-            privilegedChatNote.text = requireContext().getString( if(isChecked) R.string.anyone_can_post_enable_note else R.string.anyone_can_post_disbale_note)
+            view.text = requireContext().getString( if(isChecked) R.string.anyone_can_post_enable_note else R.string.anyone_can_post_disbale_note)
         }
 
     }
@@ -227,18 +236,18 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
 
     private fun showSuggestedRoomNameView() {
-        roomNameOptionsRV.visibility = View.GONE
+        mBinding.roomNameOptionsRV.visibility = View.GONE
 //        choose_with_container.visibility = View.GONE
-        roomTitleContainer.visibility = View.VISIBLE
-        anyone_can_post_container.visibility = View.VISIBLE
+        mBinding.roomTitleContainer.visibility = View.VISIBLE
+        mBinding.root.findViewById<View>(R.id.anyone_can_post_container).visibility = View.VISIBLE
 
         if (arguments?.getBoolean(IS_A_CLUB_ROOM, false) == false)
-            select_club_container.visibility = View.VISIBLE
+            mBinding.selectClubContainer.visibility = View.VISIBLE
 
         if (suggestedRoomName.isNotEmpty())
-            roomTitleTv.setText(suggestedRoomName.toString())
+            mBinding.roomTitleTv.setText(suggestedRoomName.toString())
         else {
-            roomTitleTv.setText("")
+            mBinding.roomTitleTv.setText("")
         }
         if (selectedIcon == null) {
             var icon: RoomIcons? = null
@@ -251,18 +260,19 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
         }
     }
     private fun showCreateChatRoomFromHomePageFlow() {
-        roomNameOptionsRV.visibility = View.GONE
+        mBinding.roomNameOptionsRV.visibility = View.GONE
 //        choose_with_container.visibility = View.GONE
-        select_club_container.visibility = View.GONE
-        roomTitleContainer.visibility = View.GONE
-        deleteText.visibility = View.GONE
+        mBinding.selectClubContainer.visibility = View.GONE
+        mBinding.roomTitleContainer.visibility = View.GONE
+        mBinding.deleteText.visibility = View.GONE
 
 //        anyone_can_post_container.visibility = View.VISIBLE
-        create_room_title.text = requireContext().getString(R.string.set_topic_text)
+        mBinding.root.findViewById<TextView>(R.id.create_room_title).text = requireContext().getString(R.string.set_topic_text)
 //        if (ownedClubList?.isNotEmpty() == true) {
         selectedClubId = ownedClubList?.getOrNull(0)?._id
-        select_club_container.visibility = View.GONE
+        mBinding.selectClubContainer.visibility = View.GONE
         val layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        val rv_club_list = mBinding.root.findViewById<RecyclerView>(R.id.rv_club_list)
         rv_club_list.layoutManager = layoutManager
 
         rv_club_list.setOnTouchListener { v, event ->
@@ -294,17 +304,18 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     }
 
     private fun showCreateAudioRoomFromHomePageFlow() {
-        roomNameOptionsRV.visibility = View.VISIBLE
+        mBinding.roomNameOptionsRV.visibility = View.VISIBLE
 //        choose_with_container.visibility = View.GONE
-        select_club_container.visibility = View.GONE
-        roomTitleContainer.visibility = View.GONE
-        anyone_can_post_container.visibility = View.GONE
+        mBinding.selectClubContainer.visibility = View.GONE
+        mBinding.roomTitleContainer.visibility = View.GONE
+        mBinding.root.findViewById<View>(R.id.anyone_can_post_container).visibility = View.GONE
 
 //        if (ownedClubList?.isNotEmpty() == true) {
         selectedClubId = ownedClubList?.getOrNull(0)?._id
-        select_club_container.visibility = View.GONE
+        mBinding.selectClubContainer.visibility = View.GONE
         setupSuggestedRoomNamesList()
         val layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        val rv_club_list = mBinding.root.findViewById<RecyclerView>(R.id.rv_club_list)
         rv_club_list.layoutManager = layoutManager
 
         rv_club_list.setOnTouchListener { v, event ->
@@ -340,8 +351,8 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         data?.data?.forEach { it.selectedState = SelectedState.HIGHLIGHTED }
         val layoutManager = GridLayoutManager(requireContext(), 2)
-        roomNameOptionsRV.layoutManager = layoutManager
-        roomNameOptionsRV.adapter = SuggestedRoomNamesListAdapter(
+        mBinding.roomNameOptionsRV.layoutManager = layoutManager
+        mBinding.roomNameOptionsRV.adapter = SuggestedRoomNamesListAdapter(
             data?.data?: defaultRoomsNameList ,
             object : SuggestedRoomNamesListAdapter.SuggestedRoomNameClickListener {
                 override fun onRoomNameClicked(room: SuggestedRoomNames) {
@@ -372,13 +383,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
     }
 
-
-    private fun showCreateRoomInsideClubFlow() {
-        select_club_container.visibility = View.GONE
-        create_room_title.text = resources.getString(R.string.name_your_room_text)
-        create.text = resources.getString(R.string.create_club_room_button_text)
-    }
-
     private fun getRandomIconForRoom(icons: List<RoomIcons>): RoomIcons {
         val randomIconNumber = (0..10).random()
         return icons[randomIconNumber]
@@ -388,7 +392,7 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     private val createNewRoomObserver = Observer<StatefulResult<CreateRoomResponse>> { state ->
         when (state) {
             is Success<CreateRoomResponse> -> {
-                create_bt.isClickable = true
+                mBinding.root.findViewById<View>(R.id.create_bt).isClickable = true
                 onNewRoomCreated(state.data.data)
                 createNewClubOrRoomViewModel.resetCreateNewRoomState()
             }
@@ -397,8 +401,10 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
             }
             is Failed -> {
-                create_bt.isClickable = true
+                mBinding.root.findViewById<View>(R.id.create_bt).isClickable = true
             }
+
+            else -> {}
         }
     }
 
@@ -418,9 +424,9 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
             if (s.isNullOrEmpty()) {
-                create_bt_disabled.visibility = View.VISIBLE
+                mBinding.root.findViewById<View>(R.id.create_bt_disabled).visibility = View.VISIBLE
             } else {
-                create_bt_disabled.visibility = View.GONE
+                mBinding.root.findViewById<View>(R.id.create_bt_disabled).visibility = View.GONE
             }
 
         }

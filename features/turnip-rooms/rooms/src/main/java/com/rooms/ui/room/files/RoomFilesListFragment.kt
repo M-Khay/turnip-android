@@ -22,10 +22,12 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.anggrayudi.storage.file.mimeType
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomFilesListBinding
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
 import com.rooms.util.RoomPermissionUtil
 import com.rooms.worker.FileDownloadWorker
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.DownloadState
@@ -36,7 +38,6 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.RealtimeDatabaseManager
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.fragment_room_files_list.*
 import kotlinx.coroutines.async
 import java.io.File
 
@@ -51,6 +52,8 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     private val fileList = mutableListOf<FileChatMessageData>()
     private val videoFileList: MutableList<FileChatMessageData> = mutableListOf()
 
+    private val binding : FragmentRoomFilesListBinding by viewBinding(FragmentRoomFilesListBinding::bind)
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -63,8 +66,8 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireObserver()
-        filesListRV.layoutManager = LinearLayoutManager(requireContext())
-        back_icon.setOnClickListener { findNavController().popBackStack() }
+        binding.filesListRV.layoutManager = LinearLayoutManager(requireContext())
+        binding.backIcon.setOnClickListener { findNavController().popBackStack() }
         roomFilesListViewModel.subscribeToFirebaseDB(args.roomId, args.clubId)
 
     }
@@ -159,7 +162,7 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
             allFilesListAdapter = AllFilesListAdapter()
             allFilesListAdapter?.setOnItemClickListener(this)
             allFilesListAdapter?.setFileList(combinedFileList)
-            filesListRV.adapter = allFilesListAdapter
+            binding.filesListRV.adapter = allFilesListAdapter
             allFilesListAdapter?.notifyDataSetChanged()
         } else {
 

@@ -26,6 +26,7 @@ import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -56,6 +57,9 @@ class RoomSettingsFragment : Fragment() {
     private var newRoomImageUrl :String?= null
 
     var selectedImage: Image? = null
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {

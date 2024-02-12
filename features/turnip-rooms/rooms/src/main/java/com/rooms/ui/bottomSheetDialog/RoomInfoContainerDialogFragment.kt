@@ -9,15 +9,16 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetRoomInfoContainerBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
 import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Prefs
-import kotlinx.android.synthetic.main.bottomsheet_room_info_container.*
 
 class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
     ContainerFragmentListener {
@@ -27,6 +28,9 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
     private val textList = mutableListOf<TextView>()
     var roomInfo: RoomInfo? = null
     var registrationFeature = false
+
+    val mBinding : BottomsheetRoomInfoContainerBinding by viewBinding(
+        BottomsheetRoomInfoContainerBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,8 +70,8 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
             this,
             bottomsheetFragmentList
         )
-        viewPager.adapter = adapter
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+        mBinding.viewPager.adapter = adapter
+        mBinding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
@@ -83,35 +87,35 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
 
     fun setupNavigatonHeaderWithViewPager() {
         if (registrationFeature) {
-            registration.visibility = View.VISIBLE
-            payments.visibility = View.VISIBLE
+            mBinding.registration.visibility = View.VISIBLE
+            mBinding.payments.visibility = View.VISIBLE
         } else {
-            registration.visibility = View.GONE
-            payments.visibility = View.GONE
+            mBinding.registration.visibility = View.GONE
+            mBinding.payments.visibility = View.GONE
         }
-        basic_info.setOnClickListener {
-            viewPager.currentItem = 0
-        }
-
-        registration.setOnClickListener {
-            viewPager.currentItem = 1
+        mBinding.basicInfo.setOnClickListener {
+            mBinding.viewPager.currentItem = 0
         }
 
-        payments.setOnClickListener {
-            viewPager.currentItem = 2
+        mBinding.registration.setOnClickListener {
+            mBinding.viewPager.currentItem = 1
         }
 
-        highlighterList.add(0, basic_info_highlighter)
-        highlighterList.add(1, registration_highlighter)
-        highlighterList.add(2, payments_highlighter)
+        mBinding.payments.setOnClickListener {
+            mBinding.viewPager.currentItem = 2
+        }
 
-        iconList.add(0, title_iv)
-        iconList.add(1, registration_iv)
-        iconList.add(2, payments_iv)
+        highlighterList.add(0, mBinding.basicInfoHighlighter)
+        highlighterList.add(1, mBinding.registrationHighlighter)
+        highlighterList.add(2, mBinding.paymentsHighlighter)
 
-        textList.add(0, basic_info_text)
-        textList.add(1, registration_text)
-        textList.add(2, payments_text)
+        iconList.add(0, mBinding.titleIv)
+        iconList.add(1, mBinding.registrationIv)
+        iconList.add(2, mBinding.paymentsIv)
+
+        textList.add(0, mBinding.basicInfoText)
+        textList.add(1, mBinding.registrationText)
+        textList.add(2, mBinding.paymentsText)
     }
 
     fun highlightSelectedPageHeader(selectedPage: Int) {

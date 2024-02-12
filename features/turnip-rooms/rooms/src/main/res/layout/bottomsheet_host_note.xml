@@ -1,60 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@drawable/top_left_right_corners_round_color150"
-    android:padding="@dimen/sixteen_dp">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <TextView
-        android:id="@+id/add_note_text"
-        style="@style/SpaceMedium16spGreyMediumNormal"
-        android:layout_width="wrap_content"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/eight_dp"
-        android:text="@string/add_note"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:background="@drawable/top_left_right_corners_round_color150"
+        android:padding="@dimen/sixteen_dp">
 
-    <com.google.android.material.textfield.TextInputEditText
-        android:id="@+id/message_note"
-        style="@style/EditTextGrayBlack12SpaceMedium16spVertical"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="start|top"
-        android:hint="@string/hint_enter_message_here"
-        android:minHeight="@dimen/one_hundred_twenty_dp"
-        android:padding="@dimen/twelve_dp"
-        android:textCursorDrawable="@drawable/custom_cursor"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/add_note_text"
-        android:capitalize="sentences">
-        <requestFocus/>
-    </com.google.android.material.textfield.TextInputEditText>
+        <TextView
+            android:id="@+id/add_note_text"
+            style="@style/SpaceMedium16spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/eight_dp"
+            android:text="@string/add_note"
+            android:textStyle="bold"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <TextView
-        android:id="@+id/textView13"
-        style="@style/SpaceMedium12spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:text="@string/you_can_edit_or_remove_the_note_anytime"
-        app:layout_constraintStart_toStartOf="@+id/message_note"
-        app:layout_constraintTop_toBottomOf="@+id/message_note" />
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/message_note"
+            style="@style/EditTextGrayBlack12SpaceMedium16spVertical"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="start|top"
+            android:hint="@string/hint_enter_message_here"
+            android:minHeight="@dimen/one_hundred_twenty_dp"
+            android:padding="@dimen/twelve_dp"
+            android:textCursorDrawable="@drawable/custom_cursor"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/add_note_text"
+            android:capitalize="sentences">
 
-    <TextView
-        android:id="@+id/add_note_button"
-        style="@style/ButtonWithStateWhiteTextGreyBG16"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
-        android:gravity="center"
-        android:padding="@dimen/eight_dp"
-        android:text="@string/add_note"
-        android:enabled="false"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView13" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+            <requestFocus />
+        </com.google.android.material.textfield.TextInputEditText>
+
+        <TextView
+            android:id="@+id/textView13"
+            style="@style/SpaceMedium12spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/you_can_edit_or_remove_the_note_anytime"
+            app:layout_constraintStart_toStartOf="@+id/message_note"
+            app:layout_constraintTop_toBottomOf="@+id/message_note" />
+
+        <TextView
+            android:id="@+id/add_note_button"
+            style="@style/ButtonWithStateWhiteTextGreyBG16"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:gravity="center"
+            android:padding="@dimen/eight_dp"
+            android:text="@string/add_note"
+            android:enabled="false"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/textView13" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

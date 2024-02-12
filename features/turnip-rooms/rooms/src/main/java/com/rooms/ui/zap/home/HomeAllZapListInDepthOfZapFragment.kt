@@ -23,6 +23,7 @@ import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.adapter.ZapType
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.exit
@@ -35,6 +36,8 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
     private val allZapListInDepthOfZapViewModel: HomeAllZapInDepthOfZapViewModel by viewModels({ requireParentFragment() })
     private val arguments: HomeAllZapListInDepthOfZapFragmentArgs by navArgs()
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
 
     override fun onCreateView(

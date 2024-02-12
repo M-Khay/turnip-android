@@ -14,12 +14,16 @@ import androidx.lifecycle.Observer
 import com.example.rooms_ui.R
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.ui.room.donation.SendDonationFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.android.synthetic.main.fragment_report_room_user.*
 
 class RoomUserReportFragment : DialogFragment() {
     private val viewModel: RoomUserReportViewModel by viewModels()
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
 
     override fun onStart() {
         super.onStart()

@@ -1,172 +1,179 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/item_view_parent"
-    android:layout_width="280dp"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/sixteen_dp"
-    android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
-    android:padding="@dimen/sixteen_dp">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <ImageView
-        android:id="@+id/creator_avi"
-        android:layout_width="@dimen/twenty_four_dp"
-        android:layout_height="@dimen/twenty_four_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <data>
 
-    <TextView
-        android:id="@+id/creator_name"
-        style="@style/SpaceMedium16spWhiteNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="@id/creator_avi"
-        app:layout_constraintStart_toEndOf="@id/creator_avi"
-        app:layout_constraintTop_toTopOf="@id/creator_avi"
-        tools:text="Doki" />
-
-    <ImageView
-        android:id="@+id/poll_actions"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/creator_avi"
-        app:srcCompat="@drawable/ic_item_options"
-        tools:visibility="visible" />
-
-    <TextView
-        android:id="@+id/question"
-        style="@style/Space14spWhiteBold"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:clickable="false"
-        android:lineHeight="20sp"
-        app:layout_constraintTop_toBottomOf="@id/creator_avi"
-        tools:layout_editor_absoluteX="16dp"
-        tools:text="Now this is a large question with a lot of words and an unneccessary length" />
+    </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/fourteen_dp"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:id="@+id/details">
+        android:id="@+id/item_view_parent"
+        android:layout_width="280dp"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corners_gray_darkest_16dp"
+        android:padding="@dimen/sixteen_dp">
 
-        <TextView
-            android:id="@+id/time"
-            style="@style/SpaceMedium12spGreyMediumNormal"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:layout_constraintEnd_toEndOf="parent"
+        <ImageView
+            android:id="@+id/creator_avi"
+            android:layout_width="@dimen/twenty_four_dp"
+            android:layout_height="@dimen/twenty_four_dp"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/vote_count"
-            style="@style/SpaceMedium12spGreyMediumNormal"
+            android:id="@+id/creator_name"
+            style="@style/SpaceMedium16spWhiteNormal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            app:layout_constraintBottom_toBottomOf="@id/time"
-            app:layout_constraintEnd_toStartOf="@id/time"
-            app:layout_constraintTop_toTopOf="@id/time" />
+            android:layout_marginStart="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toBottomOf="@id/creator_avi"
+            app:layout_constraintStart_toEndOf="@id/creator_avi"
+            app:layout_constraintTop_toTopOf="@id/creator_avi"
+            tools:text="Doki" />
 
-        <View
-            android:layout_width="@dimen/two_dp"
-            android:layout_height="@dimen/two_dp"
-            android:background="@color/grey_med"
-            app:layout_constraintBottom_toBottomOf="@id/vote_count"
-            app:layout_constraintEnd_toStartOf="@id/time"
-            app:layout_constraintStart_toEndOf="@id/vote_count"
-            app:layout_constraintTop_toTopOf="@id/vote_count" />
+        <ImageView
+            android:id="@+id/poll_actions"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/creator_avi"
+            app:srcCompat="@drawable/ic_item_options"
+            tools:visibility="visible" />
 
         <TextView
-            android:id="@+id/vote_ended_et"
-            style="@style/SpaceMedium12spGreyMediumNormal"
-            android:layout_width="wrap_content"
+            android:id="@+id/question"
+            style="@style/Space14spWhiteBold"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:text="@string/poll_ended"
-            app:layout_constraintBottom_toBottomOf="@id/vote_count"
-            app:layout_constraintEnd_toStartOf="@id/vote_count"
-            app:layout_constraintTop_toTopOf="@id/vote_count" />
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:clickable="false"
+            android:lineHeight="20sp"
+            app:layout_constraintTop_toBottomOf="@id/creator_avi"
+            tools:layout_editor_absoluteX="16dp"
+            tools:text="Now this is a large question with a lot of words and an unneccessary length" />
 
-        <View
-            android:id="@+id/vote_separator"
-            android:layout_width="@dimen/two_dp"
-            android:layout_height="@dimen/two_dp"
-            android:background="@color/grey_med"
-            app:layout_constraintBottom_toBottomOf="@id/vote_ended_et"
-            app:layout_constraintEnd_toStartOf="@id/vote_count"
-            app:layout_constraintStart_toEndOf="@id/vote_ended_et"
-            app:layout_constraintTop_toTopOf="@id/vote_ended_et" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/fourteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:id="@+id/details">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/time"
+                style="@style/SpaceMedium12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/optionsContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:orientation="vertical"
-        app:layout_constraintTop_toBottomOf="@id/question"
-        app:layout_constraintBottom_toTopOf="@id/details"
-        android:layout_marginBottom="@dimen/sixteen_dp"/>
+            <TextView
+                android:id="@+id/vote_count"
+                style="@style/SpaceMedium12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                app:layout_constraintBottom_toBottomOf="@id/time"
+                app:layout_constraintEnd_toStartOf="@id/time"
+                app:layout_constraintTop_toTopOf="@id/time" />
 
+            <View
+                android:layout_width="@dimen/two_dp"
+                android:layout_height="@dimen/two_dp"
+                android:background="@color/grey_med"
+                app:layout_constraintBottom_toBottomOf="@id/vote_count"
+                app:layout_constraintEnd_toStartOf="@id/time"
+                app:layout_constraintStart_toEndOf="@id/vote_count"
+                app:layout_constraintTop_toTopOf="@id/vote_count" />
 
-    <FrameLayout
-        android:id="@+id/actions_container"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:background="@color/transparent"
-        android:elevation="@dimen/two_dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+            <TextView
+                android:id="@+id/vote_ended_et"
+                style="@style/SpaceMedium12spGreyMediumNormal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:text="@string/poll_ended"
+                app:layout_constraintBottom_toBottomOf="@id/vote_count"
+                app:layout_constraintEnd_toStartOf="@id/vote_count"
+                app:layout_constraintTop_toTopOf="@id/vote_count" />
+
+            <View
+                android:id="@+id/vote_separator"
+                android:layout_width="@dimen/two_dp"
+                android:layout_height="@dimen/two_dp"
+                android:background="@color/grey_med"
+                app:layout_constraintBottom_toBottomOf="@id/vote_ended_et"
+                app:layout_constraintEnd_toStartOf="@id/vote_count"
+                app:layout_constraintStart_toEndOf="@id/vote_ended_et"
+                app:layout_constraintTop_toTopOf="@id/vote_ended_et" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:id="@+id/optionsContainer"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:background="@drawable/button_grey_bg_rounded_16"
+            android:layout_marginTop="@dimen/sixteen_dp"
             android:orientation="vertical"
-            android:padding="@dimen/sixteen_dp">
+            app:layout_constraintTop_toBottomOf="@id/question"
+            app:layout_constraintBottom_toTopOf="@id/details"
+            android:layout_marginBottom="@dimen/sixteen_dp" />
 
-            <TextView
-                android:id="@+id/see_responses"
-                style="@style/SpaceSemiBold16spWhiteNormal"
+
+        <FrameLayout
+            android:id="@+id/actions_container"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:background="@color/transparent"
+            android:elevation="@dimen/two_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_eye"
-                android:drawablePadding="@dimen/sixteen_dp"
-                android:padding="@dimen/eight_dp"
-                android:text="See Responses" />
+                android:layout_gravity="end"
+                android:background="@drawable/button_grey_bg_rounded_16"
+                android:orientation="vertical"
+                android:padding="@dimen/sixteen_dp">
 
-            <TextView
-                android:id="@+id/end_poll"
-                style="@style/SpaceSemiBold16spWhiteNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_close_grey"
-                android:drawablePadding="@dimen/sixteen_dp"
-                android:foregroundTint="@color/grey_med"
-                android:padding="@dimen/eight_dp"
-                android:text="End Poll" />
+                <TextView
+                    android:id="@+id/see_responses"
+                    style="@style/SpaceSemiBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_eye"
+                    android:drawablePadding="@dimen/sixteen_dp"
+                    android:padding="@dimen/eight_dp"
+                    android:text="See Responses" />
 
-            <TextView
-                android:id="@+id/delete_poll"
-                style="@style/SpaceBold16spRedNormal"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:drawableStart="@drawable/ic_delete_chat"
-                android:drawablePadding="@dimen/sixteen_dp"
-                android:padding="@dimen/eight_dp"
-                android:text="Delete Poll" />
-        </LinearLayout>
-    </FrameLayout>
+                <TextView
+                    android:id="@+id/end_poll"
+                    style="@style/SpaceSemiBold16spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_close_grey"
+                    android:drawablePadding="@dimen/sixteen_dp"
+                    android:foregroundTint="@color/grey_med"
+                    android:padding="@dimen/eight_dp"
+                    android:text="End Poll" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                <TextView
+                    android:id="@+id/delete_poll"
+                    style="@style/SpaceBold16spRedNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_delete_chat"
+                    android:drawablePadding="@dimen/sixteen_dp"
+                    android:padding="@dimen/eight_dp"
+                    android:text="Delete Poll" />
+            </LinearLayout>
+        </FrameLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

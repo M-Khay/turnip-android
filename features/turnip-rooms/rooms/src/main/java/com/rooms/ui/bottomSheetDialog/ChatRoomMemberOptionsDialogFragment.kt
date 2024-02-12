@@ -8,17 +8,20 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetChatRoomMemeberOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.util.AudioRoomCommonUtils
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
-import kotlinx.android.synthetic.main.bottomsheet_chat_room_memeber_option.*
 
 
 class ChatRoomMemberOptionsDialogFragment(
     val chatMessage: RoomChatMessage?,
     val permissions: List<String>?
 ) : BottomSheetDialogFragment() {
+
+    val mBinding : BottomsheetChatRoomMemeberOptionBinding by viewBinding(BottomsheetChatRoomMemeberOptionBinding::bind)
 
     constructor(): this(null,null)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,22 +46,22 @@ class ChatRoomMemberOptionsDialogFragment(
 
     private fun wireListeners() {
 
-        remove_container.setOnClickListener {
+        mBinding.removeContainer.setOnClickListener {
             (parentFragment as? RoomChatFragment)?.kickUser(userId = chatMessage?.senderId?:"")
             dismiss()
 
         }
-        report_container.setOnClickListener {
+        mBinding.reportContainer.setOnClickListener {
             (parentFragment as? RoomChatFragment)?.reportUser(userId = chatMessage?.senderId?:"")
             dismiss()
         }
 
-        ban_container.setOnClickListener {
+        mBinding.banContainer.setOnClickListener {
             (parentFragment as? RoomChatFragment)?.banUser(userId = chatMessage?.senderId?:"")
             dismiss()
         }
 
-        club_role_container.setOnClickListener {
+        mBinding.clubRoleContainer.setOnClickListener {
 //            RoomCommonUtils.isAdmin(user.role)
 //            (parentFragment as? RoomAudioLobbyFragment)?.updateUserClubLevelRole(
 //                userId = chatMessage.senderId,
@@ -67,7 +70,7 @@ class ChatRoomMemberOptionsDialogFragment(
             dismiss()
         }
 
-        block_container.setOnClickListener {
+        mBinding.blockContainer.setOnClickListener {
             (parentFragment as? RoomChatFragment)?.blockUser(chatMessage?.sender?:"")
             dismiss()
         }
@@ -78,8 +81,8 @@ class ChatRoomMemberOptionsDialogFragment(
     private fun setupView() {
         Glide.with(requireContext()).load(chatMessage?.profilePic)
             .transform(CenterCrop(), RoundedCorners(40))
-            .into(user_image)
-        user_name.text = chatMessage?.sender
+            .into(mBinding.userImage)
+        mBinding.userName.text = chatMessage?.sender
 //
 //        if (RoomCommonUtils.hasChangeClubRolePermission(permissions ?: emptyList())) {
 //            club_role_container.visibility = View.VISIBLE
@@ -91,9 +94,9 @@ class ChatRoomMemberOptionsDialogFragment(
             )
 //            && RoomCommonUtils.isOwner(user.role).not()
         ) {
-            ban_container.visibility = View.VISIBLE
+            mBinding.banContainer.visibility = View.VISIBLE
         } else {
-            ban_container.visibility = View.GONE
+            mBinding.banContainer.visibility = View.GONE
         }
 
 //        if (RoomCommonUtils.isAdmin(user.role)) {
@@ -109,9 +112,9 @@ class ChatRoomMemberOptionsDialogFragment(
         if (AudioRoomCommonUtils.hasRemoveUserPermission(permissions)
 //            && RoomCommonUtils.isOwner(user.role).not()
         ) {
-            remove_container.visibility = View.VISIBLE
+            mBinding.removeContainer.visibility = View.VISIBLE
         } else {
-            remove_container.visibility = View.GONE
+            mBinding.removeContainer.visibility = View.GONE
         }
     }
 }

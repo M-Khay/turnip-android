@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.annotation.Keep
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.rooms.network.data.profile.Profile
@@ -36,18 +37,14 @@ class ProfileSearchListAdapter(val context : Context) : RecyclerView.Adapter<Rec
             }
             SearchItemViewType.SAVED_SEARCH_ITEM.value -> {
                 SavedSearchProfileViewHolder(
-                    inflater.inflate(
-                        R.layout.saved_search_profile_list_item_view,
-                        parent,
-                        false
-                    )
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.saved_search_profile_list_item_view, parent, false)
                 )
             }
             SearchItemViewType.RECOMMENDED_PROFILE.value -> {
-                RecommendedProfileViewHolder(inflater.inflate(R.layout.item_recommended_profile,parent,false))
+                RecommendedProfileViewHolder(DataBindingUtil.inflate(inflater,R.layout.item_recommended_profile,parent,false))
             }
             SearchItemViewType.ITEM_BANNER.value -> {
-                ResultBannerViewHolder(inflater.inflate(R.layout.item_viewall_banner,parent,false))
+                ResultBannerViewHolder(DataBindingUtil.inflate(inflater,R.layout.item_viewall_banner,parent,false))
             }
             else -> {
                 FreshSearchProfileViewHolder(

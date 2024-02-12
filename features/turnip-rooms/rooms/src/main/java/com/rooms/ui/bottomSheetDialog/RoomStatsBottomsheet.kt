@@ -10,6 +10,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetRoomStatsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomStats
@@ -17,16 +18,20 @@ import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.turnipstyle.UiUtil.getPresentationStringForCount
 import com.turnipstyle.UiUtil.setGradientTextToTextView
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.bottomsheet_room_stats.*
 
 class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment() {
 
     constructor() : this(null)
 
     val viewModel : RoomDetailsContainerViewModel by viewModels()
+
+    val mBinding : BottomsheetRoomStatsBinding by viewBinding(
+        BottomsheetRoomStatsBinding::bind)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,10 +63,10 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment(
                 Glide.with(requireContext()).load(R.drawable.ic_placeholder_room_club)
                     .transform(CenterCrop(), RoundedCorners(48))
             )
-            .into(room_image)
-        room_name.text = it.name
+            .into(mBinding.roomImage)
+            mBinding.roomName.text = it.name
 
-        close_button.setOnClickListener {
+            mBinding.closeButton.setOnClickListener {
             dismiss()
         }
 
@@ -80,20 +85,22 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment(
                 }
                 is Loading -> {
                 }
+
+                else -> {}
             }
         }
     }
 
     private fun populateData(data: RoomStats) {
-        setGradientTextToTextView(requireContext(),visitor_count,getPresentationStringForCount(data.totalVisitors),R.color.gradient_color_1,R.color.gradient_end_blue)
-        setGradientTextToTextView(requireContext(),total_visitor_count,getPresentationStringForCount(data.totalVisits),R.color.gradient_color_2,R.color.gradient_color_3)
+        setGradientTextToTextView(requireContext(),mBinding.visitorCount,getPresentationStringForCount(data.totalVisitors),R.color.gradient_color_1,R.color.gradient_end_blue)
+        setGradientTextToTextView(requireContext(),mBinding.totalVisitorCount,getPresentationStringForCount(data.totalVisits),R.color.gradient_color_2,R.color.gradient_color_3)
         if (roomInfo?.isChatRoom() == true) {
-            max_concurrent_count.visibility = View.GONE
-            max_concurrent_desc.visibility = View.GONE
+            mBinding.maxConcurrentCount.visibility = View.GONE
+            mBinding.maxConcurrentDesc.visibility = View.GONE
         } else {
-            setGradientTextToTextView(requireContext(),max_concurrent_count,getPresentationStringForCount(data.peakUserCount),R.color.gradient_color_3,R.color.gradient_color_4)
+            setGradientTextToTextView(requireContext(),mBinding.maxConcurrentCount,getPresentationStringForCount(data.peakUserCount),R.color.gradient_color_3,R.color.gradient_color_4)
         }
-        setGradientTextToTextView(requireContext(),chat_count,getPresentationStringForCount(data.totalChats),R.color.gradient_color_5,R.color.gradient_color_6)
+        setGradientTextToTextView(requireContext(),mBinding.chatCount,getPresentationStringForCount(data.totalChats),R.color.gradient_color_5,R.color.gradient_color_6)
     }
 
     companion object  {

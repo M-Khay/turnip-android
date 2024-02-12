@@ -1,44 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingStart="@dimen/sixteen_dp"
-    android:paddingTop="@dimen/twelve_dp"
-    android:paddingEnd="@dimen/sixteen_dp"
-    android:paddingBottom="@dimen/sixteen_dp"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@drawable/background_rounded_corners_turnip_pink_20dp">
-    <ImageView
-        android:id="@+id/userRegisteredStateIcon"
-        android:layout_width="@dimen/thirty_two_dp"
-        android:layout_height="@dimen/thirty_two_dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        android:src="@drawable/ic_user_registered" />
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <TextView
-        android:id="@+id/userRegisteredStatetitle"
-        style="@style/SpaceBold16spGrayDarkest"
-        android:layout_width="wrap_content"
+    <data>
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
-        android:letterSpacing="0.1"
-        app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
-        app:layout_constraintTop_toTopOf="parent"
-        android:text="@string/registration_closed_title" />
+        android:paddingStart="@dimen/sixteen_dp"
+        android:paddingTop="@dimen/twelve_dp"
+        android:paddingEnd="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        android:background="@drawable/background_rounded_corners_turnip_pink_20dp">
 
-    <TextView
-        android:id="@+id/userRegisteredStateSubTitle"
-        style="@style/SpaceMedium14spGreyMediumNormal"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/twelve_dp"
-        android:layout_marginTop="@dimen/two_dp"
-        android:layout_marginEnd="@dimen/sixteen_dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
-        app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle"
-        android:text="@string/registration_closed_desc" />
+        <ImageView
+            android:id="@+id/userRegisteredStateIcon"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:src="@drawable/ic_user_registered" />
+
+        <TextView
+            android:id="@+id/userRegisteredStatetitle"
+            style="@style/SpaceBold16spGrayDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:letterSpacing="0.1"
+            app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
+            app:layout_constraintTop_toTopOf="parent"
+            android:text="@string/registration_closed_title" />
+
+        <TextView
+            android:id="@+id/userRegisteredStateSubTitle"
+            style="@style/SpaceMedium14spGreyMediumNormal"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/twelve_dp"
+            android:layout_marginTop="@dimen/two_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/userRegisteredStateIcon"
+            app:layout_constraintTop_toBottomOf="@id/userRegisteredStatetitle"
+            android:text="@string/registration_closed_desc" />
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

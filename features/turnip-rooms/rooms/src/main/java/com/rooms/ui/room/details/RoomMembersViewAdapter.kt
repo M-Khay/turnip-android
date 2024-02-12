@@ -9,6 +9,7 @@ import android.view.animation.Animation
 import android.view.animation.AnimationSet
 import android.view.animation.ScaleAnimation
 import androidx.annotation.Keep
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.data.ReactionData
@@ -128,9 +129,8 @@ class RoomMembersViewAdapter(
         when (viewType) {
             RoomMemberViewType.PUBLISHER.value -> {
                 holder = PublisherViewHolder(
-                    LayoutInflater.from(parent.context).inflate(
-                        R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked,
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.item_audio_lobby_publisher_view, parent, false),
+                    this, context, ::onUserProfileClicked,
                     roleIconMap
                 )
             }
@@ -145,9 +145,8 @@ class RoomMembersViewAdapter(
 
             RoomMemberViewType.AUDIENCE.value -> {
                 holder = AudienceViewHolder(
-                    LayoutInflater.from(parent.context).inflate(
-                        R.layout.item_audio_lobby_audience_view, parent, false
-                    ), this, context, ::onUserProfileClicked, roleIconMap
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.item_audio_lobby_audience_view, parent, false)
+                    , this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
             RoomMemberViewType.AUDIENCE_COUNTER.value -> {
@@ -159,9 +158,8 @@ class RoomMembersViewAdapter(
             }
             else -> {
                 holder = PublisherViewHolder(
-                    LayoutInflater.from(parent.context).inflate(
-                        R.layout.item_audio_lobby_publisher_view, parent, false
-                    ), this, context, ::onUserProfileClicked, roleIconMap
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.item_audio_lobby_publisher_view, parent, false)
+                    , this, context, ::onUserProfileClicked, roleIconMap
                 )
             }
         }

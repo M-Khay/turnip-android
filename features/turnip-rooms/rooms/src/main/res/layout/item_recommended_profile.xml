@@ -1,91 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingTop="@dimen/sixteen_dp"
-    android:paddingBottom="@dimen/sixteen_dp">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <com.facebook.shimmer.ShimmerFrameLayout
-        android:id="@+id/shimmer_layout"
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent">
+        android:paddingTop="@dimen/sixteen_dp"
+        android:paddingBottom="@dimen/sixteen_dp">
 
-
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/shimmer_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:layout_constraintTop_toTopOf="parent">
 
-            <ImageView
-                android:id="@+id/shimmer_view_placeholder"
-                android:src="@drawable/shimmer_empty"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"/>
 
-            <LinearLayout
-                android:id="@+id/profile_image_container"
-                android:layout_width="wrap_content"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
-                    android:id="@+id/user_image"
-                    android:layout_width="@dimen/forty_dp"
-                    android:layout_height="@dimen/forty_dp"/>
-            </LinearLayout>
+                    android:id="@+id/shimmer_view_placeholder"
+                    android:src="@drawable/shimmer_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
 
-            <TextView
-                android:id="@+id/follow_btn"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/thirty_two_dp"
-                android:layout_marginEnd="@dimen/eight_dp"
-                android:background="@drawable/background_rounded_corner_primary_black_14dp"
-                android:fontFamily="@font/rubik_medium"
-                android:gravity="center"
-                android:lineHeight="@dimen/twenty_dp"
-                android:paddingStart="@dimen/twelve_dp"
-                android:paddingEnd="@dimen/twelve_dp"
-                android:text="@string/follow"
-                android:textColor="@color/turnip_white"
-                android:textFontWeight="500"
-                android:textSize="@dimen/fourteen_sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:visibility="gone"/>
+                <LinearLayout
+                    android:id="@+id/profile_image_container"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/desc_container"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/ten_dp"
-                android:layout_marginEnd="@dimen/ten_dp"
-                app:layout_constraintEnd_toStartOf="@id/follow_btn"
-                app:layout_constraintStart_toEndOf="@id/profile_image_container"
-                app:layout_constraintTop_toTopOf="@id/profile_image_container">
+                    <ImageView
+                        android:id="@+id/user_image"
+                        android:layout_width="@dimen/forty_dp"
+                        android:layout_height="@dimen/forty_dp" />
+                </LinearLayout>
 
                 <TextView
-                    android:id="@+id/user_name"
-                    style="@style/RubikSemiBold14spWhite"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    app:layout_constraintTop_toTopOf="parent"/>
+                    android:id="@+id/follow_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_marginEnd="@dimen/eight_dp"
+                    android:background="@drawable/background_rounded_corner_primary_black_14dp"
+                    android:fontFamily="@font/rubik_medium"
+                    android:gravity="center"
+                    android:lineHeight="@dimen/twenty_dp"
+                    android:paddingStart="@dimen/twelve_dp"
+                    android:paddingEnd="@dimen/twelve_dp"
+                    android:text="@string/follow"
+                    android:textColor="@color/turnip_white"
+                    android:textFontWeight="500"
+                    android:textSize="@dimen/fourteen_sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/desc"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="match_parent"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/desc_container"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    app:layout_constraintTop_toBottomOf="@id/user_name" />
+                    android:layout_marginStart="@dimen/ten_dp"
+                    android:layout_marginEnd="@dimen/ten_dp"
+                    app:layout_constraintEnd_toStartOf="@id/follow_btn"
+                    app:layout_constraintStart_toEndOf="@id/profile_image_container"
+                    app:layout_constraintTop_toTopOf="@id/profile_image_container">
+
+                    <TextView
+                        android:id="@+id/user_name"
+                        style="@style/RubikSemiBold14spWhite"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/desc"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintTop_toBottomOf="@id/user_name" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+        </com.facebook.shimmer.ShimmerFrameLayout>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </com.facebook.shimmer.ShimmerFrameLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

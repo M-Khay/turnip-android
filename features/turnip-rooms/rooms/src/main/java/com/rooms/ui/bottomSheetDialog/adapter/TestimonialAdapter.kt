@@ -1,19 +1,18 @@
 package com.rooms.ui.bottomSheetDialog.adapter
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
-import kotlinx.android.synthetic.main.testimonial_list_view_item.view.*
+import com.example.rooms_ui.databinding.TestimonialListViewItemBinding
 
 class TestimonialAdapter(private var testimonialList: List<Testimonail>) :
     RecyclerView.Adapter<TestimonialAdapter.TestimoniaViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TestimoniaViewHolder {
         return TestimoniaViewHolder(
-            LayoutInflater.from(parent.context)
-                .inflate(R.layout.testimonial_list_view_item, parent, false)
+            DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.testimonial_list_view_item, parent, false)
         )
     }
 
@@ -27,15 +26,14 @@ class TestimonialAdapter(private var testimonialList: List<Testimonail>) :
       return  testimonialList.size
     }
 
-    inner class TestimoniaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class TestimoniaViewHolder(val view: TestimonialListViewItemBinding) : RecyclerView.ViewHolder(view.root) {
         fun bind(testimonial: Testimonail) {
-            itemView.testimony_tv.text = testimonial.testimony
-            itemView.user_name.text = testimonial.name
-            Glide.with(itemView.context).load(testimonial.userImage)
+            view.testimonyTv.text = testimonial.testimony
+            view.userName.text = testimonial.name
+            Glide.with(view.root.context).load(testimonial.userImage)
                 .centerCrop()
-                .into(itemView.testimony_iv)
+                .into(view.testimonyIv)
         }
-        fun getView() = itemView
     }
 }
 

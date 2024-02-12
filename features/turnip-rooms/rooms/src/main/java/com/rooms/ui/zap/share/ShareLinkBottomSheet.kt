@@ -24,6 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetShareLinkBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -37,10 +38,7 @@ import com.rooms.ui.zap.widgets.TurnipBaseZapView
 import com.rooms.util.Analytics
 import com.rooms.util.ImageUtil
 import com.turnipstyle.UiUtil.parseColorNonEmpty
-import kotlinx.android.synthetic.main.ai_zap_share_layout.*
-import kotlinx.android.synthetic.main.bottomsheet_share_link.*
-import kotlinx.android.synthetic.main.default_zap_share_layout.*
-import kotlinx.android.synthetic.main.profile_share_layout.*
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import java.io.File
 
 
@@ -57,6 +55,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     var shareLinkBottomSheetData: ShareLinkBottomSheetData? = null
     var sharedZapMetaData: SharedZapMetaData? = null
 
+    private val binding : BottomsheetShareLinkBinding by viewBinding(BottomsheetShareLinkBinding::bind)
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,7 +67,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_share_link, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -88,7 +88,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
 
     private fun setupUI() {
-        sharedImageDummy.visibility = View.VISIBLE
+        binding.sharedImageDummy.visibility = View.VISIBLE
 
         val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
         feedType = arguments?.getString(FEED_TYPE)?:""
@@ -96,8 +96,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         shareLinkBottomSheetData = arguments?.getParcelable(SHARE_LINK_BOTTOMSHEET_DATA)
         sharedZapMetaData = arguments?.getParcelable(SHARED_ZAP_META_DATA)
 
-        shareSheetTitle.text = shareLinkBottomSheetData?.shareHeader
-        shareSheetSubTitle.text = shareLinkBottomSheetData?.shareSubHeader
+        binding.shareSheetTitle.text = shareLinkBottomSheetData?.shareHeader
+        binding.shareSheetSubTitle.text = shareLinkBottomSheetData?.shareSubHeader
         Glide.with(this)
             .asBitmap()
             .load(sharedZapImage)
@@ -109,7 +109,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 ) {
                     val blurBitmap = ImageUtil.blur(requireContext(), resource)
                     Glide.with(requireContext()).load(blurBitmap)
-                        .into(background)
+                        .into(binding.background)
                     selectedZapAsBitmap = resource
                     selectedZapBlurredAsBitmap = blurBitmap
 
@@ -126,40 +126,40 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     private fun loadImageIntoShareView() {
         when (shareLinkBottomSheetData?.shareType) {
             ShareType.ZAPS -> {
-                sharedImageDummy.visibility = View.INVISIBLE
-                aiZapShareView.visibility = View.GONE
-                profileShareView.visibility = View.GONE
-                defaultZapShareView.visibility = View.VISIBLE
-                imageOriginalZap.setImageBitmap(selectedZapAsBitmap)
+                binding.sharedImageDummy.visibility = View.INVISIBLE
+                binding.aiZapShareView.root.visibility = View.GONE
+                binding.profileShareView.root.visibility = View.GONE
+                binding.defaultZapShareView.root.visibility = View.VISIBLE
+                binding.defaultZapShareView.imageOriginalZap.setImageBitmap(selectedZapAsBitmap)
                 sharedZapMetaData?.let {
                     Glide.with(requireContext()).load(it.userImage).circleCrop()
-                        .into(userImage)
-                    name.text = it.userName
-                    date.text = it.userUniversity
+                        .into(binding.defaultZapShareView.userImage)
+                    binding.defaultZapShareView.name.text = it.userName
+                    binding.defaultZapShareView.date.text = it.userUniversity
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                        zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
+                        binding.defaultZapShareView.zapBackCount.setTextAppearance(R.style.Rubik14spWhiteNormal)
                     }
 
                     if ((it.zapBackCount ?: 0) > 0) {
-                        zapBackCount.text =
+                        binding.defaultZapShareView.zapBackCount.text =
                             resources.getString(R.string.zapping_this_text, it.zapBackCount)
-                        zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
+                        binding.defaultZapShareView.zapBackCount.setCompoundDrawablesWithIntrinsicBounds(
                             R.drawable.ic_zap_icon_active, 0, 0, 0
                         )
                     } else {
-                        zapBackCount.visibility = View.GONE
+                        binding.defaultZapShareView.zapBackCount.visibility = View.GONE
                     }
                     it.topTwoReactionsUrl?.forEachIndexed { index, reactionUrl ->
                             when(index){
                                 0->{
-                                    reaction1.visibility  = View.VISIBLE
+                                    binding.defaultZapShareView.reaction1.visibility  = View.VISIBLE
                                     Glide.with(requireContext()).load(reactionUrl).circleCrop()
-                                        .into(reaction1)
+                                        .into(binding.defaultZapShareView.reaction1)
                                 }
                                 1->{
-                                    reaction2.visibility  = View.VISIBLE
+                                    binding.defaultZapShareView.reaction2.visibility  = View.VISIBLE
                                     Glide.with(requireContext()).load(reactionUrl).circleCrop()
-                                        .into(reaction2)
+                                        .into(binding.defaultZapShareView.reaction2)
                                 }
                                 else -> {
 
@@ -169,7 +169,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 }
                 shareLinkBottomSheetData?.let {
                     zapHeaderbackgroundGradientDrawable(
-                        containerLayout,
+                        binding.defaultZapShareView.containerLayout,
                         parseColorNonEmpty(it.backgroundBottomColor),
                         parseColorNonEmpty(it.backgroundTopColor)
                     )
@@ -177,12 +177,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             }
 
             ShareType.AI_ZAP -> {
-                sharedImageDummy.visibility = View.INVISIBLE
-                aiZapShareView.visibility = View.VISIBLE
-                profileShareView.visibility = View.GONE
-                defaultZapShareView.visibility = View.GONE
-                sharedImageAI.setImageBitmap(selectedZapAsBitmap)
-                sharedImageAIBackground.setImageBitmap(selectedZapBlurredAsBitmap?.let {
+                binding.sharedImageDummy.visibility = View.INVISIBLE
+                binding.aiZapShareView.root.visibility = View.VISIBLE
+                binding.profileShareView.root.visibility = View.GONE
+                binding.defaultZapShareView.root.visibility = View.GONE
+                binding.aiZapShareView.sharedImageAI.setImageBitmap(selectedZapAsBitmap)
+                binding.aiZapShareView.sharedImageAIBackground.setImageBitmap(selectedZapBlurredAsBitmap?.let {
                     ImageUtil.roundCornerOfBitmap(
                         it, 5
                     )
@@ -191,50 +191,51 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             }
 
             ShareType.PROFILE -> {
-                sharedImageDummy.visibility = View.INVISIBLE
-                aiZapShareView.visibility = View.GONE
-                profileShareView.visibility = View.VISIBLE
-                defaultZapShareView.visibility = View.GONE
-                sharedImage.setImageBitmap(selectedZapAsBitmap)
+                binding.sharedImageDummy.visibility = View.INVISIBLE
+                binding.aiZapShareView.root.visibility = View.GONE
+                binding.profileShareView.root.visibility = View.VISIBLE
+                binding.defaultZapShareView.root.visibility = View.GONE
+                binding.profileShareView.sharedImage.setImageBitmap(selectedZapAsBitmap)
             }
 
 
+            else -> {}
         }
 
     }
 
     private fun wireListener() {
-        cross.setOnClickListener {
+        binding.cross.setOnClickListener {
             dismiss()
         }
-        instagramContainer.setOnClickListener {
+        binding.instagramContainer.setOnClickListener {
             shareOnInstagramStory()
             logClickSharePlatform("instagram")
         }
 
-        snapchatContainer.setOnClickListener {
+        binding.snapchatContainer.setOnClickListener {
             shareOnSnapchat()
             logClickSharePlatform("snapchat")
 
         }
 
-        whatsappContainer.setOnClickListener {
+        binding.whatsappContainer.setOnClickListener {
             shareOnWhatsapp()
             logClickSharePlatform("whatsapp")
 
         }
 
-        copyContainer.setOnClickListener {
+        binding.copyContainer.setOnClickListener {
             logClickSharePlatform("copy_link")
             copyInvite(1)
         }
 
-        shareToContainer.setOnClickListener {
+        binding.shareToContainer.setOnClickListener {
             logClickSharePlatform("native_share", )
             openShareSheet()
         }
 
-        saveToDeviceContainer.setOnClickListener {
+        binding.saveToDeviceContainer.setOnClickListener {
             logClickSharePlatform("save_image")
 
             sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
@@ -276,15 +277,16 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         var view: View? = null
         when (shareLinkBottomSheetData?.shareType) {
             ShareType.ZAPS -> {
-                view = defaultZapShareView
+                view = binding.defaultZapShareView.root
             }
             ShareType.AI_ZAP -> {
-                view = aiZapShareView
+                view = binding.aiZapShareView.root
             }
             ShareType.PROFILE -> {
-                view = profileShareView
+                view = binding.profileShareView.root
             }
 
+            else -> {}
         }
         bitmap =
             Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
@@ -294,9 +296,9 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun copyInvite(shareSourceType: Int) {
-        copyContainer.isEnabled = false
-        copyIV.setImageResource(R.drawable.ic_copied_white_tranparent_20)
-        copyTV.text = "Copied"
+        binding.copyContainer.isEnabled = false
+        binding.copyIV.setImageResource(R.drawable.ic_copied_white_tranparent_20)
+        binding.copyTV.text = "Copied"
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clipData = ClipData.newPlainText(
             "label",

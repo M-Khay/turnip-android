@@ -21,6 +21,7 @@ import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.RegistrationSelectValueDialogFragment
 import com.rooms.util.RoomPaymentsUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -38,6 +39,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
     val viewModel: RoomRegistrationViewModel by viewModels({ requireParentFragment() })
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
+
+    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,

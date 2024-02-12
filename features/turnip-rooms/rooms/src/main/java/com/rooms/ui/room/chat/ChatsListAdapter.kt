@@ -11,7 +11,6 @@ import gg.turnip.chat.ui.adapter.BaseMessageAdapter
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.Reactions
 import gg.turnip.chat.ui.data.RoomChatMessage
-import gg.turnip.chat.ui.data.UserReactionValue
 import gg.turnip.chat.ui.interfaces.OnEmojiReactionClickListener
 import gg.turnip.chat.ui.interfaces.OnEmojiReactionLongClickListener
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
@@ -20,7 +19,7 @@ import gg.turnip.chat.ui.viewholder.GroupChannelMessageViewHolder
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.chat.ui.viewholder.MessageViewHolder
 import gg.turnip.chat.ui.viewholder.MessageViewHolderFactory
-import java.util.*
+import java.util.Collections
 
 class ChatsListAdapter :
     BaseMessageAdapter<RoomChatMessage, MessageViewHolder>() {
@@ -89,7 +88,7 @@ class ChatsListAdapter :
                                 replyToMessageId.takeIf {
                                     //Add only single type update request for specific messageId
                                     viewUpdateQueue.filter { it.messageId == replyToMessageId }
-                                        ?.let {
+                                        .let {
                                             var found: Boolean = false
                                             for (request in it) {
                                                 if (request is PendingViewUpdateRequest.HighlightRepliedMessage)

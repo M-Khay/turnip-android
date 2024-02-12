@@ -1,6 +1,5 @@
 package com.rooms.ui.room.chat
 
-import android.Manifest
 import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -8,7 +7,12 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Rect
 import android.net.Uri
-import android.os.*
+import android.os.Build
+import android.os.Bundle
+import android.os.CountDownTimer
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.text.InputFilter
 import android.text.Spannable
@@ -16,7 +20,10 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
-import android.view.*
+import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
@@ -41,10 +48,14 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.anggrayudi.storage.file.mimeType
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
-import com.google.android.material.snackbar.Snackbar
+import com.example.rooms_ui.databinding.FragmentRoomChatBinding
 import com.google.android.material.textview.MaterialTextView
 import com.rooms.appState.RoomObjectPool
 import com.rooms.database.ChatFilesSaved
@@ -73,14 +84,24 @@ import com.rooms.ui.room.report.ReportUserDialogFragment
 import com.rooms.ui.room.video.VideoPlayerFragment
 import com.rooms.ui.views.listeners.TurnipDoubleClickListener
 import com.rooms.ui.views.listeners.TurnipEmojiClickListener
-import com.rooms.util.*
+import com.rooms.util.Analytics
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_DOUBLE_TAP
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_EMOJI_CLICK
 import com.rooms.util.AnalyticsProperties.TA_PROPERTY_REACTION_REACT_BUTTON
+import com.rooms.util.AudioRoomCommonUtils
+import com.rooms.util.KEY_AUDIO_ROOM_CHAT_TEXT_MAX_COUNT
+import com.rooms.util.KEY_CHAT_ROOM_CHAT_TEXT_MAX_COUNT
+import com.rooms.util.KEY_SAME_CHAT_TIMEOUT
+import com.rooms.util.RoomChatEventTrackerHelper
+import com.rooms.util.RoomChatUtil
+import com.rooms.util.RoomPermissionUtil
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.StorageUtils
 import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -90,12 +111,14 @@ import gg.turnip.chat.ui.util.FileUtil
 import gg.turnip.chat.ui.viewholder.MessageType
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.realtime.EventType
-import gg.turnip.realtime.firebaseDatabase.data.*
+import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
+import gg.turnip.realtime.firebaseDatabase.data.FileChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
+import gg.turnip.realtime.firebaseDatabase.data.MessageStatus
+import gg.turnip.realtime.firebaseDatabase.data.VideoChatMessageData
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_room_chat.*
-import kotlinx.android.synthetic.main.room_chat_pinned.*
 import java.io.File
 
 const val SMOOTH_SCROLL_THRESHOLD = 30
@@ -163,6 +186,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private var userName = AuthPrefsUtil.getPrimaryClubName()
     private var profilePic: String = AuthPrefsUtil.getPrimaryClubIcon()
 
+    val mBinding : FragmentRoomChatBinding by viewBinding(
+        FragmentRoomChatBinding::bind)
+
     override fun onAttach(context: Context) {
         super.onAttach(context)
         roomChatEventTrackerHelper = RoomChatEventTrackerHelper(context)
@@ -221,9 +247,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                         senderId = userId,
                         status = MessageStatus.SENDING.value,
                         role = roomInfo?.role ?: "",
-                        replyToMessageId = if (replyToMessage.isVisible) roomChatVieModel.getReplyToMessage()?.pushKey else null
+                        replyToMessageId = if (mBinding.replyToMessage.isVisible) roomChatVieModel.getReplyToMessage()?.pushKey else null
                     ),
-                    roomChatVieModel.getReplyToMessage()?.takeIf { replyToMessage.isVisible },
+                    roomChatVieModel.getReplyToMessage()?.takeIf { mBinding.replyToMessage.isVisible },
                     FileChatMessageData(
                         file?.name,
                         file?.length().toString(),
@@ -235,7 +261,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 roomChatEventTrackerHelper?.trackSendFileEvent(
                     roomInfo,
                     FileUtil.humanReadableMimeType(file?.mimeType ?: ""),
-                    replyToMessage.isVisible
+                    mBinding.replyToMessage.isVisible
                 )
                 hideReplyToMessagePreview()
                 Handler(Looper.getMainLooper()).postDelayed({
@@ -268,7 +294,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             senderId = userId,
                             status = MessageStatus.SENDING.value,
                             role = roomInfo?.role ?: "",
-                            replyToMessageId = if (replyToMessage.visibility == View.VISIBLE) {
+                            replyToMessageId = if (mBinding.replyToMessage.visibility == View.VISIBLE) {
                                 roomChatVieModel.getReplyToMessage()?.pushKey
                             } else null
                         ),
@@ -292,7 +318,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             senderId = userId,
                             status = MessageStatus.SENDING.value,
                             role = roomInfo?.role ?: "",
-                            replyToMessageId = if (replyToMessage.visibility == View.VISIBLE) {
+                            replyToMessageId = if (mBinding.replyToMessage.visibility == View.VISIBLE) {
                                 roomChatVieModel.getReplyToMessage()?.pushKey
                             } else null
                         ),
@@ -315,7 +341,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     ): View? {
         subscribeToOnlineMembersUpdate()
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_room_chat, container, false)
+        return mBinding.root
     }
 
     private fun subscribeToOnlineMembersUpdate() {
@@ -356,24 +382,24 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         chatsLayoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
         chatsLayoutManager?.stackFromEnd = true
-        chatsRV.layoutManager = chatsLayoutManager
-        chatsRV.recycledViewPool.setMaxRecycledViews(
+        mBinding.chatsRV.layoutManager = chatsLayoutManager
+        mBinding.chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER.value,
             0
         );
-        chatsRV.recycledViewPool.setMaxRecycledViews(
+        mBinding.chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_IMAGE_OTHER_WITH_REPLY.value,
             0
         );
-        chatsRV.recycledViewPool.setMaxRecycledViews(
+        mBinding.chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER.value,
             0
         );
-        chatsRV.recycledViewPool.setMaxRecycledViews(
+        mBinding.chatsRV.recycledViewPool.setMaxRecycledViews(
             MessageType.VIEW_TYPE_FILE_MESSAGE_OTHER_WITH_REPLY.value,
             0
         );
-        chatsRV.adapter = chatsListAdapter
+        mBinding.chatsRV.adapter = chatsListAdapter
         setupListenerPostListScroll()
         wireObserver()
         wireListener()
@@ -538,9 +564,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 chatsListAdapter?.executePendingViewUpdated()
             }
         if (lastVisibleItem != null && Math.abs(indexToScrollTo - lastVisibleItem) < SMOOTH_SCROLL_THRESHOLD) {
-            chatsRV.smoothScrollToPosition(indexToScrollTo)
+            mBinding.chatsRV.smoothScrollToPosition(indexToScrollTo)
         } else {
-            chatsRV.scrollToPosition(indexToScrollTo)
+            mBinding.chatsRV.scrollToPosition(indexToScrollTo)
         }
     }
 
@@ -549,7 +575,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         when (data.type) {
             ChatMessageType.CHAT.value -> {
                 getUrl(
-                    (view as MaterialTextView)?.text,
+                    (view as MaterialTextView).text ?: "",
                     view
                 )
             }
@@ -714,7 +740,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         return data.senderId == userId
     }
 
-    fun getUrl(text: CharSequence, widget: View?): Boolean {
+    fun getUrl(text: CharSequence?, widget: View?): Boolean {
         if (text is Spanned) {
             val buffer = text as Spannable
             gg.turnip.streamer.utils.Log.d("onTouchEvent", "On touch clicked 3")
@@ -769,40 +795,40 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
         roomInfo?.let {
             if (AudioRoomCommonUtils.hasEditRoomPermissions(it.permissions)) {
-                pin_place.visibility = View.VISIBLE
-                close_button.visibility = View.VISIBLE
-                edit_button.visibility = View.VISIBLE
-                create_poll.visibility = View.VISIBLE
+                mBinding.pinPlace.visibility = View.VISIBLE
+                mBinding.pinChat.closeButton.visibility = View.VISIBLE
+                mBinding.pinChat.editButton.visibility = View.VISIBLE
+                mBinding.createPoll.visibility = View.VISIBLE
             } else {
-                pin_place.visibility = View.GONE
-                close_button.visibility = View.GONE
-                edit_button.visibility = View.GONE
-                create_poll.visibility = View.GONE
+                mBinding.pinPlace.visibility = View.GONE
+                mBinding.pinChat.closeButton.visibility = View.GONE
+                mBinding.pinChat.editButton.visibility = View.GONE
+                mBinding.createPoll.visibility = View.GONE
             }
 
             if (it.hostNote.isNullOrEmpty().not()) {
-                pin_chat.visibility = View.VISIBLE
-                pinned_note_text.text = it.hostNote
-                pinned_note_text.postDelayed({
+                mBinding.pinChat.root.visibility = View.VISIBLE
+                mBinding.pinChat.pinnedNoteText.text = it.hostNote
+                mBinding.pinChat.pinnedNoteText.postDelayed({
                     if (isAdded) {
                         Log.d(
                             TAG,
-                            "setupView: no of lines " + pinned_note_text.lineCount + " text ${pinned_note_text.text}"
+                            "setupView: no of lines " + mBinding.pinChat.pinnedNoteText.lineCount + " text ${mBinding.pinChat.pinnedNoteText.text}"
                         )
-                        expand_note.visibility =
-                            if (pinned_note_text.lineCount > 2) View.VISIBLE else View.GONE
+                        mBinding.pinChat.expandNote.visibility =
+                            if (mBinding.pinChat.pinnedNoteText.lineCount > 2) View.VISIBLE else View.GONE
                     }
                 }, 200)
-                pin_place.isActivated = true
+                mBinding.pinPlace.isActivated = true
             } else {
-                pin_chat.visibility = View.GONE
-                pin_place.isActivated = false
+                mBinding.pinChat.root.visibility = View.GONE
+                mBinding.pinPlace.isActivated = false
             }
 
             if (it.slowModeChatInterval > 0) {
-                slow_mode_alert.visibility = View.VISIBLE
+                mBinding.slowModeAlert.visibility = View.VISIBLE
             } else {
-                slow_mode_alert.visibility = View.GONE
+                mBinding.slowModeAlert.visibility = View.GONE
             }
         }
 
@@ -828,7 +854,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
         // only set max character limit for non admins/owners.
         if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions).not())
-            payments_text.maxLength(CHAT_TEXT_MAX_COUNT)
+            mBinding.paymentsText.maxLength(CHAT_TEXT_MAX_COUNT)
         // initialize ChatInput View.
         setChatInputViewState(ChatInputState.INITIALIZED, null)
         sameChatTimeOut = RoomRemoteConfigHelper.getDouble(KEY_SAME_CHAT_TIMEOUT)?.toInt()
@@ -841,18 +867,18 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun showLockedStateView() {
-            locked_state_view.visibility = View.VISIBLE
-            reply_in_chat.visibility = View.GONE
+        mBinding.lockedStateView.visibility = View.VISIBLE
+        mBinding.replyInChat.visibility = View.GONE
     }
 
     private fun showRoomEndedView() {
-        locked_state_view.visibility = View.GONE
+        mBinding.lockedStateView.visibility = View.GONE
         if (AudioRoomCommonUtils.isAuthorisedToEndRoom(roomInfo?.permissions)) {
-            see_stats_footer.visibility = View.VISIBLE
+            mBinding.seeStatsFooter.visibility = View.VISIBLE
         } else {
-            room_ended_view.visibility = View.VISIBLE
+            mBinding.roomEndedView.visibility = View.VISIBLE
         }
-        reply_in_chat_container.visibility = View.GONE
+        mBinding.replyInChatContainer.visibility = View.GONE
     }
 
     private fun EditText.maxLength(max: Int) {
@@ -863,7 +889,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun scrollToLastMessage() {
         scrollToChatItem(chatsListAdapter!!.itemCount - 1)
         Handler(Looper.getMainLooper()).postDelayed({
-            if(replyToMessage.visibility != View.VISIBLE)
+            if(mBinding.replyToMessage.visibility != View.VISIBLE)
                 resetPollsViewPosition()
             else
                 changePollsViewPosition()
@@ -871,14 +897,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun wireListener() {
-        reply_in_chat_disabled.setOnClickListener {
+        mBinding.replyInChatDisabled.setOnClickListener {
             // do nothing. This is just to prevent the edit text below it from taking click
         }
 
-        locked_state_view.setOnClickListener {
+        mBinding.lockedStateView.setOnClickListener {
             // do nothing. This is just to prevent the edit text below it from taking click
         }
-        scroll_to_bottom_container.setOnClickListener {
+        mBinding.scrollToBottomContainer.setOnClickListener {
             scrollToLastMessage()
             val properties = listOf(
                 Property("club_id", roomInfo?.club?._id ?: ""),
@@ -891,7 +917,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 properties
             )
         }
-        upload_image.setOnClickListener {
+        mBinding.uploadImage.setOnClickListener {
             val permissionsNeeded = PermissionsUtil.getStoragePermissionsNeededList()
 
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -933,7 +959,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
 
         }
-        upload_file.setOnClickListener {
+        mBinding.uploadFile.setOnClickListener {
             val intent: Intent =
                 if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED) {
                     Intent(Intent.ACTION_PICK, MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
@@ -970,11 +996,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
-        submit_btn.setOnClickListener {
+        mBinding.submitBtn.setOnClickListener {
 
-            if (!TextUtils.isEmpty(payments_text.text)) {
+            if (!TextUtils.isEmpty(mBinding.paymentsText.text)) {
                 val roomChatMessage = RoomChatMessage(
-                    payments_text.text.toString(),
+                    mBinding.paymentsText.text.toString(),
                     userName,
                     System.currentTimeMillis(),
                     System.currentTimeMillis(),
@@ -1005,7 +1031,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 if (roomContainerViewModel.postingLinksAllowed.value == false) {
                     if (AudioRoomCommonUtils.hasBypassChatModerationPermission(roomInfo?.permissions)
                             .not()
-                        && RoomChatUtil.containsLink(payments_text.text.toString())
+                        && RoomChatUtil.containsLink(mBinding.paymentsText.text.toString())
                     ) {
                         setChatInputViewState(
                             ChatInputState.ERROR_CONTAINS_LINK,
@@ -1021,7 +1047,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     }
                 }
 
-                if(replyToMessage.visibility == View.VISIBLE) {
+                if(mBinding.replyToMessage.visibility == View.VISIBLE) {
                     roomChatMessage.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
                     Handler(Looper.getMainLooper()).postDelayed({
                         scrollToLastMessage()
@@ -1042,14 +1068,14 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 setChatInputViewState(ChatInputState.MESSAGE_SENT, null)
             }
         }
-        payments_text.addTextChangedListener {
+        mBinding.paymentsText.addTextChangedListener {
             when (it?.length) {
                 0, null -> {
-                    character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+                    mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
                     setChatInputViewState(ChatInputState.TYPING_INITIALIZED, null)
                 }
                 CHAT_TEXT_MAX_COUNT -> { // ERROR_CHAR_LIMIT
-                    character_count.text =
+                    mBinding.characterCount.text =
                         "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         ChatInputState.ERROR_CHAR_LIMIT,
@@ -1062,7 +1088,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 }
                 else -> { // TYPING_IN_PROGRESS
-                    character_count.text =
+                    mBinding.characterCount.text =
                         "${it?.length}/${CHAT_TEXT_MAX_COUNT}"
                     setChatInputViewState(
                         ChatInputState.TYPING_IN_PROGRESS,
@@ -1077,8 +1103,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         }
 
 
-        pin_place.setOnClickListener {
-            if (pin_place.isActivated) {
+        mBinding.pinPlace.setOnClickListener {
+            if (mBinding.pinPlace.isActivated) {
                 onRemovePinnedNoteClicked()
             } else {
                 RoomHostNoteBottomSheet.newInstance(null)
@@ -1086,30 +1112,30 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
         }
 
-        create_poll.setOnClickListener {
+        mBinding.createPoll.setOnClickListener {
             launchCreatePoll()
         }
 
-        close_button.setOnClickListener {
+        mBinding.pinChat.closeButton.setOnClickListener {
             onRemovePinnedNoteClicked()
         }
 
-        edit_button.setOnClickListener {
-            RoomHostNoteBottomSheet.newInstance(pinned_note_text.text.toString())
+        mBinding.pinChat.editButton.setOnClickListener {
+            RoomHostNoteBottomSheet.newInstance(mBinding.pinChat.pinnedNoteText.text.toString())
                 .show(childFragmentManager, "room_host_note_bottomSheet")
         }
 
-        expand_note.setOnClickListener {
-            if (expand_note.rotation.toInt() == 180) {
+        mBinding.pinChat.expandNote.setOnClickListener {
+            if (mBinding.pinChat.expandNote.rotation.toInt() == 180) {
                 collapsePinnedNote()
             } else {
-                expand_note.rotation = 180f
-                pinned_note_text.maxLines = Int.MAX_VALUE
-                pinned_note_text.maxHeight = AudioRoomCommonUtils.dpToPixel(216, requireContext())
+                mBinding.pinChat.expandNote.rotation = 180f
+                mBinding.pinChat.pinnedNoteText.maxLines = Int.MAX_VALUE
+                mBinding.pinChat.pinnedNoteText.maxHeight = AudioRoomCommonUtils.dpToPixel(216, requireContext())
             }
         }
 
-        payments_text.setOnTouchListener { v, event ->
+        mBinding.paymentsText.setOnTouchListener { v, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
                     collapsePinnedNote()
@@ -1122,7 +1148,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
             }
             return@setOnTouchListener false
         }
-        see_stats_btn.setOnClickListener {
+        mBinding.seeStatsBtn.setOnClickListener {
             showRoomStatsBottomsheet()
         }
     }
@@ -1144,9 +1170,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun collapsePinnedNote() {
-        expand_note.rotation = 0f
-        pinned_note_text.maxLines = 2
-        pinned_note_scroll.scrollTo(0, 0)
+        mBinding.pinChat.expandNote.rotation = 0f
+        mBinding.pinChat.pinnedNoteText.maxLines = 2
+        mBinding.pinChat.pinnedNoteScroll.scrollTo(0, 0)
 
     }
 
@@ -1157,11 +1183,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun onItemAdded() {
-        if (chatsRV == null) {
+        if (mBinding.chatsRV == null) {
             return
         }
         chatsListAdapter?.let {
-            val rvLayoutManager = chatsRV?.layoutManager as LinearLayoutManager
+            val rvLayoutManager = mBinding.chatsRV.layoutManager as LinearLayoutManager
             val size = it.itemCount
             val lastVisibleItem = rvLayoutManager.findLastVisibleItemPosition()
             Log.d(TAG, "onItemAdded: lastVisibleItem $lastVisibleItem size $size")
@@ -1199,8 +1225,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     chatsListAdapter?.onChatAdded(message)
                     onItemAdded()
 
-                    empty_chat_state?.visibility = View.GONE
-                    chatsRV?.visibility = View.VISIBLE
+                    mBinding.emptyChatState.visibility = View.GONE
+                    mBinding.chatsRV.visibility = View.VISIBLE
                 }
 
                 override fun onChatDeleted(message: RoomChatMessage) {
@@ -1268,6 +1294,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     roomChatVieModel.addIconMap(roomInfo!!.roleIconMap)
                     subscribeToFirebaseForChat()
                 }
+
+                else -> {}
             }
         }
 
@@ -1285,11 +1313,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         roomContainerViewModel.chatSlowModeValue.observe(viewLifecycleOwner, Observer {
             when (it) {
                 true -> {
-                    slow_mode_alert.visibility = View.VISIBLE
+                    mBinding.slowModeAlert.visibility = View.VISIBLE
                     roomChatVieModel.setSlowModeValue(10000)
                 }
                 else -> {
-                    slow_mode_alert.visibility = View.GONE
+                    mBinding.slowModeAlert.visibility = View.GONE
                     roomChatVieModel.setSlowModeValue(0)
                 }
             }
@@ -1350,11 +1378,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     override fun onStart() {
         super.onStart()
         if (chatsListAdapter?.itemCount ?: 0 > 0) {
-            chatsRV.visibility = View.VISIBLE
-            empty_chat_state?.visibility = View.GONE
+            mBinding.chatsRV.visibility = View.VISIBLE
+            mBinding.emptyChatState.visibility = View.GONE
         } else {
-            chatsRV.visibility = View.GONE
-            empty_chat_state?.visibility = View.VISIBLE
+            mBinding.chatsRV.visibility = View.GONE
+            mBinding.emptyChatState.visibility = View.VISIBLE
         }
         updateClubInfo()
     }
@@ -1379,7 +1407,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     // Scroll listener.
     private fun setupListenerPostListScroll() {
-        chatsRV.addOnScrollListener(
+        mBinding.chatsRV.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
 
                 override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -1412,13 +1440,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun listScrolledUpdateView() {
         if (chatsLayoutManager?.findLastVisibleItemPosition() == -1 || chatsLayoutManager!!.findLastVisibleItemPosition() <= chatsListAdapter!!.itemCount - 2) {
             changePollsViewPosition()
-            scroll_to_bottom_container.visibility = View.VISIBLE
+            mBinding.scrollToBottomContainer.visibility = View.VISIBLE
         } else {
-            if(replyToMessage.visibility != View.VISIBLE) {
+            if(mBinding.replyToMessage.visibility != View.VISIBLE) {
                 resetPollsViewPosition()
             } else
                 changePollsViewPosition()
-            scroll_to_bottom_container.visibility = View.GONE
+            mBinding.scrollToBottomContainer.visibility = View.GONE
             resetAndHideNewChatCount()
         }
     }
@@ -1434,7 +1462,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         parentFragment?.let {
             if (parentFragment is RoomDetailsContainerFragment)
                 (parentFragment as RoomDetailsContainerFragment).changePollsViewPosition(
-                    if (replyToMessage.visibility == View.VISIBLE && scroll_to_bottom_container.visibility == View.VISIBLE) 2 else 1
+                    if (mBinding.replyToMessage.visibility == View.VISIBLE && mBinding.scrollToBottomContainer.visibility == View.VISIBLE) 2 else 1
                 )
         }
     }
@@ -1550,9 +1578,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     override fun onReplyToChatIntent(message: RoomChatMessage?) {
         message?.let {
             roomChatVieModel.setReplyToMessage(it)
-            replyToMessage.drawPreview(it,::closeReplyToMessagePreview)
-            replyToMessage.visibility = View.VISIBLE
-            reply_in_chat.setBackgroundColor(resources.getColor(R.color.turnipBlackBackground))
+            mBinding.replyToMessage.drawPreview(it,::closeReplyToMessagePreview)
+            mBinding.replyToMessage.visibility = View.VISIBLE
+            mBinding.replyInChat.setBackgroundColor(resources.getColor(R.color.turnipBlackBackground))
 
             roomChatEventTrackerHelper?.trackReplyToChatEvent(
                 roomInfo,
@@ -1571,11 +1599,11 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     private fun hideReplyToMessagePreview() {
-        replyToMessage.visibility = View.GONE
+        mBinding.replyToMessage.visibility = View.GONE
         roomChatVieModel.setReplyToMessage(null)
-        reply_in_chat.setBackgroundColor(resources.getColor(R.color.transparent))
+        mBinding.replyInChat.setBackgroundColor(resources.getColor(R.color.transparent))
 
-        if(scroll_to_bottom_container.visibility != View.VISIBLE)
+        if(mBinding.scrollToBottomContainer.visibility != View.VISIBLE)
             resetPollsViewPosition()
         else
             changePollsViewPosition()
@@ -1642,26 +1670,26 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     private fun initializeChatInputView() {
         if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions))
-            character_count.visibility = View.GONE
+            mBinding.characterCount.visibility = View.GONE
         else
-            character_count.visibility = View.VISIBLE
+            mBinding.characterCount.visibility = View.VISIBLE
 
-        if (character_count.text.isEmpty())
-            character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
+        if (mBinding.characterCount.text.isEmpty())
+            mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
 
-        if (payments_text.text.isEmpty()) {
-            submit_btn.visibility = View.GONE
+        if (mBinding.paymentsText.text.isEmpty()) {
+            mBinding.submitBtn.visibility = View.GONE
             showEnterChatView()
         } else {
-            submit_btn.visibility = View.VISIBLE
+            mBinding.submitBtn.visibility = View.VISIBLE
             showSendChatView()
         }
         showChatInputError(false, null)
-        timer_count.visibility = View.GONE
+        mBinding.timerCount.visibility = View.GONE
 
         //enable submit_btn to handle edge case.
-        submit_btn.isEnabled = true
-        submit_btn.isClickable = true
+        mBinding.submitBtn.isEnabled = true
+        mBinding.submitBtn.isClickable = true
         roomChatVieModel.setIsSlowModeTimeOver(true)
 
 
@@ -1670,47 +1698,47 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun showChatInputError(show: Boolean, errorMessage: String?) {
 //        if (RoomCommonUtils.isAdminOrOwner(roomInfo?.role ?: "").not())
         if (show) {
-            tv_chat_error.text = errorMessage
-            chat_Input_error_container.visibility = View.VISIBLE
-            chat_text_container.background =
+            mBinding.tvChatError.text = errorMessage
+            mBinding.chatInputErrorContainer.visibility = View.VISIBLE
+            mBinding.chatTextContainer.background =
                 resources.getDrawable(R.drawable.send_message_background_rounded_border_yellow)
         } else {
-            chat_Input_error_container.visibility = View.GONE
-            chat_text_container.background =
+            mBinding.chatInputErrorContainer.visibility = View.GONE
+            mBinding.chatTextContainer.background =
                 resources.getDrawable(R.drawable.send_message_background_rounded_border_grey_black)
         }
     }
 
 
     private fun resetSendChatView() {
-        chat_Input_error_container.visibility = View.GONE
-        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-        payments_text.text.clear()
+        mBinding.chatInputErrorContainer.visibility = View.GONE
+        mBinding.characterCount.text = "0/$CHAT_TEXT_MAX_COUNT"
+        mBinding.paymentsText.text.clear()
         showEnterChatView()
         hideReplyToMessagePreview()
     }
 
     private fun showSendChatView() {
-        submit_btn.visibility = View.VISIBLE
-        submit_btn?.setImageResource(R.drawable.ic_send_chat_enable)
+        mBinding.submitBtn.visibility = View.VISIBLE
+        mBinding.submitBtn?.setImageResource(R.drawable.ic_send_chat_enable)
 
-        upload_file.visibility = View.GONE
-        upload_image.visibility = View.GONE
+        mBinding.uploadFile.visibility = View.GONE
+        mBinding.uploadImage.visibility = View.GONE
         if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
-            pin_place.visibility = View.GONE
-            create_poll.visibility = View.GONE
+            mBinding.pinPlace.visibility = View.GONE
+            mBinding.createPoll.visibility = View.GONE
         }
     }
 
     private fun showEnterChatView() {
-        submit_btn?.setImageResource(R.drawable.ic_send_chat_disable)
-        submit_btn.visibility = View.GONE
+        mBinding.submitBtn.setImageResource(R.drawable.ic_send_chat_disable)
+        mBinding.submitBtn.visibility = View.GONE
 
-        upload_file.visibility = View.VISIBLE
-        upload_image.visibility = View.VISIBLE
+        mBinding.uploadFile.visibility = View.VISIBLE
+        mBinding.uploadImage.visibility = View.VISIBLE
         if (AudioRoomCommonUtils.hasEditRoomPermissions(roomInfo?.permissions ?: emptyList())) {
-            pin_place.visibility = View.VISIBLE
-            create_poll.visibility = View.VISIBLE
+            mBinding.pinPlace.visibility = View.VISIBLE
+            mBinding.createPoll.visibility = View.VISIBLE
         }
     }
 
@@ -1728,36 +1756,34 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
                 ChatInputState.KEYBOARD_OPEN -> {
                     if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
-                        character_count.visibility = View.GONE
+                        mBinding.characterCount.visibility = View.GONE
                     } else {
-                        if (timer_count.isVisible.not())
-                            character_count.visibility = View.VISIBLE
+                        if (mBinding.timerCount.isVisible.not())
+                            mBinding.characterCount.visibility = View.VISIBLE
                     }
 
-//                    submit_btn.visibility = View.VISIBLE
 
                 }
 
                 ChatInputState.KEYBOARD_CLOSED -> {
                     if (AudioRoomCommonUtils.hasBypassMaxCharPermission(roomInfo?.permissions)) {
-                        character_count.visibility = View.GONE
+                        mBinding.characterCount.visibility = View.GONE
                     } else {
-                        if (payments_text.text.isNullOrEmpty() || (timer_count.isVisible)) {
-                            character_count.visibility = View.GONE
+                        if (mBinding.paymentsText.text.isNullOrEmpty() || (mBinding.timerCount.isVisible)) {
+                            mBinding.characterCount.visibility = View.GONE
                         } else {
-                            character_count.visibility = View.VISIBLE
+                            mBinding.characterCount.visibility = View.VISIBLE
                         }
                     }
                     // only hide submit button if no text is present on screen
-                    if (payments_text.text.isEmpty())
-                        submit_btn.visibility = View.GONE
+                    if (mBinding.paymentsText.text.isEmpty())
+                        mBinding.submitBtn.visibility = View.GONE
                 }
 
                 ChatInputState.TYPING_INITIALIZED -> {
                     if (roomChatVieModel.isSlowModeTimeOver()) {
-//                        character_count.text = "0/$CHAT_TEXT_MAX_COUNT"
-                        character_count.visibility = View.VISIBLE
-                        timer_count.visibility = View.GONE
+                        mBinding.characterCount.visibility = View.VISIBLE
+                        mBinding.timerCount.visibility = View.GONE
                         showEnterChatView()
                         showChatInputError(false, null)
                     }
@@ -1765,10 +1791,9 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 ChatInputState.TYPING_IN_PROGRESS -> {
                     if (roomChatVieModel.isSlowModeTimeOver()) {
-//                        character_count.text =
-//                            "${inputStateMetaData?.textLength}/${CHAT_TEXT_MAX_COUNT}"
-                        character_count.visibility = View.VISIBLE
-                        timer_count.visibility = View.GONE
+
+                        mBinding.characterCount.visibility = View.VISIBLE
+                        mBinding.timerCount.visibility = View.GONE
                         showSendChatView()  // TYPING_IN_PROGRESS
                         showChatInputError(false, null)
                     }
@@ -1796,8 +1821,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                     ) {
                         showEnterChatView()
                         showChatInputError(true, inputStateMetaData?.errorMessage ?: "")
-                        character_count.visibility = View.GONE
-                        timer_count.visibility = View.VISIBLE
+                        mBinding.characterCount.visibility = View.GONE
+                        mBinding.timerCount.visibility = View.VISIBLE
                         countDownTimer?.cancel()
                         countDownTimer = object :
                             CountDownTimer(
@@ -1808,13 +1833,13 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                                 val Mmin = duration / 1000 / 60
                                 val Ssec = duration / 1000 % 60
                                 if (Ssec < 10) {
-                                    timer_count.text = "$Mmin:0$Ssec"
-                                } else timer_count.text = ("$Mmin:$Ssec")
+                                    mBinding.timerCount.text = "$Mmin:0$Ssec"
+                                } else mBinding.timerCount.text = ("$Mmin:$Ssec")
                             }
 
                             override fun onFinish() {
-                                timer_count.visibility = View.GONE
-                                character_count.visibility = View.VISIBLE
+                                mBinding.timerCount.visibility = View.GONE
+                                mBinding.characterCount.visibility = View.VISIBLE
                                 showChatInputError(false, null)
                                 showSendChatView()
                             }
@@ -1834,10 +1859,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
                 ChatInputState.WAITING_SLOW_MODE -> {
                     showEnterChatView()
-                    submit_btn.isEnabled = false
-                    submit_btn.isClickable = false
-                    character_count.visibility = View.INVISIBLE
-                    timer_count.visibility = View.VISIBLE
+                    mBinding.submitBtn.isEnabled = false
+                    mBinding.submitBtn.isClickable = false
+                    mBinding.characterCount.visibility = View.INVISIBLE
+                    mBinding.timerCount.visibility = View.VISIBLE
                     countDownTimer?.cancel()
                     roomChatVieModel.setIsSlowModeTimeOver(false)
                     countDownTimer = object :
@@ -1846,8 +1871,8 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                             val Mmin = duration / 1000 / 60
                             val Ssec = duration / 1000 % 60
                             if (Ssec < 10) {
-                                timer_count.text = "$Mmin:0$Ssec"
-                            } else timer_count.text = ("$Mmin:$Ssec")
+                                mBinding.timerCount.text = "$Mmin:0$Ssec"
+                            } else mBinding.timerCount.text = ("$Mmin:$Ssec")
                         }
 
                         override fun onFinish() {
@@ -1857,12 +1882,12 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
                 }
 
                 ChatInputState.WAITING_SLOW_MODE_END -> {
-                    submit_btn.isEnabled = true
-                    submit_btn.isClickable = true
+                    mBinding.submitBtn.isEnabled = true
+                    mBinding.submitBtn.isClickable = true
                     roomChatVieModel.setIsSlowModeTimeOver(true)
-                    timer_count.visibility = View.GONE
-                    character_count.visibility = View.VISIBLE
-                    if (payments_text.text.isEmpty()) {
+                    mBinding.timerCount.visibility = View.GONE
+                    mBinding.characterCount.visibility = View.VISIBLE
+                    if (mBinding.paymentsText.text.isEmpty()) {
                         showEnterChatView()
                     } else {
                         showSendChatView()
@@ -1888,19 +1913,19 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
 
     private fun disablePriviligeChatMode() {
-        reply_in_chat_disabled.visibility = View.GONE
-        reply_in_chat.visibility = View.VISIBLE
-        chat_Input_error_container.visibility = View.VISIBLE
+        mBinding.replyInChatDisabled.visibility = View.GONE
+        mBinding.replyInChat.visibility = View.VISIBLE
+        mBinding.chatInputErrorContainer.visibility = View.VISIBLE
 
     }
 
     private fun enablePriviligeChatMode() {
         if (AudioRoomCommonUtils.hasPrivilegeChatPermission(roomInfo?.permissions).not()) {
-            reply_in_chat_disabled.visibility = View.VISIBLE
+            mBinding.replyInChatDisabled.visibility = View.VISIBLE
             // show back again chat input error view,
             // it was hidden so that reply in chat disabled view does not take too much height
-            chat_Input_error_container.visibility = View.GONE
-            reply_in_chat.visibility = View.GONE
+            mBinding.chatInputErrorContainer.visibility = View.GONE
+            mBinding.replyInChat.visibility = View.GONE
         }
 
     }
@@ -1908,17 +1933,17 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     private fun showNewChatCount() {
         newMessageCounter++
         if (newMessageCounter > 9) {
-            tv_new_message_count.text = "9+"
+            mBinding.tvNewMessageCount.text = "9+"
         } else {
-            tv_new_message_count.text = "$newMessageCounter"
+            mBinding.tvNewMessageCount.text = "$newMessageCounter"
         }
-        tv_new_message_count.visibility = View.VISIBLE
-        scroll_to_bottom_container.visibility = View.VISIBLE
+        mBinding.tvNewMessageCount.visibility = View.VISIBLE
+        mBinding.scrollToBottomContainer.visibility = View.VISIBLE
     }
 
     fun resetAndHideNewChatCount() {
         newMessageCounter = 0
-        tv_new_message_count.visibility = View.GONE
+        mBinding.tvNewMessageCount.visibility = View.GONE
     }
 
     interface RoomChatListener {
@@ -1929,7 +1954,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
     }
 
     override fun sendImageMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
-        if(replyToMessage.visibility == View.VISIBLE) {
+        if(mBinding.replyToMessage.visibility == View.VISIBLE) {
             roomChatMessage?.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
             Handler(Looper.getMainLooper()).postDelayed({
                 scrollToLastMessage()
@@ -1959,7 +1984,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun sendVideoMessage(selectedMediaUri: String?, roomChatMessage: RoomChatMessage?) {
         val file = StorageUtils.copyFileIntoFilesDir(requireContext(), selectedMedia?.uri!!)
-        if(replyToMessage.visibility == View.VISIBLE) {
+        if(mBinding.replyToMessage.visibility == View.VISIBLE) {
             roomChatMessage?.replyToMessageId = roomChatVieModel.getReplyToMessage()?.pushKey
             Handler(Looper.getMainLooper()).postDelayed({
                 scrollToLastMessage()

@@ -9,7 +9,6 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.network.data.roomdetails.RoomLeaderBoard
 import com.turnipstyle.adapter.BaseViewHolder
-import kotlinx.android.synthetic.main.leaderboard_list_item_view.view.*
 
 class RoomLeaderboardAdapter(
     val context: Context,
@@ -50,7 +49,7 @@ class RoomLeaderboardAdapter(
                     listener.onItemClicked(data)
                 }
                 Glide.with(context).load(data)
-                    .into(view.leadboardIv)
+                    .into(view.findViewById(R.id.leadboardIv))
             }
         }
     }

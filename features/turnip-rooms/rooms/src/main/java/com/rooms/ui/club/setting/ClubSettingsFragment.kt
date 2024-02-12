@@ -18,9 +18,14 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentClubSettingsBinding
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.ClubDescription
@@ -39,6 +44,7 @@ import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -54,13 +60,6 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
-
-import kotlinx.android.synthetic.main.fragment_club_settings.*
-import kotlinx.android.synthetic.main.fragment_club_settings.addInterestContainer
-import kotlinx.android.synthetic.main.fragment_club_settings.back_icon
-import kotlinx.android.synthetic.main.fragment_club_settings.iv_club_cover
-import kotlinx.android.synthetic.main.fragment_club_settings.myInterestContainer
-import kotlinx.android.synthetic.main.fragment_club_settings.myInterestRV
 import java.io.File
 
 
@@ -75,6 +74,9 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
     val adapter = UserSelectedInterestListAdapter(emptyList<UserInterestObject>().toMutableList())
 
     var selectedImage: Image? = null
+
+    val mBinding : FragmentClubSettingsBinding by viewBinding(
+        FragmentClubSettingsBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -97,7 +99,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_club_settings, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -105,7 +107,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
 
         val data: StatefulResult<LiveEvent<ClubDetailsResponse>>? = viewModel.clubDetails.value
 
-        iv_club_cover.initialize(this)
+        mBinding.ivClubCover.initialize(this)
         if (data is Success) {
             clubDetails = data.data.peekContent().data
         }
@@ -121,7 +123,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
     }
 
     private fun onClubDetailsFetched() {
-        iv_club_cover.setDataAndListener(
+        mBinding.ivClubCover.setDataAndListener(
             TurnipBannerView.BannerViewData(clubDetails?.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData(
                 "image/jpeg",
@@ -135,56 +137,56 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
 
     private fun initView() {
         if (clubDetails?.details?.coverImageUrl.isNullOrEmpty()) {
-            tvEditBanner.visibility = View.GONE
-            remove_banner.visibility = View.GONE
+            mBinding.tvEditBanner.visibility = View.GONE
+            mBinding.removeBanner.visibility = View.GONE
         }
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            private_switch_container.visibility = View.VISIBLE
+            mBinding.privateSwitchContainer.visibility = View.VISIBLE
         }
-        myInterestRV.adapter = adapter
-        myInterestRV.layoutManager =
+        mBinding.myInterestRV.adapter = adapter
+        mBinding.myInterestRV.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
         val userSelectedInterestList = homeZapSharedViewModel.getUserSelectedInterestList()
         if(UserUtil.hasZapFeatureFlagEnabled()) {
-            myInterestContainer.visibility = View.VISIBLE
+            mBinding.myInterestContainer.visibility = View.VISIBLE
             if (userSelectedInterestList.isNullOrEmpty().not()) {
                 adapter.setUserSelectedInterestList(userSelectedInterestList!!)
-                myInterestRV.visibility = View.VISIBLE
-                editMyInterest.visibility = View.VISIBLE
-                addInterestContainer.visibility = View.GONE
+                mBinding.myInterestRV.visibility = View.VISIBLE
+                mBinding.editMyInterest.visibility = View.VISIBLE
+                mBinding.addInterestContainer.visibility = View.GONE
             } else {
-                myInterestRV.visibility = View.GONE
-                editMyInterest.visibility = View.GONE
-                addInterestContainer.visibility = View.VISIBLE
+                mBinding.myInterestRV.visibility = View.GONE
+                mBinding.editMyInterest.visibility = View.GONE
+                mBinding.addInterestContainer.visibility = View.VISIBLE
             }
         }else{
-            myInterestContainer.visibility = View.GONE
+            mBinding.myInterestContainer.visibility = View.GONE
 
         }
     }
 
     private fun initListeners() {
-        back_icon.setOnClickListener {
+        mBinding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
 
-        club_image.setOnClickListener {
+        mBinding.clubImage.setOnClickListener {
             onClubIconClicked()
         }
 
-        remove_banner.setOnClickListener {
-            iv_club_cover.removeBanner()
+        mBinding.removeBanner.setOnClickListener {
+            mBinding.ivClubCover.removeBanner()
         }
 
-        tvEditBanner.setOnClickListener {
-            iv_club_cover.onBannerImageClicked()
+        mBinding.tvEditBanner.setOnClickListener {
+            mBinding.ivClubCover.onBannerImageClicked()
         }
-        addInterestContainer.setOnClickListener {
+        mBinding.addInterestContainer.setOnClickListener {
             showAllInterestDialog()
 
         }
 
-        editMyInterest.setOnClickListener {
+        mBinding.editMyInterest.setOnClickListener {
             showAllInterestDialog()
 
         }
@@ -208,13 +210,13 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                         homeZapSharedViewModel.setUserInterest(it)
                         if (allInterestSelectedByUserList.isNullOrEmpty().not()) {
                             adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
-                            myInterestRV.visibility = View.VISIBLE
-                            editMyInterest.visibility = View.VISIBLE
-                            addInterestContainer.visibility = View.GONE
+                            mBinding.myInterestRV.visibility = View.VISIBLE
+                            mBinding.editMyInterest.visibility = View.VISIBLE
+                            mBinding.addInterestContainer.visibility = View.GONE
                         } else {
-                            myInterestRV.visibility = View.GONE
-                            editMyInterest.visibility = View.GONE
-                            addInterestContainer.visibility = View.VISIBLE
+                            mBinding.myInterestRV.visibility = View.GONE
+                            mBinding.editMyInterest.visibility = View.GONE
+                            mBinding.addInterestContainer.visibility = View.VISIBLE
                         }
                     }
                     ZapEventTrackerHelper(context).trackInterestDetails(
@@ -277,21 +279,21 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
     }
 
     private fun onPublicProfileChecked() {
-        private_club_switch.setOnCheckedChangeListener(null)
-        private_club_switch.isChecked = true
-        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        mBinding.privateClubSwitch.setOnCheckedChangeListener(null)
+        mBinding.privateClubSwitch.isChecked = true
+        mBinding.privateClubSwitch.setOnCheckedChangeListener(checkedChangeListener)
         updatePrivateDesc(true)
         SwitchToPublicBottomSheet.newInstance()
             .show(childFragmentManager, "SwitchToPublicBottomSheet")
     }
 
     private fun updatePrivateDesc(enabled: Boolean) {
-        private_club_desc.text =
+        mBinding.privateClubDesc.text =
             getString(if (enabled) R.string.private_club_desc else R.string.public_club_desc)
     }
 
     private fun updateClubDetails() {
-        val clubName = club_name.text
+        val clubName = mBinding.clubName.text
         clubName?.let { clubName ->
             clubDetails?.let {
                 clubSettingViewModel.updateClubDetails(
@@ -299,8 +301,8 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                     requireContext(),
                     clubName.toString(),
                     newClubImageUrl?.split("?")?.get(0),
-                    private_club_switch.isChecked,
-                    ClubDescription(club_desc.text.toString())
+                    mBinding.privateClubSwitch.isChecked,
+                    ClubDescription(mBinding.clubDesc.text.toString())
                 )
             }
         }
@@ -362,7 +364,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                     .error(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
                     .transform(CenterCrop(), RoundedCorners(72))
                     .placeholder(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
-                    .into(club_image as ImageView)
+                    .into(mBinding.clubImage as ImageView)
                 updateClubDetails()
             }
         }
@@ -383,6 +385,8 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                 is Failed -> {
                     Log.d(RoomSettingsFragment.TAG, "error api failed")
                 }
+
+                else -> {}
             }
         }
 
@@ -404,6 +408,8 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                 is Failed -> {
                     Log.d(RoomSettingsFragment.TAG, "club delete api failed")
                 }
+
+                else -> {}
             }
         }
 
@@ -411,24 +417,24 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback {
         override fun onUploadSuccessful() {
-            loading_view.visibility = View.GONE
-            tvEditBanner.visibility = View.VISIBLE
-            remove_banner.visibility = View.VISIBLE
+            mBinding.loadingView.visibility = View.GONE
+            mBinding.tvEditBanner.visibility = View.VISIBLE
+            mBinding.removeBanner.visibility = View.VISIBLE
         }
 
         override fun onRemoveSuccessful() {
-            tvEditBanner.visibility = View.GONE
-            remove_banner.visibility = View.GONE
-            loading_view.visibility = View.GONE
+            mBinding.tvEditBanner.visibility = View.GONE
+            mBinding.removeBanner.visibility = View.GONE
+            mBinding.loadingView.visibility = View.GONE
         }
 
         override fun onUploadFailed() {
-            loading_view.visibility = View.GONE
+            mBinding.loadingView.visibility = View.GONE
 
         }
 
         override fun onUploadingStarted() {
-            loading_view.visibility = View.VISIBLE
+            mBinding.loadingView.visibility = View.VISIBLE
         }
 
     }
@@ -437,15 +443,15 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
         clubDetails?.let {
             Glide.with(this).load(it.thumbnailUrl)
                 .transform(CircleCrop())
-                .into(club_image)
-            private_club_switch.isChecked = it.private
+                .into(mBinding.clubImage)
+            mBinding.privateClubSwitch.isChecked = it.private
             updatePrivateDesc(it.private)
-            club_desc.setText(it.details?.description)
+            mBinding.clubDesc.setText(it.details?.description)
 
-            club_name.onFocusChangeListener = focusChangeListener
-            club_desc.onFocusChangeListener = focusChangeListener
+            mBinding.clubName.onFocusChangeListener = focusChangeListener
+            mBinding.clubDesc.onFocusChangeListener = focusChangeListener
 
-            club_name.addTextChangedListener(object : TextWatcher {
+            mBinding.clubName.addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(
                     s: CharSequence?,
                     start: Int,
@@ -461,7 +467,7 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                     count: Int
                 ) {
                     s?.let {
-                        tv_club_name_length.text = "${it.length}/30"
+                        mBinding.tvClubNameLength.text = "${it.length}/30"
                     }
                 }
 
@@ -469,8 +475,8 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                 }
 
             })
-            club_name.text = it.name
-            private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+            mBinding.clubName.text = it.name
+            mBinding.privateClubSwitch.setOnCheckedChangeListener(checkedChangeListener)
         }
     }
 
@@ -499,10 +505,10 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
     }
 
     fun enablePublicConfirmed() {
-        private_club_switch.setOnCheckedChangeListener(null)
-        private_club_switch.isChecked = false
+        mBinding.privateClubSwitch.setOnCheckedChangeListener(null)
+        mBinding.privateClubSwitch.isChecked = false
         updatePrivateDesc(false)
-        private_club_switch.setOnCheckedChangeListener(checkedChangeListener)
+        mBinding.privateClubSwitch.setOnCheckedChangeListener(checkedChangeListener)
         updateClubDetails()
     }
 

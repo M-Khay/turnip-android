@@ -35,6 +35,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         Log.d("Mukesh", "onCreate: UserOnBoardingActivity")
 
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_user_onboarding)
+        setContentView(mBinding.root)
         val navHost =
             supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
         val navController = navHost.navController

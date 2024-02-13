@@ -38,7 +38,7 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
             this@FeatureOnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1)
         updateStatusColor(R.color.colorSelected)
         mBinding = DataBindingUtil.setContentView(this,R.layout.activity_feature_onboarding)
-        setContentView(R.layout.activity_feature_onboarding)
+        setContentView(mBinding.root)
         initialise()
         mBinding.btnGetStarted.setOnClickListener {
             Prefs.putBoolean(NEW_FEATURE_NUMBER, false)

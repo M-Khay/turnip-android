@@ -126,7 +126,7 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         roomInfo = state.data.data
                         if (roomInfo?.hasDonation == true)
                             fetchDonations()
@@ -134,10 +134,10 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.visibility = View.VISIBLE
+                        mBinding.loadingView.rootView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }
@@ -150,15 +150,15 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
             Observer<StatefulResult<GetDonationResponse>> { state ->
                 when (state) {
                     is Success<GetDonationResponse> -> {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         donationResponse = state.data
                         setupView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.visibility = View.VISIBLE
+                        mBinding.loadingView.rootView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }
@@ -179,10 +179,10 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.visibility = View.VISIBLE
+                        mBinding.loadingView.rootView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }

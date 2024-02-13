@@ -396,11 +396,11 @@ class RoomAudioLobbyFragment : BaseNavFragment() {
         roomContainerViewModel.audioLobbySetting.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Success<RoomDetailsResponse> -> {
-                    binding.loadingView.visibility = View.GONE
+                    binding.loadingView.rootView.visibility = View.GONE
                     roomContainerViewModel.updateRoomDetails(state.data)
                 }
                 is Loading -> {
-                    binding.loadingView.visibility = View.VISIBLE
+                    binding.loadingView.rootView.visibility = View.VISIBLE
                 }
                 is Failed -> {
 

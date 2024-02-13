@@ -106,7 +106,7 @@ class SendDonationFragment : DialogFragment() {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     if (it != null) {
-                        mBinding.loadingView.visibility = View.GONE
+                        mBinding.loadingView.rootView.visibility = View.GONE
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)
                         } else {
@@ -116,10 +116,10 @@ class SendDonationFragment : DialogFragment() {
                     }
                 }
                 is Loading -> {
-                    mBinding.loadingView.visibility = View.VISIBLE
+                    mBinding.loadingView.rootView.visibility = View.VISIBLE
                 }
                 is Failed -> {
-                    mBinding.loadingView.visibility = View.GONE
+                    mBinding.loadingView.rootView.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Something went wrong, try again later",

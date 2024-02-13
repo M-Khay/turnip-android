@@ -2,7 +2,6 @@ package com.rooms.ui.zap.widgets
 
 import android.animation.Animator
 import android.content.Context
-import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -20,7 +19,11 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipParentZapViewBinding
-import com.google.android.exoplayer2.*
+import com.google.android.exoplayer2.ExoPlaybackException
+import com.google.android.exoplayer2.PlaybackParameters
+import com.google.android.exoplayer2.Player
+import com.google.android.exoplayer2.SimpleExoPlayer
+import com.google.android.exoplayer2.Timeline
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.source.TrackGroupArray
 import com.google.android.exoplayer2.trackselection.TrackSelectionArray
@@ -28,7 +31,15 @@ import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.LinkStickerMetadata
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerMetadata
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapImageMetadataOperationsType
+import com.rooms.network.data.zap.ZapReactionInfo
+import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.ZapContentType
@@ -62,13 +73,6 @@ class TurnipParentZapView @JvmOverloads constructor(
         null
     private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
         null
-
-    override fun onDraw(canvas: Canvas?) {
-        canvas?.let {
-            super.onDraw(it)
-        }
-
-    }
 
     init {
         binding = DataBindingUtil.inflate(

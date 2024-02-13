@@ -13,19 +13,32 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentHomeAllZapListBinding
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.AllZapBackListResponse
+import com.rooms.network.data.zap.BaseZapDetails
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.share.ShareLinkBottomSheet
@@ -33,7 +46,6 @@ import com.rooms.util.Analytics
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -44,14 +56,14 @@ class AllZapBackListFragment : BaseZapFragment() {
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
     var adapter: ZapListAdapter? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentHomeAllZapListBinding by viewBinding(FragmentHomeAllZapListBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_all_zap_back_list, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -67,7 +79,7 @@ class AllZapBackListFragment : BaseZapFragment() {
 
     private fun initAdapter() {
         lifecycleScope.launch {
-            rvZaps.layoutManager =
+            binding.rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
             adapter = ZapListAdapter(
@@ -75,7 +87,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                 list,
                 ZapFeedType.ZAP_DETAILS.feedType
             )
-            rvZaps.adapter = adapter
+            binding.rvZaps.adapter = adapter
             adapter?.setOnZapBackClickListener(zapBackClickListener)
             adapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
             adapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -139,7 +151,7 @@ class AllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun wireClickListener() {
-        exit.setOnClickListener {
+        binding.root.findViewById<View>(R.id.exit).setOnClickListener {
             findNavController().popBackStack()
         }
     }
@@ -205,6 +217,8 @@ class AllZapBackListFragment : BaseZapFragment() {
                 is Success<ResponseBody> -> {
                     allZapBackListViewModel.getAllZapBackForZap(arguments.zapId)
                 }
+
+                else -> {}
             }
         }
 
@@ -213,6 +227,8 @@ class AllZapBackListFragment : BaseZapFragment() {
                 is Success<ZapReactionResponse> -> {
                     adapter?.updateReactionOnZap(it.data.data)
                 }
+
+                else -> {}
             }
         }
         homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
@@ -242,6 +258,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                     selectedZapId = null
                 }
 
+                else -> {}
             }
         }
     }
@@ -417,16 +434,16 @@ class AllZapBackListFragment : BaseZapFragment() {
 
 
     private fun showLoadingEffectWithShimmer() {
-        shimmerLayout.startShimmer()
-        shimmerLayout.visibility = View.VISIBLE
-        exit.visibility = View.GONE
+        binding.shimmerLayout.startShimmer()
+        binding.shimmerLayout.visibility = View.VISIBLE
+        binding.root.findViewById<View>(R.id.exit).visibility = View.GONE
 
     }
 
     private fun stopLoadingEffectWithShimmer() {
-        shimmerLayout?.stopShimmer()
-        shimmerLayout?.visibility = View.GONE
-        exit.visibility = View.VISIBLE
+        binding.shimmerLayout?.stopShimmer()
+        binding.shimmerLayout?.visibility = View.GONE
+        binding.root.findViewById<View>(R.id.exit).visibility = View.VISIBLE
 
     }
 

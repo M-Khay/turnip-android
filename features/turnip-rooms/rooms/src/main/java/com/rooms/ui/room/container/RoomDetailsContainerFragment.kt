@@ -487,14 +487,14 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
                     checkForOpenPolls()
                     setupFragments()
                     updateHeaderView()
-                    mBinding.loadingView.rootView.visibility = View.GONE
+                    mBinding.loadingView.visibility = View.GONE
                     showRoomInfoOnce()
                 }
                 is Loading -> {
-                    mBinding.loadingView.rootView.visibility = View.VISIBLE
+                    mBinding.loadingView.visibility = View.VISIBLE
                 }
                 is Failed -> {
-                    mBinding.loadingView.rootView.visibility = View.GONE
+                    mBinding.loadingView.visibility = View.GONE
                 }
 
                 else -> {}

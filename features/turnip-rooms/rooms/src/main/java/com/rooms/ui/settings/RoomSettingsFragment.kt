@@ -1,6 +1,5 @@
 package com.rooms.ui.settings
 
-import android.Manifest
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
@@ -9,7 +8,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
@@ -21,7 +19,11 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.esafirm.imagepicker.features.*
+import com.esafirm.imagepicker.features.ImagePickerConfig
+import com.esafirm.imagepicker.features.ImagePickerLauncher
+import com.esafirm.imagepicker.features.ImagePickerMode
+import com.esafirm.imagepicker.features.ReturnMode
+import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomSettingsBinding
@@ -288,7 +290,7 @@ class RoomSettingsFragment : Fragment() {
         }
 
         override fun afterTextChanged(s: Editable?) {
-            roomName =room_name.text.toString()
+            roomName =binding.roomName.text.toString()
         }
 
     }

@@ -15,8 +15,6 @@ import com.rooms.ui.zap.adapter.AllUserInterestGridListAdapter
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.ui.zap.adapter.ZapType
 import gg.turnip.auth.network.data.UserInterestObject
-import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.user_interest_widget_view.view.*
 
 class UserInterestWidgetView @JvmOverloads constructor(
     context: Context,
@@ -56,7 +54,7 @@ class UserInterestWidgetView @JvmOverloads constructor(
         setHeaderText(userInterestsFeedObject?.type?:"")
         this.viewPositionInList = viewPositionInList
         gridLayoutManager = GridLayoutManager(context, MAX_SPAN_SIZE)
-        userInterestRV.layoutManager = gridLayoutManager
+        binding.userInterestRV.layoutManager = gridLayoutManager
         val sortedInterestList =
             getSortedInterestList(
                 userInterestsFeedObject?.data?.topics?.toMutableList()?: emptyList<UserInterestObject>().toMutableList(),
@@ -71,12 +69,12 @@ class UserInterestWidgetView @JvmOverloads constructor(
                 viewPositionInList
             )
         allUserInterestGridListAdapter?.setOnInterestItemClickListener(onInterestItemClickListener)
-        userInterestRV.adapter = allUserInterestGridListAdapter
-        userInterestSeeAll.visibility = View.VISIBLE
+        binding.userInterestRV.adapter = allUserInterestGridListAdapter
+        binding.userInterestSeeAll.visibility = View.VISIBLE
 
         if (userInterestsFeedObject?.hasCompletedSelectingInterest == true) {
-            tapToExplore.visibility = View.VISIBLE
-            userInterestSeeAll.visibility = View.GONE
+            binding.tapToExplore.visibility = View.VISIBLE
+            binding.userInterestSeeAll.visibility = View.GONE
         }
     }
 
@@ -84,18 +82,18 @@ class UserInterestWidgetView @JvmOverloads constructor(
 
         when (feedObjectType) {
             ZapType.EXPLORE_FEED_HEADER.type -> {
-                userInterestTitle.text = context.resources.getString(R.string.user_interest_title)
-                userInterestSubTitle.text =
+                binding.userInterestTitle.text = context.resources.getString(R.string.user_interest_title)
+                binding.userInterestSubTitle.text =
                     context.resources.getString(R.string.user_interest_sub_title)
             }
             ZapType.USER_INTEREST_WIDGET.type -> {
-                userInterestTitle.text = context.resources.getString(R.string.user_interest_2nd_widget_title_)
-                userInterestSubTitle.text =
+                binding.userInterestTitle.text = context.resources.getString(R.string.user_interest_2nd_widget_title_)
+                binding.userInterestSubTitle.text =
                     context.resources.getString(R.string.user_interest_2nd_widget_sub_title_)
             }
             else -> {
-                userInterestTitle.text = context.resources.getString(R.string.user_interest_title)
-                userInterestSubTitle.text =
+                binding.userInterestTitle.text = context.resources.getString(R.string.user_interest_title)
+                binding.userInterestSubTitle.text =
                     context.resources.getString(R.string.user_interest_sub_title)
             }
         }

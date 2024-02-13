@@ -3,13 +3,12 @@ package gg.turnip.streamer.ui.screenRecorder
 import android.os.Bundle
 import android.os.Environment
 import android.os.Parcelable
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.android.recorder_api.ScreenRecorderApi.Companion.RECORD_FOLDER
 import gg.turnip.streamer.BaseNavFragment
+import gg.turnip.streamer.R
 import gg.turnip.streamer.databinding.FragmentRecrodingListBinding
 import gg.turnip.streamer.ui.RecordingListAdapter
 import gg.turnip.streamer.utils.Log
@@ -17,26 +16,13 @@ import kotlinx.parcelize.Parcelize
 import java.io.File
 import java.text.SimpleDateFormat
 
-class RecordingListFragment : BaseNavFragment() {
+class RecordingListFragment : BaseNavFragment(R.layout.fragment_recroding_list) {
 
     private val mBinding by viewBinding(FragmentRecrodingListBinding::bind)
 
     @Parcelize
     data class RecordingListModel(val fileName: String, val timeStamp: String, val path: String) :
         Parcelable
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
-
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

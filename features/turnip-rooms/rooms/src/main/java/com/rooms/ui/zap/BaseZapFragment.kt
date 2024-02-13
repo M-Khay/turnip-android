@@ -59,7 +59,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.launch
 import java.io.File
 
-open class BaseZapFragment : BaseNavFragment() {
+open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayoutId) {
 
     val homeZapSharedViewModel: HomeZapSharedViewModel by activityViewModels()
 

@@ -25,7 +25,7 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.RegistrationResponseData
 import com.rooms.ui.inAppNotification.DonationSentFloatingNotification
 import com.rooms.util.RoomPaymentsUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
@@ -53,14 +53,6 @@ class SendDonationFragment : DialogFragment() {
         )
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT));
 
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

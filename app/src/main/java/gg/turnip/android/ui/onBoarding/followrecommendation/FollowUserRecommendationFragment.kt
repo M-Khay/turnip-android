@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.math.min
 
-class FollowUserRecommendationFragment : BaseNavFragment() {
+class FollowUserRecommendationFragment : BaseNavFragment(R.layout.fragment_follow_user_recommendation) {
 
     val viewModel: FollowUserRecommendationViewModel by viewModels()
     private var binding: FragmentFollowUserRecommendationBinding? = null

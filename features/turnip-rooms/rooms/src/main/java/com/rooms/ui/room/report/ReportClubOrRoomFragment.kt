@@ -10,7 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import com.example.rooms_ui.databinding.FragmentReportRoomUserBinding
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 class ReportClubOrRoomFragment : DialogFragment() {
 

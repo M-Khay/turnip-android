@@ -4,21 +4,20 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.DialogRoomDetialsOptionsBinding
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class RoomOptionDialogFragment(
     private val info: RoomInfo?, private val roomType: RoomType?,
     val listener: RoomOptionDialogListener?
-) : DialogFragment() {
+) : DialogFragment(R.layout.dialog_room_detials_options) {
 
     constructor():this(null,null,null)
     interface RoomOptionDialogListener {
@@ -39,15 +38,6 @@ class RoomOptionDialogFragment(
 
     val mBinding : DialogRoomDetialsOptionsBinding by viewBinding(
         DialogRoomDetialsOptionsBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 

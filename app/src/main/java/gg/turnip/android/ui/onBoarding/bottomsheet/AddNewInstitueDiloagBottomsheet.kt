@@ -4,15 +4,14 @@ import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.lifecycle.lifecycleScope
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.android.R
 import gg.turnip.android.databinding.BottomsheetAddNewInstituteBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +28,7 @@ class AddNewInstituteBottomsheet(
     val insituteName: String,
     val newInstituteAddedListener: NewInstituteAddedListener
 ) :
-    BottomSheetDialogFragment() {
+    BottomSheetDialogFragment(R.layout.bottomsheet_add_new_institute) {
 
 
     val mBinding : BottomsheetAddNewInstituteBinding by viewBinding(
@@ -38,12 +37,6 @@ class AddNewInstituteBottomsheet(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

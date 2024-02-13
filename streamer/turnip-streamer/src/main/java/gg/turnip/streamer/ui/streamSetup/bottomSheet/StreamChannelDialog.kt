@@ -2,13 +2,11 @@ package gg.turnip.streamer.ui.streamSetup.bottomSheet
 
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
@@ -17,7 +15,7 @@ import gg.turnip.streamer.databinding.BottomsheetStreamChannelsBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamingAccount
 import gg.turnip.streamer.utils.Constants
 
-class StreamChannelDialog : BottomSheetDialogFragment() {
+class StreamChannelDialog : BottomSheetDialogFragment(R.layout.bottomsheet_stream_channels) {
 
     val mBinding : BottomsheetStreamChannelsBinding by viewBinding(BottomsheetStreamChannelsBinding::bind)
 
@@ -47,13 +45,6 @@ class StreamChannelDialog : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

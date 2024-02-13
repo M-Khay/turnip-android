@@ -22,7 +22,7 @@ import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 
-class AllRecommendedProfileFragment : BaseZapFragment() {
+class AllRecommendedProfileFragment : BaseZapFragment(R.layout.fragment_all_recommended_profile) {
 
     var adapter: RecommendedProfileListInFeedAdapter? = null
     val args : AllRecommendedProfileFragmentArgs by navArgs()

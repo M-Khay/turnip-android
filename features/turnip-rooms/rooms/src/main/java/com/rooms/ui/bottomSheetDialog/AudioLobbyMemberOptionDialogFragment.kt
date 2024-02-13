@@ -1,9 +1,8 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -13,14 +12,13 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class AudioLobbyMemberOptionDialogFragment(
     val user: RoomMemberInfo?,
     val hasAudience: Boolean?,
     val isMuted: Boolean?,
     val permissions: List<String>?
-) : BottomSheetDialogFragment() {
+) : BottomSheetDialogFragment(R.layout.bottomsheet_room_info_more_options) {
 
     val mBinding : BottomsheetAudioRoomMemberOptionBinding by viewBinding(BottomsheetAudioRoomMemberOptionBinding::bind)
 
@@ -29,14 +27,6 @@ class AudioLobbyMemberOptionDialogFragment(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
 

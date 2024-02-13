@@ -1,14 +1,13 @@
 package gg.turnip.streamer.ui.screenRecorder
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 
-class RecordingOngoingFragment : BaseNavFragment() {
+class RecordingOngoingFragment : BaseNavFragment(R.layout.fragment_recording_ongoing) {
 
 
 

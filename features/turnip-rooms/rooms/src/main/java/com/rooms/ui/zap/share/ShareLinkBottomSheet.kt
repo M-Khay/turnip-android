@@ -13,11 +13,10 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.ColorInt
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -38,11 +37,10 @@ import com.rooms.ui.zap.widgets.TurnipBaseZapView
 import com.rooms.util.Analytics
 import com.rooms.util.ImageUtil
 import com.turnipstyle.UiUtil.parseColorNonEmpty
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import java.io.File
 
 
-class ShareLinkBottomSheet : BottomSheetDialogFragment() {
+class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_share_link) {
 
     private var feedType: String = ""
     private var zapId: String = ""
@@ -61,13 +59,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

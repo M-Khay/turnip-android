@@ -5,15 +5,14 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.CompoundButton
 import android.widget.ImageView
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
@@ -44,7 +43,6 @@ import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.RoomCommonUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -63,7 +61,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import java.io.File
 
 
-class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.CreateNewRoomListener {
+class ClubSettingsFragment : BaseNavFragment(R.layout.fragment_club_settings), CreateNewRoomDialogFragment.CreateNewRoomListener {
 
     private val viewModel: ClubDetailsViewModel by viewModels()
     private val clubSettingViewModel: ClubSettingsViewModel by viewModels()
@@ -92,14 +90,6 @@ class ClubSettingsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Crea
                 clubSettingViewModel.getClubImageUploadUrl(it)
             }
         }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

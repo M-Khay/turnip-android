@@ -4,11 +4,10 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.Gravity
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.fragment.app.DialogFragment
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -17,21 +16,13 @@ import com.example.rooms_ui.databinding.DialogClubDetailsOptionsBinding
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class ClubOptionsDialog( private val clubDetails: ClubDetails, private val memberCount: Int,
-                         private val showClubSelect : Boolean) : DialogFragment() {
+                         private val showClubSelect : Boolean) : DialogFragment(R.layout.dialog_club_details_options) {
 
     val mBinding : DialogClubDetailsOptionsBinding by viewBinding(
         DialogClubDetailsOptionsBinding::bind)
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

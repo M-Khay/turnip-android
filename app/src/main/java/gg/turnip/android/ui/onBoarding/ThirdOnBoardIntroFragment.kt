@@ -1,18 +1,16 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFirstIntroductionBinding
 
 private const val ARG_PARAM1 = "param1"
 
-class ThirdOnBoardIntroFragment : Fragment() {
+class ThirdOnBoardIntroFragment : Fragment(R.layout.fragment_first_introduction) {
 
     private var isRegistrationFlow: Boolean = false
 
@@ -25,14 +23,6 @@ class ThirdOnBoardIntroFragment : Fragment() {
 
         isRegistrationFlow = arguments?.getBoolean(ARG_PARAM1) ?: isRegistrationFlow
     }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return mBinding.root
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

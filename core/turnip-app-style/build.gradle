@@ -58,5 +58,5 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     androidTestImplementation "androidx.test.espresso:espresso-core:$espressoCore"
-    implementation "com.github.Zhuinden:fragmentviewbindingdelegate-kt:$fragmentviewbindingdelegate"
+    implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
 }

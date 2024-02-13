@@ -5,10 +5,8 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.view.View.OnClickListener
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -25,13 +23,13 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager.widget.ViewPager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
 import com.turnipstyle.adapter.TurnipWrapContentViewPager
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.AppApi
@@ -70,7 +68,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import okhttp3.ResponseBody
 
-class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -85,15 +83,6 @@ class ProfileFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         UserStateManager.registerAppStateListener(appEventListener)
-
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_profile, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

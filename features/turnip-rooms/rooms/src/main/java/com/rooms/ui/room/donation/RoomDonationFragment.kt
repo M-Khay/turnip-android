@@ -8,6 +8,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentDonationParticipantsBinding
 import com.rooms.network.data.donation.GetDonationResponse
@@ -20,7 +21,6 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -36,14 +36,6 @@ class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemCli
 
     val mBinding : FragmentDonationParticipantsBinding by viewBinding(
         FragmentDonationParticipantsBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

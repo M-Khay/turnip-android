@@ -7,28 +7,18 @@ import android.text.SpannableString
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.URLSpan
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.RelativeLayout
 import android.widget.TextView
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.R
 import gg.turnip.auth.databinding.DialogBottomSheetSignInBinding
 import gg.turnip.auth.helper.activity.SignInActivity
 
-open class SignInDialogFragment : BottomSheetDialogFragment() {
+open class SignInDialogFragment : BottomSheetDialogFragment(R.layout.dialog_bottom_sheet_sign_in) {
 
     private val mBinding by viewBinding(DialogBottomSheetSignInBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

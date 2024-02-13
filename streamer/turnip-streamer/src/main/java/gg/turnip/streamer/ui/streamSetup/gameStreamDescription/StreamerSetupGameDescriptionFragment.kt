@@ -23,7 +23,7 @@ import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.bumptech.glide.signature.ObjectKey
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.BaseNavFragment
@@ -46,7 +46,7 @@ import okhttp3.ResponseBody
 import java.io.FileNotFoundException
 
 
-class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
+class StreamerSetupGameDescriptionFragment : BaseNavFragment(R.layout.fragment_streamer_setup_game_description),
     ThumbnailErrorBottomSheet.ThumbnailErrorBottomSheetCallback,
     ThumbnailChangeRemoveBottomSheet.ThumbnailChangeRemoveBottomSheetCallback {
 
@@ -65,14 +65,6 @@ class StreamerSetupGameDescriptionFragment : BaseNavFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         viewModel.fetchThumbnailUploadUrl()
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
     }
 
     @SuppressLint("ClickableViewAccessibility")

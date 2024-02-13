@@ -1,17 +1,15 @@
 package gg.turnip.streamer.ui.kyc.registration
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.textfield.TextInputEditText
 import com.turnipstyle.UiUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.databinding.FragmentKycRegistrationFormBinding
@@ -24,19 +22,10 @@ import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEventListener
 
 
-class KYCRegistrationFragment : BaseNavFragment() {
+class KYCRegistrationFragment : BaseNavFragment(R.layout.fragment_kyc_registration_form) {
 
     private val viewModel: KYCViewModel by viewModels()
     val mBinding : FragmentKycRegistrationFormBinding by viewBinding(FragmentKycRegistrationFormBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

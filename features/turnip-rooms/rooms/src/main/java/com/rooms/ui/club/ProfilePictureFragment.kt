@@ -13,7 +13,7 @@ import com.rooms.ui.BaseNavFragment
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 
-class ProfilePictureFragment : BaseNavFragment() {
+class ProfilePictureFragment : BaseNavFragment(R.layout.fragment_profile_picture) {
 
     private val viewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 

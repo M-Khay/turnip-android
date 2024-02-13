@@ -5,35 +5,25 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.util.TypedValue
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.turnipstyle.util.TextUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentEnterUserNameBinding
 import gg.turnip.android.util.OnboardingUtils
 import java.lang.Float.min
 
-class EnterUserNameFragment : Fragment() {
+class EnterUserNameFragment : Fragment(R.layout.fragment_enter_user_name) {
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
-
     val mBinding : FragmentEnterUserNameBinding by viewBinding(
         FragmentEnterUserNameBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

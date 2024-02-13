@@ -1,16 +1,14 @@
 package gg.turnip.streamer.ui.streamEnd
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -23,20 +21,10 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.RandomUtils
 
 
-class StreamEndFragment : BaseNavFragment() {
+class StreamEndFragment : BaseNavFragment(R.layout.fragment_stream_end) {
 
     private val viewModel: StreamerSharedViewModel by activityViewModels()
     val mBinding : FragmentStreamEndBinding by viewBinding(FragmentStreamEndBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

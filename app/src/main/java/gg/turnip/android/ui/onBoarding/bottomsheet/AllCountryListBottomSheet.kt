@@ -3,16 +3,15 @@ package gg.turnip.android.ui.onBoarding.bottomsheet
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.android.R
 import gg.turnip.android.databinding.BottomsheetAllCountryListBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap
@@ -27,7 +26,8 @@ import kotlinx.coroutines.flow.onStart
 import java.util.Locale
 
 
-class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryListItemSelector: AllCountryListItemSelector) : BottomSheetDialogFragment() {
+class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryListItemSelector: AllCountryListItemSelector) : BottomSheetDialogFragment(
+    R.layout.bottomsheet_all_country_list) {
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     var adapter : AllCountryListAdapter? = null
     val allCountryList = mutableListOf<Country>()
@@ -43,14 +43,6 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -1,21 +1,20 @@
 package com.rooms.ui.room.images
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.GridLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAllImageListBinding
 import com.rooms.ui.BaseNavFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 import gg.turnip.streamer.utils.Log
 
-class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageChatMessageData> {
+class RoomAllImageListFragment : BaseNavFragment(R.layout.fragment_room_all_image_list) , OnItemClickListener<ImageChatMessageData> {
 
     private val TAG = RoomAllImageListFragment::class.java.canonicalName
     private val roomImageListViewModel: RoomAllImageListViewModel by viewModels()
@@ -25,14 +24,6 @@ class RoomAllImageListFragment : BaseNavFragment() , OnItemClickListener<ImageCh
     private val imageList = mutableListOf<ImageChatMessageData>()
 
     private val binding : FragmentRoomAllImageListBinding by viewBinding(FragmentRoomAllImageListBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

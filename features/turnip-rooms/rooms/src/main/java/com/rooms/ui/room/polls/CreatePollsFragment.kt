@@ -3,9 +3,7 @@ package com.rooms.ui.room.polls
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -15,15 +13,15 @@ import androidx.core.view.children
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentCreatePollBinding
 import com.rooms.network.data.poll.PollOption
 import com.rooms.ui.BaseNavFragment
 import com.turnipstyle.util.RandomUtils.hideKeyboard
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 
-class CreatePollsFragment : BaseNavFragment() {
+class CreatePollsFragment : BaseNavFragment(R.layout.fragment_create_poll) {
 
     var optionsCount : Int = 1
     val viewModel : AddPollViewModel by viewModels()
@@ -36,14 +34,6 @@ class CreatePollsFragment : BaseNavFragment() {
         super.onCreate(savedInstanceState)
         activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN);
 
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

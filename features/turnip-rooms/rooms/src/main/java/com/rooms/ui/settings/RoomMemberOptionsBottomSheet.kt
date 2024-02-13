@@ -12,7 +12,7 @@ import com.example.rooms_ui.databinding.BottomsheetMemberListOptionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
     BottomSheetDialogFragment() {
 

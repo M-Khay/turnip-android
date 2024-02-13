@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
 
-class AddBestiesFragment : BaseNavFragment() {
+class AddBestiesFragment : BaseNavFragment(R.layout.fragment_add_besties) {
 
     private var addBestieListAdapter: AddBestieListAdapter? = null
     private var searchBestieListAdapter: AddBestieListAdapter? = null

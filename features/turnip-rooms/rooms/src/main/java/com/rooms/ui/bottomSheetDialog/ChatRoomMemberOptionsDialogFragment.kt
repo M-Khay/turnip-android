@@ -12,7 +12,7 @@ import com.example.rooms_ui.databinding.BottomsheetChatRoomMemeberOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 
 

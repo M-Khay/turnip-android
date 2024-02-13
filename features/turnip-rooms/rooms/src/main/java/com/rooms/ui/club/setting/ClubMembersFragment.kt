@@ -2,14 +2,13 @@ package com.rooms.ui.club.setting
 
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentClubMembersBinding
 import com.rooms.network.data.clubdetail.ClubMemberResponse
@@ -19,12 +18,11 @@ import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.club.ClubDetailsViewModel
 import com.rooms.ui.settings.RoomSettingsFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 
-class ClubMembersFragment : BaseNavFragment() {
+class ClubMembersFragment : BaseNavFragment(R.layout.fragment_club_members) {
 
     private val viewModel: ClubDetailsViewModel by viewModels()
 
@@ -34,14 +32,6 @@ class ClubMembersFragment : BaseNavFragment() {
 
     val mBinding : FragmentClubMembersBinding by viewBinding(
         FragmentClubMembersBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

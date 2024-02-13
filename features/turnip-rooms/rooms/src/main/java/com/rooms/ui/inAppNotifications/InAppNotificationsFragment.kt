@@ -6,15 +6,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentInappNotificationsBinding
 import com.rooms.network.data.clubdetail.FollowProfileActionResponse
@@ -32,7 +31,6 @@ import com.rooms.util.Analytics
 import com.turnipstyle.UiUtil.getTodayTimeStamp
 import com.turnipstyle.UiUtil.getWeekTimeStamp
 import com.turnipstyle.UiUtil.getYesterdayTimestamp
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
@@ -41,7 +39,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
 
 
-class InAppNotificationsFragment : BaseNavFragment() {
+class InAppNotificationsFragment : BaseNavFragment(R.layout.fragment_inapp_notifications) {
 
     private val viewModel: InAppNotificationsViewModel by viewModels()
     private val sharedViewModel: RoomSharedViewModel by viewModels()
@@ -57,14 +55,6 @@ class InAppNotificationsFragment : BaseNavFragment() {
                 (requireActivity() as TurnipActivity).switchToPreviousTab()
             }
         }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

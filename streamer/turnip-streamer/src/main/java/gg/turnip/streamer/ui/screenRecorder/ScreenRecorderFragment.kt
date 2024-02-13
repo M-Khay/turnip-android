@@ -8,7 +8,7 @@ import android.widget.SeekBar
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Observer
 import com.facebook.appevents.AppEventsConstants
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -23,7 +23,7 @@ import gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderQuality.Recorder
 import gg.turnip.streamer.ui.screenRecorder.bottomsheet.reocrderBitrate.RecorderBitrateDialog
 import gg.turnip.streamer.utils.PermissionHelper
 
-class ScreenRecorderFragment : BaseNavFragment() {
+class ScreenRecorderFragment : BaseNavFragment(R.layout.fragment_screen_recorder) {
 
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()

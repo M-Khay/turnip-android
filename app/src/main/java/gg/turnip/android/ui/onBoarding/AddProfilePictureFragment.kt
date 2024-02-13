@@ -6,13 +6,12 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.esafirm.imagepicker.features.ImagePickerConfig
@@ -26,7 +25,6 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddProfilePictureBinding
 import gg.turnip.android.ui.onBoarding.dialogbox.FaceDetectionErrorStateDialog
@@ -43,7 +41,7 @@ import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
 import java.io.File
 
-class AddProfilePictureFragment : Fragment() {
+class AddProfilePictureFragment : Fragment(R.layout.fragment_add_profile_picture) {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
@@ -65,14 +63,6 @@ class AddProfilePictureFragment : Fragment() {
     private fun onImageSelectedForUpload(firstImage: Image) {
         selectedImage = firstImage
         onCameraImageSelected(selectedImage!!.uri)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

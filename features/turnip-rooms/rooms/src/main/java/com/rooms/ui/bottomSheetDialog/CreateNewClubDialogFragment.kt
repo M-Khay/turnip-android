@@ -18,7 +18,7 @@ import com.rooms.network.remote.data.CreateNewClub
 import com.rooms.ui.bottomSheetDialog.adapter.IconsOptionsAdapter
 import com.rooms.ui.main.ClubSelected
 import com.rooms.ui.main.RoomsListFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult

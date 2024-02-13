@@ -8,14 +8,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.core.widget.doOnTextChanged
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomLinkStickerMetaData
 import com.example.turnip_media_creator.databinding.BottomsheetAddCustomLinkBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 class AddCustomLinkBottomSheet(val customLinkAddedListener: OnCustomLinkAddedListener) :
-    BottomSheetDialogFragment() {
+    BottomSheetDialogFragment(R.layout.bottomsheet_add_custom_link) {
 
     private var enteredUrl: String? = null
 

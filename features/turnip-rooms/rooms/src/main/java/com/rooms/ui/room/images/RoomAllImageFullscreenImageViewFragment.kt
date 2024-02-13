@@ -11,7 +11,7 @@ import androidx.viewpager.widget.ViewPager
 import com.example.rooms_ui.databinding.FragmentFullScreenImagePreivewScrollableBinding
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi

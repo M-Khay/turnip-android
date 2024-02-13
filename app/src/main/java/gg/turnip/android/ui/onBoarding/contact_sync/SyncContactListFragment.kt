@@ -16,6 +16,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.ContactSyncWorker.Companion.CONTACT_SYNC_FOR_RECOMMENDATION
+import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentSyncContactListBinding
 import gg.turnip.android.network.data.GetOnboardedUsersForUniversityResponse
 import gg.turnip.android.network.data.GetOnboardedUsersForUniversityResponseBody
@@ -33,7 +34,7 @@ import gg.turnip.streamer.utils.PermissionHelper
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION
 import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CONTACTS
 
-class SyncContactListFragment : BaseNavFragment() {
+class SyncContactListFragment : BaseNavFragment(R.layout.fragment_sync_contact_list) {
 
     var contactList: UserUtil.ContactListSharingPreference? = null
     val syncContactListViewModel: SyncContactListViewModel by viewModels({ requireActivity() })

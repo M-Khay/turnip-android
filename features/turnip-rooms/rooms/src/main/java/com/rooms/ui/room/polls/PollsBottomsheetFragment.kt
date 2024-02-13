@@ -4,9 +4,7 @@ import android.app.Dialog
 import android.graphics.Rect
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
@@ -16,6 +14,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetPollsBinding
 import com.example.rooms_ui.databinding.ItemPollViewBinding
@@ -25,10 +24,9 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.turnipstyle.UiUtil.dpToPx
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 
-class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>?, private val isAdmin : Boolean?) : BottomSheetDialogFragment() {
+class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>?, private val isAdmin : Boolean?) : BottomSheetDialogFragment(R.layout.bottomsheet_polls) {
 
     constructor(): this(null,null)
     private var mPollsAdapter : PollsAdapter? = null
@@ -43,14 +41,6 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
         Log.d(TAG, "onCreate: ")
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {

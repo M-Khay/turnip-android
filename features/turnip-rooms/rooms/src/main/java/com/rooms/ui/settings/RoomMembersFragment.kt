@@ -2,14 +2,14 @@ package com.rooms.ui.settings
 
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomMembersBinding
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RoomMemberInfo
@@ -23,14 +23,13 @@ import com.rooms.ui.settings.adapter.AudioRoomMembersListAdapter
 import com.rooms.ui.settings.adapter.ChatRoomMemberListAdapter
 import com.rooms.ui.settings.adapter.MuteUserBottomSheet
 import com.rooms.util.AudioRoomCommonUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import okhttp3.ResponseBody
 
-class RoomMembersFragment : BaseNavFragment() {
+class RoomMembersFragment : BaseNavFragment(R.layout.fragment_room_members) {
 
     private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private var audioRoomMembersListAdapter: AudioRoomMembersListAdapter? = null
@@ -39,15 +38,6 @@ class RoomMembersFragment : BaseNavFragment() {
     private val args: RoomMembersFragmentArgs by navArgs()
 
     private val binding : FragmentRoomMembersBinding by viewBinding(FragmentRoomMembersBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

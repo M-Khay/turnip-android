@@ -20,7 +20,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -51,7 +51,7 @@ import gg.turnip.streamer.utils.*
 /**
  * A simple [Fragment] subclass.
  */
-class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListener,
+class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), FbConnectHelper.OnFbSignInListener,
     View.OnClickListener {
     private val TAG = StreamerSetupFragment::class.java.simpleName
     private val SHOW_NEW_BADGE_FOR_TWITCH: String = "show_new_badge_for_twitch"
@@ -68,17 +68,6 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
     val mBinding : FragmentStreamSetupBinding by viewBinding(FragmentStreamSetupBinding::bind)
 
     lateinit var create_bt : TextView
-
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_stream_setup, container, false)
-    }
-
 
     override fun onResume() {
         super.onResume()
@@ -213,7 +202,7 @@ class StreamerSetupFragment : BaseNavFragment(), FbConnectHelper.OnFbSignInListe
         super.onViewCreated(view, savedInstanceState)
 
         logAnalytics()
-        create_bt = mBinding.root.findViewById<TextView>(R.id.create_bt)
+        create_bt = mBinding.root.findViewById(R.id.create_bt)
         recommendedQuality = sharedViewModel.getRecommendedQuality()
         recommendedQuality?.let {
             sharedViewModel.setSelectedQuality(it)

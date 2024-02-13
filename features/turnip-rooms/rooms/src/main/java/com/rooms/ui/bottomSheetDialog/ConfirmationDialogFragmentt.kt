@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetConfirmationFragmentBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import kotlinx.parcelize.Parcelize
 
 class ConfirmationDialogFragment : BottomSheetDialogFragment() {

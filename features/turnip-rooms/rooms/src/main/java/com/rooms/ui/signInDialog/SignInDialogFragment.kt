@@ -15,7 +15,7 @@ import android.widget.TextView
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.DialogBottomSheetSignInBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.helper.activity.SignInActivity
 
 

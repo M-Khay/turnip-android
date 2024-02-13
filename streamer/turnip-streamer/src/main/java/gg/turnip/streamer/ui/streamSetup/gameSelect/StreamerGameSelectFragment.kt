@@ -6,9 +6,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -17,10 +15,10 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.target.CustomTarget
 import com.bumptech.glide.request.transition.Transition
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.in_app_notification.InAppNotificationApi
@@ -42,7 +40,7 @@ import java.util.Locale
 /**
  * A simple [Fragment] subclass as the default destination in the navigation.
  */
-class StreamerGameSelectFragment() : BaseNavFragment() {
+class StreamerGameSelectFragment() : BaseNavFragment(R.layout.fragment_stream_game_select) {
 
     private lateinit var viewModel: StreamerGameSelectViewModel
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
@@ -58,15 +56,6 @@ class StreamerGameSelectFragment() : BaseNavFragment() {
     private var dialogSelectLanguage: StreamSelectLanguageDialog? = null
 
     private var streamerGameListAdapter: StreamerGameListAdapter? = null
-
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

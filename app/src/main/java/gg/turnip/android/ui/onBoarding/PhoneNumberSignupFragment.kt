@@ -6,9 +6,7 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -19,13 +17,13 @@ import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.blongho.country_data.World
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.TextUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.AppApi
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentPhoneNumberSignupBinding
@@ -45,7 +43,8 @@ import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import okhttp3.ResponseBody
 import java.util.Locale
 
-class PhoneNumberSignupFragment : Fragment() {
+class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup) {
+
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
     val args: PhoneNumberSignupFragmentArgs by navArgs()
@@ -58,6 +57,12 @@ class PhoneNumberSignupFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (OnboardingUtils.hasVerifiedPhoneNumber()) {
+            findNavController().navigate(
+                R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
+            )
+        }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
@@ -65,19 +70,6 @@ class PhoneNumberSignupFragment : Fragment() {
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
         val userCountryName = Locale("", userCountryNameCode).displayCountry
         userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
-    }
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        if (OnboardingUtils.hasVerifiedPhoneNumber()) {
-            findNavController().navigate(
-                R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
-            )
-        }
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

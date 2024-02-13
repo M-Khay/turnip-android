@@ -20,3 +20,6 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 -keep class com.pusher.client.** { *; }
+
+-dontwarn java.lang.invoke.StringConcatFactory
+

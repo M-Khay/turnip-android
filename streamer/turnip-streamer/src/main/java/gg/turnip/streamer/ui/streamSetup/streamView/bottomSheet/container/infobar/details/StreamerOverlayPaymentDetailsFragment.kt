@@ -1,9 +1,6 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.details
 
 import android.os.Bundle
-import android.view.LayoutInflater
-import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -12,7 +9,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -23,7 +20,7 @@ import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.Stream
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
 
-class StreamerOverlayPaymentDetailsFragment : Fragment() {
+class StreamerOverlayPaymentDetailsFragment : Fragment(R.layout.fragment_streamer_overlay_payment_details) {
 
     companion object {
         fun newInstance() = StreamerOverlayPaymentDetailsFragment()
@@ -35,13 +32,6 @@ class StreamerOverlayPaymentDetailsFragment : Fragment() {
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     val binding : FragmentStreamerOverlayPaymentDetailsBinding by viewBinding(FragmentStreamerOverlayPaymentDetailsBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
-    }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)

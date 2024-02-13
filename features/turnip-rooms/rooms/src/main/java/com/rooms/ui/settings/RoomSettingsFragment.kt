@@ -29,7 +29,7 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomSettingsBinding
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading

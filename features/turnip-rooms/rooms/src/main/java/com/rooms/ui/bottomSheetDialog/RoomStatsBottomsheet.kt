@@ -18,7 +18,7 @@ import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.turnipstyle.UiUtil.getPresentationStringForCount
 import com.turnipstyle.UiUtil.setGradientTextToTextView
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success

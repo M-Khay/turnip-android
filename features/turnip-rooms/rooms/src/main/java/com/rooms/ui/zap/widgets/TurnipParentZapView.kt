@@ -61,7 +61,7 @@ import kotlin.coroutines.CoroutineContext
 class TurnipParentZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
+    defStyle: Int = R.attr.sb_message_user_style
 ) : TurnipBaseZapView(context, attrs, defStyle) {
 
     private val binding: TurnipParentZapViewBinding

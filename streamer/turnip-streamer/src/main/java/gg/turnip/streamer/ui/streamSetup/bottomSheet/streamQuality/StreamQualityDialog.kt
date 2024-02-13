@@ -2,13 +2,11 @@ package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamQuality
 
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.streamer.R
@@ -16,7 +14,7 @@ import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetStreamQualityBinding
 import gg.turnip.streamer.utils.Constants
 
-class StreamQualityDialog : BottomSheetDialogFragment() {
+class StreamQualityDialog : BottomSheetDialogFragment(R.layout.bottomsheet_stream_quality) {
 
     val mBinding : BottomsheetStreamQualityBinding by viewBinding(BottomsheetStreamQualityBinding::bind)
 
@@ -43,13 +41,6 @@ class StreamQualityDialog : BottomSheetDialogFragment() {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
         recommendedQualityModel = arguments?.getParcelable<StreamQualityModel>(QUALITY)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -3,15 +3,14 @@ package com.rooms.ui.zap.zapBack
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentHomeAllZapListBinding
 import com.example.turnip_media_creator.data.ProfileSource
@@ -43,13 +42,12 @@ import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.util.Analytics
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
-class AllZapBackListFragment : BaseZapFragment() {
+class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_list) {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
@@ -57,14 +55,6 @@ class AllZapBackListFragment : BaseZapFragment() {
     var adapter: ZapListAdapter? = null
 
     private val binding : FragmentHomeAllZapListBinding by viewBinding(FragmentHomeAllZapListBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

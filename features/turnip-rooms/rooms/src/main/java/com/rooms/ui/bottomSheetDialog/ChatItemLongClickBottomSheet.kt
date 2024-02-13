@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetChatItemLongClickBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.realtime.firebaseDatabase.data.ChatMessageType
 

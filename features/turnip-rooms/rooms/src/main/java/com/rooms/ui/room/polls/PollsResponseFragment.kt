@@ -2,9 +2,7 @@ package com.rooms.ui.room.polls
 
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -14,6 +12,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentPollsResponsesBinding
@@ -25,25 +24,15 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.polls.response.PollResponseBottomsheet
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.turnipstyle.UiUtil.getScreenWidth
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 
-class PollsResponseFragment : BaseNavFragment() {
+class PollsResponseFragment : BaseNavFragment(R.layout.fragment_polls_responses) {
 
     val args: PollsResponseFragmentArgs by navArgs()
     val viewModel: PollsResponseViewModel by viewModels()
     val commonViewModel : PollBottomsheetViewModel by viewModels()
 
     private val binding : FragmentPollsResponsesBinding by viewBinding(FragmentPollsResponsesBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_polls_responses, container, false)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

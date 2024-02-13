@@ -7,9 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -17,7 +17,7 @@ import gg.turnip.streamer.databinding.FragmentKycDetailsBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.KYCInfo
 import gg.turnip.streamer.utils.Constants
 
-class KYCDetailsFragment : BaseNavFragment() {
+class KYCDetailsFragment : BaseNavFragment(R.layout.fragment_kyc_details) {
 
     val mBinding : FragmentKycDetailsBinding by viewBinding(FragmentKycDetailsBinding::bind)
 

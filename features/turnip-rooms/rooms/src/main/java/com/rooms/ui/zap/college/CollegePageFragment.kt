@@ -74,7 +74,7 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
 
 
-class CollegePageFragment : BaseZapFragment() {
+class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
     //"6597d869ba49b74701f2e930"
     private var feedTagId: String? = null
     var zapListAdapter: ZapListAdapter? = null

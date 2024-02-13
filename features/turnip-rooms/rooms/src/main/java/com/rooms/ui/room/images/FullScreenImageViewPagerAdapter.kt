@@ -61,7 +61,7 @@ class FullScreenImageViewPagerAdapter(context: Context, images: List<ImageChatMe
                 android.os.Handler(Looper.getMainLooper()).post {
                     Glide.with(mView.context)
                         .load(images?.get(position)?.imageUrl?.split("?")?.get(0))
-                        .error(gg.turnip.chat.ui.R.drawable.ic_turnip_icon_rounded)
+                        .error(R.drawable.ic_turnip_icon_rounded)
                         .listener(object : RequestListener<Drawable> {
                             override fun onLoadFailed(
                                 e: GlideException?,

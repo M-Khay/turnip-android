@@ -1,15 +1,13 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetChangeAudioChannelBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 
 const val AUDIO_SOURCE = "AUDIO_SOURCE"
@@ -20,7 +18,7 @@ enum class AudioSource {
     AUDIO_OFF,
 }
 
-class ChangeAudioSourceDialogFragment : BottomSheetDialogFragment() {
+class ChangeAudioSourceDialogFragment : BottomSheetDialogFragment(R.layout.bottomsheet_change_audio_channel) {
 
     val mBinding : BottomsheetChangeAudioChannelBinding by viewBinding(
         BottomsheetChangeAudioChannelBinding::bind)
@@ -38,15 +36,6 @@ class ChangeAudioSourceDialogFragment : BottomSheetDialogFragment() {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

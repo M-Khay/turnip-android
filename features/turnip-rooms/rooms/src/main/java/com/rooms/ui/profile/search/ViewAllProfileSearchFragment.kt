@@ -1,12 +1,11 @@
 package com.rooms.ui.profile.search
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentViewAllProfileSearchBinding
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -14,28 +13,19 @@ import com.rooms.network.data.profile.Profile
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.profile.search.adapter.AllProfileSearchAdapter
 import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope.coroutineContext
 import kotlinx.coroutines.invoke
 import kotlinx.coroutines.launch
 
-class ViewAllProfileSearchFragment : BaseNavFragment() {
+class ViewAllProfileSearchFragment : BaseNavFragment(R.layout.fragment_view_all_profile_search) {
 
     var adapter : AllProfileSearchAdapter? = null
     private val scope = CoroutineScope(coroutineContext)
 
     val mBinding : FragmentViewAllProfileSearchBinding by viewBinding(
         FragmentViewAllProfileSearchBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

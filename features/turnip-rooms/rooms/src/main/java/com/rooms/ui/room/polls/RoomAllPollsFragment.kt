@@ -1,24 +1,22 @@
 package com.rooms.ui.room.polls
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomAllPollsBinding
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.BaseNavFragment
 import com.turnipstyle.util.RandomUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
 
-class RoomAllPollsFragment : BaseNavFragment() {
+class RoomAllPollsFragment : BaseNavFragment(R.layout.fragment_room_all_polls) {
 
     val viewModel : RoomAllPollsViewModel by viewModels()
     val commonViewModel : PollBottomsheetViewModel by viewModels()
@@ -56,13 +54,6 @@ class RoomAllPollsFragment : BaseNavFragment() {
         }
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_room_all_polls, container, false)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

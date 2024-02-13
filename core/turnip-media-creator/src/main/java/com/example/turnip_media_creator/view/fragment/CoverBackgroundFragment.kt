@@ -207,14 +207,16 @@ class CoverBackgroundFragment : Fragment() {
             Log.d("Mukesh", ": $billingResult ,,, $purchases")
         }
 
-    private var billingClient = BillingClient.newBuilder(requireContext())
-        .setListener(purchasesUpdatedListener)
-        .enablePendingPurchases()
-        .build()
+    private var billingClient = lazy {
+        BillingClient.newBuilder(requireActivity().baseContext)
+            .setListener(purchasesUpdatedListener)
+            .enablePendingPurchases()
+            .build()
+    }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
-        if (data.first.locked == true) {
-            billingClient.startConnection(object : BillingClientStateListener {
+        if (data.first.locked == true ) {
+            billingClient.value.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
                     if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
                         Log.d("mukesh", "onBillingSetupFinished: $billingResult")
@@ -250,7 +252,7 @@ class CoverBackgroundFragment : Fragment() {
         val params = QueryProductDetailsParams.newBuilder()
         params.setProductList(productList)
 
-        billingClient.queryProductDetailsAsync(params.build(),object : ProductDetailsResponseListener {
+        billingClient.value.queryProductDetailsAsync(params.build(),object : ProductDetailsResponseListener {
             override fun onProductDetailsResponse(
                 p0: BillingResult,
                 p1: MutableList<ProductDetails>
@@ -280,7 +282,7 @@ class CoverBackgroundFragment : Fragment() {
             .setProductDetailsParamsList(productDetailsParamsList)
             .build()
 
-        val billingResult = billingClient.launchBillingFlow(requireActivity(), billingFlowParams)
+        val billingResult = billingClient.value.launchBillingFlow(requireActivity(), billingFlowParams)
     }
 
     private var categoryPreSelected : String? = null

@@ -17,6 +17,7 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.android.AppApi
 import gg.turnip.android.ContactSyncWorker
+import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
@@ -30,7 +31,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.PermissionHelper
 import okhttp3.ResponseBody
 
-class MandatorySyncContactsFragment : BaseZapFragment() {
+class MandatorySyncContactsFragment : BaseZapFragment(R.layout.fragment_mandatory_sync_contacts) {
     private var binding: FragmentMandatorySyncContactsBinding? = null
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels()

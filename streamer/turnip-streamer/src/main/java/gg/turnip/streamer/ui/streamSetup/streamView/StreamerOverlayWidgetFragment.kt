@@ -25,7 +25,7 @@ import androidx.navigation.fragment.findNavController
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.skydoves.balloon.balloon
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.Prefs
@@ -55,7 +55,7 @@ import gg.turnip.streamer.utils.ui.InfoTooltip
 import java.util.*
 
 
-class StreamerOverlayWidgetFragment : BaseNavFragment() {
+class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer_overlay_widget) {
 
     companion object {
         val TAG = StreamerOverlayWidgetFragment::class.java.name
@@ -90,25 +90,6 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        val flags = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
-
-        requireActivity().window.decorView.systemUiVisibility = flags
-        val decorView = requireActivity().window.decorView
-        decorView.setOnSystemUiVisibilityChangeListener { visibility ->
-            if (visibility and View.SYSTEM_UI_FLAG_FULLSCREEN == 0) {
-                decorView.systemUiVisibility = flags
-            }
-        }
-        logAnalytics()
-        return mBinding.root
-    }
 
     private fun logAnalytics() {
         AnalyticsApiImpl.setScreen(
@@ -122,6 +103,20 @@ class StreamerOverlayWidgetFragment : BaseNavFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val flags = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+
+        requireActivity().window.decorView.systemUiVisibility = flags
+        val decorView = requireActivity().window.decorView
+        decorView.setOnSystemUiVisibilityChangeListener { visibility ->
+            if (visibility and View.SYSTEM_UI_FLAG_FULLSCREEN == 0) {
+                decorView.systemUiVisibility = flags
+            }
+        }
+        logAnalytics()
+
         rootView = view
         // viewModel.shouldCreateStream(true)
         try {

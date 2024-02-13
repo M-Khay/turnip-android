@@ -5,9 +5,7 @@ import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
@@ -17,6 +15,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.BottomsheetImageSearchBinding
 import com.example.turnip_media_creator.network.Failed
@@ -34,7 +33,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils.hideKeyboard
 import com.turnipstyle.util.TextUtil.textChanges
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -43,7 +41,7 @@ import kotlinx.coroutines.flow.onEach
 
 
 @Suppress("OPT_IN_IS_NOT_ENABLED")
-class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
+class ImageSearchBottomsheetFragment : BottomSheetDialogFragment(R.layout.bottomsheet_image_search) {
 
     val imageSearchViewModel : ImageSearchViewModel by viewModels()
     var imageSearchAdapter : ImageSearchAdapter? = null
@@ -53,14 +51,6 @@ class ImageSearchBottomsheetFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialogAdjustNothing)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

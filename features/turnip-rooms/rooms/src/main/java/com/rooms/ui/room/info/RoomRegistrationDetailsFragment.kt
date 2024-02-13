@@ -2,40 +2,29 @@ package com.rooms.ui.room.info
 
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TableRow
 import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomRegistrationDetailsBinding
 import com.rooms.network.data.registration.RegistrationResponse
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 
-class RoomRegistrationDetailsFragment : BaseNavFragment() {
+class RoomRegistrationDetailsFragment : BaseNavFragment(R.layout.fragment_room_registration_details) {
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val args: RoomRegistrationDetailsFragmentArgs by navArgs()
 
     private val binding : FragmentRoomRegistrationDetailsBinding by viewBinding(FragmentRoomRegistrationDetailsBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

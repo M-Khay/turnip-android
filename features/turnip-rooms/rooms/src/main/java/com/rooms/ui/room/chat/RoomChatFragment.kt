@@ -101,7 +101,7 @@ import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil

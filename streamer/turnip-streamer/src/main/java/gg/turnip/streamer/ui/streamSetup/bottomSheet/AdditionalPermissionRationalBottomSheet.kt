@@ -12,7 +12,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.streamView.StreamerOverlayWidgetFragment
 
-class AdditionalPermissionRationalBottomSheet() : BottomSheetDialogFragment() {
+class AdditionalPermissionRationalBottomSheet() : BottomSheetDialogFragment(R.layout.bottomsheet_additional_permission_description) {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

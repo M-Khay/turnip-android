@@ -30,4 +30,6 @@
 -keepnames class com.facebook.FacebookActivity
 -keepnames class com.facebook.CustomTabActivity
 
+-dontwarn java.lang.invoke.StringConcatFactory
+
 -keep class com.facebook.login.Login

@@ -1,13 +1,12 @@
 package com.rooms.ui.inAppNotifications
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentFollowRequestBinding
 import com.rooms.network.data.clubdetail.FollowProfileActionResponse
@@ -20,12 +19,11 @@ import com.rooms.ui.room.bottomsheet.OnUnfollowConfirmationListener
 import com.rooms.ui.room.bottomsheet.UnFollowConfirmationBottomSheet
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 
-class FollowRequestFragment : BaseNavFragment() {
+class FollowRequestFragment : BaseNavFragment(R.layout.fragment_follow_request) {
 
     private val sharedViewModel: RoomSharedViewModel by viewModels()
     private val viewModel: InAppNotificationsViewModel by viewModels()
@@ -34,14 +32,6 @@ class FollowRequestFragment : BaseNavFragment() {
 
     val mBinding : FragmentFollowRequestBinding by viewBinding(
         FragmentFollowRequestBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

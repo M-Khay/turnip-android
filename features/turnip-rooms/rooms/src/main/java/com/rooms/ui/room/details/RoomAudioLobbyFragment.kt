@@ -90,7 +90,7 @@ data class RoomDetailsArgs(
 
 const val ROOM_DETAILS_ARGS = "ROOM_DETIALS_ARGS"
 
-class RoomAudioLobbyFragment : BaseNavFragment() {
+class RoomAudioLobbyFragment : BaseNavFragment(R.layout.fragment_room_audio_lobby) {
 
     private val viewModel: RoomAudioLobbyViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private val sharedViewModel: RoomSharedViewModel by viewModels(ownerProducer = { requireActivity() })

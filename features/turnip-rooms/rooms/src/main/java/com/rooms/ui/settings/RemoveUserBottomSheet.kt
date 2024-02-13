@@ -9,7 +9,7 @@ import com.example.rooms_ui.databinding.BottomsheetRemoveUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val removeFromRoom : Boolean) : BottomSheetDialogFragment() {
 

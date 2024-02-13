@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetChangeChatSettingsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 const val SLOW_MODE_ENABLED = "slow_mode_enabled"
 const val SENDING_LINK_ALLOWED = "sending_link_allowed"

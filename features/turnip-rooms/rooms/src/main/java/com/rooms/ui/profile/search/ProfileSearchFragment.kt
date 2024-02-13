@@ -9,15 +9,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentProfileSearchBinding
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -34,7 +33,6 @@ import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.adapter.OnItemClickListener
 import com.rooms.util.Analytics
 import com.turnipstyle.util.TextUtil.textChanges
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.streamer.network.remote.Failed
@@ -52,7 +50,7 @@ import kotlinx.coroutines.invoke
 import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
-class ProfileSearchFragment : BaseNavFragment() {
+class ProfileSearchFragment : BaseNavFragment(R.layout.fragment_profile_search) {
 
     var adapter: ProfileSearchListAdapter? = null
     val profileSearchViewModel: ProfileSearchViewModel by viewModels()
@@ -66,14 +64,6 @@ class ProfileSearchFragment : BaseNavFragment() {
 
     val mBinding : FragmentProfileSearchBinding by viewBinding(
         FragmentProfileSearchBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

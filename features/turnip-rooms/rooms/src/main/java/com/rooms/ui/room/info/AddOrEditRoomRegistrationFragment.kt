@@ -23,7 +23,7 @@ import com.rooms.ui.bottomSheetDialog.ConfirmationDialogFragment
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult

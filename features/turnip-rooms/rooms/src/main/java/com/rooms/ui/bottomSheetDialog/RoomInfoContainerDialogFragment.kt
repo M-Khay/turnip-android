@@ -16,7 +16,7 @@ import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
 import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Prefs
 

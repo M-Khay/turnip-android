@@ -4,15 +4,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentZapBinding
 import com.example.tunrip_mqtt.TurnipMqttAPI
@@ -55,7 +54,6 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
 import com.rooms.util.enforceSingleScrollDirection
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -66,7 +64,7 @@ import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
-open class AllZapListFragment : BaseZapFragment() {
+open class AllZapListFragment : BaseZapFragment(R.layout.fragment_zap) {
 
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireActivity() })
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
@@ -83,14 +81,6 @@ open class AllZapListFragment : BaseZapFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         allZapListViewMode._allZapList.postValue(null)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -2,17 +2,15 @@ package gg.turnip.streamer.ui.user.bottomsheet
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetChannelRemoveBinding
 
-class StreamRemoveChannelBottomsheet : BottomSheetDialogFragment() {
+class StreamRemoveChannelBottomsheet : BottomSheetDialogFragment(R.layout.bottomsheet_channel_remove) {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     private val binding : BottomsheetChannelRemoveBinding by viewBinding(BottomsheetChannelRemoveBinding::bind)
@@ -20,13 +18,6 @@ class StreamRemoveChannelBottomsheet : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     @SuppressLint("SetTextI18n")

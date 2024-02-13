@@ -5,15 +5,14 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentHomeAllZapBackListBinding
 import com.example.tunrip_mqtt.TurnipMqttAPI
@@ -54,13 +53,12 @@ import com.rooms.ui.zap.zapBack.AllZapBackListViewModel
 import com.rooms.util.Analytics
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
-class HomeAllZapBackListFragment : BaseZapFragment() {
+class HomeAllZapBackListFragment : BaseZapFragment(R.layout.fragment_all_zap_back_list) {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
@@ -72,14 +70,6 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     var adapter: ZapListAdapter? = null
 
     private val binding : FragmentHomeAllZapBackListBinding by viewBinding(FragmentHomeAllZapBackListBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

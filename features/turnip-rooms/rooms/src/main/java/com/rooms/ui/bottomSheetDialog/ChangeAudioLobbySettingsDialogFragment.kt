@@ -1,18 +1,16 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetChangeAudioRoomSettingsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 
 const val HAS_AUDIENCE = "has_audience"
 const val MEMBER_COUNT = "member_count"
 
-class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
+class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment(R.layout.bottomsheet_change_audio_room_settings) {
 
 
     interface AudioRoomSettingListener {
@@ -43,14 +41,6 @@ class ChangeAudioLobbySettingsDialogFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

@@ -15,10 +15,10 @@ import androidx.annotation.CheckResult
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.R
 import gg.turnip.android.databinding.BottomsheetAllInstitutionListBinding
@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.onStart
 
 
 class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBottomsheet.NewInstituteAddedListener) :
-    BottomSheetDialogFragment() {
+    BottomSheetDialogFragment(R.layout.bottomsheet_all_institution_list) {
     var adapter: AllInstituteListAdapter? = null
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 

@@ -19,7 +19,7 @@ import gg.turnip.auth.network.data.UserInterestObject
 class UserInterestWidgetView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
+    defStyle: Int = R.attr.sb_message_user_style
 ) : TurnipBaseFeedView(context, attrs, defStyle) {
 
     private val MAX_VISIBLE_INTEREST_ITEM_COUNT: Int = 8

@@ -5,9 +5,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import androidx.fragment.app.viewModels
@@ -20,6 +18,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.anggrayudi.storage.file.mimeType
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomFilesListBinding
@@ -27,7 +26,6 @@ import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.ui.BaseNavFragment
 import com.rooms.util.RoomPermissionUtil
 import com.rooms.worker.FileDownloadWorker
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.chat.ui.data.Download
 import gg.turnip.chat.ui.data.DownloadState
@@ -42,7 +40,7 @@ import kotlinx.coroutines.async
 import java.io.File
 
 
-class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMessageData> {
+class RoomFilesListFragment : BaseNavFragment(R.layout.fragment_room_files_list), OnItemClickListener<FileChatMessageData> {
 
     private val roomFilesListViewModel: RoomFilesListViewModel by viewModels()
     val args: RoomFilesListFragmentArgs by navArgs()
@@ -53,15 +51,6 @@ class RoomFilesListFragment : BaseNavFragment(), OnItemClickListener<FileChatMes
     private val videoFileList: MutableList<FileChatMessageData> = mutableListOf()
 
     private val binding : FragmentRoomFilesListBinding by viewBinding(FragmentRoomFilesListBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.fragment_room_files_list, container, false)
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

@@ -10,7 +10,7 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetEnterPrizeAmountBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.textfield.TextInputEditText
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
 

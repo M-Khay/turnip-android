@@ -2,18 +2,16 @@ package gg.turnip.streamer.ui.streamSetup.bottomSheet.customRTMP
 
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.data.CustomRTMP
 import gg.turnip.streamer.databinding.BottomsheetCustomRtmpBinding
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupFragment
 
-class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomSheetDialogFragment() {
+class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomSheetDialogFragment(R.layout.bottomsheet_custom_rtmp) {
 
     val mBinding : BottomsheetCustomRtmpBinding by viewBinding(BottomsheetCustomRtmpBinding::bind)
 
@@ -23,14 +21,6 @@ class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomShee
     }
 
     constructor() : this(null,null)
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_custom_rtmp,container,false)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

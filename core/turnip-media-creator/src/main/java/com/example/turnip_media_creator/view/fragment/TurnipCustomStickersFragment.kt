@@ -48,7 +48,7 @@ import com.example.turnip_media_creator.view.imagesearch.ImageSearchViewModel
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.TextUtil.textChanges
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach

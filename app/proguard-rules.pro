@@ -46,6 +46,9 @@
 -dontwarn retrofit2.KotlinExtensions
 -dontwarn retrofit2.KotlinExtensions$*
 
+-dontwarn java.lang.invoke.StringConcatFactory
+-dontwarn ly.img.android.pesdk$*
+
 # With R8 full mode, it sees no subtypes of Retrofit interfaces since they are created with a Proxy
 # and replaces all potential values with null. Explicitly keeping the interfaces prevents this.
 -if interface * { @retrofit2.http.* <methods>; }
@@ -191,6 +194,11 @@
 -keepattributes *Annotation*
 
 -dontwarn com.razorpay.**
+-dontwarn com.google.firebase.crashlytics.**
+-dontwarn ly.img.android.**
+-dontwarn org.slf4j.impl.**
+-dontwarn
+com.google.protobuf.**
 
 -keep class com.razorpay.** {*;}
 
@@ -232,3 +240,5 @@
 native <methods>;
 }
 -keep class androidx.renderscript.** { *; }
+-keep class ly.img.android.pesdk.ui.** { *; }
+-dontwarn ly.img.android.pesdk.$*

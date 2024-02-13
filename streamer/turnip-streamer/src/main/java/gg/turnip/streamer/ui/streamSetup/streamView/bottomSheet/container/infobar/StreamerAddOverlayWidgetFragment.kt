@@ -17,7 +17,7 @@ import androidx.navigation.findNavController
 import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.skydoves.balloon.balloon
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel

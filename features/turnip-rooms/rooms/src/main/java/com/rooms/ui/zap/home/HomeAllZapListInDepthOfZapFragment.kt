@@ -1,14 +1,14 @@
 package com.rooms.ui.zap.home
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentHomeAllZapListInDepthOfZapBinding
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
@@ -23,12 +23,11 @@ import com.rooms.ui.zap.adapter.PreCachingLayoutManager
 import com.rooms.ui.zap.adapter.ZapListAdapter
 import com.rooms.ui.zap.adapter.ZapListAdapter.Companion.getDummyFeedItem
 import com.rooms.ui.zap.adapter.ZapType
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.coroutines.launch
 
-class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
+class HomeAllZapListInDepthOfZapFragment : BaseZapFragment(R.layout.fragment_home_all_zap_list_in_depth_of_zap) {
 
     private var selectedZap: ZapDetails? = null
 
@@ -37,14 +36,6 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
     private val binding : FragmentHomeAllZapListInDepthOfZapBinding by viewBinding(FragmentHomeAllZapListInDepthOfZapBinding::bind)
 
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

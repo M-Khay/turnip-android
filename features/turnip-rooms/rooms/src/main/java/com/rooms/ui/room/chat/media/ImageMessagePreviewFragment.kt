@@ -25,7 +25,7 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.RoomRemoteConfigHelper
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 
 class ImageMessagePreviewFragment : DialogFragment() {

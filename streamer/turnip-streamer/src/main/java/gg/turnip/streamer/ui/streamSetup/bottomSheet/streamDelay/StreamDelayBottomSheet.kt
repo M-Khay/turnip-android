@@ -2,20 +2,18 @@ package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamDelay
 
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetStreamDelayBinding
 import gg.turnip.streamer.utils.Constants
 
-class StreamDelayBottomSheet: BottomSheetDialogFragment() {
+class StreamDelayBottomSheet: BottomSheetDialogFragment(R.layout.bottomsheet_stream_delay) {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val mBinding : BottomsheetStreamDelayBinding by viewBinding(BottomsheetStreamDelayBinding::bind)
@@ -27,15 +25,6 @@ class StreamDelayBottomSheet: BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetAboveKeyboard)
-    }
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

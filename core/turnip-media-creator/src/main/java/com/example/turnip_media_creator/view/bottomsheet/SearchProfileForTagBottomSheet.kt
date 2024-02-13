@@ -1,17 +1,17 @@
 package com.example.turnip_media_creator.view.bottomsheet
 
+import android.app.Dialog
 import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.Profile
 import com.example.turnip_media_creator.databinding.BottomsheetSearchProfileForTagBinding
@@ -19,7 +19,6 @@ import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.adapter.ProfileSearchListAdapter
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -33,7 +32,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 
-class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForTagClickListener) : BottomSheetDialogFragment() {
+class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForTagClickListener) : BottomSheetDialogFragment(R.layout.bottomsheet_search_profile_for_tag) {
     companion object{
         val TAG = this.javaClass.name
     }
@@ -50,16 +49,15 @@ class SearchProfileForTagBottomSheet(val profileForTagClickListener: ProfileForT
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         profileSearchViewModel = SearchProfileForTagViewModel(requireContext())
-        return mBinding.root
+
+        return super.onCreateDialog(savedInstanceState)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         wireListeners()
         wireObservers()
         adapter = ProfileSearchListAdapter()

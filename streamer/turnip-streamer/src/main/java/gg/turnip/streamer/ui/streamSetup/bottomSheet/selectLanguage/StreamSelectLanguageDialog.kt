@@ -1,19 +1,17 @@
 package gg.turnip.streamer.ui.streamSetup.bottomSheet.selectLanguage
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetSelectLanguageBinding
 import gg.turnip.streamer.ui.streamSetup.gameSelect.Languages
 
-class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
+class StreamSelectLanguageDialog : BottomSheetDialogFragment(R.layout.bottomsheet_select_language) {
 
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val mBinding : BottomsheetSelectLanguageBinding by viewBinding(BottomsheetSelectLanguageBinding::bind)
@@ -27,13 +25,6 @@ class StreamSelectLanguageDialog : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

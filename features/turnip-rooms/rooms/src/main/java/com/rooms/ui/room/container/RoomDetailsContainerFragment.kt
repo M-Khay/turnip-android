@@ -24,6 +24,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.viewpager2.widget.ViewPager2
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -71,7 +72,6 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.RandomUtils.isLandscapeMode
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -95,7 +95,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
-class RoomDetailsContainerFragment : BaseNavFragment(),
+class RoomDetailsContainerFragment : BaseNavFragment(R.layout.fragment_room_container),
     RoomOptionDialogFragment.RoomOptionDialogListener {
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()
@@ -120,19 +120,9 @@ class RoomDetailsContainerFragment : BaseNavFragment(),
         roomDetailsContainerViewModel.subscribeToPolls(navigationArgs.roomID,navigationArgs.clubId)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-
-        return mBinding.root
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
         mBinding.backIcon.setOnClickListener {
             if(roomInfo?.roomType == RoomType.CHAT.value) {
                 val properties = listOf<Property>(

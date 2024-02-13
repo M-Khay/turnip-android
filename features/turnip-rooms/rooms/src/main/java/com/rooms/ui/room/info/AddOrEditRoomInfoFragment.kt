@@ -16,7 +16,7 @@ import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.bottomSheetDialog.EnterPrizeMoneyDialogFragment
 import com.rooms.util.DateTimeUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.utils.Log
 import java.text.SimpleDateFormat
 import java.util.Calendar

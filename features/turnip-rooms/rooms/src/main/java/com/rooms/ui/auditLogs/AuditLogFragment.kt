@@ -15,7 +15,7 @@ import com.rooms.network.data.audit.AuditDataResponse
 import com.rooms.ui.BaseNavFragment
 import gg.turnip.streamer.network.remote.Success
 
-class AuditLogFragment : BaseNavFragment() {
+class AuditLogFragment : BaseNavFragment(R.layout.fragment_audit_logs) {
 
     private val viewModel: AuditLogsViewModel by viewModels()
     private val args : AuditLogFragmentArgs by navArgs()

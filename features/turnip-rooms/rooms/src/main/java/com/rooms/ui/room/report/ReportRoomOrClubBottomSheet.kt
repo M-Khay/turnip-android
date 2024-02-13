@@ -9,7 +9,7 @@ import android.view.ViewGroup
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetReportUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 const val CLUB_ID = "club_id"
 class ReportRoomOrClubBottomSheet : BottomSheetDialogFragment() {

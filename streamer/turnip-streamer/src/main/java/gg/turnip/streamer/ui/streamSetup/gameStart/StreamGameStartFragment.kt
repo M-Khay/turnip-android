@@ -8,20 +8,18 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.observe
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.turnipstyle.bottomsheet.AnnouncementBottomSheet
 import com.turnipstyle.data.AnnouncementType
 import com.turnipstyle.util.RandomUtils
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -56,17 +54,15 @@ import gg.turnip.streamer.utils.SOFT_UPDATE_COOLDOWN
 import gg.turnip.streamer.utils.ServiceTools
 import gg.turnip.streamer.utils.StreamerRemoteConfig
 import gg.turnip.tunrip_rooms_api.RoomsApi
-class StreamGameStartFragment() : BaseNavFragment() {
+class StreamGameStartFragment() : BaseNavFragment(R.layout.fragment_game_start_stream) {
 
     val mBinding : FragmentGameStartStreamBinding by viewBinding(FragmentGameStartStreamBinding::bind)
 
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
+    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         //Directly going to end stream Frag
         if (requireActivity().intent.getBooleanExtra(
                 Constants.IS_STREAM_END,
@@ -88,10 +84,7 @@ class StreamGameStartFragment() : BaseNavFragment() {
         AnalyticsApiImpl.setScreen(
             requireContext(), Constants.HOME, Constants.PROP_HOME_SCREEN
         )
-        return mBinding.root
     }
-
-    private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

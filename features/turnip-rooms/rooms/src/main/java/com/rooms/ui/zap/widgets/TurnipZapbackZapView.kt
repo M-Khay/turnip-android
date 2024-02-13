@@ -67,7 +67,7 @@ import kotlin.coroutines.CoroutineContext
 class TurnipZapbackZapView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyle: Int = gg.turnip.chat.ui.R.attr.sb_message_user_style
+    defStyle: Int = R.attr.sb_message_user_style
 ) : TurnipBaseZapView(context, attrs, defStyle) {
     private var viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>? =
         null

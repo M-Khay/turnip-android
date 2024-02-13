@@ -22,6 +22,7 @@ class InAppHeaderNotificationFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        headerNotificationContainer = view.findViewById(R.id.header_notification_container)
         hideHeader()
     }
 

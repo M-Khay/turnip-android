@@ -10,18 +10,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentFullScreenImagePreviewBinding
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.ValueEventListener
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
@@ -117,7 +118,7 @@ class ViewImageFullScreenFragment : DialogFragment() {
 
                     android.os.Handler(Looper.getMainLooper()).post {
                         Glide.with(requireContext()).load(data?.imageUrl?.split("?")?.get(0))
-                            .error(gg.turnip.chat.ui.R.drawable.ic_turnip_icon_rounded)
+                            .error(R.drawable.ic_turnip_icon_rounded)
                             .listener(object : RequestListener<Drawable> {
                                 override fun onLoadFailed(
                                     e: GlideException?,

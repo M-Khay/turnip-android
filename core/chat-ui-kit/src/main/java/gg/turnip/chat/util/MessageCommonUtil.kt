@@ -3,8 +3,6 @@ package gg.turnip.chat.util
 import android.content.Context
 import android.util.DisplayMetrics
 import android.widget.TextView
-import androidx.core.content.ContentProviderCompat.requireContext
-import gg.turnip.chat.ui.R
 import gg.turnip.chat.ui.data.RoomChatMessage
 
 object MessageCommonUtil {

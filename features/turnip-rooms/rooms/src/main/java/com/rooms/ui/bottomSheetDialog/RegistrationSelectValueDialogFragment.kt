@@ -9,7 +9,7 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetRegistrationSelectValueBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.Fields
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 
 class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
 

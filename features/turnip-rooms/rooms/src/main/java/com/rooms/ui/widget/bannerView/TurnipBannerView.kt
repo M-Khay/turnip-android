@@ -308,7 +308,7 @@ class TurnipBannerView : LinearLayout {
         } else {
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
-                    theme = gg.turnip.streamer.R.style.ImageSelectorTheme
+                    theme = R.style.ImageSelectorTheme
                     mode = ImagePickerMode.SINGLE
                     returnMode =
                         ReturnMode.NONE // set whether pick action or camera action should return immediate result or not. Only works in single mode for image picker

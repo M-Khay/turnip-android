@@ -9,7 +9,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.BottomsheetSelectRemoveOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-class SelectRemoveOptionBottomsheet(val listener : OnRemoveOptionClickListener) : BottomSheetDialogFragment() {
+class SelectRemoveOptionBottomsheet(val listener : OnRemoveOptionClickListener) : BottomSheetDialogFragment(R.layout.bottomsheet_select_remove_option) {
 
     lateinit var mBinding : BottomsheetSelectRemoveOptionBinding
 

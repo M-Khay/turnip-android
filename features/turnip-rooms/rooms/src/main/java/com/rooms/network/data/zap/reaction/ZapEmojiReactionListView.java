@@ -13,11 +13,9 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.rooms_ui.R;
 import com.example.rooms_ui.databinding.ViewZapEmojiReactionListBinding;
-import com.rooms.database.zapReaction.ZapReactionItem;
 import com.rooms.network.data.zap.ZapReactions;
 import com.rooms.ui.zap.ZapEventTrackerHelper;
 
-import java.util.List;
 
 import gg.turnip.chat.ui.interfaces.OnItemClickListener;
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener;
@@ -35,7 +33,7 @@ public class ZapEmojiReactionListView extends FrameLayout {
     }
 
     public ZapEmojiReactionListView(@NonNull Context context, @Nullable AttributeSet attrs) {
-        this(context, attrs, gg.turnip.chat.ui.R.attr.sb_emoji_reaction_style);
+        this(context, attrs, R.attr.sb_emoji_reaction_style);
     }
 
     public ZapEmojiReactionListView(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {

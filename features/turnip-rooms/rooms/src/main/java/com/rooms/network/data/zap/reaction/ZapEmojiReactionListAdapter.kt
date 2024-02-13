@@ -4,17 +4,15 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.rooms.network.data.zap.TopZapReactions
-import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.database.zapReaction.ZapReactionItem
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
+import com.rooms.network.data.zap.TopZapReactions
 import com.rooms.network.data.zap.ZapReactions
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
 import gg.turnip.chat.ui.viewholder.BaseViewHolder
-import java.util.ArrayList
 
 class ZapEmojiReactionListAdapter(val context: Context) :
     BaseAdapter<TopZapReactions?, BaseViewHolder<TopZapReactions?>?>() {
@@ -88,7 +86,7 @@ class ZapEmojiReactionListAdapter(val context: Context) :
         return ZapEmojiReactionViewHolder(
             DataBindingUtil.inflate(
                 inflater,
-                gg.turnip.chat.ui.R.layout.sb_view_emoji_reaction, parent, false
+                R.layout.sb_view_emoji_reaction, parent, false
             )
         )
     }

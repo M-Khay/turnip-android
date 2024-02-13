@@ -4,9 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
@@ -15,6 +13,7 @@ import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetCreateNewRoomBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -28,7 +27,6 @@ import com.rooms.network.data.roomhome.Club
 import com.rooms.network.remote.data.CreateNewRoom
 import com.rooms.ui.bottomSheetDialog.CreateNewClubOrRoomViewModel
 import com.rooms.ui.bottomSheetDialog.SelectClubDialogFragment
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -45,7 +43,7 @@ const val IS_A_CLUB_ROOM = "is_a_club_room"
 const val CLUB_NAME = "club_name"
 const val CLUB_ID = "club_name"
 
-class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
+class CreateNewRoomDialogFragment : BottomSheetDialogFragment(R.layout.bottomsheet_create_new_room),
     SelectClubDialogFragment.SelectedClubListener {
 
 
@@ -140,13 +138,6 @@ class CreateNewRoomDialogFragment : BottomSheetDialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

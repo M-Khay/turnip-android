@@ -5,9 +5,7 @@ import android.os.Bundle
 import android.os.CountDownTimer
 import android.text.Editable
 import android.view.KeyEvent
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -15,11 +13,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient
 import com.google.android.gms.tasks.Task
 import com.turnipstyle.util.TextUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver.OTPReceiveListener
@@ -41,7 +39,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 
 
-class EnterOtpFragment : Fragment() {
+class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
 
     val args: EnterOtpFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
@@ -51,13 +49,6 @@ class EnterOtpFragment : Fragment() {
 
     val mBinding : FragmentEnterOtpBinding by viewBinding(
         FragmentEnterOtpBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     fun wireListener() {
         mBinding.backButton.setOnClickListener {
@@ -187,12 +178,14 @@ class EnterOtpFragment : Fragment() {
                                     1000
                                 ) {
                                 override fun onTick(duration: Long) {
-                                    mBinding.resendOtp.isEnabled = false
-                                    val Ssec = duration / 1000 % 60
-                                    mBinding.resendOtp.text = requireContext().getString(
-                                        R.string.didnt_receive_otp_timer,
-                                        Ssec.toString()
-                                    )
+                                    if (isAdded && isResumed) {
+                                        mBinding.resendOtp.isEnabled = false
+                                        val Ssec = duration / 1000 % 60
+                                        mBinding.resendOtp.text = requireContext().getString(
+                                            R.string.didnt_receive_otp_timer,
+                                            Ssec.toString()
+                                        )
+                                    }
                                 }
 
                                 override fun onFinish() {

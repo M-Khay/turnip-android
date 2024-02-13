@@ -3,23 +3,21 @@ package gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError
 import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.activityViewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.Gson
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetErrorBinding
 import gg.turnip.streamer.network.remote.ErrorCTA
 import gg.turnip.streamer.utils.RandomUtils
 
-class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
+class StreamerErrorBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_error) {
 
     var actionButtonClickListener: (() -> Unit)? = null
 
@@ -30,13 +28,6 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-            inflater: LayoutInflater, container: ViewGroup?,
-            savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -77,7 +68,7 @@ class StreamerErrorBottomSheet : BottomSheetDialogFragment() {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
         dialog.setOnShowListener {
             val dialog = it as BottomSheetDialog
-            dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.apply {
+            dialog.findViewById<View>(R.id.design_bottom_sheet)?.apply {
                 resources.displayMetrics.run {
                     dialog.behavior.peekHeight = (this.heightPixels * 0.9).toInt()
                 }

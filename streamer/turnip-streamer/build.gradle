@@ -87,7 +87,7 @@ dependencies {
     implementation "androidx.navigation:navigation-ui-ktx:$navigation_ui_version"
     implementation 'com.squareup.retrofit2:retrofit:2.9.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:3.12.0'
+    implementation "com.squareup.okhttp3:logging-interceptor:$logging_interceptor"
     implementation 'com.github.bumptech.glide:glide:4.14.2'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation "com.google.android.material:material:$material_version"
@@ -106,7 +106,7 @@ dependencies {
     implementation 'com.google.android.gms:play-services-tagmanager:18.0.2'
     implementation 'com.google.android.gms:play-services-analytics:18.0.2'
 
-    implementation "com.github.Zhuinden:fragmentviewbindingdelegate-kt:$fragmentviewbindingdelegate"
+    implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
 
 
     ksp 'androidx.room:room-compiler:2.6.1'

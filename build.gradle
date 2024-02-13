@@ -11,11 +11,12 @@ buildscript {
         recyclerview_version ='1.2.1'
         androidx_core_version = '1.12.0'
         constraint_layout_version = '2.1.4'
-        firebase_version='31.2.0'
+        firebase_version='32.7.2'
         work_manager = '2.7.1'
         lottieVersion = "5.2.0"
         espressoCore ='3.5.1'
         billing_version ='6.1.0'
+        logging_interceptor = '3.14.0'
     }
 
     apply from: 'appversion.gradle'
@@ -30,12 +31,12 @@ buildscript {
 
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.1.4'
+        classpath 'com.android.tools.build:gradle:8.2.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22"
         classpath 'com.google.gms:google-services:4.4.0'
         classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.9'
         classpath 'com.google.firebase:perf-plugin:1.4.2'
-        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.7.6"
+        classpath "androidx.navigation:navigation-safe-args-gradle-plugin:2.7.7"
         classpath 'ly.img.android.pesdk:plugin:10.5.0'
 
     }

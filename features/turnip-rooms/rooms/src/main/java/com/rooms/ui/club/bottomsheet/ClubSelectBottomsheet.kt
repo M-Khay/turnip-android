@@ -3,20 +3,18 @@ package com.rooms.ui.club.bottomsheet
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.text.Html
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetClubProfileBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.ui.club.ClubProfileAdapter
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthPrefsUtil
 
-class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFragment() {
+class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFragment(R.layout.bottomsheet_club_profile) {
 
     var adapter : ClubProfileAdapter? = null
 
@@ -26,14 +24,6 @@ class ClubSelectBottomsheet(val selectedClubID : String?) : BottomSheetDialogFra
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

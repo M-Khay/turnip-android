@@ -1,3 +1,17 @@
+pluginManagement {
+    buildscript {
+        repositories {
+            mavenCentral()
+            maven {
+                url = uri("https://storage.googleapis.com/r8-releases/raw")
+            }
+        }
+        dependencies {
+            classpath("com.android.tools:r8:8.2.42")
+        }
+    }
+}
+
 include ':features:turnip-screen-recorder:recorder'
 include ':features:turnip-screen-recorder:recorder-api'
 include ':features:turnip-screen-recorder'
@@ -30,3 +44,4 @@ include ':core:chat-ui-kit'
 include ':core:tunrip-mqtt'
 include ':core:turnip-media-creator'
 include ':core:turnip-app-api'
+

@@ -7,16 +7,14 @@ import android.view.View
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
-import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import com.example.rooms_ui.R
 import com.rooms.ui.coachmark.SimpleTextCoachmark
 import com.rooms.util.AudioRoomCommonUtils
 import com.skydoves.balloon.balloon
-import java.lang.NullPointerException
 
 
-open class BaseNavFragment : Fragment() {
+open class BaseNavFragment(contentLayoutId: Int) : Fragment(contentLayoutId) {
 
     var pageViewTimeStamp : Long? = null
 
@@ -57,4 +55,5 @@ open class BaseNavFragment : Fragment() {
             )
         }
     }
+
 }

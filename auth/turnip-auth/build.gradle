@@ -60,7 +60,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics-buildtools:2.9.2'
     implementation 'com.google.code.gson:gson:2.8.6'
 
-    implementation "com.github.Zhuinden:fragmentviewbindingdelegate-kt:$fragmentviewbindingdelegate"
+    implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
 
 
     implementation project(path: ':core:turnip-platform')

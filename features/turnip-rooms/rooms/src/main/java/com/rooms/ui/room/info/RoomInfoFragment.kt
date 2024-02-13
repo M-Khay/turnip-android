@@ -26,7 +26,7 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult

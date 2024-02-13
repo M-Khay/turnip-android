@@ -4,12 +4,10 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
@@ -20,18 +18,10 @@ import gg.turnip.streamer.service.isStreaming
 import gg.turnip.streamer.utils.Constants
 
 
-class StreamOngoingFragment : BaseNavFragment() {
+class StreamOngoingFragment : BaseNavFragment(R.layout.fragment_stream_already_live) {
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val mBinding : FragmentStreamAlreadyLiveBinding by viewBinding(FragmentStreamAlreadyLiveBinding::bind)
     private var alertDialog: AlertDialog? = null
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return mBinding.root
-    }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

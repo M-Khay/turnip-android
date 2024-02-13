@@ -13,7 +13,6 @@ import android.text.Html
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.Toast
@@ -25,6 +24,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
@@ -92,7 +92,6 @@ import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -120,7 +119,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
-class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
+class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_list), AppEventListener {
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
 
@@ -171,26 +170,6 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (checkExactAlarmPermissionGranted(requireActivity())) {
             allZapListViewMode.subscribeForNewZapsMqtt()
         }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        if (rootView == null) {
-            // Inflate the layout for this fragment
-
-            rootView = binding.root
-        } else {
-            // Do not inflate the layout again.
-            // The returned View of onCreateView will be added into the fragment.
-            // However it is not allowed to be added twice even if the parent is same.
-            // So we must remove rootView from the existing parent view group
-            // (it will be added back).
-            (rootView?.getParent() as? ViewGroup)?.removeView(rootView)
-        }
-
-        return rootView
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

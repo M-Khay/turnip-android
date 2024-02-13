@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
@@ -25,13 +26,12 @@ import com.rooms.network.data.roomdetails.Fields
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.bottomSheetDialog.RegistrationSelectValueDialogFragment
 import com.rooms.util.RoomPaymentsUtil
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 
-class RoomRegistrationFragment : BaseNavFragment() {
+class RoomRegistrationFragment : BaseNavFragment(R.layout.fragment_room_registration) {
     private val REGISTRATION_REQUEST_CODE = 10000
 
     val arguments: RoomRegistrationFragmentArgs by navArgs()
@@ -42,13 +42,14 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
-    private val binding : FragmentRoomRegistrationBinding by viewBinding(FragmentRoomRegistrationBinding::bind)
+    private lateinit var binding : FragmentRoomRegistrationBinding
 
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        binding = DataBindingUtil.inflate(inflater,R.layout.fragment_room_registration,container,false)
         val view = binding.root
 
         registrationFields = arguments.registrationDetails?.registrationTemplate?.fields

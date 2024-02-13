@@ -1,32 +1,21 @@
 package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentFirstIntroductionBinding
 
-class FirstOnBoardIntroFragment : Fragment() {
+class FirstOnBoardIntroFragment : Fragment(R.layout.fragment_first_introduction) {
 
 
     val mBinding : FragmentFirstIntroductionBinding by viewBinding(
         FragmentFirstIntroductionBinding::bind)
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return mBinding.root
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-
 
         Glide.with(requireContext()).load(R.drawable.onboarding_1_image)
             .into(mBinding.ivOnboarding)

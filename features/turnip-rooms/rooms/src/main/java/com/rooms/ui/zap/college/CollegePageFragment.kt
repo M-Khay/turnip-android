@@ -27,20 +27,36 @@ import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.material.appbar.AppBarLayout
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.BaseZapDetails
+import com.rooms.network.data.zap.ExploreWidgetObject
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.UserInterestFeedObject
+import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponseBody
 import com.rooms.network.data.zap.tagFeed.TagFeedResponse
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.AllZapListFragmentViewModel
 import com.rooms.ui.zap.AppBarStateChangeListener
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.OnZapScrollListener
+import com.rooms.ui.zap.adapter.PaginationScrollListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
@@ -49,14 +65,12 @@ import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
 import com.rooms.util.ImageUtil
 import com.rooms.util.RoomRemoteConfigHelper
 import com.rooms.util.ZAP_SEEN_THRESHOLD
-import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_college_page.*
 import kotlinx.coroutines.launch
 
 
@@ -67,13 +81,12 @@ class CollegePageFragment : BaseZapFragment() {
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
     val collegePageViewModel: CollegePageViewModel by viewModels({ requireActivity() })
     val allZapListViewMode: AllZapListFragmentViewModel by viewModels({ requireActivity() })
-    var binding: FragmentCollegePageBinding? = null
+    lateinit var binding: FragmentCollegePageBinding
     private var rootView: View? = null
     var zapInFocus: ZapStateData? = null
 
     private val args: CollegePageFragmentArgs by navArgs()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -85,7 +98,7 @@ class CollegePageFragment : BaseZapFragment() {
     ): View? {
         if (rootView == null) {
             binding = FragmentCollegePageBinding.inflate(inflater)
-            rootView = binding?.root
+            rootView = binding.root
         } else {
             (rootView?.getParent() as? ViewGroup)?.removeView(rootView)
         }
@@ -95,19 +108,21 @@ class CollegePageFragment : BaseZapFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         feedTagId = args.feedTagId
-        appbar_layout.addOnOffsetChangedListener(object : AppBarStateChangeListener() {
+        binding.appbarLayout?.addOnOffsetChangedListener(object : AppBarStateChangeListener() {
             override fun onStateChanged(appBarLayout: AppBarLayout?, state: State?) {
                 Log.d("CollapsingToolbarState", "${state?.name}")
                 when (state) {
                     State.COLLAPSED -> {
-                        expandedStateContainer.visibility = View.INVISIBLE
+                        binding.expandedStateContainer.visibility = View.INVISIBLE
                     }
                     State.EXPANDED -> {
-                        expandedStateContainer.visibility = View.VISIBLE
+                        binding.expandedStateContainer.visibility = View.VISIBLE
                     }
                     State.IDLE -> {
                         /* Do something */
                     }
+
+                    else -> {}
                 }
             }
 
@@ -117,8 +132,8 @@ class CollegePageFragment : BaseZapFragment() {
         setUpAdapter()
         wireObserver()
         wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
+        binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
+        binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
 
     }
 
@@ -139,7 +154,7 @@ class CollegePageFragment : BaseZapFragment() {
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.toMutableList()?.let {
                         zapListAdapter?.setFreshZapList(it)
-                        rvZaps.setZapList(it)
+                        binding.rvZaps.setZapList(it)
                         collegePageViewModel.setLastFetchedZapToken(lastFetchedZapsToken)
                     }
                 }
@@ -190,6 +205,8 @@ class CollegePageFragment : BaseZapFragment() {
                 is Success<ZapReactionResponse> -> {
                     zapListAdapter?.updateReactionOnZap(it.data.data)
                 }
+
+                else -> {}
             }
         }
         homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
@@ -219,6 +236,8 @@ class CollegePageFragment : BaseZapFragment() {
                     selectedZapId = null
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
+
+                else -> {}
             }
         }
     }
@@ -286,14 +305,14 @@ class CollegePageFragment : BaseZapFragment() {
             if (zapListAdapter == null) {
                 rvZapLayoutManager =
                     PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-                rvZaps.layoutManager = rvZapLayoutManager
+                binding.rvZaps.layoutManager = rvZapLayoutManager
                 val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
                 zapListAdapter = ZapListAdapter(
                     mutableListOf(),
                     list,
                     ZapFeedType.FEED_PAGE.feedType
                 )
-                rvZaps.adapter = zapListAdapter
+                binding.rvZaps.adapter = zapListAdapter
                 zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
                 zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
                 zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -313,7 +332,7 @@ class CollegePageFragment : BaseZapFragment() {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
+            binding.rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
 
                 override fun loadMoreItems() {
                     isLoadingMoreZaps = true
@@ -350,7 +369,7 @@ class CollegePageFragment : BaseZapFragment() {
                         }
                     }
                     val viewHolder =
-                        rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+                        binding.rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
 
                     val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
@@ -570,7 +589,7 @@ class CollegePageFragment : BaseZapFragment() {
                 chainId = chainId,
                 maxScroll = maxScroll
             )
-            if (rvZaps.isComputingLayout.not()) {
+            if (binding.rvZaps.isComputingLayout.not()) {
                 zapListAdapter?.removeDuplicateForId(zap._id, yPosition)
             }
         }

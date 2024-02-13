@@ -13,15 +13,15 @@ import android.view.ViewGroup
 import android.widget.RelativeLayout
 import android.widget.TextView
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.DialogBottomSheetSignInBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.helper.activity.SignInActivity
-import kotlinx.android.synthetic.main.dialog_bottom_sheet_sign_in.*
 
 
 open class SignInDialogFragment : BottomSheetDialogFragment() {
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : DialogBottomSheetSignInBinding by viewBinding(DialogBottomSheetSignInBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,7 +33,7 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.dialog_bottom_sheet_sign_in, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -46,10 +46,10 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
         if (isLoggingIn == true) {
             showSignInView()
         }
-        show_signup.setOnClickListener {
+        binding.showSignup.setOnClickListener {
             showSignupView()
         }
-        show_login.setOnClickListener {
+        binding.showLogin.setOnClickListener {
             showSignInView()
         }
 
@@ -62,19 +62,19 @@ open class SignInDialogFragment : BottomSheetDialogFragment() {
     }
 
     private fun showSignInView() {
-        fb_sign_in_tv.text = resources.getString(R.string.login_with_facebook)
-        google_sign_in_tv.text = resources.getString(R.string.login_with_gmail)
-        textView4.text = resources.getString(R.string.login_to_conitnue)
-        show_signup.visibility = View.VISIBLE
-        show_login.visibility = View.GONE
+        binding.fbSignInTv.text = resources.getString(R.string.login_with_facebook)
+        binding.googleSignInTv.text = resources.getString(R.string.login_with_gmail)
+        binding.textView4.text = resources.getString(R.string.login_to_conitnue)
+        binding.showSignup.visibility = View.VISIBLE
+        binding.showLogin.visibility = View.GONE
     }
 
     private fun showSignupView() {
-        fb_sign_in_tv.text = resources.getString(R.string.signup_with_facebook)
-        google_sign_in_tv.text = resources.getString(R.string.signup_with_gmail)
-        textView4.text = resources.getString(R.string.signup_to_continue)
-        show_signup.visibility = View.GONE
-        show_login.visibility = View.VISIBLE
+        binding.fbSignInTv.text = resources.getString(R.string.signup_with_facebook)
+        binding.googleSignInTv.text = resources.getString(R.string.signup_with_gmail)
+        binding.textView4.text = resources.getString(R.string.signup_to_continue)
+        binding.showSignup.visibility = View.GONE
+        binding.showLogin.visibility = View.VISIBLE
 
     }
 

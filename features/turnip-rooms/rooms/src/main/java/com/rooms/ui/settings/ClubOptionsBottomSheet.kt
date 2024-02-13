@@ -8,17 +8,16 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetClubMemberOptionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import com.rooms.util.AudioRoomCommonUtils
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
-import kotlinx.android.synthetic.main.bottomsheet_club_member_options.*
-import kotlinx.android.synthetic.main.item_members_list_view.view.*
 
 class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val isOwner : Boolean?) : BottomSheetDialogFragment() {
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : BottomsheetClubMemberOptionsBinding by viewBinding(BottomsheetClubMemberOptionsBinding::bind)
 
     constructor(): this(null, null)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,7 +30,7 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val is
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_club_member_options,container,false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -39,22 +38,22 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val is
 
         if (isOwner == true) {
             if (AudioRoomCommonUtils.isAdminOrOwner(member?.role)) {
-                makeAdmin.visibility = View.GONE
-                removeAdmin.visibility = View.VISIBLE
+                binding.makeAdmin.visibility = View.GONE
+                binding.removeAdmin.visibility = View.VISIBLE
             } else {
-                makeAdmin.visibility = View.VISIBLE
-                removeAdmin.visibility = View.GONE
+                binding.makeAdmin.visibility = View.VISIBLE
+                binding.removeAdmin.visibility = View.GONE
             }
         } else {
-            makeAdmin.visibility = View.GONE
-            removeAdmin.visibility = View.GONE
+            binding.makeAdmin.visibility = View.GONE
+            binding.removeAdmin.visibility = View.GONE
         }
 
         AudioRoomCommonUtils.setRoomDisplayName(
             requireContext(),
             member?.role?:"",
             member?.firstName?:"",
-            tvUserName,
+            binding.tvUserName,
             null
         )
 
@@ -62,23 +61,23 @@ class ClubOptionsBottomSheet(private val member: RoomMemberInfo?, private val is
             .error(Glide.with(requireContext()).load(R.drawable.room_member_placeholder)
                 .transform(CenterCrop(), RoundedCorners(48)))
             .transform(CenterCrop(), RoundedCorners(48))
-            .into(view.display_pic)
+            .into(binding.displayPic)
 
         wireListeners()
     }
 
     private fun wireListeners() {
-        makeAdmin.setOnClickListener {
+        binding.makeAdmin.setOnClickListener {
             (parentFragment as? ClubMembersFragment)?.updateUserRole(member?.id?:"", true)
             dismiss()
         }
 
-        removeAdmin.setOnClickListener {
+        binding.removeAdmin.setOnClickListener {
             (parentFragment as? ClubMembersFragment)?.updateUserRole(member?.id?:"", false)
             dismiss()
         }
 
-        removeFromClub.setOnClickListener {
+        binding.removeFromClub.setOnClickListener {
             (parentFragment as? ClubMembersFragment)?.removeMemberFromRoom(member?.id?:"")
             dismiss()
         }

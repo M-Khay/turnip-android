@@ -1,79 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/turnipGreyNewDarkest"
-    android:padding="@dimen/twenty_four_dp">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <ImageView
-        android:id="@+id/ivEmptyZap"
-        android:layout_width="@dimen/one_hundred_twenty_dp"
-        android:layout_height="@dimen/one_hundred_twenty_dp"
-        android:src="@drawable/ic_empty_zap_list"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias=".3" />
+    <data>
 
+    </data>
 
-    <TextView
-        android:id="@+id/tvZapOnboardingTitle"
-        style="@style/RubikMedium20spTurnipWhite"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sixteen_dp"
-        android:gravity="center"
-        android:text="@string/zaps_empty_feed_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivEmptyZap" />
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipGreyNewDarkest"
+        android:padding="@dimen/twenty_four_dp">
+
+        <ImageView
+            android:id="@+id/ivEmptyZap"
+            android:layout_width="@dimen/one_hundred_twenty_dp"
+            android:layout_height="@dimen/one_hundred_twenty_dp"
+            android:src="@drawable/ic_empty_zap_list"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias=".3" />
 
 
-    <TextView
-        android:id="@+id/tvZapOnboardingSubTitle"
-        style="@style/Rubik14spGreyMediumNormal"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/four_dp"
-        android:gravity="center"
-        android:text="@string/zaps_empty_feed_sub_title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingTitle" />
+        <TextView
+            android:id="@+id/tvZapOnboardingTitle"
+            style="@style/RubikMedium20spTurnipWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:gravity="center"
+            android:text="@string/zaps_empty_feed_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivEmptyZap" />
 
-    <TextView
-        android:id="@+id/explore"
-        style="@style/RubikMedium16spGreyDarkest"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@drawable/background_rounded_corner_white_20dp"
-        android:paddingStart="@dimen/forty_eight_dp"
-        android:paddingTop="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/forty_eight_dp"
-        android:visibility="gone"
-        android:paddingBottom="@dimen/twelve_dp"
-        android:text="@string/explore_text"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />
 
-    <TextView
-        android:id="@+id/addFriends"
-        style="@style/RubikMedium16spGreyDarkest"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/twenty_four_dp"
-        android:background="@drawable/background_rounded_corner_white_20dp"
-        android:paddingStart="@dimen/thirty_two_dp"
-        android:paddingTop="@dimen/twelve_dp"
-        android:paddingEnd="@dimen/thirty_two_dp"
-        android:paddingBottom="@dimen/twelve_dp"
-        android:text="@string/add_friends_text"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/tvZapOnboardingSubTitle"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/four_dp"
+            android:gravity="center"
+            android:text="@string/zaps_empty_feed_sub_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingTitle" />
+
+        <TextView
+            android:id="@+id/explore"
+            style="@style/RubikMedium16spGreyDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/background_rounded_corner_white_20dp"
+            android:paddingStart="@dimen/forty_eight_dp"
+            android:paddingTop="@dimen/twelve_dp"
+            android:paddingEnd="@dimen/forty_eight_dp"
+            android:visibility="gone"
+            android:paddingBottom="@dimen/twelve_dp"
+            android:text="@string/explore_text"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />
+
+        <TextView
+            android:id="@+id/addFriends"
+            style="@style/RubikMedium16spGreyDarkest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/twenty_four_dp"
+            android:background="@drawable/background_rounded_corner_white_20dp"
+            android:paddingStart="@dimen/thirty_two_dp"
+            android:paddingTop="@dimen/twelve_dp"
+            android:paddingEnd="@dimen/thirty_two_dp"
+            android:paddingBottom="@dimen/twelve_dp"
+            android:text="@string/add_friends_text"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvZapOnboardingSubTitle" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

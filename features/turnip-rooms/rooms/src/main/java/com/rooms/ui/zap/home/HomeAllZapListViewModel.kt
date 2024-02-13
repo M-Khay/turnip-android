@@ -9,18 +9,28 @@ import com.example.tunrip_mqtt.data.NewZapInfo
 import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.zap.ZapListForHome
-import com.rooms.network.data.zap.feed.RecommendedProfileIndexes
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.util.*
+import com.rooms.util.EXPLORE_WIDGET_FEED_INDEX
+import com.rooms.util.RoomRemoteConfigHelper
+import com.rooms.util.USER_INTEREST_WIDGET_CLICK_COUNT
+import com.rooms.util.USER_INTEREST_WIDGET_EXPLORE_FEED_INDEX
+import com.rooms.util.USER_INTEREST_WIDGET_IMPRESSION_COUNT
+import com.rooms.util.USER_SELECTED_INTEREST_COUNT_CAP
 import com.turnipstyle.util.RandomUtils
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Constants.EXPLORE_FEED_VISIT_COUNT
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.Cached
+import gg.turnip.streamer.network.remote.FailedWithCachedData
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResult
+import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
@@ -105,6 +115,8 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                     )
                 }
             }
+
+            else -> {}
         }
         return
 
@@ -136,6 +148,8 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
                     )
                 }
             }
+
+            else -> {}
         }
         return
     }

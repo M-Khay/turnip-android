@@ -11,12 +11,12 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomAllPollsBinding
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.BaseNavFragment
 import com.turnipstyle.util.RandomUtils
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_room_all_polls.*
 
 class RoomAllPollsFragment : BaseNavFragment() {
 
@@ -26,7 +26,7 @@ class RoomAllPollsFragment : BaseNavFragment() {
     val args : RoomAllPollsFragmentArgs by navArgs()
     private var mPollsAdapter : AllPollsAdapter? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentRoomAllPollsBinding by viewBinding(FragmentRoomAllPollsBinding::bind)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,19 +35,25 @@ class RoomAllPollsFragment : BaseNavFragment() {
     }
 
     private fun wireObservers() {
-        commonViewModel.endPollResponse.observe(viewLifecycleOwner, {
+        commonViewModel.endPollResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<Any> -> {
-                    Toast.makeText(requireContext(),getString(R.string.poll_ended_successfully),Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.poll_ended_successfully),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
+
                 is Error -> {
                     RandomUtils.showErrorToast(requireContext())
                 }
+
                 else -> {
 
                 }
             }
-        })
+        }
     }
 
     override fun onCreateView(
@@ -90,11 +96,11 @@ class RoomAllPollsFragment : BaseNavFragment() {
                 }
             })
 
-        all_polls_rv.layoutManager =
+        binding.allPollsRv.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-        all_polls_rv.adapter = mPollsAdapter
+        binding.allPollsRv.adapter = mPollsAdapter
 
-        back_icon.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
     }

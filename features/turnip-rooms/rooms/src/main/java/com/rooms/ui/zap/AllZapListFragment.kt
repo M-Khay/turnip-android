@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentZapBinding
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -21,15 +22,31 @@ import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.BaseFeedObject
+import com.rooms.network.data.zap.BaseZapDetails
+import com.rooms.network.data.zap.ExploreWidgetObject
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.UsersZapReaction
+import com.rooms.network.data.zap.ZapBackDetails
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapListForProfileResponse
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
-import com.rooms.ui.zap.adapter.*
+import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.rooms.ui.zap.adapter.OnZapClickListener
+import com.rooms.ui.zap.adapter.OnZapReactionClickListener
+import com.rooms.ui.zap.adapter.OnZapScrollListener
+import com.rooms.ui.zap.adapter.PaginationScrollListener
+import com.rooms.ui.zap.adapter.PreCachingLayoutManager
+import com.rooms.ui.zap.adapter.ZapListAdapter
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.home.ZapStateData
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
@@ -46,7 +63,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
@@ -62,7 +78,7 @@ open class AllZapListFragment : BaseZapFragment() {
     private var clubDetails: ClubDetails? = null
     var zapListAdapter: ZapListAdapter? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentZapBinding by viewBinding(FragmentZapBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +90,7 @@ open class AllZapListFragment : BaseZapFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_zap, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -82,9 +98,9 @@ open class AllZapListFragment : BaseZapFragment() {
         setUpAdapter()
         wireObserver()
         wireListener()
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
-        rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
-        rvZaps.enforceSingleScrollDirection()
+        binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
+        binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
+        binding.rvZaps.enforceSingleScrollDirection()
 
     }
 
@@ -93,10 +109,10 @@ open class AllZapListFragment : BaseZapFragment() {
             zapEventTrackerHelper = ZapEventTrackerHelper(requireContext())
             rvZapLayoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
-            rvZaps.layoutManager = rvZapLayoutManager
+            binding.rvZaps.layoutManager = rvZapLayoutManager
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
             zapListAdapter = ZapListAdapter(mutableListOf(), list, PROFILE.feedType)
-            rvZaps.adapter = zapListAdapter
+            binding.rvZaps.adapter = zapListAdapter
             zapListAdapter?.setOnZapBackClickListener(zapBackClickListener)
             zapListAdapter?.setViewOriginalZapListener(viewOriginalZapClickListener)
             zapListAdapter?.setViewZapBackClickListener(viewOriginalZapClickListener)
@@ -114,7 +130,7 @@ open class AllZapListFragment : BaseZapFragment() {
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
+            binding.rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
 
                 override fun loadMoreItems() {
                     isLoadingMoreZaps = true
@@ -154,7 +170,7 @@ open class AllZapListFragment : BaseZapFragment() {
                         }
                     }
                     val viewHolder =
-                        rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
+                        binding.rvZaps.findViewHolderForAdapterPosition(firstVisibleItemPosition)
 
 
                     val chainLength: Int = if (viewHolder is TurnipZapBackViewHolder) {
@@ -186,7 +202,7 @@ open class AllZapListFragment : BaseZapFragment() {
 
     override fun onZapUploaded(postedZap: ZapDetails) {
         zapListAdapter?.onZapUploaded(postedZap)
-        rvZaps.scrollToPosition(0)
+        binding.rvZaps.scrollToPosition(0)
         //allZapListViewMode.getAllZapList(clubDetails?._id ?: "")
     }
 
@@ -444,17 +460,17 @@ open class AllZapListFragment : BaseZapFragment() {
                     val lastFetchedZapsToken = data?.nextToken
                     zaps?.toMutableList()?.let {
                         zapListAdapter?.setFreshZapList(it)
-                        rvZaps.setZapList(it)
+                        binding.rvZaps.setZapList(it)
                         allZapListViewMode.setLastFetchedZapToken(lastFetchedZapsToken)
                         if (zapListAdapter?.itemCount == 0) {
                             if (clubDetails?.owner == false) {
-                                icon_image.setImageResource(R.drawable.no_zap_to_see)
-                                text_title.text = getString(R.string.title_nothing_to_see)
-                                text_desc.text = getString(R.string.zap_invite_friends)
+                                binding.iconImage.setImageResource(R.drawable.no_zap_to_see)
+                                binding.textTitle.text = getString(R.string.title_nothing_to_see)
+                                binding.textDesc.text = getString(R.string.zap_invite_friends)
                             }
-                            empty_zaps.visibility = View.VISIBLE
+                            binding.emptyZaps.visibility = View.VISIBLE
                         } else {
-                            empty_zaps.visibility = View.GONE
+                            binding.emptyZaps.visibility = View.GONE
                         }
                     }
                     stopLoadingEffectWithShimmer()
@@ -480,6 +496,8 @@ open class AllZapListFragment : BaseZapFragment() {
                         allZapListViewMode.setLastFetchedZapToken(it.data.nextToken)
                     }
                 }
+
+                else -> {}
             }
         }
         clubDetailsViewModel.clubDetails.observe(viewLifecycleOwner, clubDetailsObserver)
@@ -493,6 +511,8 @@ open class AllZapListFragment : BaseZapFragment() {
                         )
                     }
                 }
+
+                else -> {}
             }
         }
 
@@ -501,6 +521,8 @@ open class AllZapListFragment : BaseZapFragment() {
                 is Success<ZapReactionResponse> -> {
                     zapListAdapter?.updateReactionOnZap(it.data.data)
                 }
+
+                else -> {}
             }
         }
         homeZapSharedViewModel.allReactionsOnZapResponse.observe(viewLifecycleOwner) {
@@ -530,6 +552,8 @@ open class AllZapListFragment : BaseZapFragment() {
                     selectedZapId = null
                     homeZapSharedViewModel._allReactionsOnZapResponse.value = null
                 }
+
+                else -> {}
             }
         }
     }
@@ -550,13 +574,13 @@ open class AllZapListFragment : BaseZapFragment() {
                             clubDetails?._id ?: "",
                             null
                         )
-                        rvZaps.visibility = View.VISIBLE
+                        binding.rvZaps.visibility = View.VISIBLE
                     } else {
-                        icon_image.setImageResource(R.drawable.knocking_door)
-                        text_title.text = getString(R.string.this_is_private_profile)
-                        text_desc.text = getString(R.string.follow_to_see_zapping)
-                        empty_zaps.visibility = View.VISIBLE
-                        rvZaps.visibility = View.GONE
+                        binding.iconImage.setImageResource(R.drawable.knocking_door)
+                        binding.textTitle.text = getString(R.string.this_is_private_profile)
+                        binding.textDesc.text = getString(R.string.follow_to_see_zapping)
+                        binding.emptyZaps.visibility = View.VISIBLE
+                        binding.rvZaps.visibility = View.GONE
                     }
                     setupUI()
                     stopLoadingEffectWithShimmer()
@@ -570,6 +594,8 @@ open class AllZapListFragment : BaseZapFragment() {
                     showLoadingEffectWithShimmer()
 
                 }
+
+                else -> {}
             }
         }
 
@@ -610,14 +636,14 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private fun showLoadingEffectWithShimmer() {
 //        if (zapListAdapter?.zapList?.size == 0) {
-        shimmerLayout.visibility = View.VISIBLE
-        shimmerLayout.startShimmer()
+        binding.shimmerLayout.visibility = View.VISIBLE
+        binding.shimmerLayout.startShimmer()
 //        }
     }
 
     private fun stopLoadingEffectWithShimmer() {
-        shimmerLayout?.stopShimmer()
-        shimmerLayout?.visibility = View.GONE
+        binding.shimmerLayout?.stopShimmer()
+        binding.shimmerLayout?.visibility = View.GONE
     }
 
 

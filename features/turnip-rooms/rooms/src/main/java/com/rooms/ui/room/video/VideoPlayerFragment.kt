@@ -10,19 +10,14 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.DialogFragment
 import androidx.navigation.fragment.navArgs
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentVideoPlayerBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
-import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.DataSnapshot
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.chat.util.DateTimeUtil
-import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_video_player.*
-import kotlinx.android.synthetic.main.fragment_video_player.view.*
 
 
 class VideoPlayerFragment : DialogFragment() {
@@ -33,7 +28,7 @@ class VideoPlayerFragment : DialogFragment() {
 
     var roomChatMessage: RoomChatMessage? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentVideoPlayerBinding by viewBinding(FragmentVideoPlayerBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,12 +50,11 @@ class VideoPlayerFragment : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        mView = inflater.inflate(R.layout.fragment_video_player, container, false)
-        mView?.back_icon?.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             dismiss()
         }
-        mView?.sender_name?.text = roomChatMessage?.sender
-        mView?.timestamp?.text =
+        binding.senderName.text = roomChatMessage?.sender
+        binding.timestamp.text =
             DateTimeUtil.getChatMessageTimeStamp(roomChatMessage?.serverTimestamp ?: 0)
 
         return mView
@@ -70,8 +64,8 @@ class VideoPlayerFragment : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         (activity as AppCompatActivity?)?.supportActionBar?.hide()
         if (roomChatMessage?.message?.isNullOrEmpty() == false) {
-            mView?.message?.text = roomChatMessage?.message
-            mView?.message?.visibility = View.VISIBLE
+             binding.message.text = roomChatMessage?.message
+            binding.message.visibility = View.VISIBLE
 
         }
 
@@ -79,7 +73,7 @@ class VideoPlayerFragment : DialogFragment() {
 
     private fun initializePlayer() {
         videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
-        video_player_view?.player = videoPlayer
+        binding.videoPlayerView.player = videoPlayer
         buildMediaSource()?.let {
             videoPlayer?.prepare(it)
         }
@@ -93,9 +87,9 @@ class VideoPlayerFragment : DialogFragment() {
             fileUri = roomChatMessage?.objectProperties?.localUri
         }
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
-        video_player_view.setControllerVisibilityListener {
-            header.visibility = it
-            message.visibility = it
+        binding.videoPlayerView.setControllerVisibilityListener {
+            binding.header.visibility = it
+            binding.message.visibility = it
         }
 
         return ProgressiveMediaSource.Factory(dataSourceFactory)

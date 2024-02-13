@@ -9,7 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentHomeAllZapListInDepthOfZapBinding
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.network.data.zap.AllZapInDepthOfZapResponse
 import com.rooms.network.data.zap.BaseFeedObject
@@ -26,8 +26,6 @@ import com.rooms.ui.zap.adapter.ZapType
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.exit
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list_in_depth_of_zap.rvZaps
 import kotlinx.coroutines.launch
 
 class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
@@ -37,7 +35,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
     private val allZapListInDepthOfZapViewModel: HomeAllZapInDepthOfZapViewModel by viewModels({ requireParentFragment() })
     private val arguments: HomeAllZapListInDepthOfZapFragmentArgs by navArgs()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentHomeAllZapListInDepthOfZapBinding by viewBinding(FragmentHomeAllZapListInDepthOfZapBinding::bind)
 
 
     override fun onCreateView(
@@ -45,11 +43,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(
-            R.layout.fragment_home_all_zap_list_in_depth_of_zap,
-            container,
-            false
-        )
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -62,11 +56,11 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
 
     private fun initAdapter() {
         lifecycleScope.launch {
-            rvZaps.layoutManager =
+            binding.rvZaps.layoutManager =
                 PreCachingLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             val list = TurnipRoomDatabaseClient.instance.zapReactionsDao().getAll()
             val adapter = ZapListAdapter(mutableListOf(),list,ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType)
-            rvZaps.adapter = adapter
+            binding.rvZaps.adapter = adapter
             adapter.setOnZapBackClickListener(zapBackClickListener)
             adapter.setViewZapBackClickListener(viewOriginalZapClickListener)
             adapter.setShareZapOptionClickListener(viewZapOptionsClickListener)
@@ -77,7 +71,7 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
     }
 
     private fun wireListener() {
-        exit.setOnClickListener {
+        binding.exit.setOnClickListener {
             findNavController().popBackStack()
         }
     }
@@ -113,8 +107,10 @@ class HomeAllZapListInDepthOfZapFragment : BaseZapFragment() {
                     }
                     //TODO
                     //(rvZaps.adapter as ZapListAdapter).setFreshZapList(allZapBackList)
-                    rvZaps.smoothScrollBy(0,1)
+                    binding.rvZaps.smoothScrollBy(0,1)
                 }
+
+                else -> {}
             }
         }
     }

@@ -6,15 +6,19 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.navArgs
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomRegistrationBinding
 import com.google.android.material.textfield.TextInputEditText
-import com.rooms.network.data.registration.*
+import com.rooms.network.data.registration.DoRegistrationResponse
+import com.rooms.network.data.registration.DoRoomRegistrationRequest
+import com.rooms.network.data.registration.RegistrationFields
+import com.rooms.network.data.registration.RegistrationResponseData
+import com.rooms.network.data.registration.UserRegistrationDetails
 import com.rooms.network.data.roomdetails.FieldName
 import com.rooms.network.data.roomdetails.FieldType
 import com.rooms.network.data.roomdetails.Fields
@@ -26,8 +30,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.bottomview_proceed_to_pay.*
-import kotlinx.android.synthetic.main.fragment_room_registration.*
 
 class RoomRegistrationFragment : BaseNavFragment() {
     private val REGISTRATION_REQUEST_CODE = 10000
@@ -40,15 +42,14 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
     private val userEnteredFields = mutableListOf<RegistrationFields>()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentRoomRegistrationBinding by viewBinding(FragmentRoomRegistrationBinding::bind)
 
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val view = inflater.inflate(R.layout.fragment_room_registration, container, false)
-        val parentContainer = view.findViewById<LinearLayout>(R.id.field_container)
+        val view = binding.root
 
         registrationFields = arguments.registrationDetails?.registrationTemplate?.fields
         itemId = arguments.registrationDetails?._id
@@ -93,7 +94,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
 
             }
-            parentContainer.addView(registrationFieldViewList[index])
+            binding.fieldContainer.addView(registrationFieldViewList[index])
         }
 
         if (arguments.registrationDetails?.registrationRequired == false) {
@@ -172,13 +173,13 @@ class RoomRegistrationFragment : BaseNavFragment() {
 
 
     private fun wireListener() {
-        proceedToPay.setOnClickListener {
+        binding.root.findViewById<View>(R.id.proceedToPay).setOnClickListener {
             if (validateInput() && itemId.isNullOrEmpty().not()) {
                 doRoomRegistration()
             }
         }
 
-        back_icon.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             onBackPressed()
 
         }
@@ -251,7 +252,7 @@ class RoomRegistrationFragment : BaseNavFragment() {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     if (it != null) {
-                        loading_view.visibility = View.GONE
+                        binding.loadingView.visibility = View.GONE
 
                         onBackPressed()
 
@@ -262,11 +263,11 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     }
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    binding.loadingView.visibility = View.VISIBLE
                     Log.d("RoomRegistration", "Loading")
                 }
                 is Failed -> {
-                    loading_view.visibility = View.GONE
+                    binding.loadingView.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Something went wrong, try again later",
@@ -274,6 +275,8 @@ class RoomRegistrationFragment : BaseNavFragment() {
                     ).show()
                     Log.d("RoomRegistration", "Failed")
                 }
+
+                else -> {}
             }
         })
     }
@@ -296,9 +299,9 @@ class RoomRegistrationFragment : BaseNavFragment() {
         wireObserver()
         wireListener()
         if (arguments.registrationDetails?.price?.toInt() == 0) {
-            proceedToPay.text = "Register"
-            payment_subtitle.visibility = View.GONE
-            payment_warning.visibility = View.GONE
+            binding.root.findViewById<TextView>(R.id.proceedToPay).text = "Register"
+            binding.root.findViewById<View>(R.id.payment_subtitle).visibility = View.GONE
+            binding.paymentWarning.visibility = View.GONE
 
         }
 

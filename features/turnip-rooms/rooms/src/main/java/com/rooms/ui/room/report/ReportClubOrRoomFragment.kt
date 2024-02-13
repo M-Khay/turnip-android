@@ -9,18 +9,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.viewModels
-import com.example.rooms_ui.R
-import com.rooms.network.reportUser.ReportUserRequest
+import com.example.rooms_ui.databinding.FragmentReportRoomUserBinding
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_report_room_user.*
 
 class ReportClubOrRoomFragment : DialogFragment() {
-    private val viewModel: RoomUserReportViewModel by viewModels()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentReportRoomUserBinding by viewBinding(FragmentReportRoomUserBinding::bind)
 
 
     override fun onStart() {
@@ -38,7 +32,7 @@ class ReportClubOrRoomFragment : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_report_room_user, container, false)
+        return binding.root
 
     }
 
@@ -52,16 +46,16 @@ class ReportClubOrRoomFragment : DialogFragment() {
 //            arguments?.getParcelable<ReportUserRequest>(REPORT_USER_REQEST) ?: ReportUserRequest("")
 //
 //        viewModel.reportUser(reportUserRequest, roomId, memberId, requireContext())
-        loading_view.visibility = View.VISIBLE
-        report_success_subtitle_tv.visibility = View.GONE
-        report_success_tv.visibility = View.GONE
-        report_success_iv.visibility = View.GONE
+        binding.loadingView.visibility = View.VISIBLE
+        binding.reportSuccessSubtitleTv.visibility = View.GONE
+        binding.reportSuccessTv.visibility = View.GONE
+        binding.reportSuccessIv.visibility = View.GONE
 
         Handler(Looper.getMainLooper()).postDelayed({
-        loading_view.visibility = View.GONE
-        report_success_subtitle_tv.visibility = View.VISIBLE
-        report_success_tv.visibility = View.VISIBLE
-        report_success_iv.visibility = View.VISIBLE
+            binding.loadingView.visibility = View.GONE
+        binding.reportSuccessSubtitleTv.visibility = View.VISIBLE
+        binding.reportSuccessTv.visibility = View.VISIBLE
+        binding.reportSuccessIv.visibility = View.VISIBLE
         }, 500)
         Handler(Looper.getMainLooper()).postDelayed({
             dismiss()

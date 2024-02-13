@@ -5,16 +5,17 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.ItemMembersListViewBinding
 import com.rooms.network.data.roomdetails.RoomMemberInfo
-import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.util.AudioRoomCommonUtils
-import kotlinx.android.synthetic.main.item_member_tag.view.*
-import kotlinx.android.synthetic.main.item_members_list_view.view.*
+import com.turnipstyle.adapter.BaseViewHolder
 
 class AudioRoomMembersListAdapter(
     val context: Context,
@@ -34,13 +35,11 @@ class AudioRoomMembersListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         when (viewType) {
             ViewType.ACTIVE_MEMBER.value -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_members_list_view, parent, false)
+                val itemView = DataBindingUtil.inflate<ItemMembersListViewBinding>(LayoutInflater.from(parent.context),R.layout.item_members_list_view, parent, false)
                 return MemberViewHolder(itemView, true, context, isOwner, eventListener, ::isMuted)
             }
             ViewType.HOST.value -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_members_list_view, parent, false)
+                val itemView = DataBindingUtil.inflate<ItemMembersListViewBinding>(LayoutInflater.from(parent.context),R.layout.item_members_list_view, parent, false)
                 return HostViewHolder(itemView, context)
             }
             ViewType.ACTIVE_TAG.value -> {
@@ -54,8 +53,7 @@ class AudioRoomMembersListAdapter(
                 return TagViewHolder(itemView, false, context)
             }
             else -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.item_members_list_view, parent, false)
+                val itemView = DataBindingUtil.inflate<ItemMembersListViewBinding>(LayoutInflater.from(parent.context),R.layout.item_members_list_view, parent, false)
                 return MemberViewHolder(itemView, false, context, isOwner,eventListener, ::isMuted)
             }
 
@@ -129,18 +127,20 @@ class AudioRoomMembersListAdapter(
         INACTIVE_MEMBER(4)
     }
 
-    class MemberViewHolder(val view: View, val isActive: Boolean, val context: Context,val  isOwner: Boolean,
-                           private val listener : MemberListEventListener, val isMuted : (id : Int) -> Boolean) :
-        BaseViewHolder(view) {
+    class MemberViewHolder(
+        val binding: ItemMembersListViewBinding, val isActive: Boolean, val context: Context,
+        val isOwner: Boolean,
+        private val listener: MemberListEventListener, val isMuted: (id : Int) -> Boolean) :
+        BaseViewHolder(binding.root) {
 
         override fun bind(data: Any?) {
 
             if (data is RoomMemberInfo) {
 
                 if (AudioRoomCommonUtils.isOwner(data.role) || (!isOwner && AudioRoomCommonUtils.isAdmin(data.role))) {
-                    view.remove.visibility = View.GONE
+                    binding.remove.visibility = View.GONE
                 } else {
-                    view.remove.setOnClickListener {
+                    binding.remove.setOnClickListener {
 //                        listener.onOptionsClicked(user = data)
                         listener.onRemoveMember(user = data)
 
@@ -151,23 +151,23 @@ class AudioRoomMembersListAdapter(
 //                }
                 if (isActive) {
                     val isMicEnabled = !isMuted(data.agoraUid)
-                    view.speaker_state.isActivated = isMicEnabled
-                    view.speaker_state.setOnClickListener {
+                    binding.speakerState.isActivated = isMicEnabled
+                    binding.speakerState.setOnClickListener {
                         if (isMicEnabled) {
                             listener.onMuteUser(user = data)
                         }
                     }
                 } else {
-                    view.speaker_state.visibility = View.GONE
+                    binding.speakerState.visibility = View.GONE
                 }
 
-                view.tvUserName.text = data.firstName
+                binding.tvUserName.text = data.firstName
 
                 Glide.with(context).load(data.profilePicUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)
                         .transform(CenterCrop(), RoundedCorners(48)))
                     .transform(CenterCrop(), RoundedCorners(48))
-                    .into(view.display_pic)
+                    .into(binding.displayPic)
             }
         }
     }
@@ -176,22 +176,22 @@ class AudioRoomMembersListAdapter(
         BaseViewHolder(view) {
         override fun bind(data: Any?) {
             if (data is Int) {
-                view.list_tag.text = if(isActive) "Active ($data)" else "Members ($data)"
+                view.findViewById<TextView>(R.id.list_tag).text = if(isActive) "Active ($data)" else "Members ($data)"
             }
         }
     }
 
-    class HostViewHolder(val view: View, val context: Context) : BaseViewHolder(view) {
+    class HostViewHolder(val binding: ItemMembersListViewBinding, val context: Context) : BaseViewHolder(binding.root) {
         override fun bind(data: Any?) {
             if (data is RoomMemberInfo) {
-                view.tvUserName.text = context.getString(R.string.member_host_tag,data.firstName)
+                binding.tvUserName.text = context.getString(R.string.member_host_tag,data.firstName)
                 Glide.with(context).load(data.profilePicUrl)
                     .error(Glide.with(context).load(R.drawable.room_member_placeholder)
                         .transform(CenterCrop(), RoundedCorners(48)))
                     .transform(CenterCrop(), RoundedCorners(48))
-                    .into(view.display_pic)
-                view.speaker_state.visibility = View.GONE
-                view.remove.visibility = View.GONE
+                    .into(binding.displayPic)
+                binding.speakerState.visibility = View.GONE
+                binding.remove.visibility = View.GONE
             }
         }
     }

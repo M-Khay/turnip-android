@@ -2,7 +2,11 @@ package com.rooms.ui.zap.invite
 
 import android.app.Activity
 import android.app.PendingIntent
-import android.content.*
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
@@ -19,7 +23,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.rooms_ui.R
-import com.example.rooms_ui.R.*
+import com.example.rooms_ui.R.drawable
+import com.example.rooms_ui.databinding.FragmentInviteContactsBinding
 import com.rooms.network.data.zap.invite.InviteContactList
 import com.rooms.network.data.zap.invite.InviteContactListResponse
 import com.rooms.network.data.zap.invite.InviteContactListResponseBody
@@ -35,8 +40,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.fragment_invite_contacts.*
-import kotlinx.android.synthetic.main.invite_contact_list_row_item.view.*
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -47,14 +50,14 @@ class InviteContactsFragment : BaseNavFragment() {
     private val inviteContactsViewModel: InviteContactsViewModel by viewModels()
     private var inviteContactListAdapter: InviteContactListAdapter? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentInviteContactsBinding by viewBinding(FragmentInviteContactsBinding::bind)
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_invite_contacts, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -70,16 +73,16 @@ class InviteContactsFragment : BaseNavFragment() {
     }
 
     private fun setupView(inviteContactListResponseBody: InviteContactListResponseBody) {
-        inviteContactsRV.layoutManager = LinearLayoutManager(
+        binding.inviteContactsRV.layoutManager = LinearLayoutManager(
             requireContext(),
             RecyclerView.VERTICAL, false
         )
-        view?.user_name?.text = "Invite all friends"
-        view?.user_subtext?.text = "We will send an invite to all your contacts"
-        view?.user_profile_pic?.setImageResource(drawable.ic_invite_all)
-        view?.sendInviteToAll?.visibility = View.VISIBLE
-        view?.sendInvite?.visibility = View.INVISIBLE
-        view?.sendInviteToAll?.setOnClickListener {
+        view?.findViewById<TextView>(R.id.user_name)?.text = "Invite all friends"
+        view?.findViewById<TextView>(R.id.user_subtext)?.text = "We will send an invite to all your contacts"
+        view?.findViewById<ImageView>(R.id.user_profile_pic)?.setImageResource(drawable.ic_invite_all)
+        view?.findViewById<View>(R.id.sendInviteToAll)?.visibility = View.VISIBLE
+        view?.findViewById<View>(R.id.sendInvite)?.visibility = View.INVISIBLE
+        view?.findViewById<View>(R.id.sendInviteToAll)?.setOnClickListener {
             ZapEventTrackerHelper(requireContext()).trackInviteAll("click_invite_all")
 
             InviteAllConfirmationDialog(requireContext()).showDialog(object :
@@ -105,8 +108,8 @@ class InviteContactsFragment : BaseNavFragment() {
         }
 
         if((inviteContactListResponseBody.inviteRedeemedCount ?: 0) > 0){
-            inviteContactsSubTitle.visibility = View.VISIBLE
-            inviteContactsSubTitle.text= resources.getString(R.string.invite_accepted_counter_text,inviteContactListResponseBody.inviteRedeemedCount)
+            binding.inviteContactsSubTitle.visibility = View.VISIBLE
+            binding.inviteContactsSubTitle.text= resources.getString(R.string.invite_accepted_counter_text,inviteContactListResponseBody.inviteRedeemedCount)
         }
 
 
@@ -124,16 +127,16 @@ class InviteContactsFragment : BaseNavFragment() {
     }
 
     private fun wireListener() {
-        back_icon.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             onBackPressed()
         }
-        searchTextView?.textChanges()?.debounce(400)
+        binding.searchTextView?.textChanges()?.debounce(400)
             ?.onEach { searchedText ->
                 if (searchedText.isNullOrBlank().not()) {
-                    seperator.visibility = View.GONE
-                    invite_footer.visibility = View.GONE
-                    searchResultHeader.visibility = View.VISIBLE
-                    clearSearch.visibility = View.VISIBLE
+                    binding.seperator.visibility = View.GONE
+                    binding.inviteFooter.visibility = View.GONE
+                    binding.searchResultHeader.visibility = View.VISIBLE
+                    binding.clearSearch.visibility = View.VISIBLE
                     //inviteAll?.visibility = View.GONE
 
                     val inviteContacts = inviteContactsViewModel.receivedInviteContactList
@@ -145,12 +148,12 @@ class InviteContactsFragment : BaseNavFragment() {
                         }
                     }
                     if (searchedInviteContacts.isEmpty()) {
-                        inviteContactsRV.visibility = View.GONE
-                        empty_results_view?.visibility = View.VISIBLE
-                        internetError.visibility = View.GONE
+                        binding.inviteContactsRV.visibility = View.GONE
+                        binding.emptyResultsView.visibility = View.VISIBLE
+                        binding.internetError.visibility = View.GONE
                     } else {
-                        empty_results_view?.visibility = View.GONE
-                        inviteContactsRV.visibility = View.VISIBLE
+                        binding.emptyResultsView.visibility = View.GONE
+                        binding.inviteContactsRV.visibility = View.VISIBLE
                     }
 
                     inviteContactListAdapter?.setSearchedInviteContactList(searchedInviteContacts)
@@ -161,27 +164,27 @@ class InviteContactsFragment : BaseNavFragment() {
             }
             ?.launchIn(lifecycleScope)
 
-        copyContainer.setOnClickListener {
+        binding.copyContainer.setOnClickListener {
             copyLink()
         }
 
-        shareToContainer.setOnClickListener {
+        binding.shareToContainer.setOnClickListener {
             openShareSheet()
         }
 
-        instagramContainer.setOnClickListener {
+        binding.instagramContainer.setOnClickListener {
             openSocialApp(ShareSourceType.INSTAGRAM)
         }
 
-        whatsappContainer.setOnClickListener {
+        binding.whatsappContainer.setOnClickListener {
             openSocialApp(ShareSourceType.WHATSAPP)
         }
 
-        messengerContainer.setOnClickListener {
+        binding.messengerContainer.setOnClickListener {
             openSocialApp(ShareSourceType.MESSENGER)
         }
 
-        snapchatContainer.setOnClickListener {
+        binding.snapchatContainer.setOnClickListener {
             openSocialApp(ShareSourceType.SNAPCHAT)
         }
 
@@ -189,26 +192,26 @@ class InviteContactsFragment : BaseNavFragment() {
             shareStory()
         }
         */
-        messageContainer.setOnClickListener {
+        binding.messageContainer.setOnClickListener {
             sendSMSInvite(null)
         }
 
-        clearSearch.setOnClickListener {
+        binding.clearSearch.setOnClickListener {
             removeSearchedResultView()
         }
     }
 
     private fun removeSearchedResultView() {
-        inviteContactsRV.visibility = View.VISIBLE
+        binding.inviteContactsRV.visibility = View.VISIBLE
         inviteContactsViewModel.receivedInviteContactList?.toMutableList()
             ?.let { inviteContactListAdapter?.setSearchedInviteContactList(it) }
-        empty_results_view?.visibility = View.GONE
-        searchResultHeader.visibility = View.GONE
-        clearSearch.visibility = View.GONE
+        binding.emptyResultsView.visibility = View.GONE
+        binding.searchResultHeader.visibility = View.GONE
+        binding.clearSearch.visibility = View.GONE
         //inviteAll?.visibility = View.VISIBLE
-        seperator.visibility = View.VISIBLE
-        invite_footer.visibility = View.VISIBLE
-        searchTextView.text.clear()
+        binding.seperator.visibility = View.VISIBLE
+        binding.inviteFooter.visibility = View.VISIBLE
+        binding.searchTextView.text.clear()
 
     }
 
@@ -216,8 +219,8 @@ class InviteContactsFragment : BaseNavFragment() {
         inviteContactsViewModel.inviteContactList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<InviteContactListResponse>> -> {
-                    loading_view.visibility = View.GONE
-                    internetError.visibility = View.GONE
+                    binding.loadingView.visibility = View.GONE
+                    binding.internetError.visibility = View.GONE
                     val data = it.data.getContentIfNotHandled()
                     data?.data?.let {
                         setupView(it)
@@ -255,19 +258,21 @@ class InviteContactsFragment : BaseNavFragment() {
                                 }
 
                             })
-                        inviteContactsRV.adapter = inviteContactListAdapter
+                        binding.inviteContactsRV.adapter = inviteContactListAdapter
 
                     }
                 }
                 is Loading -> {
-                    loading_view.visibility = View.VISIBLE
+                    binding.loadingView.visibility = View.VISIBLE
 
                 }
 
                 is Failed -> {
-                    loading_view.visibility = View.GONE
-                    internetError.visibility = View.VISIBLE
+                    binding.loadingView.visibility = View.GONE
+                    binding.internetError.visibility = View.VISIBLE
                 }
+
+                else -> {}
             }
         }
 
@@ -344,9 +349,9 @@ class InviteContactsFragment : BaseNavFragment() {
     }
 
     private fun copyLink() {
-        copyContainer.isEnabled = false
-        copyIV.setImageResource(R.drawable.ic_link_copied)
-        copyTV.text = "Copied"
+        binding.copyContainer.isEnabled = false
+        binding.copyIV.setImageResource(R.drawable.ic_link_copied)
+        binding.copyTV.text = "Copied"
         val clipBoard = context?.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clipData = ClipData.newPlainText("label", inviteContactsViewModel.getInviteText(ShareSourceType.COPY_LINK))
         clipBoard.setPrimaryClip(clipData)

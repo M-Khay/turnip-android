@@ -1,6 +1,5 @@
 package com.rooms.ui.room.polls
 
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -17,6 +16,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentPollsResponsesBinding
 import com.rooms.firebaseDatabase.data.PollState
 import com.rooms.network.data.poll.PollSummary
 import com.rooms.network.data.poll.PollSummaryResponse
@@ -24,12 +24,9 @@ import com.rooms.network.data.poll.PollUserData
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.room.polls.response.PollResponseBottomsheet
 import com.rooms.util.AudioRoomCommonUtils.dpToPixel
-import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.getScreenWidth
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_polls_responses.*
-import kotlinx.android.synthetic.main.item_summary_poll_users.view.*
 
 class PollsResponseFragment : BaseNavFragment() {
 
@@ -37,7 +34,7 @@ class PollsResponseFragment : BaseNavFragment() {
     val viewModel: PollsResponseViewModel by viewModels()
     val commonViewModel : PollBottomsheetViewModel by viewModels()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentPollsResponsesBinding by viewBinding(FragmentPollsResponsesBinding::bind)
 
 
     override fun onCreateView(
@@ -56,7 +53,7 @@ class PollsResponseFragment : BaseNavFragment() {
     }
 
     private fun initView() {
-        back_icon.setOnClickListener {
+        binding.backIcon.setOnClickListener {
             findNavController().popBackStack()
         }
 
@@ -83,31 +80,31 @@ class PollsResponseFragment : BaseNavFragment() {
 
     private fun setUpActionsFloatingView(data: PollSummary) {
         if (args.isAdmin) {
-            poll_actions.visibility = View.VISIBLE
+            binding.pollActions.visibility = View.VISIBLE
 
-            poll_actions.visibility = View.VISIBLE
-            poll_actions.setOnClickListener {
-                actions_container.visibility = View.VISIBLE
+            binding.pollActions.visibility = View.VISIBLE
+            binding.pollActions.setOnClickListener {
+                binding.actionsContainer.visibility = View.VISIBLE
             }
 
-            actions_container.setOnClickListener {
-                actions_container.visibility = View.GONE
+            binding.actionsContainer.setOnClickListener {
+                binding.actionsContainer.visibility = View.GONE
             }
             if (data.state != PollState.ENDED.state) {
-                end_poll.visibility = View.VISIBLE
-                end_poll.setOnClickListener {
+                binding.endPoll.visibility = View.VISIBLE
+                binding.endPoll.setOnClickListener {
                     commonViewModel.endPoll(requireContext(),data._id)
-                    actions_container.visibility = View.GONE
+                    binding.actionsContainer.visibility = View.GONE
                     goBack()
                 }
             } else {
-                end_poll.visibility = View.GONE
+                binding.endPoll.visibility = View.GONE
             }
 
 
-            delete_poll.setOnClickListener {
+            binding.deletePoll.setOnClickListener {
                 commonViewModel.deletePoll(requireContext(),data._id)
-                actions_container.visibility = View.GONE
+                binding.actionsContainer.visibility = View.GONE
                 goBack()
             }
         }
@@ -118,11 +115,11 @@ class PollsResponseFragment : BaseNavFragment() {
     }
 
     private fun populateData(data: PollSummary) {
-        question.text = data.title
-        vote_count.text = getString(R.string.x_votes, data.responseCount.toString())
+        binding.question.text = data.title
+        binding.voteCount.text = getString(R.string.x_votes, data.responseCount.toString())
 
-        answers_container.removeAllViews()
-        answers_details_container.removeAllViews()
+        binding.answersContainer.removeAllViews()
+        binding.answersDetailsContainer.removeAllViews()
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -156,7 +153,7 @@ class PollsResponseFragment : BaseNavFragment() {
 
             val bgView = option.findViewById<View>(R.id.fill_background)
             bgView.layoutParams.width = (maxFillViewWidth * Math.max(votePercent, 2)) / 100
-            answers_container.addView(option)
+            binding.answersContainer.addView(option)
 
             if (it.count > 0) {
 
@@ -194,11 +191,11 @@ class PollsResponseFragment : BaseNavFragment() {
                         view.background = getDrawable(requireContext(),R.drawable.image_stroke_circular_black)
                         imageViewContainer.addView(view)
                     }
-                    usersView.view_all_tv.setOnClickListener { view ->
+                    usersView.findViewById<TextView>(R.id.view_all_tv).setOnClickListener { view ->
                         showAllResponses(it.userList, it.text)
                     }
                 }
-                answers_details_container.addView(usersView)
+                binding.answersDetailsContainer.addView(usersView)
             }
         }
     }

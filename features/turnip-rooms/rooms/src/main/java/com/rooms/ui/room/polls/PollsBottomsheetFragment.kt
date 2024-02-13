@@ -10,24 +10,22 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetPollsBinding
+import com.example.rooms_ui.databinding.ItemPollViewBinding
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
-import kotlinx.android.synthetic.main.bottomsheet_polls.*
-import androidx.recyclerview.widget.RecyclerView
-import com.example.rooms_ui.R
-import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.dpToPx
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
-import kotlinx.android.synthetic.main.fragment_room_files_list.*
-import kotlinx.android.synthetic.main.item_members_list_view.view.*
-import kotlinx.android.synthetic.main.item_poll_view.view.*
 
 
 class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList<PollInfoData>>?, private val isAdmin : Boolean?) : BottomSheetDialogFragment() {
@@ -38,7 +36,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
 
     private var scrollToUnVoted = true
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val mBinding : BottomsheetPollsBinding by viewBinding(BottomsheetPollsBinding::bind)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +50,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_polls,container,false)
+        return mBinding.root
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -98,12 +96,12 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
                 }
             })
 
-        polls_view.layoutManager =
+        mBinding.pollsView.layoutManager =
             LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
 
-        polls_view.addItemDecoration(SpacesItemDecoration(dpToPx(16f,requireContext())))
+        mBinding.pollsView.addItemDecoration(SpacesItemDecoration(dpToPx(16f,requireContext())))
 
-        polls_view.adapter = mPollsAdapter
+        mBinding.pollsView.adapter = mPollsAdapter
 
         liveData?.observe(viewLifecycleOwner, {
             if (it.isNullOrEmpty().not()) {
@@ -113,7 +111,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
             }
         })
 
-        minimize.setOnClickListener {
+        mBinding.minimize.setOnClickListener {
             dismiss()
         }
 
@@ -124,7 +122,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
     }
 
     private fun populatePolls(mutableList: MutableList<PollInfoData>) {
-        poll_count_text.text = getString(R.string.x_active_polls,mutableList.size.toString())
+        mBinding.pollCountText.text = getString(R.string.x_active_polls,mutableList.size.toString())
         determineViewHeight(mutableList)
 
         mutableList.sortByDescending { it._id }
@@ -133,7 +131,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
         if (scrollToUnVoted) {
                 val index = mutableList.indexOfFirst { it.userResponse.option == "" }
                 if (index > -1 && index < mutableList.size) {
-                    polls_view.smoothScrollToPosition(index)
+                    mBinding.pollsView.smoothScrollToPosition(index)
                     scrollToUnVoted = false
             }
         }
@@ -157,15 +155,16 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
             }
             if (longestPollIndex > -1) {
                 val item = mutableList[longestPollIndex]
-                val view = ConstraintLayout.inflate(
-                    context,R.layout.item_poll_view,
-                    null
-                ) as ConstraintLayout
 
-                view.findViewById<TextView>(R.id.question).text = item.title
+                val binding = DataBindingUtil.inflate<ItemPollViewBinding>(layoutInflater,
+                    R.layout.item_poll_view,
+                    null,false
+                )
+
+                binding.question.text = item.title
 
 
-                view.optionsContainer.removeAllViews()
+                binding.optionsContainer.removeAllViews()
 
                 val params = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -184,13 +183,13 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
                     ) as ConstraintLayout
                     option.layoutParams = params
                     option.findViewById<TextView>(R.id.option_text).text = it.value.text
-                    view.optionsContainer.addView(option)
-                    view.vote_ended_et.visibility = View.VISIBLE
+                    binding.optionsContainer.addView(option)
+                    binding.voteEndedEt.visibility = View.VISIBLE
                 }
-                poll_container.removeAllViews()
-                poll_container.addView(view)
+                mBinding.pollContainer.removeAllViews()
+                mBinding.pollContainer.addView(view)
             }
-        child_container.requestLayout()
+        mBinding.childContainer.requestLayout()
     }
 
     companion object {

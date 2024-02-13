@@ -1,52 +1,50 @@
 package com.rooms.ui.zap.viewHolder
 
 import android.view.View
-import androidx.databinding.ViewDataBinding
 import androidx.databinding.library.baseAdapters.BR
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.TurnipParentZapViewBinding
+import com.example.rooms_ui.databinding.ZapListViewItemBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.ui.PlayerView
 import com.rooms.database.zapReaction.ZapReactionItem
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.LinkStickerSprites
+import com.rooms.network.data.zap.TaggingStickerSprites
+import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapReactions
 import com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
 import com.rooms.ui.zap.adapter.ZapViewClickableIdentifiers
-import com.rooms.ui.zap.widgets.TurnipParentZapView
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import gg.turnip.chat.ui.interfaces.OnItemLongClickListener
-import kotlinx.android.synthetic.main.recommend_less_zap_view.view.*
-import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
-import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.name
-import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.userImage
-import kotlinx.android.synthetic.main.zap_options_layout.view.*
 
 class TurnipParentZapViewHolder(
-    viewDataBinding: ViewDataBinding,
+    val parentDataBinding: ZapListViewItemBinding,
     val reactionList: List<ZapReactionItem>,
     val feedType: String
 ) :
-    ZapBaseViewHolder(viewDataBinding) {
+    ZapBaseViewHolder(parentDataBinding) {
 
     private val emojiReactionListView: ZapEmojiReactionListView
-    val binding: ViewDataBinding = viewDataBinding
-    val rootView: TurnipParentZapView = binding.root as TurnipParentZapView
+    val rootView: TurnipParentZapViewBinding = parentDataBinding.turnipZapView.getBinding()
 
     init {
-        clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zap_back
+        clickableViewMap[ZapViewClickableIdentifiers.PostZapBack.name] = rootView.zapBack
         clickableViewMap[ZapViewClickableIdentifiers.ViewZapBack.name] =
             listOf(rootView.zapContainer, rootView.zapBackCount)
         clickableViewMap[ZapViewClickableIdentifiers.ViewProfile.name] =
             listOf(rootView.userImage, rootView.name)
         clickableViewMap[ZapViewClickableIdentifiers.ZapOptionsShare.name] =
-            rootView.zapOptionContainer.rootView.tv_share
+            rootView.zapOptionContainer.tvShare
         clickableViewMap[ZapViewClickableIdentifiers.ZapOptionsDelete.name] =
-            rootView.zapOptionContainer.rootView.tv_delete
+            rootView.zapOptionContainer.tvDelete
         clickableViewMap[ZapViewClickableIdentifiers.UNDO_RECOMMEND_LESS.name] =
-            rootView.recommendLessZapContainer.rootView.undoRecommendLessButton
+            rootView.recommendLessZapContainer.undoRecommendLessButton
         clickableViewMap[ZapViewClickableIdentifiers.RECOMMEND_LESS.name] =
-            rootView.findViewById(R.id.hide_button)
+            rootView.root.findViewById(R.id.hide_button)
         emojiReactionListView = rootView.rvZapEmojiReactionList
     }
 
@@ -55,14 +53,14 @@ class TurnipParentZapViewHolder(
     override fun bind(data: ZapFeedChainItem, position: Int) {
 
             positionInView = position
-            binding.setVariable(BR.feedItem, data)
-            rootView.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
+            parentDataBinding.setVariable(BR.feedItem, data)
+            rootView.recommendLessZapContainer.tvZapRecommendLessSubTitle.text = data.chainHeader?.undoText
     }
 
     override fun showAllReactionsList(
         zapReactionClickListener: OnItemClickListener<String>
     ) {
-        rootView.toggleAllReactionsList(
+        parentDataBinding.turnipZapView.toggleAllReactionsList(
             zapReactionClickListener,
             reactionList,
             feedType = feedType,
@@ -75,7 +73,7 @@ class TurnipParentZapViewHolder(
         view: View,
         reactionPosition: Int,
     ) {
-        rootView.playReactionAnimation(reactionId, view, reactionPosition, reactionList)
+        parentDataBinding.turnipZapView.playReactionAnimation(reactionId, view, reactionPosition, reactionList)
     }
 
     override fun setEmojiReaction(
@@ -102,7 +100,7 @@ class TurnipParentZapViewHolder(
                 zapReactionCountClickListener.onClick(it)
                 return@setMoreButtonClickListener
             }
-            rootView.toggleAllReactionsList(
+            parentDataBinding.turnipZapView.toggleAllReactionsList(
                 zapReactionClickListener,
                 this.reactionList,
                 feedType,
@@ -124,34 +122,34 @@ class TurnipParentZapViewHolder(
     }
 
     override fun showUndoRemovingRecommendedZapView(zapDetails: ZapFeedChainItem) {
-        rootView.showUndoRemovingRecommendZapView(zapDetails)
-        rootView.findViewById<View>(R.id.recommendLessZapContainer)?.setOnClickListener {
+        parentDataBinding.turnipZapView.showUndoRemovingRecommendZapView(zapDetails)
+        rootView.recommendLessZapContainer.root.setOnClickListener {
             //do nothing on background click
         }
     }
 
     override fun closeAllOpenFloatingViews() {
-        rootView.closeAllOpenFloatingViews()
+        parentDataBinding.turnipZapView.closeAllOpenFloatingViews()
     }
 
     override fun setOnTagClickListener(onTagClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<TaggingStickerSprites>) {
-        rootView.setOnTagClickListener(onTagClickListener)
+        parentDataBinding.turnipZapView.setOnTagClickListener(onTagClickListener)
     }
 
     override fun setOnLinkClickListener(onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>) {
-        rootView.setOnLinkClickListener(onLinkClickListener)
+        parentDataBinding.turnipZapView.setOnLinkClickListener(onLinkClickListener)
     }
 
     override fun setOnZapActionClickListener(listener: OnZapCTAActionClickListener) {
-        rootView.getBinding().zapLevelCta.setOnClickListener {
-            val ctaType = rootView.parentZapDetails?.ctaDetails?.type
+        rootView.zapLevelCta.setOnClickListener {
+            val ctaType = parentDataBinding.turnipZapView.parentZapDetails?.ctaDetails?.type
             if (ctaType == "zap") {
-                rootView.parentZapDetails?.let {
+                parentDataBinding.turnipZapView.parentZapDetails?.let {
                     it.ctaDetails?.sourceZapId = it._id
                     listener.openZapCreation(it, pageType = feedType)
                 }
             } else if (ctaType == "link") {
-                rootView.parentZapDetails?.let {
+                parentDataBinding.turnipZapView.parentZapDetails?.let {
                     listener.openDeeplink(it, pageType = feedType)
                 }
             } else {
@@ -161,19 +159,19 @@ class TurnipParentZapViewHolder(
     }
 
     override fun getZapView(): View {
-        return rootView
+        return rootView.root
     }
 
     override fun pauseVideo() {
-        rootView.pauseVideo()
+        parentDataBinding.turnipZapView.pauseVideo()
     }
 
     fun removeOriginalVideoView(playerView: PlayerView) {
-        rootView.removeVideoView(playerView)
+        parentDataBinding.turnipZapView.removeVideoView(playerView)
     }
 
     fun addOriginalVideoView(playerView: PlayerView, videoPlayer: SimpleExoPlayer) {
-        rootView.addVideoView(playerView, videoPlayer)
+        parentDataBinding.turnipZapView.addVideoView(playerView, videoPlayer)
     }
 
 

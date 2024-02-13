@@ -1,15 +1,13 @@
 package com.rooms.ui.zap.adapter
 
-import android.content.Context
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import gg.turnip.auth.network.data.UserInterestObject
-import kotlinx.android.synthetic.main.user_interest_list_item.view.*
 
 class UserSelectedInterestListAdapter(
     val userSelectedInterestList: MutableList<UserInterestObject> = emptyList<UserInterestObject>().toMutableList()
@@ -50,9 +48,8 @@ class UserSelectedInterestListAdapter(
             data: UserInterestObject?,
             position: Int
         ) {
-//            itemView.addInterestCTA.visibility = View.GONE
-            itemView.interestTV.text = data?.name
-            Glide.with(itemView.context).load(data?.imageUrl).into(itemView.interestIv)
+            itemView.findViewById<TextView>(R.id.interestTV).text = data?.name
+            Glide.with(itemView.context).load(data?.imageUrl).into(itemView.findViewById(R.id.interestIv))
 
         }
     }

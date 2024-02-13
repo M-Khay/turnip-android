@@ -7,16 +7,16 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetReportUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
-import kotlinx.android.synthetic.main.bottomsheet_report_user.*
 
 const val USER_ID = "AUDIO_SOURCE"
 
 class ReportUserDialogFragment : BottomSheetDialogFragment() {
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : BottomsheetReportUserBinding by viewBinding(BottomsheetReportUserBinding::bind)
 
 
     companion object {
@@ -38,27 +38,27 @@ class ReportUserDialogFragment : BottomSheetDialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_report_user, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireListeners()
-        report_desc.addTextChangedListener(textWatcher)
+        binding.reportDesc.addTextChangedListener(textWatcher)
 
     }
 
     private fun wireListeners() {
-        report_cancel.setOnClickListener {
+        binding.reportCancel.setOnClickListener {
             dismiss()
         }
 
-        report_submit.setOnClickListener {
-            if(report_desc.text.toString()!="") {
+        binding.reportSubmit.setOnClickListener {
+            if(binding.reportDesc.text.toString()!="") {
                 arguments?.getString(USER_ID)?.let {
                     (parentFragment as? RoomAudioLobbyFragment)?.sendUserReport(
                         it,
-                        report_desc.text.toString()
+                        binding.reportDesc.text.toString()
                     )
                 }
                 dismiss()
@@ -71,14 +71,14 @@ class ReportUserDialogFragment : BottomSheetDialogFragment() {
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            if(report_desc.text.toString()!=""){
-                report_submit.background = resources.getDrawable(R.drawable.background_rounded_corner_white_16dp)
-                report_submit.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
-                report_submit.isClickable = true
+            if(binding.reportDesc.text.toString()!=""){
+                binding.reportSubmit.background = resources.getDrawable(R.drawable.background_rounded_corner_white_16dp)
+                binding.reportSubmit.setTextColor(resources.getColor(R.color.turnipGreyDarkest))
+                binding.reportSubmit.isClickable = true
             }else{
-                report_submit.background = resources.getDrawable(R.drawable.background_rounded_corner_gray_black_16dp)
-                report_submit.setTextColor(resources.getColor(R.color.turnipGreyMedium))
-                report_submit.isClickable = false
+                binding.reportSubmit.background = resources.getDrawable(R.drawable.background_rounded_corner_gray_black_16dp)
+                binding.reportSubmit.setTextColor(resources.getColor(R.color.turnipGreyMedium))
+                binding.reportSubmit.isClickable = false
             }
         }
 

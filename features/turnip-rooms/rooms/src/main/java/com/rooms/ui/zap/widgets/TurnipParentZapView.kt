@@ -41,8 +41,6 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
-import kotlinx.android.synthetic.main.turnip_parent_zap_view.view.*
-import kotlinx.android.synthetic.main.zap_options_layout.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -66,7 +64,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         null
 
     override fun onDraw(canvas: Canvas?) {
-        super.onDraw(canvas)
+        canvas?.let {
+            super.onDraw(it)
+        }
 
     }
 
@@ -113,9 +113,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         drawOriginalZap(parentZapDetails)
 
         if (feedItem.showUndoRemovingRecommendedZapView == true) {
-            binding.recommendLessZapContainer.visibility = View.VISIBLE
+            binding.recommendLessZapContainer.root.visibility = View.VISIBLE
         } else {
-            binding.recommendLessZapContainer.visibility = View.GONE
+            binding.recommendLessZapContainer.root.visibility = View.GONE
         }
 
         wireListeners(parentZapDetails)
@@ -197,11 +197,11 @@ class TurnipParentZapView @JvmOverloads constructor(
         emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
         val xCoordinate =
-            ((sprite.options?.position?.x
+            ((sprite.options.position.x
                     * binding.imageOriginalZap.width)
                     - emptyTaggedViewLayoutParams.width / 2)
         val yCoordinate =
-            ((sprite.options?.position?.y
+            ((sprite.options.position.y
                     * binding.imageOriginalZap.height)
                     - emptyTaggedViewLayoutParams.height / 2)
 
@@ -231,18 +231,18 @@ class TurnipParentZapView @JvmOverloads constructor(
         emptyTaggedView.layoutParams = emptyTaggedViewLayoutParams
 
         val xCoordinate =
-            ((sprite.options?.position?.x
+            ((sprite.options.position.x
                     * binding.imageOriginalZap.width)
                     - emptyTaggedViewLayoutParams.width / 2)
         val yCoordinate =
-            ((sprite.options?.position?.y
+            ((sprite.options.position.y
                     * binding.imageOriginalZap.height)
                     - emptyTaggedViewLayoutParams.height / 2)
 
         emptyTaggedView.translationX = xCoordinate.toFloat()
         emptyTaggedView.translationY = yCoordinate.toFloat()
         emptyTaggedView.rotation =
-            (sprite.options?.rotation
+            (sprite.options.rotation
                 ?: 0f) * 57.29f
         emptyTaggedView.setOnClickListener {
             onLinkClickListener?.onItemClick(it, -1, sprite)
@@ -279,7 +279,7 @@ class TurnipParentZapView @JvmOverloads constructor(
             binding.zapBackCount.visibility = View.GONE
             binding.zapBack.visibility = View.VISIBLE
             binding.deletedZapView.visibility = View.GONE
-            binding.zapOptionContainer.visibility = View.GONE
+            binding.zapOptionContainer.root.visibility = View.GONE
 //            if (zapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
             binding.zapOptions.visibility = View.VISIBLE
 //            } else {
@@ -336,9 +336,9 @@ class TurnipParentZapView @JvmOverloads constructor(
     fun showUndoRemovingRecommendZapView(feedItem: ZapFeedChainItem) {
 //        if(rootView is TurnipParentZapView) {
         if (feedItem.showUndoRemovingRecommendedZapView == true) {
-            binding.recommendLessZapContainer.visibility = View.VISIBLE
+            binding.recommendLessZapContainer.root.visibility = View.VISIBLE
         } else {
-            binding.recommendLessZapContainer.visibility = View.GONE
+            binding.recommendLessZapContainer.root.visibility = View.GONE
 
         }
 
@@ -368,7 +368,7 @@ class TurnipParentZapView @JvmOverloads constructor(
         binding.zapOptions.setOnClickListener {
           toggleZapOptionsView(parentZapDetails)
         }
-        binding.zapOptionContainer.setOnClickListener {
+        binding.zapOptionContainer.root.setOnClickListener {
             toggleZapOptionsView(parentZapDetails)
 
         }
@@ -379,16 +379,16 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
     private fun toggleZapOptionsView(parentZapDetails: ZapDetails) {
-        if (zapOptionContainer.visibility == View.VISIBLE) {
-            zapOptionContainer.visibility = View.GONE
+        if (binding.zapOptionContainer.root.visibility == View.VISIBLE) {
+            binding.zapOptionContainer.root.visibility = View.GONE
 
         } else {
             if (parentZapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
-                binding.zapOptionContainer.rootView.tv_delete.visibility = View.VISIBLE
+                binding.zapOptionContainer.tvDelete.visibility = View.VISIBLE
             } else {
-                binding.zapOptionContainer.rootView.tv_delete.visibility = View.GONE
+                binding.zapOptionContainer.tvDelete.visibility = View.GONE
             }
-            zapOptionContainer.visibility = View.VISIBLE
+            binding.zapOptionContainer.root.visibility = View.VISIBLE
         }
     }
 
@@ -433,10 +433,6 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     fun pauseVideo() {
 //        originalZapVideoPlayer?.playWhenReady = false
-    }
-
-    fun showRemoveZapFromRecommendationView() {
-        recommendLessZapContainer.visibility = View.VISIBLE
     }
 
     fun toggleAllReactionsList(
@@ -542,7 +538,7 @@ class TurnipParentZapView @JvmOverloads constructor(
     }
 
     fun closeAllOpenFloatingViews() {
-        binding.zapOptionContainer.visibility = View.GONE
+        binding.zapOptionContainer.root.visibility = View.GONE
         binding.rvAllEmojiReactionList.visibility = View.GONE
         binding.rvAllEmojiReactionListBackground.visibility = View.GONE
     }

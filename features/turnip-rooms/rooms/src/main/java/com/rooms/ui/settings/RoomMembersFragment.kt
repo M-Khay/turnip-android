@@ -10,7 +10,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomMembersBinding
 import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.network.data.roomdetails.RoomMembersList
@@ -28,7 +28,6 @@ import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
-import kotlinx.android.synthetic.main.fragment_room_members.*
 import okhttp3.ResponseBody
 
 class RoomMembersFragment : BaseNavFragment() {
@@ -39,7 +38,7 @@ class RoomMembersFragment : BaseNavFragment() {
     private var roomMembers: RoomMembersList? = null
     private val args: RoomMembersFragmentArgs by navArgs()
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentRoomMembersBinding by viewBinding(FragmentRoomMembersBinding::bind)
 
 
     override fun onCreateView(
@@ -47,14 +46,14 @@ class RoomMembersFragment : BaseNavFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_room_members, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        members_recycler_view.layoutManager = LinearLayoutManager(requireContext())
-        back_icon.setOnClickListener { findNavController().popBackStack() }
+        binding.membersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.backIcon.setOnClickListener { findNavController().popBackStack() }
 
         wireObservers()
         viewModel.fetchMemberList(args.roomId, requireContext())
@@ -76,6 +75,8 @@ class RoomMembersFragment : BaseNavFragment() {
                     is Failed -> {
                         Log.d(RoomSettingsFragment.TAG, "error api failed")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -92,6 +93,8 @@ class RoomMembersFragment : BaseNavFragment() {
                     is Failed -> {
                         Log.d(RoomSettingsFragment.TAG, "error api failed")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -109,6 +112,8 @@ class RoomMembersFragment : BaseNavFragment() {
                     is Failed -> {
                         Log.d(RoomSettingsFragment.TAG, "error api failed")
                     }
+
+                    else -> {}
                 }
             })
 
@@ -161,7 +166,7 @@ class RoomMembersFragment : BaseNavFragment() {
 
                 }
             )
-            members_recycler_view.adapter = audioRoomMembersListAdapter
+            binding.membersRecyclerView.adapter = audioRoomMembersListAdapter
         } else {
             audioRoomMembersListAdapter?.updateMembersView(members.first, members.second)
         }
@@ -194,7 +199,7 @@ class RoomMembersFragment : BaseNavFragment() {
 
                 }
             )
-            members_recycler_view.adapter = chatRoomMemberListAdapter
+            binding.membersRecyclerView.adapter = chatRoomMemberListAdapter
         } else {
             chatRoomMemberListAdapter?.updateMembersView(members.second)
         }

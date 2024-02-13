@@ -3,13 +3,13 @@ package com.rooms.ui.zap.adapter
 import android.content.Context
 import android.graphics.Color
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.UserInterestListItemBinding
 import gg.turnip.auth.network.data.UserInterestObject
-import kotlinx.android.synthetic.main.user_interest_list_item.view.*
 
 
 class AllUserInterestGridListAdapter(
@@ -25,13 +25,7 @@ class AllUserInterestGridListAdapter(
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserInterestItemViewHolder {
-        val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(
-            com.example.rooms_ui.R.layout.user_interest_list_item,
-            parent,
-            false
-        )
-        return UserInterestItemViewHolder(view)
+        return UserInterestItemViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context),R.layout.user_interest_list_item, parent, false))
     }
 
     override fun getItemCount(): Int {
@@ -64,7 +58,7 @@ class AllUserInterestGridListAdapter(
     }
 
 
-    class UserInterestItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    class UserInterestItemViewHolder(val binding: UserInterestListItemBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(
             data: UserInterestObject,
@@ -74,22 +68,22 @@ class AllUserInterestGridListAdapter(
         ) {
             if (data.isSelected) {
                 if (showSelectedInterestAsGreyedOut) {
-                    itemView.interestRootView.setBackgroundColor(
+                    binding.interestRootView.setBackgroundColor(
                         itemView.context.resources.getColor(
                             R.color.toolTipBackgroundGrayBlack
                         )
                     )
                 }else{
-                    itemView.interestRootView.setBackgroundColor(Color.parseColor(data.bgColor))
+                    binding.interestRootView.setBackgroundColor(Color.parseColor(data.bgColor))
                 }
-                itemView.addInterestCTA.setImageResource(R.drawable.ic_black_check_right_with_gray_background)
+                binding.addInterestCTA.setImageResource(R.drawable.ic_black_check_right_with_gray_background)
             } else {
-                itemView.interestRootView.setBackgroundColor(Color.parseColor(data.bgColor))
-                itemView.addInterestCTA.setImageResource(R.drawable.ic_add_white_solid)
+                binding.interestRootView.setBackgroundColor(Color.parseColor(data.bgColor))
+                binding.addInterestCTA.setImageResource(R.drawable.ic_add_white_solid)
             }
-            itemView.interestTV.text = data.name
-            Glide.with(itemView.context).load(data.imageUrl).into(itemView.interestIv)
-            itemView.setOnClickListener {
+            binding.interestTV.text = data.name
+            Glide.with(itemView.context).load(data.imageUrl).into(binding.interestIv)
+            binding.root.setOnClickListener {
 //                data.isSelected = data.isSelected.not()
                 this.bindingAdapter?.notifyItemChanged(position)
                 onUserInterestItemClickListener?.onItemClick(it, position, data)

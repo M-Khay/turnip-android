@@ -10,19 +10,20 @@ import android.provider.ContactsContract
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.amulyakhare.textdrawable.TextDrawable
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.InviteContactListRowItemBinding
 import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.invite.InviteContactList
-import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.zap.adapter.OnItemClickListener
+import com.turnipstyle.adapter.BaseViewHolder
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.invite_contact_list_row_item.view.*
 
 
 class InviteContactListAdapter(
@@ -33,13 +34,10 @@ class InviteContactListAdapter(
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
-        val itemView: View
         return when (viewType) {
             else -> {
-                itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.invite_contact_list_row_item, parent, false)
                 InviteContactViewHolder(
-                    itemView,
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.invite_contact_list_row_item, parent, false),
                     parent.context,
                     inviteContactListener,
                     followContactListener
@@ -77,15 +75,15 @@ class InviteContactListAdapter(
     }
 
     class InviteContactViewHolder(
-        val view: View,
+        val binding: InviteContactListRowItemBinding,
         val context: Context,
         private val inviteContactListener: OnItemClickListener<InviteContactList>,
         private val followContactListener: OnItemClickListener<InviteContactList>
-    ) : BaseViewHolder(view) {
+    ) : BaseViewHolder(binding.root) {
         override fun bind(data: Any?) {
             if (data is InviteContactList) {
-                view.user_name.text = data.name
-                view.user_subtext.text = data.phoneNumber
+                binding.userName.text = data.name
+                binding.userSubtext.text = data.phoneNumber
 
                 val font = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.resources.getFont(R.font.rubik_medium)
@@ -105,50 +103,50 @@ class InviteContactListAdapter(
                         context.resources.getColor(R.color.turnipGreyDarkest)
                     )
 //                27223D
-                view.user_profile_pic.setImageDrawable(drawable)
+                binding.userProfilePic.setImageDrawable(drawable)
 
-                view.sendInvite.setOnClickListener {
+                binding.sendInvite.setOnClickListener {
                     inviteContactListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
 
-                view.followProfile.setOnClickListener {
+                binding.followProfile.setOnClickListener {
                     followContactListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
                 val savedContactPhotoUri = getContactPhotoUri(data.phoneNumber)
 
-                view.bg_stroke.visibility = View.VISIBLE
+                binding.bgStroke.visibility = View.VISIBLE
                 savedContactPhotoUri?.let {
                     Glide.with(context).load(Uri.parse(it))
                         .transform(CenterCrop(), RoundedCorners(72))
-                        .into(view.user_profile_pic)
-                    view.bg_stroke.visibility = View.GONE
+                        .into(binding.userProfilePic)
+                    binding.bgStroke.visibility = View.GONE
                 }
 
                 if (data.onboarded) {
-                    view.user_subtext.text = "Already on Zaps"
-                    view.sendInvite.visibility = View.INVISIBLE
-                    view.followProfile.visibility = View.VISIBLE
-                    view.followProfile.text =
+                    binding.userSubtext.text = "Already on Zaps"
+                    binding.sendInvite.visibility = View.INVISIBLE
+                    binding.followProfile.visibility = View.VISIBLE
+                    binding.followProfile.text =
                         when (data.myFollowState) {
                             FollowState.FOLLOWING.state -> {
-                                view.followProfile.isSelected = false
+                                binding.followProfile.isSelected = false
                                 "Following"
                             }
                             FollowState.NOT_FOLLOWING.state -> {
-                                view.followProfile.isSelected = true
+                                binding.followProfile.isSelected = true
                                 "Follow"
                             }
                             FollowState.REQUESTED.state -> {
-                                view.followProfile.isSelected = false
+                                binding.followProfile.isSelected = false
                                 "Requested"
                             }
 
                             else -> "Follow"
                         }
                 } else {
-                    view.sendInvite.visibility = View.VISIBLE
-                    view.followProfile.text = "Follow"
-                    view.followProfile.visibility = View.INVISIBLE
+                    binding.sendInvite.visibility = View.VISIBLE
+                    binding.followProfile.text = "Follow"
+                    binding.followProfile.visibility = View.INVISIBLE
 
                 }
 

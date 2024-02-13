@@ -1,476 +1,480 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tool="http://schemas.android.com/tools"
-    android:id="@+id/zap_list_swipe_container"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    xmlns:tool="http://schemas.android.com/tools">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/zap_list_swipe_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:animateLayoutChanges="true"
-        android:background="@color/turnipGreyNewDarkest">
+        android:orientation="vertical">
 
-        <ImageView
-            android:id="@+id/logo_header"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/thirty_two_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/twenty_dp"
-            android:adjustViewBounds="true"
-            android:src="@drawable/turnip_logo_header"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/header_text"
-            style="@style/Rubik16spWhiteHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/four_dp"
-            app:layout_constraintBottom_toBottomOf="@id/logo_header"
-            app:layout_constraintStart_toEndOf="@id/logo_header"
-            app:layout_constraintTop_toTopOf="@id/logo_header" />
-
-        <ImageView
-            android:id="@+id/ivProfile"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/ic_profile_placeholder" />
-
-        <ImageView
-            android:id="@+id/ivSearchProfile"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:scaleType="fitXY"
-            app:layout_constraintEnd_toStartOf="@id/ivProfile"
-            app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/ic_search_profile" />
-
-
-        <ImageView
-            android:id="@+id/ivInviteContact"
-            android:layout_width="@dimen/forty_dp"
-            android:layout_height="@dimen/forty_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:visibility="gone"
-            android:scaleType="fitXY"
-            app:layout_constraintEnd_toStartOf="@id/ivSearchProfile"
-            app:layout_constraintTop_toTopOf="@id/ivProfile"
-            app:srcCompat="@drawable/ic_invite_contact" />
-
-
-        <com.rooms.ui.views.recyclerView.TPRecyclerView
-            android:id="@+id/rvZaps"
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/twenty_dp"
-            android:nestedScrollingEnabled="true"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/ai_zap_container_view" />
-
-        <com.facebook.shimmer.ShimmerFrameLayout
-            android:id="@+id/shimmerLayout"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/twenty_dp"
-            android:elevation="@dimen/ten_dp"
-            android:nestedScrollingEnabled="true"
-            app:layout_behavior="@string/appbar_scrolling_view_behavior"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/rvZaps">
-
-            <ScrollView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <include layout="@layout/friends_feed_zap_shimmer_view_item" />
-
-                    <include layout="@layout/friends_feed_zap_shimmer_view_item" />
-
-                </LinearLayout>
-            </ScrollView>
-        </com.facebook.shimmer.ShimmerFrameLayout>
-
-
-        <LinearLayout
-            android:id="@+id/new_zaps_notification"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/eight_dp"
-            android:background="@drawable/background_round_corner_accent_32dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/four_dp"
-            android:paddingTop="@dimen/four_dp"
-            android:paddingEnd="@dimen/four_dp"
-            android:paddingBottom="@dimen/four_dp"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/rvZaps">
+            android:layout_height="match_parent"
+            android:animateLayoutChanges="true"
+            android:background="@color/turnipGreyNewDarkest">
 
             <ImageView
-                android:layout_width="@dimen/twenty_four_dp"
-                android:layout_height="@dimen/twenty_four_dp"
-                android:padding="@dimen/four_dp"
-                android:src="@drawable/up_arrow" />
-
-            <RelativeLayout
-                android:id="@+id/zap_profiles"
+                android:id="@+id/logo_header"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:orientation="horizontal" />
+                android:layout_height="@dimen/thirty_two_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:adjustViewBounds="true"
+                android:src="@drawable/turnip_logo_header"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                style="@style/Rubik14spWhiteMedium"
+                android:id="@+id/header_text"
+                style="@style/Rubik16spWhiteHeader"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/four_dp"
-                android:gravity="center"
-                android:paddingEnd="@dimen/eight_dp"
-                android:text="@string/see_new_zaps" />
+                android:layout_marginStart="@dimen/four_dp"
+                app:layout_constraintBottom_toBottomOf="@id/logo_header"
+                app:layout_constraintStart_toEndOf="@id/logo_header"
+                app:layout_constraintTop_toTopOf="@id/logo_header" />
 
-        </LinearLayout>
+            <ImageView
+                android:id="@+id/ivProfile"
+                android:layout_width="@dimen/forty_dp"
+                android:layout_height="@dimen/forty_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:srcCompat="@drawable/ic_profile_placeholder" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/zap_container_view"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/sixty_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/sixty_four_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:background="@drawable/background_rounded_corner_primary_black_14dp"
-            android:elevation="2dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:visibility="invisible"
-            app:layout_constraintTop_toTopOf="parent">
+            <ImageView
+                android:id="@+id/ivSearchProfile"
+                android:layout_width="@dimen/forty_dp"
+                android:layout_height="@dimen/forty_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:scaleType="fitXY"
+                app:layout_constraintEnd_toStartOf="@id/ivProfile"
+                app:layout_constraintTop_toTopOf="@id/ivProfile"
+                app:srcCompat="@drawable/ic_search_profile" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/upload_progress_view"
+
+            <ImageView
+                android:id="@+id/ivInviteContact"
+                android:layout_width="@dimen/forty_dp"
+                android:layout_height="@dimen/forty_dp"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:visibility="gone"
+                android:scaleType="fitXY"
+                app:layout_constraintEnd_toStartOf="@id/ivSearchProfile"
+                app:layout_constraintTop_toTopOf="@id/ivProfile"
+                app:srcCompat="@drawable/ic_invite_contact" />
+
+
+            <com.rooms.ui.views.recyclerView.TPRecyclerView
+                android:id="@+id/rvZaps"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:nestedScrollingEnabled="true"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ai_zap_container_view" />
+
+            <com.facebook.shimmer.ShimmerFrameLayout
+                android:id="@+id/shimmerLayout"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/twenty_dp"
+                android:elevation="@dimen/ten_dp"
+                android:nestedScrollingEnabled="true"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/rvZaps">
+
+                <ScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <include layout="@layout/friends_feed_zap_shimmer_view_item" />
+
+                        <include layout="@layout/friends_feed_zap_shimmer_view_item" />
+
+                    </LinearLayout>
+                </ScrollView>
+            </com.facebook.shimmer.ShimmerFrameLayout>
+
+
+            <LinearLayout
+                android:id="@+id/new_zaps_notification"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/eight_dp"
+                android:background="@drawable/background_round_corner_accent_32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/four_dp"
+                android:paddingTop="@dimen/four_dp"
+                android:paddingEnd="@dimen/four_dp"
+                android:paddingBottom="@dimen/four_dp"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/rvZaps">
 
                 <ImageView
-                    android:id="@+id/image_view"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/ic_zap_uploading_icon"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    android:layout_width="@dimen/twenty_four_dp"
+                    android:layout_height="@dimen/twenty_four_dp"
+                    android:padding="@dimen/four_dp"
+                    android:src="@drawable/up_arrow" />
+
+                <RelativeLayout
+                    android:id="@+id/zap_profiles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal" />
 
                 <TextView
-                    style="@style/Rubik14spWhiteNormal"
+                    style="@style/Rubik14spWhiteMedium"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    android:text="@string/zap_uploading"
-                    app:layout_constraintBottom_toBottomOf="@+id/image_view"
-                    app:layout_constraintStart_toEndOf="@+id/image_view"
-                    app:layout_constraintTop_toTopOf="@+id/image_view" />
+                    android:layout_marginLeft="@dimen/four_dp"
+                    android:gravity="center"
+                    android:paddingEnd="@dimen/eight_dp"
+                    android:text="@string/see_new_zaps" />
 
-                <SeekBar
-                    android:id="@+id/upload_seekbar"
+            </LinearLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/zap_container_view"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/sixty_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/sixty_four_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:background="@drawable/background_rounded_corner_primary_black_14dp"
+                android:elevation="2dp"
+                android:paddingTop="@dimen/six_dp"
+                android:paddingBottom="@dimen/six_dp"
+                android:visibility="invisible"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/upload_progress_view"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:elevation="@dimen/two_dp"
-                    android:max="100"
-                    android:progress="5"
-                    android:progressDrawable="@drawable/seekbar_progress_light_green"
-                    android:progressTint="@color/green_live_indicator"
-                    android:thumb="@drawable/ic_zap_progress_thumb"
-                    app:layout_constraintTop_toBottomOf="@id/image_view" />
-
-                <TextView
-                    android:id="@+id/cancel_button"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/twelve_dp"
-                    android:fontWeight="500"
-                    android:text="@string/cancel"
+                    android:layout_height="match_parent"
                     android:visibility="gone"
-                    app:layout_constraintBottom_toBottomOf="@id/image_view"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/image_view" />
+                    app:layout_constraintStart_toStartOf="parent">
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                    <ImageView
+                        android:id="@+id/image_view"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:src="@drawable/ic_zap_uploading_icon"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/upload_success_view"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:text="@string/zap_uploading"
+                        app:layout_constraintBottom_toBottomOf="@+id/image_view"
+                        app:layout_constraintStart_toEndOf="@+id/image_view"
+                        app:layout_constraintTop_toTopOf="@+id/image_view" />
 
-                <ImageView
-                    android:id="@+id/image_view1"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/ic_zap_success_icon"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    <SeekBar
+                        android:id="@+id/upload_seekbar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:elevation="@dimen/two_dp"
+                        android:max="100"
+                        android:progress="5"
+                        android:progressDrawable="@drawable/seekbar_progress_light_green"
+                        android:progressTint="@color/green_live_indicator"
+                        android:thumb="@drawable/ic_zap_progress_thumb"
+                        app:layout_constraintTop_toBottomOf="@id/image_view" />
 
-                <TextView
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    android:text="@string/zap_upload_success_desc"
-                    app:layout_constraintBottom_toBottomOf="@+id/image_view1"
-                    app:layout_constraintStart_toEndOf="@+id/image_view1"
-                    app:layout_constraintTop_toTopOf="@+id/image_view1" />
+                    <TextView
+                        android:id="@+id/cancel_button"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/twelve_dp"
+                        android:fontWeight="500"
+                        android:text="@string/cancel"
+                        android:visibility="gone"
+                        app:layout_constraintBottom_toBottomOf="@id/image_view"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/image_view" />
 
+                </androidx.constraintlayout.widget.ConstraintLayout>
 
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/upload_failed_view"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <ImageView
-                    android:id="@+id/image_view2"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/ic_zap_failed_icon"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    android:text="@string/zap_upload_failed_desc"
-                    app:layout_constraintBottom_toBottomOf="@+id/image_view2"
-                    app:layout_constraintStart_toEndOf="@+id/image_view2"
-                    app:layout_constraintTop_toTopOf="@+id/image_view2" />
-
-
-                <TextView
-                    android:id="@+id/retry_button"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/twelve_dp"
-                    android:fontWeight="500"
-                    android:text="@string/retry"
-                    app:layout_constraintBottom_toBottomOf="@id/image_view2"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/image_view2" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/ai_zap_container_view"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/sixty_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:background="@drawable/ai_upload_progress_bg"
-            android:elevation="2dp"
-            android:paddingTop="@dimen/six_dp"
-            android:paddingBottom="@dimen/six_dp"
-            android:visibility="gone"
-            app:layout_constraintTop_toBottomOf="@id/logo_header">
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/ai_upload_progress"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-
-                <com.airbnb.lottie.LottieAnimationView
-                    android:id="@+id/upload_loader"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    app:lottie_autoPlay="true"
-                    app:lottie_loop="true"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    android:text="@string/fantasy_getting_ai_ready"
-                    app:layout_constraintStart_toEndOf="@+id/upload_loader"
-                    app:layout_constraintTop_toTopOf="@+id/upload_loader" />
-
-                <SeekBar
-                    android:id="@+id/ai_upload_seekbar"
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/upload_success_view"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:elevation="@dimen/two_dp"
-                    android:max="100"
-                    android:progress="5"
-                    android:progressDrawable="@drawable/seekbar_progress_white"
-                    android:progressTint="@color/white"
-                    android:thumb="@null"
-                    app:layout_constraintTop_toTopOf="@id/upload_loader"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    android:layout_marginTop="@dimen/fourteen_dp"
-                    android:layout_marginStart="@dimen/thirty_six_dp" />
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/ai_upload_success_view"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <com.airbnb.lottie.LottieAnimationView
-                    android:id="@+id/upload_loader_success"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    app:lottie_autoPlay="true"
-                    app:lottie_loop="true"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    android:id="@+id/success_text"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    app:layout_constraintBottom_toBottomOf="@+id/upload_loader_success"
-                    app:layout_constraintStart_toEndOf="@+id/upload_loader_success"
-                    app:layout_constraintTop_toTopOf="@+id/upload_loader_success" />
-
-
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/ai_upload_failed_view"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <ImageView
-                    android:id="@+id/image_view3"
-                    android:layout_width="@dimen/thirty_two_dp"
-                    android:layout_height="@dimen/thirty_two_dp"
-                    android:layout_marginStart="@dimen/twelve_dp"
-                    android:src="@drawable/ic_zap_failed_icon"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
-                <TextView
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/six_dp"
-                    android:text="@string/zap_upload_failed_desc"
-                    app:layout_constraintBottom_toBottomOf="@+id/image_view3"
-                    app:layout_constraintStart_toEndOf="@+id/image_view3"
-                    app:layout_constraintTop_toTopOf="@+id/image_view3" />
-
-
-                <TextView
-                    android:id="@+id/retry_button_2"
-                    style="@style/Rubik14spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="@dimen/twelve_dp"
-                    android:fontWeight="500"
-                    android:text="@string/retry"
-                    app:layout_constraintBottom_toBottomOf="@id/image_view3"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="@id/image_view3" />
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <ImageView
+                        android:id="@+id/image_view1"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:src="@drawable/ic_zap_success_icon"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:text="@string/zap_upload_success_desc"
+                        app:layout_constraintBottom_toBottomOf="@+id/image_view1"
+                        app:layout_constraintStart_toEndOf="@+id/image_view1"
+                        app:layout_constraintTop_toTopOf="@+id/image_view1" />
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/upload_failed_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <ImageView
+                        android:id="@+id/image_view2"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:src="@drawable/ic_zap_failed_icon"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:text="@string/zap_upload_failed_desc"
+                        app:layout_constraintBottom_toBottomOf="@+id/image_view2"
+                        app:layout_constraintStart_toEndOf="@+id/image_view2"
+                        app:layout_constraintTop_toTopOf="@+id/image_view2" />
+
+
+                    <TextView
+                        android:id="@+id/retry_button"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/twelve_dp"
+                        android:fontWeight="500"
+                        android:text="@string/retry"
+                        app:layout_constraintBottom_toBottomOf="@id/image_view2"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/image_view2" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/ai_zap_container_view"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/sixty_dp"
+                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginEnd="@dimen/sixteen_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:background="@drawable/ai_upload_progress_bg"
+                android:elevation="2dp"
+                android:paddingTop="@dimen/six_dp"
+                android:paddingBottom="@dimen/six_dp"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/logo_header">
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/ai_upload_progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent">
+
+
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/upload_loader"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        app:lottie_autoPlay="true"
+                        app:lottie_loop="true"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:text="@string/fantasy_getting_ai_ready"
+                        app:layout_constraintStart_toEndOf="@+id/upload_loader"
+                        app:layout_constraintTop_toTopOf="@+id/upload_loader" />
+
+                    <SeekBar
+                        android:id="@+id/ai_upload_seekbar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:elevation="@dimen/two_dp"
+                        android:max="100"
+                        android:progress="5"
+                        android:progressDrawable="@drawable/seekbar_progress_white"
+                        android:progressTint="@color/white"
+                        android:thumb="@null"
+                        app:layout_constraintTop_toTopOf="@id/upload_loader"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        android:layout_marginTop="@dimen/fourteen_dp"
+                        android:layout_marginStart="@dimen/thirty_six_dp" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/ai_upload_success_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <com.airbnb.lottie.LottieAnimationView
+                        android:id="@+id/upload_loader_success"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        app:lottie_autoPlay="true"
+                        app:lottie_loop="true"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        android:id="@+id/success_text"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        app:layout_constraintBottom_toBottomOf="@+id/upload_loader_success"
+                        app:layout_constraintStart_toEndOf="@+id/upload_loader_success"
+                        app:layout_constraintTop_toTopOf="@+id/upload_loader_success" />
+
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:id="@+id/ai_upload_failed_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <ImageView
+                        android:id="@+id/image_view3"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:layout_marginStart="@dimen/twelve_dp"
+                        android:src="@drawable/ic_zap_failed_icon"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
+
+                    <TextView
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/six_dp"
+                        android:text="@string/zap_upload_failed_desc"
+                        app:layout_constraintBottom_toBottomOf="@+id/image_view3"
+                        app:layout_constraintStart_toEndOf="@+id/image_view3"
+                        app:layout_constraintTop_toTopOf="@+id/image_view3" />
+
+
+                    <TextView
+                        android:id="@+id/retry_button_2"
+                        style="@style/Rubik14spWhiteNormal"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/twelve_dp"
+                        android:fontWeight="500"
+                        android:text="@string/retry"
+                        app:layout_constraintBottom_toBottomOf="@id/image_view3"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="@id/image_view3" />
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+
+            <include
+                android:id="@+id/emptyHomeZapsFeedView"
+                layout="@layout/empty_home_zap_feed_view"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/twelve_dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/logo_header" />
+
+            <include
+                android:id="@+id/emptyExploreZapsFeedView"
+                layout="@layout/empty_explore_zap_feed_view"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/twelve_dp"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/logo_header" />
+
+            <ImageView
+                android:id="@+id/createZapFAB"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/sixty_dp"
+                android:src="@drawable/ic_create_zap"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent" />
+
+
+            <!--        <include-->
+            <!--            android:id="@+id/zap_login_signup_bottom_view"-->
+            <!--            layout="@layout/zaps_login_signup_footer_view"-->
+            <!--            android:layout_width="match_parent"-->
+            <!--            android:layout_height="100dp"-->
+            <!--            android:layout_marginBottom="@dimen/forty_dp"-->
+            <!--            app:layout_constraintBottom_toTopOf="@id/createZapFAB" />-->
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-        <include
-            android:id="@+id/emptyHomeZapsFeedView"
-            layout="@layout/empty_home_zap_feed_view"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/twelve_dp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/logo_header" />
-        <include
-            android:id="@+id/emptyExploreZapsFeedView"
-            layout="@layout/empty_explore_zap_feed_view"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginTop="@dimen/twelve_dp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/logo_header" />
-
-        <ImageView
-            android:id="@+id/createZapFAB"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/sixty_dp"
-            android:src="@drawable/ic_create_zap"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-
-        <!--        <include-->
-        <!--            android:id="@+id/zap_login_signup_bottom_view"-->
-        <!--            layout="@layout/zaps_login_signup_footer_view"-->
-        <!--            android:layout_width="match_parent"-->
-        <!--            android:layout_height="100dp"-->
-        <!--            android:layout_marginBottom="@dimen/forty_dp"-->
-        <!--            app:layout_constraintBottom_toTopOf="@id/createZapFAB" />-->
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
-</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</layout>

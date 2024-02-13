@@ -14,11 +14,10 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.PollState
-import com.turnipstyle.adapter.BaseViewHolder
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.UiUtil
-import kotlinx.android.synthetic.main.item_poll_view.view.*
+import com.turnipstyle.adapter.BaseViewHolder
 
 class PollsAdapter(val context : Context, var pollsList: MutableList<PollInfoData>,
                    val isAdmin : Boolean, private val pollListener : PollSelectionListener) : RecyclerView.Adapter<PollViewHolder>() {
@@ -59,31 +58,32 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                 )
 
             if (isAdmin) {
-                itemView.poll_actions.visibility = View.VISIBLE
-                val actionsView = itemView.actions_container
-                itemView.poll_actions.setOnClickListener {
+                itemView.findViewById<TextView>(R.id.poll_actions).visibility = View.VISIBLE
+                val actionsView = itemView.findViewById<TextView>(R.id.actions_container)
+                itemView.findViewById<View>(R.id.poll_actions).setOnClickListener {
                     actionsView.visibility = View.VISIBLE
                 }
 
                 actionsView.setOnClickListener {
                     actionsView.visibility = View.GONE
                 }
-                itemView.see_responses.setOnClickListener {
+                itemView.findViewById<View>(R.id.see_responses).setOnClickListener {
                     pollListener.seeResponses(data._id)
                     actionsView.visibility = View.GONE
                 }
+                val end_poll = itemView.findViewById<TextView>(R.id.end_poll)
                 if (data.state != PollState.ENDED.state) {
-                    itemView.end_poll.visibility = View.VISIBLE
-                    itemView.end_poll.setOnClickListener {
+                    end_poll.visibility = View.VISIBLE
+                    end_poll.setOnClickListener {
                         pollListener.endPoll(data._id)
                         actionsView.visibility = View.GONE
                     }
                 } else {
-                    itemView.end_poll.visibility = View.GONE
+                    end_poll.visibility = View.GONE
                 }
 
 
-                itemView.delete_poll.setOnClickListener {
+                itemView.findViewById<View>(R.id.delete_poll).setOnClickListener {
                     pollListener.deletePoll(data._id)
                     actionsView.visibility = View.GONE
                 }
@@ -98,7 +98,8 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
     }
 
     private fun showViewForToBeVoted(data: PollInfoData) {
-        itemView.optionsContainer.removeAllViews()
+        val optionsContainer = itemView.findViewById<LinearLayout>(R.id.optionsContainer)
+            optionsContainer.removeAllViews()
 
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
@@ -120,9 +121,9 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             option.setOnClickListener { view ->
                 onPollOptionSelected(data._id, it.value._id)
             }
-            itemView.optionsContainer.addView(option)
-            itemView.vote_ended_et.visibility = View.GONE
-            itemView.vote_separator.visibility = View.GONE
+            optionsContainer.addView(option)
+            itemView.findViewById<View>(R.id.vote_ended_et).visibility = View.GONE
+            itemView.findViewById<View>(R.id.vote_separator).visibility = View.GONE
         }
     }
 
@@ -135,7 +136,8 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
 
         val maxFillViewWidth : Int= screenWidth - 2*AudioRoomCommonUtils.dpToPixel(16,context)
 
-        itemView.optionsContainer.removeAllViews()
+        val optionsContainer = itemView.findViewById<LinearLayout>(R.id.optionsContainer)
+        optionsContainer.removeAllViews()
         val optionsListSorted = data.options?.toSortedMap(compareBy { it })
 
         optionsListSorted?.forEach {
@@ -157,10 +159,10 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
             if (data.userResponse.option == it.value._id) {
                 bgView.background = ResourcesCompat.getDrawable(context.resources,R.drawable.background_round_corner_accent_4dp,null)
             }
-            itemView.optionsContainer.addView(option)
+            optionsContainer.addView(option)
 
-            itemView.vote_ended_et.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
-            itemView.vote_separator.visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            itemView.findViewById<View>(R.id.vote_ended_et).visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
+            itemView.findViewById<View>(R.id.vote_separator).visibility = if (data.state == PollState.ENDED.state) View.VISIBLE else View.GONE
         }
     }
 

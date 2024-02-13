@@ -13,7 +13,6 @@ import com.example.rooms_ui.R
 import com.rooms.network.data.zap.UsersZapReaction
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.utils.Constants
-import kotlinx.android.synthetic.main.item_view_all_zap_reaction_list.view.*
 
 class ViewAllZapReactionAdapter(
     val context: Context,

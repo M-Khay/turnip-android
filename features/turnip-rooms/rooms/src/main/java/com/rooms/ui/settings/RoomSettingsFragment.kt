@@ -24,6 +24,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.esafirm.imagepicker.model.Image
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentRoomSettingsBinding
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
@@ -34,15 +35,6 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_room_settings.*
-import kotlinx.android.synthetic.main.fragment_room_settings.back_icon
-import kotlinx.android.synthetic.main.fragment_room_settings.iv_room_cover
-import kotlinx.android.synthetic.main.fragment_room_settings.loading_view
-import kotlinx.android.synthetic.main.fragment_room_settings.privilegedChatNote
-import kotlinx.android.synthetic.main.fragment_room_settings.privilegedChatSwitch
-import kotlinx.android.synthetic.main.fragment_room_settings.remove_banner
-import kotlinx.android.synthetic.main.fragment_room_settings.room_name
-import kotlinx.android.synthetic.main.fragment_room_settings.tvEditBanner
 import java.io.File
 
 class RoomSettingsFragment : Fragment() {
@@ -58,7 +50,7 @@ class RoomSettingsFragment : Fragment() {
 
     var selectedImage: Image? = null
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : FragmentRoomSettingsBinding by viewBinding(FragmentRoomSettingsBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +68,7 @@ class RoomSettingsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_room_settings, container, false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -89,7 +81,7 @@ class RoomSettingsFragment : Fragment() {
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
-                    if(room_name.text.isNullOrEmpty()){
+                    if(binding.roomName.text.isNullOrEmpty()){
                         Toast.makeText(requireContext(),"Room name cannot be empty", Toast.LENGTH_SHORT).show()
                         return
                     }
@@ -98,8 +90,8 @@ class RoomSettingsFragment : Fragment() {
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
 
-        iv_room_cover.initialize(this)
-        iv_room_cover.setDataAndListener(
+        binding.ivRoomCover.initialize(this)
+        binding.ivRoomCover.setDataAndListener(
             TurnipBannerView.BannerViewData(args.roomInfo.details?.coverImageUrl),
             TurnipBannerView.UploadBannerRequestData("image/jpeg",5000,"roomCover",   args.roomId,null),turnipBannerViewCallback)
         initViews()
@@ -107,15 +99,15 @@ class RoomSettingsFragment : Fragment() {
 
     private fun initViews() {
         if(args.roomInfo.details?.coverImageUrl.isNullOrEmpty()){
-            tvEditBanner.visibility = View.GONE
-            remove_banner.visibility = View.GONE
+            binding.tvEditBanner.visibility = View.GONE
+            binding.removeBanner.visibility = View.GONE
         }
     }
 
 
     private fun initListeners() {
-        back_icon.setOnClickListener {
-            if(room_name.text.isNullOrEmpty()){
+        binding.backIcon.setOnClickListener {
+            if(binding.roomName.text.isNullOrEmpty()){
                 Toast.makeText(requireContext(),"Room name cannot be empty", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -123,26 +115,26 @@ class RoomSettingsFragment : Fragment() {
         }
 
 
-        room_image.setOnClickListener {
+        binding.roomImage.setOnClickListener {
             onRoomIconClicked()
         }
 
-        remove_banner.setOnClickListener{
-            iv_room_cover.removeBanner()
+        binding.removeBanner.setOnClickListener{
+            binding.ivRoomCover.removeBanner()
         }
 
-        tvEditBanner.setOnClickListener {
-            iv_room_cover.onBannerImageClicked()
+        binding.tvEditBanner.setOnClickListener {
+            binding.ivRoomCover.onBannerImageClicked()
         }
 
 
-        privilegedChatSwitch.setOnCheckedChangeListener { _, isChecked ->
+        binding.privilegedChatSwitch.setOnCheckedChangeListener { _, isChecked ->
             privilegedChatDisable  = isChecked
-            privilegedChatNote.text =
+            binding.privilegedChatNote.text =
                 requireContext().getString(if (isChecked) R.string.anyone_can_post_enable_note else R.string.anyone_can_post_disbale_note)
         }
 
-        room_name.addTextChangedListener(textWatcher)
+        binding.roomName.addTextChangedListener(textWatcher)
 
     }
 
@@ -218,7 +210,7 @@ class RoomSettingsFragment : Fragment() {
                     .diskCacheStrategy(DiskCacheStrategy.NONE)
                     .transform(CenterCrop(), RoundedCorners(72))
                     .placeholder(gg.turnip.streamer.R.drawable.ic_turnip_icon_rounded)
-                    .into(room_image as ImageView)
+                    .into(binding.roomImage)
             }
         }
 
@@ -227,19 +219,21 @@ class RoomSettingsFragment : Fragment() {
             Observer<StatefulResult<Any>> { state ->
                 when (state) {
                     is Success<Any> -> {
-                        loading_view.visibility = View.GONE
+                        binding.loadingView.visibility = View.GONE
                         findNavController().popBackStack()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        binding.loadingView.visibility = View.VISIBLE
                         Log.d(TAG, "room delete Loading ")
                     }
                     is Failed -> {
-                        loading_view.visibility = View.GONE
+                        binding.loadingView.visibility = View.GONE
                         Log.d(TAG, "room delete api failed")
                         Toast.makeText(requireContext(), "Something went wrong, please try again", Toast.LENGTH_SHORT).show()
                         populateRoomData()
                     }
+
+                    else -> {}
                 }
             })
 
@@ -247,12 +241,12 @@ class RoomSettingsFragment : Fragment() {
 
 
     private fun populateRoomData() {
-        room_name.text = args.roomName
+        binding.roomName.text = args.roomName
         Glide.with(this).load(args.thumbnail)
             .transform(CenterCrop(), RoundedCorners(96))
-            .into(room_image)
+            .into(binding.roomImage)
 
-        privilegedChatSwitch.isChecked = args.privilegedMode.not()
+        binding.privilegedChatSwitch.isChecked = args.privilegedMode.not()
 
         roomName = args.roomName
         privilegedChatDisable = args.privilegedMode.not()
@@ -265,24 +259,24 @@ class RoomSettingsFragment : Fragment() {
 
     private val turnipBannerViewCallback = object : TurnipBannerView.TurnipBannerViewCallback{
         override fun onUploadSuccessful() {
-            full_screen_loading_view.visibility = View.GONE
-            tvEditBanner.visibility = View.VISIBLE
-            remove_banner.visibility = View.VISIBLE
+            binding.fullScreenLoadingView.visibility = View.GONE
+            binding.tvEditBanner.visibility = View.VISIBLE
+            binding.removeBanner.visibility = View.VISIBLE
 
         }
         override fun onUploadFailed() {
-            full_screen_loading_view.visibility = View.GONE
+            binding.fullScreenLoadingView.visibility = View.GONE
 
         }
         override fun onUploadingStarted() {
-            full_screen_loading_view.visibility = View.VISIBLE
+            binding.fullScreenLoadingView.visibility = View.VISIBLE
         }
 
         override fun onRemoveSuccessful() {
-            full_screen_loading_view.visibility = View.GONE
+            binding.fullScreenLoadingView.visibility = View.GONE
 
-            tvEditBanner.visibility = View.GONE
-            remove_banner.visibility = View.GONE
+            binding.tvEditBanner.visibility = View.GONE
+            binding.removeBanner.visibility = View.GONE
         }
 
     }

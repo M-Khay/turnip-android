@@ -5,15 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.BottomsheetRemoveUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
-import kotlinx.android.synthetic.main.bottomsheet_remove_user.*
 
 class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val removeFromRoom : Boolean) : BottomSheetDialogFragment() {
 
-    private val binding : FragmentRoomFilesListBindings by viewBinding(FragmentRoomFilesListBindings::bind)
+    private val binding : BottomsheetRemoveUserBinding by viewBinding(BottomsheetRemoveUserBinding::bind)
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -26,12 +26,12 @@ class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val remo
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_remove_user,container,false)
+        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        remove.setOnClickListener {
+        binding.remove.setOnClickListener {
             if (removeFromRoom) {
                 (parentFragment as? RoomMembersFragment)?.removeMemberFromRoom(member.id)
             } else {
@@ -39,7 +39,7 @@ class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val remo
             }
             dismiss()
         }
-        bottom_sheet_title.text = if (removeFromRoom)  getString(R.string.remove_from_room, member.firstName) else getString(R.string.remove_from_club, member.firstName)
+        binding.bottomSheetTitle.text = if (removeFromRoom)  getString(R.string.remove_from_room, member.firstName) else getString(R.string.remove_from_club, member.firstName)
     }
 
     companion object {

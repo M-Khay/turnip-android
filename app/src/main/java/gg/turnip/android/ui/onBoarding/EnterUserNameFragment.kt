@@ -14,25 +14,25 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
+import gg.turnip.android.databinding.FragmentEnterUserNameBinding
 import gg.turnip.android.util.OnboardingUtils
-import kotlinx.android.synthetic.main.fragment_enter_user_name.back_button
-import kotlinx.android.synthetic.main.fragment_enter_user_name.continue_button
-import kotlinx.android.synthetic.main.fragment_enter_user_name.enter_username_et
-import kotlinx.android.synthetic.main.fragment_enter_user_name.enter_username_tv
-import kotlinx.android.synthetic.main.fragment_enter_user_name.login_flow
-import kotlinx.android.synthetic.main.fragment_enter_user_name.view.login_flow
 import java.lang.Float.min
 
 class EnterUserNameFragment : Fragment() {
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
+
+    val mBinding : FragmentEnterUserNameBinding by viewBinding(
+        FragmentEnterUserNameBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_enter_user_name, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -48,7 +48,7 @@ class EnterUserNameFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         OnboardingUtils.getUserOnboardedNameOnlyOnce()?.let {
             if (it.isNotEmpty()) {
-                enter_username_et.setText(it)
+                mBinding.enterUsernameEt.setText(it)
                 userOnboardingViewModel.setEnteredProfileName(it)
                 if (OnboardingUtils.isGenderUpdated().isNotEmpty()) {
                     findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
@@ -59,9 +59,9 @@ class EnterUserNameFragment : Fragment() {
             }
         }
         OnboardingUtils.getUserOnboardedName()?.let {
-            enter_username_et.setText(it)
+            mBinding.enterUsernameEt.setText(it)
         }
-        view.login_flow.text = TextUtil.getUnderLinedText(
+        mBinding.loginFlow.text = TextUtil.getUnderLinedText(
             requireContext(),
             R.string.existing_user_text,
             R.string.existing_user_underline_text
@@ -70,40 +70,40 @@ class EnterUserNameFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        enter_username_et.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
+        mBinding.enterUsernameEt.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         updateEditTextViewSize()
     }
 
     private fun updateEditTextViewSize() {
-        enter_username_tv.text = enter_username_et?.text.toString()
-        var size = enter_username_tv.textSize
+        mBinding.enterUsernameTv.text = mBinding.enterUsernameEt.text.toString()
+        var size = mBinding.enterUsernameTv.textSize
         size /= 3
-        enter_username_et.textSize = size
+        mBinding.enterUsernameEt.textSize = size
     }
 
     private fun wireListener() {
-        login_flow.setOnClickListener {
+        mBinding.loginFlow.setOnClickListener {
             initiateLogin(true)
         }
-        back_button.setOnClickListener {
+        mBinding.backButton.setOnClickListener {
             OnboardingUtils.clearOnboardingUtils()
             findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
         }
-        enter_username_et.doAfterTextChanged {
+        mBinding.enterUsernameEt.doAfterTextChanged {
             if ((it?.length ?: 0) >= 2) {
-                continue_button.isEnabled = true
+                mBinding.continueButton.isEnabled = true
                 userOnboardingViewModel.setEnteredProfileName(it.toString())
             } else {
-                continue_button.isEnabled = false
+                mBinding.continueButton.isEnabled = false
                 userOnboardingViewModel.setEnteredProfileName("")
             }
         }
-        continue_button.setOnClickListener {
-                OnboardingUtils.saveUserOnboardedName(enter_username_et.text.toString())
+        mBinding.continueButton.setOnClickListener {
+                OnboardingUtils.saveUserOnboardedName(mBinding.enterUsernameEt.text.toString())
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
         }
 //
-        enter_username_et.addTextChangedListener(textWatcher)
+        mBinding.enterUsernameEt.addTextChangedListener(textWatcher)
 
     }
 
@@ -124,24 +124,24 @@ class EnterUserNameFragment : Fragment() {
 
     private fun updateTextSize(s: CharSequence) {
         // Auto resizing text
-        val editWidth = enter_username_et.width
+        val editWidth = mBinding.enterUsernameEt.width
         if (editWidth > 0) { // when the screen is opened, the width is zero
-            var textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+            var textWidth = mBinding.enterUsernameEt.paint.measureText(s, 0, s.length)
             if (textWidth > editWidth) {
                 var fontSize = initialTextSize
                 while (textWidth > editWidth && fontSize > 12) { // minFontSize=12
                     fontSize -= 1
-                    enter_username_et.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
-                    textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+                    mBinding.enterUsernameEt.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                    textWidth = mBinding.enterUsernameEt.paint.measureText(s, 0, s.length)
                 }
                 // As long the text grows, the font size decreases,
                 // so here I'm increasing it to set the correct text s
             } else {
-                var fontSize = enter_username_et.textSize
+                var fontSize = mBinding.enterUsernameEt.textSize
                 while (textWidth <= editWidth && fontSize < initialTextSize) {
                     fontSize = min(fontSize + 1, initialTextSize)
-                    enter_username_et.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
-                    textWidth = enter_username_et.paint.measureText(s, 0, s.length)
+                    mBinding.enterUsernameEt.setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
+                    textWidth = mBinding.enterUsernameEt.paint.measureText(s, 0, s.length)
                 }
             }
         }

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.android.R
-import kotlinx.android.synthetic.main.bottomsheet_welcome_fragment.*
 
 class WelcomeDialogFragment : BottomSheetDialogFragment() {
 
@@ -25,7 +24,7 @@ class WelcomeDialogFragment : BottomSheetDialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        done.setOnClickListener {
+        view.findViewById<View>(R.id.done).setOnClickListener {
             dismiss()
         }
     }

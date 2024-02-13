@@ -18,8 +18,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.R
+import gg.turnip.android.databinding.BottomsheetAllInstitutionListBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.network.data.onboarding.InstitutionListResponse
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
@@ -30,16 +32,24 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.android.synthetic.main.bottomsheet_all_institution_list.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 
 class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBottomsheet.NewInstituteAddedListener) :
     BottomSheetDialogFragment() {
     var adapter: AllInstituteListAdapter? = null
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+
+
+    val mBinding : BottomsheetAllInstitutionListBinding by viewBinding(
+        BottomsheetAllInstitutionListBinding::bind)
 
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -86,10 +96,10 @@ class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBo
     }
 
     private fun wireListener() {
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             dismiss()
         }
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach { searchText ->
                 if (searchText.isNullOrBlank().not()) {
                     userOnboardingViewModel.getInstituteList(
@@ -102,13 +112,13 @@ class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBo
             }
             .launchIn(lifecycleScope)
 
-        searchTextView.setOnEditorActionListener { v, actionId, event ->
+        mBinding.searchTextView.setOnEditorActionListener { v, actionId, event ->
             var handled = false
             if (actionId == EditorInfo.IME_ACTION_SEND ||
                 actionId == EditorInfo.IME_ACTION_NEXT ||
                 actionId == EditorInfo.IME_ACTION_DONE
             ) {
-                searchTextView.hideKeyboard()
+                mBinding.searchTextView.hideKeyboard()
                 handled = true
             }
             handled
@@ -117,22 +127,22 @@ class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBo
     }
 
     private fun showEmptySearchView() {
-        emptySearchTV.visibility = View.VISIBLE
-        emptySearchIV.visibility = View.VISIBLE
-        rv_institution_list.visibility = View.GONE
+        mBinding.emptySearchTV.visibility = View.VISIBLE
+        mBinding.emptySearchIV.visibility = View.VISIBLE
+        mBinding.rvInstitutionList.visibility = View.GONE
     }
 
     private fun hidEmptySearchView() {
-        rv_institution_list.visibility = View.VISIBLE
-        emptySearchTV.visibility = View.GONE
-        emptySearchIV.visibility = View.GONE
+        mBinding.rvInstitutionList.visibility = View.VISIBLE
+        mBinding.emptySearchTV.visibility = View.GONE
+        mBinding.emptySearchIV.visibility = View.GONE
     }
 
     private fun wireObserver() {
         userOnboardingViewModel.instituteListResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<InstitutionListResponse>> -> {
-                    onboardingProgressBar.visibility = View.GONE
+                    mBinding.onboardingProgressBar.visibility = View.GONE
                     val instituteList = it.data.getContentIfNotHandled()?.institute?.toMutableList()
                     instituteList?.let {
                         hidEmptySearchView()
@@ -165,26 +175,27 @@ class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBo
                                 }
 
                             })
-                        rv_institution_list.adapter = adapter
+                        mBinding.rvInstitutionList.adapter = adapter
                     }
 
                 }
                 is Loading -> {
-                    onboardingProgressBar.visibility = View.VISIBLE
+                    mBinding.onboardingProgressBar.visibility = View.VISIBLE
                 }
 
                 is Failed -> {
-                    onboardingProgressBar.visibility = View.GONE
+                    mBinding.onboardingProgressBar.visibility = View.GONE
 
                 }
 
+                else -> {}
             }
         }
     }
 
     private fun setupView() {
-        searchTextView.requestFocus()
-        rv_institution_list.layoutManager = LinearLayoutManager(requireContext())
+        mBinding.searchTextView.requestFocus()
+        mBinding.rvInstitutionList.layoutManager = LinearLayoutManager(requireContext())
         showEmptySearchView()
     }
 
@@ -192,7 +203,7 @@ class AllInstitutionBottomSheet(val institutionSelectListener: AddNewInstituteBo
     fun AddNewInstitueDialogBox() {
         fragmentManager?.let {
             AddNewInstituteBottomsheet(
-                searchTextView.text.toString(),
+                mBinding.searchTextView.text.toString(),
                 institutionSelectListener
             ).show(
                 it, AddNewInstituteBottomsheet::class.simpleName

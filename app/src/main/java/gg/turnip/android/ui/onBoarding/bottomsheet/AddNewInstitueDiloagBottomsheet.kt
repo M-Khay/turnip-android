@@ -12,14 +12,17 @@ import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import gg.turnip.android.R
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.android.databinding.BottomsheetAddNewInstituteBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
-import kotlinx.android.synthetic.main.bottomsheet_add_new_institute.*
-import kotlinx.android.synthetic.main.bottomsheet_add_new_institute.searchTextView
-import kotlinx.android.synthetic.main.fragment_add_graduation_info.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 
 class AddNewInstituteBottomsheet(
@@ -29,6 +32,9 @@ class AddNewInstituteBottomsheet(
     BottomSheetDialogFragment() {
 
 
+    val mBinding : BottomsheetAddNewInstituteBinding by viewBinding(
+        BottomsheetAddNewInstituteBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
@@ -37,7 +43,7 @@ class AddNewInstituteBottomsheet(
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_add_new_institute, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -47,17 +53,17 @@ class AddNewInstituteBottomsheet(
     }
 
     private fun wireListener() {
-        searchTextView.textChanges().debounce(50)
+        mBinding.searchTextView.textChanges().debounce(50)
             .onEach { searchText ->
-                add_institute_button.isEnabled = searchText.isNullOrBlank().not()
+                mBinding.addInstituteButton.isEnabled = searchText.isNullOrBlank().not()
             }
             .launchIn(lifecycleScope)
 
-        add_institute_button.setOnClickListener {
+        mBinding.addInstituteButton.setOnClickListener {
             newInstituteAddedListener.onNewInstituteAdded(
                 InstituteInfo(
                     null,
-                    searchTextView.text.toString(),
+                    mBinding.searchTextView.text.toString(),
                     null,
                     "1 member",
                     null,
@@ -91,9 +97,9 @@ class AddNewInstituteBottomsheet(
     }
 
     private fun setupView() {
-        context?.showKeyboard(searchTextView)
-        searchTextView.setText(insituteName)
-        searchTextView.setSelection(insituteName.length)
+        context?.showKeyboard(mBinding.searchTextView)
+        mBinding.searchTextView.setText(insituteName)
+        mBinding.searchTextView.setSelection(insituteName.length)
     }
 
     private fun Context.showKeyboard(editText: EditText) {

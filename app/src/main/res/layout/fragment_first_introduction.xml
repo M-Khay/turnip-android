@@ -1,57 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/rlParent"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:weightSum="10"
-    app:layout_constrainedHeight="true">
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <ImageView
-        android:id="@+id/ivOnboarding"
+    <LinearLayout
+        android:id="@+id/rlParent"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_centerHorizontal="true"
-        android:layout_weight="7.2"
-        android:adjustViewBounds="true"
-        android:src="@drawable/onboarding_1_image" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:weightSum="10"
+        app:layout_constrainedHeight="true">
 
-    <RelativeLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="2.8">
-
-        <TextView
-            android:id="@+id/onBoardingTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:id="@+id/ivOnboarding"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_centerHorizontal="true"
-            android:layout_marginLeft="@dimen/thirty_two_dp"
-            android:layout_marginTop="@dimen/fifty_six_dp"
-            android:layout_marginRight="@dimen/thirty_two_dp"
-            android:fontFamily="@font/space_bold"
-            android:lineSpacingExtra="@dimen/twelve_sp"
-            android:singleLine="true"
-            android:text="@string/onboarding_first_lable"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/eighteen_sp" />
+            android:layout_weight="7.2"
+            android:adjustViewBounds="true"
+            android:src="@drawable/onboarding_1_image" />
 
-        <TextView
-            android:id="@+id/onBoardingDesc"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@id/onBoardingTitle"
-            android:layout_centerHorizontal="true"
-            android:layout_marginLeft="@dimen/thirty_two_dp"
-            android:layout_marginRight="@dimen/thirty_two_dp"
-            android:fontFamily="@font/space_bold"
-            android:lineSpacingExtra="@dimen/twelve_sp"
-            android:singleLine="true"
-            android:text="@string/onboarding_first_lable"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/eighteen_sp" />
-    </RelativeLayout>
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2.8">
+
+            <TextView
+                android:id="@+id/onBoardingTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:layout_marginLeft="@dimen/thirty_two_dp"
+                android:layout_marginTop="@dimen/fifty_six_dp"
+                android:layout_marginRight="@dimen/thirty_two_dp"
+                android:fontFamily="@font/space_bold"
+                android:lineSpacingExtra="@dimen/twelve_sp"
+                android:singleLine="true"
+                android:text="@string/onboarding_first_lable"
+                android:textColor="@color/colorWhite"
+                android:textSize="@dimen/eighteen_sp" />
+
+            <TextView
+                android:id="@+id/onBoardingDesc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/onBoardingTitle"
+                android:layout_centerHorizontal="true"
+                android:layout_marginLeft="@dimen/thirty_two_dp"
+                android:layout_marginRight="@dimen/thirty_two_dp"
+                android:fontFamily="@font/space_bold"
+                android:lineSpacingExtra="@dimen/twelve_sp"
+                android:singleLine="true"
+                android:text="@string/onboarding_first_lable"
+                android:textColor="@color/colorWhite"
+                android:textSize="@dimen/eighteen_sp" />
+        </RelativeLayout>
 
 
-</LinearLayout>
+    </LinearLayout>
+</layout>

@@ -4,12 +4,13 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import gg.turnip.android.R
+import gg.turnip.android.databinding.AllInstituteListItemBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter.InstituteItemViewType.EXISTING_INSTITUTE
 import gg.turnip.auth.network.data.Institute
-import kotlinx.android.synthetic.main.all_institute_list_item.view.*
 
 class AllInstituteListAdapter(
     val context: Context,
@@ -21,19 +22,15 @@ class AllInstituteListAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): InstituteViewHolder {
         return when (viewType) {
             EXISTING_INSTITUTE.value -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.all_institute_list_item, parent, false)
                 InstituteViewHolder(
-                    itemView,
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.all_institute_list_item, parent, false),
                     context,
                     instituteSelectedListener,
                 )
             }
             else -> {
-                val itemView = LayoutInflater.from(parent.context)
-                    .inflate(R.layout.all_institute_list_item, parent, false)
                 InstituteViewHolder(
-                    itemView,
+                    DataBindingUtil.inflate(LayoutInflater.from(parent.context),R.layout.all_institute_list_item, parent, false),
                     context,
                     instituteSelectedListener,
                 )
@@ -79,36 +76,36 @@ class AllInstituteListAdapter(
     }
 
     class InstituteViewHolder(
-        val view: View,
+        val binding: AllInstituteListItemBinding,
         val context: Context,
         private val instituteSelectedListener: OnItemClickListener<InstituteInfo>,
-    ) : RecyclerView.ViewHolder(view)  {
+    ) : RecyclerView.ViewHolder(binding.root)  {
          fun bind(data: Any?,isSelected:Boolean) {
             if (data is InstituteInfo) {
-                view.instituteName.text = data.name
-                view.instituteLocation.text = data.location
+                binding.instituteName.text = data.name
+                binding.instituteLocation.text = data.location
                 if (data.memberCount.isNullOrEmpty()) {
-                    view.instituteMemberCount.visibility = View.GONE
-                    view.instituteMemberCountText.visibility = View.GONE
+                    binding.instituteMemberCount.visibility = View.GONE
+                    binding.instituteMemberCountText.visibility = View.GONE
                 } else {
-                    view.instituteMemberCount.visibility = View.VISIBLE
-                    view.instituteMemberCountText.visibility = View.VISIBLE
+                    binding.instituteMemberCount.visibility = View.VISIBLE
+                    binding.instituteMemberCountText.visibility = View.VISIBLE
                     val memberCount = data.memberCount
-                    view.instituteMemberCount.text = memberCount
+                    binding.instituteMemberCount.text = memberCount
                 }
-                view.setOnClickListener {
+                binding.root.setOnClickListener {
                     instituteSelectedListener.onItemClick(it, absoluteAdapterPosition, data)
                 }
                 if (isSelected) {
-                    view.instituteName.setTextColor(context.resources.getColor(R.color.turnipYellow2))
-                    view.instituteLocation.setTextColor(context.resources.getColor(R.color.turnipYellow2))
-                    view.instituteMemberCount.setTextColor(context.resources.getColor(R.color.turnipYellow2))
-                    view.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    binding.instituteName.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    binding.instituteLocation.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    binding.instituteMemberCount.setTextColor(context.resources.getColor(R.color.turnipYellow2))
+                    binding.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.turnipYellow2))
                 }else{
-                    view.instituteName.setTextColor(context.resources.getColor(R.color.white))
-                    view.instituteLocation.setTextColor(context.resources.getColor(R.color.white))
-                    view.instituteMemberCount.setTextColor(context.resources.getColor(R.color.white))
-                    view.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.white))
+                    binding.instituteName.setTextColor(context.resources.getColor(R.color.white))
+                    binding.instituteLocation.setTextColor(context.resources.getColor(R.color.white))
+                    binding.instituteMemberCount.setTextColor(context.resources.getColor(R.color.white))
+                    binding.instituteMemberCountText.setTextColor(context.resources.getColor(R.color.white))
                 }
             }
         }

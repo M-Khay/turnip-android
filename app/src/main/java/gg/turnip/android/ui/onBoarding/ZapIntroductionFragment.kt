@@ -11,12 +11,12 @@ import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
+import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import gg.turnip.android.R
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.OnboardingUtils
-import kotlinx.android.synthetic.main.fragment_zap_introduction.video_player_view
 
 class ZapIntroductionFragment : Fragment() {
     private var videoPlayer: SimpleExoPlayer? = null
@@ -49,7 +49,8 @@ class ZapIntroductionFragment : Fragment() {
 
     private fun initializePlayer() {
         videoPlayer = SimpleExoPlayer.Builder(requireContext()).build()
-        video_player_view?.player = videoPlayer
+        val video_player_view = requireView().findViewById<PlayerView>(R.id.video_player_view)
+            video_player_view?.player = videoPlayer
         buildMediaSource()?.let {
             videoPlayer?.prepare(it)
         }

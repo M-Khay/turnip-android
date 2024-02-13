@@ -4,17 +4,21 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import com.bumptech.glide.Glide
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
-import kotlinx.android.synthetic.main.fragment_first_introduction.*
+import gg.turnip.android.databinding.FragmentFirstIntroductionBinding
 
 private const val ARG_PARAM1 = "param1"
 
 class ThirdOnBoardIntroFragment : Fragment() {
 
     private var isRegistrationFlow: Boolean = false
+
+
+    val mBinding : FragmentFirstIntroductionBinding by viewBinding(
+        FragmentFirstIntroductionBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,22 +29,18 @@ class ThirdOnBoardIntroFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        val view = inflater.inflate(R.layout.fragment_first_introduction, container, false)
-        if (!isRegistrationFlow) {
-            //   btnRegister.visibility = View.INVISIBLE
-        }
-        return view
+    ): View {
+        return mBinding.root
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        rlParent.setBackgroundColor(resources.getColor(R.color.turnipGreyDarkest))
+        mBinding.rlParent.setBackgroundColor(resources.getColor(R.color.turnipGreyDarkest))
         Glide.with(requireContext()).load(R.drawable.onboarding_3_image).fitCenter()
-            .into(ivOnboarding as ImageView)
-        onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
-        onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
+            .into(mBinding.ivOnboarding)
+        mBinding.onBoardingTitle.text = requireContext().getString(R.string.onboarding_third_lable)
+        mBinding.onBoardingDesc.text = requireContext().getString(R.string.onboarding_third_desc)
     }
 
     companion object {

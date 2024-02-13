@@ -20,7 +20,11 @@ import gg.turnip.streamer.network.remote.StatefulResponseHandler
 import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.LiveEvent
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.ResponseBody
 import java.io.File
 import java.io.FileOutputStream
@@ -94,7 +98,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
                 fileUrl.let {
                     gg.turnip.streamer.network.remote.ResponseHandler(
                         repository.downloadFile(
-                            it.split("?")?.get(0)
+                            it.split("?").get(0)
                         )
                     ).handleResponse(
                         context

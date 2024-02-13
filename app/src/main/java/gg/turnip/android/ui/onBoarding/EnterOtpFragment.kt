@@ -1,6 +1,5 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -20,10 +19,17 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient
 import com.google.android.gms.tasks.Task
 import com.turnipstyle.util.TextUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver.OTPReceiveListener
-import gg.turnip.android.network.data.onboarding.*
+import gg.turnip.android.databinding.FragmentEnterOtpBinding
+import gg.turnip.android.network.data.onboarding.GenerateOtpResponse
+import gg.turnip.android.network.data.onboarding.OTPErrorResponseCode
+import gg.turnip.android.network.data.onboarding.OtpRequest
+import gg.turnip.android.network.data.onboarding.ResendOtpResponse
+import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
+import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.OnboardingUtils
@@ -33,8 +39,6 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.fragment_enter_otp.*
-import kotlinx.android.synthetic.main.fragment_enter_otp.view.*
 
 
 class EnterOtpFragment : Fragment() {
@@ -44,18 +48,22 @@ class EnterOtpFragment : Fragment() {
     private var countDownTimer: CountDownTimer? = null
     val mySMSBroadcastReceiver = MySMSBroadcastReceiver();
 
+
+    val mBinding : FragmentEnterOtpBinding by viewBinding(
+        FragmentEnterOtpBinding::bind)
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.fragment_enter_otp, container, false)
+        return mBinding.root
     }
 
     fun wireListener() {
-        back_button.setOnClickListener {
+        mBinding.backButton.setOnClickListener {
             gotoPhoneNumberSignupPage()
         }
-        continue_button.setOnClickListener {
+        mBinding.continueButton.setOnClickListener {
             userOnboardingViewModel.verifyOtp(
                 VerifyOtpRequest(
                     args.countryCode,
@@ -68,8 +76,8 @@ class EnterOtpFragment : Fragment() {
 //            OTPErrorStateDialog(requireContext()).showDialog("",OTPErrorResponseCode.OTP_EXPIRED)
         }
 
-        resend_otp.setOnClickListener {
-            resend_otp.isEnabled = false
+        mBinding.resendOtp.setOnClickListener {
+            mBinding.resendOtp.isEnabled = false
             userOnboardingViewModel.resentOptRequest(
                 OtpRequest(args.phoneNumber, args.countryCode),
                 requireContext()
@@ -79,26 +87,26 @@ class EnterOtpFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.opt_2.setOnKeyListener(GenericKeyEvent(view.opt_2, view.opt_1))
-        view.opt_3.setOnKeyListener(GenericKeyEvent(view.opt_3, view.opt_2))
-        view.opt_4.setOnKeyListener(GenericKeyEvent(view.opt_4, view.opt_3))
+        mBinding.opt2.setOnKeyListener(GenericKeyEvent(mBinding.opt2, mBinding.opt1))
+        mBinding.opt3.setOnKeyListener(GenericKeyEvent(mBinding.opt3, mBinding.opt2))
+        mBinding.opt4.setOnKeyListener(GenericKeyEvent(mBinding.opt4, mBinding.opt3))
         wireListener()
         wireObserver()
 
         configOtpEditText(
-            view.opt_1,
-            view.opt_2,
-            view.opt_3,
-            view.opt_4
+            mBinding.opt1,
+            mBinding.opt2,
+            mBinding.opt3,
+            mBinding.opt4
         )
-        enter_otp_number.text = "+${args.countryCode}${args.phoneNumber}"
-        incorrect_otp_tv.visibility = View.GONE
+        mBinding.enterOtpNumber.text = "+${args.countryCode}${args.phoneNumber}"
+        mBinding.incorrectOtpTv.visibility = View.GONE
     }
 
     override fun onResume() {
         super.onResume()
-        view?.opt_1?.requestFocus()
-        view?.opt_1?.isSelected = true
+        mBinding.opt1.requestFocus()
+        mBinding.opt1.isSelected = true
         startSMSRetrieverClient() // Already implemented above.
         requireContext().registerReceiver(
             mySMSBroadcastReceiver,
@@ -106,7 +114,7 @@ class EnterOtpFragment : Fragment() {
         )
         mySMSBroadcastReceiver.init(object : OTPReceiveListener {
             override fun onOTPReceived(otp: String?) {
-                view?.opt_1?.setText(otp)
+                mBinding.opt1.setText(otp)
             }
 
             override fun onOTPTimeOut() {}
@@ -121,11 +129,11 @@ class EnterOtpFragment : Fragment() {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
-                    incorrect_otp_tv.visibility = View.GONE
+                    mBinding.incorrectOtpTv.visibility = View.GONE
                     if (it.data != null) {
                         when (it.data.data.error) {
                             OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
-                                incorrect_otp_tv.visibility = View.VISIBLE
+                                mBinding.incorrectOtpTv.visibility = View.VISIBLE
                                 clearOtpFields()
                             }
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
@@ -162,6 +170,8 @@ class EnterOtpFragment : Fragment() {
                 is Failed -> {
                     userOnboardingViewModel.verifyingOtp = false
                 }
+
+                else -> {}
             }
         }
 
@@ -177,17 +187,17 @@ class EnterOtpFragment : Fragment() {
                                     1000
                                 ) {
                                 override fun onTick(duration: Long) {
-                                    resend_otp?.isEnabled = false
+                                    mBinding.resendOtp.isEnabled = false
                                     val Ssec = duration / 1000 % 60
-                                    resend_otp?.text = requireContext().getString(
+                                    mBinding.resendOtp.text = requireContext().getString(
                                         R.string.didnt_receive_otp_timer,
                                         Ssec.toString()
                                     )
                                 }
 
                                 override fun onFinish() {
-                                    resend_otp?.isEnabled = true
-                                    resend_otp?.text = TextUtil.getUnderLinedText(
+                                    mBinding.resendOtp.isEnabled = true
+                                    mBinding.resendOtp.text = TextUtil.getUnderLinedText(
                                         requireContext(),
                                         R.string.didnt_receive_otp,
                                         R.string.didnt_receive_otp_send_again
@@ -233,6 +243,8 @@ class EnterOtpFragment : Fragment() {
                         }
                     })
                 }
+
+                else -> {}
             }
         }
 
@@ -248,17 +260,17 @@ class EnterOtpFragment : Fragment() {
                                     1000
                                 ) {
                                 override fun onTick(duration: Long) {
-                                    resend_otp?.isEnabled = false
+                                    mBinding.resendOtp.isEnabled = false
                                     val Ssec = duration / 1000 % 60
-                                    resend_otp?.text = requireContext().getString(
+                                    mBinding.resendOtp.text = requireContext().getString(
                                         R.string.didnt_receive_otp_timer,
                                         Ssec.toString()
                                     )
                                 }
 
                                 override fun onFinish() {
-                                    resend_otp?.isEnabled = true
-                                    resend_otp?.text = TextUtil.getUnderLinedText(
+                                    mBinding.resendOtp.isEnabled = true
+                                    mBinding.resendOtp.text = TextUtil.getUnderLinedText(
                                         requireContext(),
                                         R.string.didnt_receive_otp,
                                         R.string.didnt_receive_otp_send_again
@@ -276,20 +288,22 @@ class EnterOtpFragment : Fragment() {
                         }
                     }
                 }
+
+                else -> {}
             }
         }
     }
 
     private fun clearOtpFields() {
-        view?.opt_4?.setText("")
-        view?.opt_3?.setText("")
-        view?.opt_2?.setText("")
-        view?.opt_1?.setText("")
-        view?.opt_4?.isSelected = false
-        view?.opt_3?.isSelected = false
-        view?.opt_2?.isSelected = false
-        view?.opt_1?.isSelected = true
-        view?.opt_1?.requestFocus()
+        mBinding.opt4.setText("")
+        mBinding.opt3.setText("")
+        mBinding.opt2.setText("")
+        mBinding.opt1.setText("")
+        mBinding.opt4.isSelected = false
+        mBinding.opt3.isSelected = false
+        mBinding.opt2.isSelected = false
+        mBinding.opt1.isSelected = true
+        mBinding.opt1.requestFocus()
 
     }
 
@@ -317,7 +331,7 @@ class EnterOtpFragment : Fragment() {
 
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
             if (nextView != null && text.length == 1) {
-                incorrect_otp_tv.visibility = View.GONE
+                mBinding.incorrectOtpTv.visibility = View.GONE
                 etList.forEachIndexed { i, view ->
                     view.isSelected = false
                 }
@@ -343,14 +357,14 @@ class EnterOtpFragment : Fragment() {
             etList.forEach {
                 enteredOtpVale.append(it.text)
                 if (it.text.isEmpty()) {
-                    continue_button.isEnabled = false
+                    mBinding.continueButton.isEnabled = false
                     isAnyTextFieldEmpty = true
                 } else if (isAnyTextFieldEmpty.not()) {
-                    continue_button.isEnabled = true
+                    mBinding.continueButton.isEnabled = true
                 }
             }
 
-            if (continue_button.isEnabled) {
+            if (mBinding.continueButton.isEnabled) {
                 try {
                     userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
                     userOnboardingViewModel.verifyOtp(

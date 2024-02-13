@@ -24,7 +24,9 @@ import gg.turnip.android.ui.dialogbox.ContactsPermissionDeniedDialogBox.ContactP
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.SYNC_CONTACTS
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.*
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.MANDATORY
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.OPTIONAL
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference.SYNCED
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.PermissionHelper
@@ -69,6 +71,8 @@ class SyncContactListFragment : BaseNavFragment() {
                 is Failed -> {
 
                 }
+
+                else -> {}
             }
         }
 

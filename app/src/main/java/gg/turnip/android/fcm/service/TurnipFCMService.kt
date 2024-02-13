@@ -128,7 +128,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     @Synchronized
-    suspend fun downloadProfileImage(profileThumbnailUrl: String): Bitmap? {
+    fun downloadProfileImage(profileThumbnailUrl: String): Bitmap? {
         try {
             val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
                 .asBitmap()
@@ -148,7 +148,7 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     @Synchronized
-    suspend fun downloadPrimaryAttachment(primaryAttachmentUrl: String): Bitmap? {
+    fun downloadPrimaryAttachment(primaryAttachmentUrl: String): Bitmap? {
         try {
             val futureTarget: FutureTarget<Bitmap> = Glide.with(this)
                 .asBitmap()

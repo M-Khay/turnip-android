@@ -15,6 +15,7 @@ import android.view.View
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
@@ -47,6 +48,7 @@ import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.attributionpartner.AttributionApi
+import gg.turnip.android.databinding.ActivityMainBinding
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
@@ -94,8 +96,6 @@ import gg.turnip.streamer.utils.Constants.ACTION
 import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.login_zap_feed_view.*
 import okhttp3.ResponseBody
 import java.util.*
 import kotlin.collections.set
@@ -115,61 +115,64 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     var previousTab : Int = 0
 
+    lateinit var mBinding : ActivityMainBinding
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("Mukesh", "onCreate: HomeActivity")
-        setContentView(R.layout.activity_main)
+        mBinding = DataBindingUtil.setContentView(this,R.layout.activity_main)
+        setContentView(mBinding.root)
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
             this, dynamicLinkSuccessCallback, dynamicLinkFailureCallback
         )
-        bottomNavigationMenu.itemIconTintList = null
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+        mBinding.bottomNavigationMenu.itemIconTintList = null
+        mBinding.viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                    1 -> bottomNavigationMenu.selectedItemId = R.id.explore_zap
-                    2 -> bottomNavigationMenu.selectedItemId = R.id.notification
-                    3 -> bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    4 -> bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+                    0 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                    1 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.explore_zap
+                    2 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.notification
+                    3 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    4 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
                 }
             }
         })
-        bottomNavigationMenu.setOnNavigationItemSelectedListener {
+        mBinding.bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
                 R.id.navigation_zap -> {
                     previousTab = it.itemId
-                    if (viewPager.currentItem == 0) {
+                    if (mBinding.viewPager.currentItem == 0) {
                         fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED)
                     }
-                    viewPager.setCurrentItem(0, false)
+                    mBinding.viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.explore_zap -> {
                     previousTab = it.itemId
-                    if (viewPager.currentItem == 1) {
+                    if (mBinding.viewPager.currentItem == 1) {
                         fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED)
                     }
-                    viewPager.setCurrentItem(1, false)
+                    mBinding.viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.notification -> {
-                    bottomNavigationMenu.menu.findItem(R.id.notification).icon =
+                    mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).icon =
                         ResourcesCompat.getDrawable(
                             resources,
                             R.drawable.bottom_navigation_notification_read_selector,
                             null
                         )
-                    viewPager.setCurrentItem(2, false)
+                    mBinding.viewPager.setCurrentItem(2, false)
                     return@setOnNavigationItemSelectedListener true
                 }
                 R.id.navigation_room -> {
-                    viewPager.setCurrentItem(3, false)
+                    mBinding.viewPager.setCurrentItem(3, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    viewPager.setCurrentItem(4, false)
+                    mBinding.viewPager.setCurrentItem(4, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }
@@ -246,14 +249,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun setupDefaultTabsView() {
         setupViewPager()
-        bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
-        bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
-        bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
-        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
-        bottomNavigationMenu.selectedItemId = R.id.navigation_room
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
+        mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
         if (AuthPrefsUtil.isUserTokenPresent().not()) {
-            bottomNavigationMenu.background =
+            mBinding.bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.background_bottomnav_menu_logedout_state)
         }
 
@@ -262,36 +265,36 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     private fun setupViewPager() {
         if (fragmentsAdapter == null) {
             fragmentsAdapter = HomeActivityAdapter(this)
-            viewPager.adapter = fragmentsAdapter
-            viewPager.isUserInputEnabled = false
+            mBinding.viewPager.adapter = fragmentsAdapter
+            mBinding.viewPager.isUserInputEnabled = false
         }
     }
 
     private fun updateTabsVisibility() {
         setupViewPager()
         val hasStreamAccess = Prefs.getBoolean(FEATURE_STREAMER)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = hasStreamAccess
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = hasStreamAccess
         if (hasStreamAccess) {
-            bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
         }
         val hasRoomAccess = Prefs.getBoolean(FEATURE_ROOMS)
-        bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = hasRoomAccess
+        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = hasRoomAccess
         if (hasRoomAccess) {
-            bottomNavigationMenu.selectedItemId = R.id.navigation_room
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
         }
         if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
-            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
-            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
-            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-            bottomNavigationMenu.selectedItemId = R.id.navigation_room
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
         } else {
-            bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
-            bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
-            bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
-            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
+            mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
         }
         if (AuthPrefsUtil.isUserTokenPresent()) {
-            bottomNavigationMenu.background =
+            mBinding.bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.turnip_bottomnavigation_background)
         }
         overrideSelectedTabPosition?.let {
@@ -306,12 +309,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         when (tabName) {
             HomeActivityAdapter.TabName.ZAP_FRIEND_FEED, HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
                 if (UserUtil.hasZapFeatureFlagEnabled()) {
-                    viewPager.setCurrentItem(tabName.value, false)
+                    mBinding.viewPager.setCurrentItem(tabName.value, false)
                 }
             }
             HomeActivityAdapter.TabName.ROOM -> {
                 if (UserUtil.hasRoomFeatureFlagEnabled()) {
-                    viewPager.setCurrentItem(tabName.value, false)
+                    mBinding.viewPager.setCurrentItem(tabName.value, false)
                 }
             }
             else -> {
@@ -378,15 +381,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun toggleBottomNavigationViewVisibility(visibility: Boolean) {
-        bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
+        mBinding.bottomNavigationMenu.visibility = if (visibility) View.VISIBLE else View.GONE
     }
 
     override fun switchBottomNaviationTab(tabNumber: Int) {
-        viewPager.setCurrentItem(tabNumber, false)
+        mBinding.viewPager.setCurrentItem(tabNumber, false)
     }
 
     override fun switchToPreviousTab() {
-        bottomNavigationMenu.selectedItemId = previousTab
+        mBinding.bottomNavigationMenu.selectedItemId = previousTab
     }
 
     private fun wireObserver() {
@@ -428,9 +431,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     private fun updateViewsAfterMeDataReceived() {
         if (AuthUtils.isUserLoggedIn()) {
-            loginZapsFeedView.visibility = View.GONE
+            mBinding.loginZapsFeedView.root.visibility = View.GONE
         } else {
-            loginZapsFeedView.visibility = View.VISIBLE
+            mBinding.loginZapsFeedView.root.visibility = View.VISIBLE
         }
         updateTabsVisibility()
         // if contact list is not synced yet.
@@ -581,11 +584,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             when (it) {
                 InAppAction.OPEN_ROOM.action -> {
                     if (UserUtil.hasRoomFeatureFlagEnabled()) {
-                        if (bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
-                            bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                        if (mBinding.bottomNavigationMenu.selectedItemId != R.id.navigation_room) {
+                            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
                         }
 
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        supportFragmentManager.findFragmentByTag("f" + mBinding.viewPager.currentItem)
                             ?.run {
                                 (this as? RoomContainerFragment)?.onNewIntent(intent)
                             }
@@ -596,10 +599,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
                 InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action, InAppAction.FOLLOW_REQUEST.action -> {
                     if (UserUtil.hasZapFeatureFlagEnabled()) {
-                        if (bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
-                            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+                        if (mBinding.bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
+                            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
                         }
-                        supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                        supportFragmentManager.findFragmentByTag("f" + mBinding.viewPager.currentItem)
                             ?.run {
                                 (this as? ZapContainerFragment)?.onNewIntent(intent)
                             }
@@ -609,16 +612,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
                 }
                 else -> {
-                    when (viewPager.currentItem) {
+                    when (mBinding.viewPager.currentItem) {
                         3 -> {
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            supportFragmentManager.findFragmentByTag("f" + mBinding.viewPager.currentItem)
                                 ?.run {
                                     this as RoomContainerFragment
                                     onNewIntent(intent)
                                 }
                         }
                         4 -> {
-                            supportFragmentManager.findFragmentByTag("f" + viewPager.currentItem)
+                            supportFragmentManager.findFragmentByTag("f" + mBinding.viewPager.currentItem)
                                 ?.run {
                                     this as StreamerNavHostFragment
                                     onNewIntent(intent)
@@ -638,13 +641,13 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         return if (deeplink == null) {
             false
         } else if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
-            bottomNavigationMenu.selectedItemId = R.id.notification
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.notification
              true
         } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath && isZapEnabled) {
-            bottomNavigationMenu.selectedItemId = R.id.navigation_zap
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
             true
         } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath && isZapEnabled) {
-            bottomNavigationMenu.selectedItemId = R.id.explore_zap
+            mBinding.bottomNavigationMenu.selectedItemId = R.id.explore_zap
             true
         } else {
             if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) {
@@ -696,7 +699,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun hideShowLoader(show: Boolean) {
-        homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
+        mBinding.homeProgressBar.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     private fun onFBAccessToken(token: String) {
@@ -738,14 +741,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun wireListener() {
-        btnSignup.setOnClickListener {
+        mBinding.loginZapsFeedView.btnSignup.setOnClickListener {
             initiateLogin(false)
         }
-        ivProfile.setOnClickListener {
+        mBinding.loginZapsFeedView.ivProfile.setOnClickListener {
             initiateLogin(false)
         }
 
-        sync_contact_fragment_view.setOnClickListener {
+        mBinding.syncContactFragmentView.setOnClickListener {
             // do nothing
             // this is just implemented to prevent clicks passing
             // from overlying fragment to underlying zap view.
@@ -812,14 +815,14 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         override fun onDataChange(snapshot: DataSnapshot) {
                 snapshot.getValue(Int::class.java)?.let {
                     if (it > 0) {
-                        val badge = bottomNavigationMenu.getOrCreateBadge(R.id.notification)
+                        val badge = mBinding.bottomNavigationMenu.getOrCreateBadge(R.id.notification)
                         badge.number = it
                         badge.backgroundColor= resources.getColor(R.color.colorTurnipTextRed)
                         badge.badgeTextColor = resources.getColor(R.color.white)
                         badge.horizontalOffset = dpToPx(6f,baseContext)
                         badge.verticalOffset = dpToPx(4f,baseContext)
                     } else {
-                        bottomNavigationMenu.removeBadge(R.id.notification)
+                        mBinding.bottomNavigationMenu.removeBadge(R.id.notification)
                     }
                 }
         }
@@ -853,7 +856,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
-        sync_contact_fragment_view.visibility = View.VISIBLE
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
         val syncContactListFragment =
             SyncContactListFragment.newInstance(contactList = contactList)
         supportFragmentManager.commitNow(true) {
@@ -866,7 +869,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun showRequestReadContactMandatoryPage() {
-        sync_contact_fragment_view.visibility = View.VISIBLE
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
         val syncContactListFragment =
             SyncContactListFragment.newInstance(contactList = ContactListSharingPreference.MANDATORY)
         supportFragmentManager.commit {
@@ -879,7 +882,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     fun showAddGender() {
-        sync_contact_fragment_view.visibility = View.VISIBLE
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
         val genderFragment =
             GenderSelectionFragment.newInstance(true)
 
@@ -912,7 +915,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     // Don't control the logic through HomeActivity for each screen individually.
     override fun showRecommendationsPage() {
         if (UserUtil.shouldShowRecommendation()) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
             }
@@ -923,7 +926,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun showAddBestiesPage() {
         if (UserUtil.shouldShowAddBestie()) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(
                     R.id.sync_contact_fragment_view,
@@ -945,7 +948,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun showPnPermissionPage() {
         if (UserUtil.shouldShowPnPermissionPage(this)) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(
                     R.id.sync_contact_fragment_view,
@@ -960,7 +963,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     override fun showZapIntroductionFragment() {
         if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
-            sync_contact_fragment_view.visibility = View.VISIBLE
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(
                     R.id.sync_contact_fragment_view,
@@ -974,7 +977,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     override fun finishAdditionalOnboardingAndRestartApp() {
-        sync_contact_fragment_view.visibility = View.GONE
+        mBinding.syncContactFragmentView.visibility = View.GONE
         val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
         supportFragmentManager.commit(true) {
             zapIntroFragment?.let { remove(it) }
@@ -1010,7 +1013,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
     }
 
     fun onGenderAdded() {
-        sync_contact_fragment_view.visibility = View.GONE
+        mBinding.syncContactFragmentView.visibility = View.GONE
         val genderFragment: Fragment? = supportFragmentManager.findFragmentByTag( GenderSelectionFragment.TAG)
         supportFragmentManager.commit(true) {
             genderFragment?.let { remove(it) }

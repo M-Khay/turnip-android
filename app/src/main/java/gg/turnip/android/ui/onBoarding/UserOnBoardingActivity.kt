@@ -4,10 +4,12 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.R
+import gg.turnip.android.databinding.ActivityUserOnboardingBinding
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
@@ -22,20 +24,21 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.android.synthetic.main.activity_user_onboarding.*
 
 
 class UserOnBoardingActivity : BaseLoginActivity() {
+
+    lateinit var mBinding : ActivityUserOnboardingBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("Mukesh", "onCreate: UserOnBoardingActivity")
 
-        setContentView(R.layout.activity_user_onboarding)
+        mBinding = DataBindingUtil.setContentView(this, R.layout.activity_user_onboarding)
         val navHost =
             supportFragmentManager.findFragmentById(R.id.onboarding_nav_host_container) as NavHostFragment
         val navController = navHost.navController
-        val navInflater = navController?.navInflater
+        val navInflater = navController.navInflater
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
@@ -43,7 +46,8 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
         }
-        val navGraph = navInflater?.inflate(R.navigation.onboarding_container_nav_graph)
+        val navGraph = navInflater.inflate(R.navigation.onboarding_container_nav_graph)
+
 
         when (onboardingStage) {
             ADD_BIRTHDATE -> {
@@ -86,15 +90,15 @@ class UserOnBoardingActivity : BaseLoginActivity() {
                     goToHome()
                 }
 
-                onboardingProgressBar.visibility = View.GONE
+                mBinding.onboardingProgressBar.visibility = View.GONE
 
             }
             is Loading -> {
-                onboardingProgressBar.visibility = View.VISIBLE
+                mBinding.onboardingProgressBar.visibility = View.VISIBLE
             }
             is Failed -> {
                 viewModel._meResponse.value = null
-                onboardingProgressBar.visibility = View.GONE
+                mBinding.onboardingProgressBar.visibility = View.GONE
                 NoAccountFoundDialogBox(this).showDialog(
                     object : NoAccountFoundDialogBox.NoAccountFoundPositiveButtonListener {
                         override fun onOkayButtonClicked() {
@@ -103,7 +107,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
                 Log.d("loginfailed", it.apiErrorMessage.toString())
             }
             else -> {
-                onboardingProgressBar.visibility = View.GONE
+                mBinding.onboardingProgressBar.visibility = View.GONE
             }
         }
     }

@@ -18,8 +18,8 @@ import com.rooms.util.Analytics
 import gg.turnip.android.AppApi
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.databinding.FragmentMandatorySyncContactsBinding
-import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -82,7 +82,7 @@ class MandatorySyncContactsFragment : BaseZapFragment() {
     private fun wireObserver() {
         userOnboardingViewModel.logoutResponse.observe(
             viewLifecycleOwner,
-            androidx.lifecycle.Observer {
+            {
                 when (it) {
                     is Success<ResponseBody> -> {
                         binding?.onboardingProgressBar?.visibility = View.GONE
@@ -109,6 +109,8 @@ class MandatorySyncContactsFragment : BaseZapFragment() {
                             Toast.LENGTH_LONG
                         ).show()
                     }
+
+                    else -> {}
                 }
             })
     }

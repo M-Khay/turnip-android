@@ -12,15 +12,19 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import gg.turnip.android.R
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
+import gg.turnip.android.databinding.BottomsheetAllCountryListBinding
 import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
 import io.michaelrocks.libphonenumber.android.CountryCodeToRegionCodeMap
-import kotlinx.android.synthetic.main.bottomsheet_all_country_list.*
-import kotlinx.android.synthetic.main.bottomsheet_all_country_list.searchTextView
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.flow.*
-import java.util.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import java.util.Locale
 
 
 class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryListItemSelector: AllCountryListItemSelector) : BottomSheetDialogFragment() {
@@ -31,6 +35,11 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
     interface AllCountryListItemSelector{
         fun onCountrySelected(country: Country)
     }
+
+
+    val mBinding : BottomsheetAllCountryListBinding by viewBinding(
+        BottomsheetAllCountryListBinding::bind)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
@@ -41,12 +50,12 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        return inflater.inflate(R.layout.bottomsheet_all_country_list,container,false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        rv_country_list.layoutManager = LinearLayoutManager(requireContext())
+        mBinding.rvCountryList.layoutManager = LinearLayoutManager(requireContext())
 
         CountryCodeToRegionCodeMap.getCountryCodeToRegionCodeMap().forEach {
             val countryName = Locale("",it.value[0]).displayCountry
@@ -67,13 +76,13 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
             }
 
         })
-        rv_country_list.adapter = adapter
-        rv_country_list.scrollToPosition(selectedCountryIndex)
+        mBinding.rvCountryList.adapter = adapter
+        mBinding.rvCountryList.scrollToPosition(selectedCountryIndex)
         wireListener()
     }
 
     private fun wireListener() {
-        searchTextView.textChanges().debounce(400)
+        mBinding.searchTextView.textChanges().debounce(400)
             .onEach {searchText ->
                 if (searchText.isNullOrBlank().not()) {
 //                    userOnboardingViewModel.getCountryListForSearchText(it.toString().trim())
@@ -90,7 +99,7 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
             }
             .launchIn(lifecycleScope)
 
-        cancelSearch.setOnClickListener {
+        mBinding.cancelSearch.setOnClickListener {
             dismiss()
         }
 

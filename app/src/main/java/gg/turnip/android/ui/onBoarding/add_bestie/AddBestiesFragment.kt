@@ -82,6 +82,8 @@ class AddBestiesFragment : BaseNavFragment() {
                 is Failed->{
 
                 }
+
+                else -> {}
             }
         }
     }

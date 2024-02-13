@@ -53,6 +53,8 @@ class OTPErrorStateDialog(val context: Context) {
             OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED -> {
                 return context.getString(R.string.otp_maximum_request_reached)
             }
+
+            else -> {}
         }
         return context.getString(R.string.otp_trouble_sending_sms, phoneNumber)
     }
@@ -69,6 +71,8 @@ class OTPErrorStateDialog(val context: Context) {
             OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED -> {
                 return R.drawable.otp_maximum_request_reached_background_image
             }
+
+            else -> {}
         }
         return R.drawable.otp_trouble_sending_sms_background_image
 

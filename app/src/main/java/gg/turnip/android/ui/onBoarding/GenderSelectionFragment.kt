@@ -15,7 +15,6 @@ import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.OnboardingUtils
-import kotlinx.android.synthetic.main.fragment_enter_user_name.login_flow
 
 
 class GenderSelectionFragment : Fragment() {
@@ -80,7 +79,7 @@ class GenderSelectionFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        login_flow.setOnClickListener {
+        view.findViewById<View>(R.id.login_flow).setOnClickListener {
             initiateLogin(true)
         }
 

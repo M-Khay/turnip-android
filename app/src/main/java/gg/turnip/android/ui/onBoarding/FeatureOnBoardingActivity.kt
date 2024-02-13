@@ -2,20 +2,20 @@ package gg.turnip.android.ui.onBoarding
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.annotation.ColorRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.databinding.DataBindingUtil
 import androidx.viewpager.widget.ViewPager
 import com.rd.animation.type.AnimationType
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
+import gg.turnip.android.databinding.ActivityFeatureOnboardingBinding
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.Constants
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.utils.Constants.NEW_FEATURE_NUMBER
-import kotlinx.android.synthetic.main.activity_feature_onboarding.*
 
 
 class FeatureOnBoardingActivity : AppCompatActivity() {
@@ -29,15 +29,18 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
         fun isNewFeatureOnboardingRequired(): Boolean = Prefs.getBoolean(NEW_FEATURE_NUMBER)
     }
 
+    lateinit var mBinding : ActivityFeatureOnboardingBinding
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AnalyticsApiImpl.setScreen(
             this@FeatureOnBoardingActivity, Constants.ON_BOARDING, Constants.PROP_ON_BOARDING_1)
         updateStatusColor(R.color.colorSelected)
+        mBinding = DataBindingUtil.setContentView(this,R.layout.activity_feature_onboarding)
         setContentView(R.layout.activity_feature_onboarding)
         initialise()
-        btnGetStarted.setOnClickListener {
+        mBinding.btnGetStarted.setOnClickListener {
             Prefs.putBoolean(NEW_FEATURE_NUMBER, false)
             AnalyticsApiImpl.track(
                 this,
@@ -52,11 +55,11 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
     private fun initialise() {
         when {
             Prefs.getBoolean(gg.turnip.streamer.utils.Constants.IS_FIRST_TIME_USER) -> {
-                btnGetStarted.text = resources.getString(R.string.get_started)
+                mBinding.btnGetStarted.text = resources.getString(R.string.get_started)
                 configureGeneralOnboardingViews()
             }
             Prefs.getBoolean(NEW_FEATURE_NUMBER) -> {
-                btnGetStarted.text = resources.getString(R.string.try_it)
+                mBinding.btnGetStarted.text = resources.getString(R.string.try_it)
                 configureFeatureOnboardingViews()
             }
             else -> {
@@ -66,8 +69,8 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
     }
 
     private fun configureFeatureOnboardingViews() {
-        pager.visibility = View.GONE
-        pageindicator.visibility = View.GONE
+        mBinding.pager.visibility = View.GONE
+        mBinding.pageindicator.visibility = View.GONE
         val fragmentTransaction = supportFragmentManager.beginTransaction()
         fragmentTransaction.add(
             R.id.feature_fragment_container,
@@ -78,9 +81,9 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
 
 
     private fun configurePagerAdapter() {
-        pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
-        pageindicator.setViewPager(pager)
-        pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
+        mBinding.pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
+        mBinding.pageindicator.setViewPager(mBinding.pager)
+        mBinding.pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {
             }
 
@@ -93,7 +96,7 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
             }
 
             override fun onPageSelected(position: Int) {
-                pageindicator.selection = position
+                mBinding.pageindicator.selection = position
                 when (position + 1) {
                     SCREEN_1 -> {
                         AnalyticsApiImpl.setScreen(
@@ -131,11 +134,11 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
 
 
     private fun configureGeneralOnboardingViews() {
-        feature_fragment_container.visibility = View.GONE
+        mBinding.featureFragmentContainer.visibility = View.GONE
         configurePagerAdapter()
 
-        pageindicator.count = 3
-        pageindicator.setAnimationType(AnimationType.WORM)
+        mBinding.pageindicator.count = 3
+        mBinding.pageindicator.setAnimationType(AnimationType.WORM)
 
     }
 
@@ -147,7 +150,7 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
     }
 
     private fun updateBackgroundColor(onboardingBackground: Int) {
-        parentLayout.setBackgroundResource(onboardingBackground)
+        mBinding.parentLayout.setBackgroundResource(onboardingBackground)
     }
 
 

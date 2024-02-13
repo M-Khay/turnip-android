@@ -295,7 +295,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun getTrimmedUserName(userHandleText: String): String? {
         var trimmedUserHandleText = userHandleText
         trimmedUserHandleText =
-            trimmedUserHandleText?.replaceFirst("@", "", true)
+            trimmedUserHandleText.replaceFirst("@", "", true)
         return trimmedUserHandleText
 
     }
@@ -313,7 +313,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun setSelectedProfileImage(selectedProfileImage: String) {
-        val trimmedProfilePicUrl = selectedProfileImage?.split("?")?.get(0)
+        val trimmedProfilePicUrl = selectedProfileImage.split("?").get(0)
         _selectedProfileImage = trimmedProfilePicUrl
     }
 

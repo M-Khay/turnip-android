@@ -12,7 +12,6 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import gg.turnip.android.R
 import gg.turnip.android.databinding.ItemBestieBubbleBinding
 import gg.turnip.android.network.data.BestiesContact
-import kotlinx.android.synthetic.main.add_bestie_list_row_item.view.*
 import com.amulyakhare.textdrawable.TextDrawable
 import gg.turnip.android.util.Util.chooseRandomColor
 

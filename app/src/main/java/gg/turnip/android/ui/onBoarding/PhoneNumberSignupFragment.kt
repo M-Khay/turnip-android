@@ -25,12 +25,15 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.TextUtil
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.AppApi
 import gg.turnip.android.R
+import gg.turnip.android.databinding.FragmentPhoneNumberSignupBinding
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -38,12 +41,9 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
-import gg.turnip.auth.util.UserUtil
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
-import kotlinx.android.synthetic.main.fragment_phone_number_signup.*
-import kotlinx.android.synthetic.main.fragment_phone_number_signup.view.*
 import okhttp3.ResponseBody
-import java.util.*
+import java.util.Locale
 
 class PhoneNumberSignupFragment : Fragment() {
     var phoneNumberUtil: PhoneNumberUtil? = null
@@ -51,6 +51,10 @@ class PhoneNumberSignupFragment : Fragment() {
     val args: PhoneNumberSignupFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
+
+
+    val mBinding : FragmentPhoneNumberSignupBinding by viewBinding(
+        FragmentPhoneNumberSignupBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,7 +77,7 @@ class PhoneNumberSignupFragment : Fragment() {
                 R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
             )
         }
-        return inflater.inflate(R.layout.fragment_phone_number_signup, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -92,7 +96,7 @@ class PhoneNumberSignupFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        view?.user_phone_number?.requestFocus()
+        mBinding.userPhoneNumber.requestFocus()
     }
 
     private fun setupView() {
@@ -107,85 +111,85 @@ class PhoneNumberSignupFragment : Fragment() {
         } else {
             showSignUpView()
         }
-        view?.user_phone_number?.requestFocus()
-        view?.country_code_tv?.text =
+        mBinding.userPhoneNumber.requestFocus()
+        mBinding.countryCodeTv.text =
             "+ ${userCountry?.countryPhoneCode}"
         Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
             .transform(CenterCrop(), RoundedCorners(40))
-            .into(requireView().country_flag_iv)
+            .into(mBinding.countryFlagIv)
 
-        view?.user_phone_number?.setText(OnboardingUtils.getUserPhoneNumber())
+        mBinding.userPhoneNumber.setText(OnboardingUtils.getUserPhoneNumber())
     }
 
     private fun showSignUpView() {
-        phone_number_signup_heading.visibility = View.VISIBLE
-        phone_number_login_heading.visibility = View.GONE
-        login_as_different_user_tv.visibility = View.GONE
-        login_tv.visibility = View.VISIBLE
-        tnc.visibility = View.VISIBLE
+        mBinding.phoneNumberSignupHeading.visibility = View.VISIBLE
+        mBinding.phoneNumberLoginHeading.visibility = View.GONE
+        mBinding.loginAsDifferentUserTv.visibility = View.GONE
+        mBinding.loginTv.visibility = View.VISIBLE
+        mBinding.tnc.visibility = View.VISIBLE
 //        phone_number_signup_sub_title.visibility = View.GONE
-        privacy_policy_tv.visibility = View.GONE
+        mBinding.privacyPolicyTv.visibility = View.GONE
         val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         try{
-        view?.login_tv?.text = TextUtil.getUnderLinedText(
+            mBinding.loginTv.text = TextUtil.getUnderLinedText(
             requireContext(),
             R.string.existing_user_text,
             R.string.login_text,
         )}catch (exception: Exception){
-            view?.login_tv?.text = resources.getString(R.string.existing_user_text)
+            mBinding.loginTv.text = resources.getString(R.string.existing_user_text)
 
         }
-        continue_button.text = resources.getString(R.string.continue_text)
-        iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
+        mBinding.continueButton.text = resources.getString(R.string.continue_text)
+        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
 
     private fun showLoginView() {
-        phone_number_signup_heading.visibility = View.GONE
-        tnc.visibility = View.GONE
-        login_tv.visibility = View.GONE
-        login_as_different_user_tv.visibility = View.VISIBLE
+        mBinding.phoneNumberSignupHeading.visibility = View.GONE
+        mBinding.tnc.visibility = View.GONE
+        mBinding.loginTv.visibility = View.GONE
+        mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
 
 //        phone_number_signup_sub_title.visibility = View.VISIBLE
-        privacy_policy_tv.visibility = View.VISIBLE
-        privacy_policy_tv?.movementMethod = LinkMovementMethod.getInstance();
-        privacy_policy_tv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
-        phone_number_signup_title.text = resources.getString(R.string.phone_number_login_title)
-        changeMargins(96, phone_number_signup_title)
-        changeMargins(80, country_code_container)
+        mBinding.privacyPolicyTv.visibility = View.VISIBLE
+        mBinding.privacyPolicyTv.movementMethod = LinkMovementMethod.getInstance();
+        mBinding.privacyPolicyTv.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
+        mBinding.phoneNumberSignupTitle.text = resources.getString(R.string.phone_number_login_title)
+        changeMargins(96, mBinding.phoneNumberSignupTitle)
+        changeMargins(80, mBinding.countryCodeContainer)
 
-        continue_button.text = resources.getString(R.string.get_otp_text)
-        iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
+        mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
+        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
 
     private fun showAddPhoneNumberView() {
-        phone_number_signup_heading.visibility = View.INVISIBLE
-        tnc.visibility = View.GONE
-        login_tv.visibility = View.INVISIBLE
-        login_as_different_user_tv.visibility = View.VISIBLE
+        mBinding.phoneNumberSignupHeading.visibility = View.INVISIBLE
+        mBinding.tnc.visibility = View.GONE
+        mBinding.loginTv.visibility = View.INVISIBLE
+        mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
 //        phone_number_signup_sub_title.visibility = View.VISIBLE
-        privacy_policy_tv.visibility = View.VISIBLE
-        privacy_policy_tv?.movementMethod = LinkMovementMethod.getInstance();
-        privacy_policy_tv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
-        phone_number_signup_title.text = resources.getString(R.string.phone_number_login_title)
-//        changeMargins(96, phone_number_signup_title)
+        mBinding.privacyPolicyTv.visibility = View.VISIBLE
+        mBinding.privacyPolicyTv?.movementMethod = LinkMovementMethod.getInstance();
+        mBinding.privacyPolicyTv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
+        mBinding.phoneNumberSignupTitle.text = resources.getString(R.string.phone_number_login_title)
+//        changeMargins(96, phoneNumberSignupTitle)
 //        changeMargins(80, country_code_container)
-        continue_button.text = resources.getString(R.string.get_otp_text)
-        iv_phone_number.setBackgroundResource(R.drawable.phone_number_sign_in_image)
+        mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
+        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
         if (args?.userName.isNullOrEmpty().not()) {
-            phone_number_login_heading.visibility = View.VISIBLE
-            user_name.text = "@${args?.userName}"
+            mBinding.phoneNumberLoginHeading.visibility = View.VISIBLE
+            mBinding.userName.text = "@${args?.userName}"
         }
 
         try {
-            view?.login_as_different_user_tv?.text = TextUtil.getUnderLinedText(
+            mBinding.loginAsDifferentUserTv.text = TextUtil.getUnderLinedText(
                 requireContext(),
                 R.string.login_as_different_user_text,
                 R.string.login_as_different_user_underline_text,
             )
         }catch (exception: Exception){
-            view?.login_tv?.text = resources.getString(R.string.existing_user_text)
+            mBinding.loginTv.text = resources.getString(R.string.existing_user_text)
 
         }
     }
@@ -197,31 +201,31 @@ class PhoneNumberSignupFragment : Fragment() {
     }
 
     private fun wireListeners() {
-        login_as_different_user_tv.setOnClickListener {
+        mBinding.loginAsDifferentUserTv.setOnClickListener {
             userOnboardingViewModel.logoutUser(requireContext())
         }
-        login_tv.setOnClickListener {
+        mBinding.loginTv.setOnClickListener {
             initiateLogin(true)
         }
-        user_phone_number.addTextChangedListener(phoneNumberTextWatcher)
-        continue_button.setOnClickListener {
+        mBinding.userPhoneNumber.addTextChangedListener(phoneNumberTextWatcher)
+        mBinding.continueButton.setOnClickListener {
             findNavController().navigate(
                 PhoneNumberSignupFragmentDirections.actionPhoneNumberSignupFragmentToEnterOtpFragment(
-                    user_phone_number.text.toString(),
+                    mBinding.userPhoneNumber.text.toString(),
                     userCountry?.countryPhoneCode.toString()
                 )
             )
-            OnboardingUtils.saveUserPhoneNumber(user_phone_number.text.toString())
+            OnboardingUtils.saveUserPhoneNumber(mBinding.userPhoneNumber.text.toString())
         }
-        country_code_container.setOnClickListener {
+        mBinding.countryCodeContainer.setOnClickListener {
             AllCountryListBottomSheet(selectedCountry = userCountry, object :
                 AllCountryListBottomSheet.AllCountryListItemSelector {
                 override fun onCountrySelected(country: Country) {
-                    view?.country_code_tv?.text =
+                    mBinding.countryCodeTv.text =
                         "+ ${phoneNumberUtil?.getCountryCodeForRegion(country.countryNameCode)}"
                     Glide.with(requireContext()).load(World.getFlagOf(country.countryNameCode))
                         .transform(CenterCrop(), RoundedCorners(40))
-                        .into(requireView().country_flag_iv)
+                        .into(mBinding.countryFlagIv)
                     userCountry = country
 
                 }
@@ -236,7 +240,7 @@ class PhoneNumberSignupFragment : Fragment() {
             androidx.lifecycle.Observer {
                 when (it) {
                     is Success<ResponseBody> -> {
-                        loading_view.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         // clear everything from prefs except. IS_FIRST_TIME_USER
                         Prefs.clear()
                         Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
@@ -249,16 +253,18 @@ class PhoneNumberSignupFragment : Fragment() {
 //                    findNavController().popBackStack()
                     }
                     is Loading -> {
-                        loading_view.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        loading_view.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         Toast.makeText(
                             requireContext(),
                             "Something went wrong, please try again",
                             Toast.LENGTH_LONG
                         ).show()
                     }
+
+                    else -> {}
                 }
             })
     }
@@ -270,7 +276,7 @@ class PhoneNumberSignupFragment : Fragment() {
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
             if (s.isNullOrEmpty().not() && (s?.length ?: 0) > 2)
                 try {
-                    continue_button.isEnabled =
+                    mBinding.continueButton.isEnabled =
                         phoneNumberUtil?.isValidNumber(
                             phoneNumberUtil?.parse(
                                 s,

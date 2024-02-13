@@ -24,7 +24,6 @@ import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRe
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.RecommendedUserBaseData
 import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
@@ -148,12 +147,7 @@ class FollowUserRecommendationFragment : BaseNavFragment() {
                     }
 
                 }
-                is Loading -> {
-
-                }
-                is Failed -> {
-
-                }
+                else -> {}
             }
         }
     }

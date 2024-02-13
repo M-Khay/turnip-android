@@ -26,7 +26,9 @@ import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
+import com.zhuinden.fragmentviewbindingdelegatekt.viewBinding
 import gg.turnip.android.R
+import gg.turnip.android.databinding.FragmentAddProfilePictureBinding
 import gg.turnip.android.ui.onBoarding.dialogbox.FaceDetectionErrorStateDialog
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.permission.util.PermissionsUtil
@@ -39,16 +41,6 @@ import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_backgorund_2
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_background
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.add_profile_picture_title
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.back_button
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.continue_button
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.login_flow
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.progressBar
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.progress_bar_continer
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.select_picture_container
-import kotlinx.android.synthetic.main.fragment_add_profile_picture.selected_profile_picture
 import java.io.File
 
 class AddProfilePictureFragment : Fragment() {
@@ -58,6 +50,9 @@ class AddProfilePictureFragment : Fragment() {
     private var imagePickerLauncher: ImagePickerLauncher? = null
     var selectedImage: Image? = null
     private var newProfilePicUrl: String? = null
+
+    val mBinding : FragmentAddProfilePictureBinding by viewBinding(
+        FragmentAddProfilePictureBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,7 +72,7 @@ class AddProfilePictureFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_add_profile_picture, container, false)
+        return mBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -95,26 +90,26 @@ class AddProfilePictureFragment : Fragment() {
                 userOnboardingViewModel.setSelectedProfileImage(it)
                 Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                     .transform(CircleCrop())
-                    .into(selected_profile_picture)
+                    .into(mBinding.selectedProfilePicture)
                 userOnboardingViewModel.userselectedImage = true
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }else{
                 Glide.with(requireContext()).asGif()
                     .load(R.drawable.random_profile_pic_gif)
                     .transform(CircleCrop())
-                    .into(selected_profile_picture)
+                    .into(mBinding.selectedProfilePicture)
             }
         }
 
         if (OnboardingUtils.getUserAddedProfilePic().isNullOrEmpty().not()) {
             Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                 .transform(CircleCrop())
-                .into(selected_profile_picture)
+                .into(mBinding.selectedProfilePicture)
         }else{
             Glide.with(requireContext()).asGif()
                 .load(R.drawable.random_profile_pic_gif)
                 .transform(CircleCrop())
-                .into(selected_profile_picture)
+                .into(mBinding.selectedProfilePicture)
         }
 
         setupVieW()
@@ -129,30 +124,30 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     private fun wireListener() {
-        login_flow.setOnClickListener {
+        mBinding.loginFlow.setOnClickListener {
             initiateLogin(true)
         }
 
-        continue_button.setOnClickListener(object : TurnipSingleClickListener() {
+        mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
-                continue_button.isEnabled = false
+                mBinding.continueButton.isEnabled = false
                 OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         })
 
-        select_picture_container.setOnClickListener {
+        mBinding.selectPictureContainer.setOnClickListener {
             onGalleryIconClicked()
         }
-        selected_profile_picture.setOnClickListener {
+        mBinding.selectedProfilePicture.setOnClickListener {
             onGalleryIconClicked()
         }
 
-        progress_bar_continer.setOnClickListener {
+        mBinding.progressBarContiner.setOnClickListener {
             // do Nothing.
         }
 
-        back_button.setOnClickListener {
+        mBinding.backButton.setOnClickListener {
             onBackPressed()
         }
     }
@@ -178,6 +173,8 @@ class AddProfilePictureFragment : Fragment() {
                 is Failed -> {
                     hideImageUploadingView()
                 }
+
+                else -> {}
             }
 
         }
@@ -189,13 +186,13 @@ class AddProfilePictureFragment : Fragment() {
                 newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
                 Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                     .transform(CircleCrop())
-                    .into(selected_profile_picture)
+                    .into(mBinding.selectedProfilePicture)
                 userOnboardingViewModel.userselectedImage = true
-                continue_button.isEnabled = true
+                mBinding.continueButton.isEnabled = true
                 hideImageUploadingView()
-                add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
-                add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
-                add_profile_picture_title.text = resources.getString(
+                mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
+                mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
+                mBinding.addProfilePictureTitle.text = resources.getString(
                     R.string.added_profile_picture_title,
                     userOnboardingViewModel.enteredProfileName
                 )
@@ -213,14 +210,14 @@ class AddProfilePictureFragment : Fragment() {
 //                Random.nextInt(0, profileImageList.defaultProfileImages.size)
 
             if (userOnboardingViewModel.userselectedImage.not()) {
-                continue_button.isEnabled = false
+                mBinding.continueButton.isEnabled = false
                 Glide.with(requireContext()).asGif()
                     .load(R.drawable.random_profile_pic_gif)
                     .transform(CircleCrop())
-                    .into(selected_profile_picture)
+                    .into(mBinding.selectedProfilePicture)
 //                userOnboardingViewModel.setRandomProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
             } else {
-                continue_button.isEnabled = true
+                mBinding.continueButton.isEnabled = true
 //                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
 //                    .transform(CircleCrop())
 //                    .into(selected_profile_picture)
@@ -230,16 +227,16 @@ class AddProfilePictureFragment : Fragment() {
         }
 
         if (userOnboardingViewModel.userselectedImage) {
-            add_profile_picture_background.setImageResource(R.drawable.added_profile_picture_background_image)
-            add_profile_picture_backgorund_2.setImageResource(R.drawable.added_profile_picture_background_image_2)
-            add_profile_picture_title.text = resources.getString(
+            mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
+            mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
+            mBinding.addProfilePictureTitle.text = resources.getString(
                 R.string.added_profile_picture_title,
                 userOnboardingViewModel.enteredProfileName
             )
         } else {
-            add_profile_picture_background.setImageResource(R.drawable.add_profile_picture_background_image)
-            add_profile_picture_backgorund_2.setImageResource(R.drawable.add_profile_picture_background_image_2)
-            add_profile_picture_title.text = resources.getString(R.string.add_profile_picture_title)
+            mBinding.addProfilePictureBackground.setImageResource(R.drawable.add_profile_picture_background_image)
+            mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.add_profile_picture_background_image_2)
+            mBinding.addProfilePictureTitle.text = resources.getString(R.string.add_profile_picture_title)
         }
 
     }
@@ -285,13 +282,13 @@ class AddProfilePictureFragment : Fragment() {
     }
 
     fun showImageUploadingView() {
-        progressBar.visibility = View.VISIBLE
-        progress_bar_continer.visibility = View.VISIBLE
+        mBinding.progressBar.visibility = View.VISIBLE
+        mBinding.progressBarContiner.visibility = View.VISIBLE
     }
 
     fun hideImageUploadingView() {
-        progressBar.visibility = View.GONE
-        progress_bar_continer.visibility = View.GONE
+        mBinding.progressBar.visibility = View.GONE
+        mBinding.progressBarContiner.visibility = View.GONE
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {

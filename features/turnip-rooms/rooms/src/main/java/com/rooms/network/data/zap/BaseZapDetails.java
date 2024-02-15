@@ -7,11 +7,8 @@ import androidx.annotation.Nullable;
 import com.google.gson.JsonObject;
 import com.rooms.network.data.zap.invite.ShareType;
 
-import java.lang.reflect.Array;
-import java.util.List;
-
 @Keep
-public class BaseZapDetails extends BaseFeedObject{
+public class BaseZapDetails extends BaseFeedObject {
     public Boolean deleted;
     public String profileId;
     public String contentType;
@@ -45,17 +42,21 @@ public class BaseZapDetails extends BaseFeedObject{
     @Nullable
     public String shareText;
     @Nullable
+    public String baseCaption;
+    @Nullable
+    public String footerCaption;
+    @Nullable
     public String shareUrl;
 
-    @Nullable public JsonObject analytics;
-
+    @Nullable
+    public JsonObject analytics;
     public String category;
 
-    public enum ZapCategory{
+    public enum ZapCategory {
         FACE_SWAP("faceSwap"),
         DEFAULT("default");
-        
-        public  final String value;
+
+        public final String value;
 
         private ZapCategory(String value) {
             this.value = value;
@@ -71,6 +72,7 @@ public class BaseZapDetails extends BaseFeedObject{
             return ShareType.ZAPS;
         }
     }
+
     public enum ZapBasis {
         RECOMMENDED("recommended");
 

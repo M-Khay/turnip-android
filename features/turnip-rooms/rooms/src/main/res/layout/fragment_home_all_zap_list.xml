@@ -433,6 +433,21 @@
 
 
         <include
+            android:id="@+id/aiZapShareView"
+            layout="@layout/ai_zap_share_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/thirty_two_dp"
+            android:visibility="gone"
+            app:layout_constraintDimensionRatio="3:4.2"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/forty_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo_header"
+            />
+        <include
             android:id="@+id/emptyHomeZapsFeedView"
             layout="@layout/empty_home_zap_feed_view"
             android:layout_width="match_parent"

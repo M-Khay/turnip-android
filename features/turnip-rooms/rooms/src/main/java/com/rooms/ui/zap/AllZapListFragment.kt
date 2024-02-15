@@ -281,7 +281,7 @@ open class AllZapListFragment : BaseZapFragment() {
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),data.baseCaption,data.footerCaption)
             val top2ReactionsList =  mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
                 if(index<2){
@@ -292,9 +292,6 @@ open class AllZapListFragment : BaseZapFragment() {
             val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
             ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData
                  , PROFILE,data._id).show(childFragmentManager, tag)
-
-
-
         }
     }
 

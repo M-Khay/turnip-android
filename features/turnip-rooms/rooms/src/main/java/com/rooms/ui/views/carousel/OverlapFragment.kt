@@ -10,11 +10,6 @@ import androidx.annotation.Nullable
 import androidx.core.content.ContextCompat
 import com.example.rooms_ui.R
 
-/**
- * A simple [Fragment] subclass.
- * Use the [OverlapFragment.newInstance] factory method to
- * create an instance of this fragment.
- */
 class OverlapFragment : Fragment() {
     var resourceId = 0
     override fun onCreate(@Nullable savedInstanceState: Bundle?) {

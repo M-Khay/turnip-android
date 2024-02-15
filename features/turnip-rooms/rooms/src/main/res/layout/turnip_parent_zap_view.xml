@@ -142,6 +142,43 @@
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:id="@+id/zapFooter"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/zapContainer"
+            android:translationY="-16dp">
+            <ImageView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:src="@drawable/ic_turnip_branding"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                android:layout_marginBottom="@dimen/eight_dp"
+                android:layout_marginEnd="@dimen/eight_dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:id="@+id/captionTitle"
+                android:layout_height="wrap_content"
+                style="@style/RubikMedium14spTurnipWhite"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginTop="@dimen/sixteen_dp"
+                android:text="KK Blowing"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/captionSubTitle"
+                style="@style/Rubik14spWhiteNormal"
+                android:layout_marginStart="@dimen/eight_dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/captionTitle"
+                android:text="KK Blowing"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/zapContainer"
@@ -194,13 +231,14 @@
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
-        
+
+
         <LinearLayout
             android:id="@+id/zap_level_cta"
             android:layout_width="match_parent"
             android:layout_height="@dimen/forty_dp"
             android:background="@drawable/background_rounded_corner_24dp_purple"
-            app:layout_constraintTop_toBottomOf="@id/zapContainer"
+            app:layout_constraintTop_toBottomOf="@id/zapFooter"
             android:gravity="center"
             android:translationY="-8dp"
             android:layout_marginTop="@dimen/eight_dp"
@@ -240,6 +278,7 @@
         <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
 
 
+
             android:id="@+id/rvAllEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -262,7 +301,7 @@
             app:lottie_loop="false" />
 
         <com.rooms.network.data.zap.reaction.ZapEmojiReactionListView
-
+            android:translationY="-8dp"
             android:id="@+id/rvZapEmojiReactionList"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -275,7 +314,7 @@
             android:layout_height="48dp"
             android:src="@drawable/ic_zap_back_button"
             android:translationX="2dp"
-            android:translationY="-2dp"
+            android:translationY="-8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@id/rvZapEmojiReactionList"/>
 

@@ -8,6 +8,7 @@ import android.graphics.Point
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -19,6 +20,7 @@ import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
 import androidx.viewpager.widget.PagerAdapter
 import androidx.viewpager.widget.ViewPager
+import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
 import com.bumptech.glide.load.engine.DiskCacheStrategy
@@ -26,10 +28,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
-import com.google.android.exoplayer2.*
-import com.google.android.exoplayer2.source.TrackGroupArray
-import com.google.android.exoplayer2.trackselection.TrackSelectionArray
-import com.google.android.exoplayer2.ui.PlayerView
+import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.gson.Gson
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
@@ -46,7 +45,17 @@ import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
 import gg.turnip.chat.ui.interfaces.OnItemClickListener
 import jp.wasabeef.glide.transformations.BlurTransformation
 import kotlinx.android.synthetic.main.fragment_overlap.view.*
+import kotlinx.android.synthetic.main.fragment_overlap.view.date
+import kotlinx.android.synthetic.main.fragment_overlap.view.name
+import kotlinx.android.synthetic.main.fragment_overlap.view.privateZapView
+import kotlinx.android.synthetic.main.fragment_overlap.view.sub_text
+import kotlinx.android.synthetic.main.fragment_overlap.view.subtext_container
+import kotlinx.android.synthetic.main.fragment_overlap.view.userImage
+import kotlinx.android.synthetic.main.fragment_overlap.view.zapBackCount
+import kotlinx.android.synthetic.main.fragment_overlap.view.zapOptionContainer
+import kotlinx.android.synthetic.main.fragment_overlap.view.zap_options
 import kotlinx.android.synthetic.main.turnip_zap_back_view.view.*
+import kotlinx.android.synthetic.main.turnip_zap_back_view.view.rvZapEmojiReactionList
 import kotlinx.android.synthetic.main.zap_options_layout.view.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -121,11 +130,10 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             // do nothing. Won't show tags
         }
         this.zapBackDetails = feedItem.zaps
-        val zapDetails = this.zapBackDetails!!
-        keyZapIndex = zapDetails.indexOfFirst { it.keyZap == true }.coerceAtLeast(0)
+        val zapDetails = this.zapBackDetails
+        keyZapIndex = zapDetails?.indexOfFirst { it.keyZap == true }?.coerceAtLeast(0) ?: 0
         showUndoRemovingRecommendZapView(feedItem)
-        setZapBackViewContinerDimension(zapDetails)
-        drawZapBackCarouselView(zapDetails)
+        zapDetails?.let { drawZapBackCarouselView(it) }
 
         if (feedItem.chainHeader != null && feedItem.chainHeader.text?.isNotEmpty() == true) {
             binding.headerTitleView.visibility = View.VISIBLE
@@ -142,13 +150,45 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         } else {
             binding.headerTitleView.visibility = View.GONE
         }
+        setZapBackViewContinerDimension(this.zapBackDetails?.get(keyZapIndex))
+
+        binding.zapBackViewPager.addOnPageChangeListener(object : OnPageChangeListener {
+            override fun onPageScrolled(
+                position: Int,
+                positionOffset: Float,
+                positionOffsetPixels: Int
+            ) {
+                Log.d("ZapBackViewPager", " position $position")
+
+            }
+
+            override fun onPageSelected(position: Int) {
+                Log.d("ZapBackViewPager", " position $position")
+                if (position < (zapDetails?.size ?: (0 - 1)))
+                    setZapBackViewContinerDimension(zapDetails?.get(position))
+            }
+
+            override fun onPageScrollStateChanged(state: Int) {
+
+            }
+
+        })
     }
 
 
-    private fun setZapBackViewContinerDimension(zapDetails: List<ZapDetails>) {
+    private fun setZapBackViewContinerDimension(zapDetails: ZapDetails?) {
+        // if zap has footer user
         val density = Resources.getSystem().displayMetrics.density
         val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-
+        val containerWithToHeightRatioToBeUsedForThisZap =
+            if (zapDetails?.baseCaption.isNullOrEmpty())
+                zapBackContainerWidthToHeightRatioWithoutFooter
+            else zapBackContainerWidthToHeightRatioWithFooter
+        // this was only for testing purpose i made alternate zap to have footer dimension
+        /*val containerWithToHeightRatioToBeUsedForThisZap =
+            if (position%2==0)
+                zapBackContainerWidthToHeightRatioWithoutFooter
+            else zapBackContainerWidthToHeightRatioWithFooter*/
         val display = windowManager.getDefaultDisplay();
         val size = Point();
         display.getSize(size);
@@ -159,10 +199,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             ((initialZapBackWidth + AudioRoomCommonUtils.dpToPixel(
                 36,
                 context
-            )) * zapBackWidthToHeightRation).toInt()
+            )) * containerWithToHeightRatioToBeUsedForThisZap).toInt()
         //TODO viewable check? call on page change
         setZapViewableView(true)
-
     }
 
     fun setZapViewableView(viewable: Boolean) {
@@ -236,90 +275,6 @@ class TurnipZapbackZapView @JvmOverloads constructor(
     }
 
 
-    fun addZapBackVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView,
-        originalVideoPlayer: SimpleExoPlayer,
-        zapBackVideoPlayer: SimpleExoPlayer
-    ) {
-//        if (zapBackDetails?.contentType == "video") {
-//            binding.VideoZapBackView.visibility = View.VISIBLE
-//            binding.ThumbnailImageZapBackView.visibility = View.GONE
-//        }else{
-//            binding.ImageZapBackView.visibility = View.VISIBLE
-//            binding.ThumbnailImageZapBackView.visibility = View.GONE
-//        }
-//        if (zapBackDetails?.parentZapDetails?.contentType == "video") {
-//            binding.VideoOriginalView.visibility = View.VISIBLE
-//            binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-//        }
-//        originalZapVideoPlayer = originalVideoPlayer
-//        this.zapBackVideoPlayer = zapBackVideoPlayer
-//
-////        binding.VideoOriginalView.addView(originalPlayerView)
-////        binding.VideoZapBackView.addView(zapBackPlayerView)
-//
-//        originalPlayerView.player = originalVideoPlayer
-//        zapBackPlayerView.player = zapBackVideoPlayer
-//
-//        val originalDataSourceFactory =
-//            DefaultDataSourceFactory(this.context, "originaZap")
-//        val zapBackDataSourceFactory =
-//            DefaultDataSourceFactory(this.context, "zapBackZap")
-//        val originalZapFileUrl = zapBackDetails?.parents?.get(0)?.fileUrl
-//        val zapBackFileUrl = zapBackDetails?.fileUrl
-//        zapBackFileUrl?.let {
-//            val zapBackVideoSource =
-//                ProgressiveMediaSource.Factory(zapBackDataSourceFactory)
-//                    .createMediaSource(Uri.parse(zapBackFileUrl))
-//            this.zapBackVideoPlayer?.prepare(zapBackVideoSource)
-//            zapBackVideoPlayer?.addListener(zapBackPlayerEventListener)
-//        }
-//
-//        originalZapFileUrl?.let {
-//            val originalZapVideoSource =
-//                ProgressiveMediaSource.Factory(originalDataSourceFactory)
-//                    .createMediaSource(Uri.parse(originalZapFileUrl))
-//            originalZapVideoPlayer?.prepare(originalZapVideoSource)
-//            originalZapVideoPlayer?.addListener(originalZapPlayerEventListener)
-//        }
-//
-//        if (selectedZapView == ZAP_BACK_SELECTED)
-//            this.zapBackVideoPlayer?.playWhenReady = true
-//        else
-//            originalZapVideoPlayer?.playWhenReady = true
-    }
-
-    fun removeVideoView(
-        originalPlayerView: PlayerView,
-        zapBackPlayerView: PlayerView
-    ) {
-//        zapBackVideoPlayer?.removeListener(zapBackPlayerEventListener)
-//        originalZapVideoPlayer?.removeListener(originalZapPlayerEventListener)
-//        binding.VideoZapBackView.removeView(zapBackPlayerView)
-//        binding.VideoOriginalView.removeView(originalPlayerView)
-//        binding.VideoZapBackView.visibility = View.GONE
-//        binding.ThumbnailImageZapBackView.visibility = View.VISIBLE
-//        binding.VideoOriginalView.visibility = View.GONE
-//        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
-    }
-
-
-    fun pauseVideo() {
-        if (selectedZapView == ZAP_BACK_SELECTED)
-            zapBackVideoPlayer?.playWhenReady = false
-        else
-            originalZapVideoPlayer?.playWhenReady = false
-    }
-
-
-    fun playVideo() {
-        if (selectedZapView == ZAP_BACK_SELECTED)
-            zapBackVideoPlayer?.playWhenReady = true
-        else
-            originalZapVideoPlayer?.playWhenReady = true
-    }
-
     fun setZapBackClickListenerOnViewPager(
         viewZapBackClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
         viewProfileClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<ZapDetails>?,
@@ -342,100 +297,14 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         return zapBackDetails?.get(zapBackViewPager.currentItem)
     }
 
-    fun startShowingVideo() {
-        /* if (selectedZapView == ZAP_BACK_SELECTED) {
-             if (zapBackDetails?.contentType == "video") {
-                 binding.VideoZapBackView.visibility = View.VISIBLE
-                 binding.ThumbnailImageZapBackView.visibility = View.GONE
-             } else {
-                 binding.ImageZapBackView.visibility = View.VISIBLE
- //                binding.ThumbnailImageZapBackView.visibility = View.GONE
-             }
-
-         } else {
-             if (zapBackDetails?.parents?.get(0)?.contentType == "video") {
-                 binding.VideoOriginalView.visibility = View.VISIBLE
-                 binding.ThumbnailImageOriginalZapView.visibility = View.GONE
-             }
-         }*/
-    }
-
-    val zapBackPlayerEventListener = object : Player.EventListener {
-        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
-        override fun onTracksChanged(
-            trackGroups: TrackGroupArray,
-            trackSelections: TrackSelectionArray
-        ) {
-        }
-
-        override fun onLoadingChanged(isLoading: Boolean) {}
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_BUFFERING -> {
-                }
-
-                Player.STATE_ENDED -> {
-                    originalZapVideoPlayer?.seekTo(0)
-                }
-
-                Player.STATE_IDLE -> {}
-                Player.STATE_READY -> {
-                    startShowingVideo()
-                }
-
-                else -> {}
-            }
-        }
-
-        override fun onRepeatModeChanged(repeatMode: Int) {}
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
-        override fun onPlayerError(error: ExoPlaybackException) {}
-        override fun onPositionDiscontinuity(reason: Int) {}
-        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
-        override fun onSeekProcessed() {}
-    }
-
-
-    val originalZapPlayerEventListener = object : Player.EventListener {
-        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
-        override fun onTracksChanged(
-            trackGroups: TrackGroupArray,
-            trackSelections: TrackSelectionArray
-        ) {
-        }
-
-        override fun onLoadingChanged(isLoading: Boolean) {}
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_BUFFERING -> {
-                }
-
-                Player.STATE_ENDED -> {
-                    originalZapVideoPlayer?.seekTo(0)
-                }
-
-                Player.STATE_IDLE -> {}
-                Player.STATE_READY -> {
-                    startShowingVideo()
-                }
-
-                else -> {}
-            }
-        }
-
-        override fun onRepeatModeChanged(repeatMode: Int) {}
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
-        override fun onPlayerError(error: ExoPlaybackException) {}
-        override fun onPositionDiscontinuity(reason: Int) {}
-        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
-        override fun onSeekProcessed() {}
-    }
 
     companion object {
         const val ZAP_BACK_SELECTED = 0
         const val ORIGINAL_ZAP_SELECTED = 1
 
         val zapBackWidthToHeightRation = 1.33 // 4:3
+        val zapBackContainerWidthToHeightRatioWithoutFooter = 1.33 // 4:3
+        val zapBackContainerWidthToHeightRatioWithFooter = 1.47 //
         val zapBackWidthToScreenPercent = 0.9 // 83% of screen width.
 
     }
@@ -557,7 +426,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         private lateinit var layout: View
         private var zapBackImageView: ImageView? = null
 
-        var currentView : View?  = null
+        var currentView: View? = null
 
         val parentJob = Job()
         val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Default
@@ -568,8 +437,9 @@ class TurnipZapbackZapView @JvmOverloads constructor(
         }
 
         override fun setPrimaryItem(container: ViewGroup, position: Int, `object`: Any) {
-            currentView = getItemAt(container,position)
+            currentView = getItemAt(container, position)
         }
+
         override fun instantiateItem(container: ViewGroup, position: Int): Any {
             val inflater = LayoutInflater.from(mContext)
             val zapBackDetails = zapList[position]
@@ -590,7 +460,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 }
             layout.tag = position
 
-            setZapBackViewContinerDimension(layout);
+            setZapBackViewDimension(layout);
 
             if (zapBackDetails.deleted == false) {
                 Glide.with(mContext).load(zapBackDetails.fileUrl)
@@ -716,6 +586,18 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 parseColorNonEmpty(zapBackDetails.dominantDarkColor),
                 parseColorNonEmpty(zapBackDetails.baseGradientColor)
             )
+            if (zapBackDetails.baseCaption.isNullOrEmpty().not()) {
+                layout.zapBackFooter.visibility = View.VISIBLE
+                layout.captionTitle.text = zapBackDetails.footerCaption
+                layout.captionSubTitle.text = zapBackDetails.baseCaption
+                layout.zapBackFooter.zapFooterBackgroundGradientDrawable(
+                    parseColorNonEmpty(zapBackDetails.captionColor),
+                    parseColorNonEmpty(zapBackDetails.captionDarkColor)
+                )
+            }else{
+                layout.zapBackFooter.visibility = View.GONE
+            }
+
             layout.zapBackContainer.zapContainerbackgroundGradientDrawable(
                 parseColorNonEmpty(zapBackDetails.dominantDarkColor),
                 parseColorNonEmpty(zapBackDetails.baseGradientColor)
@@ -838,7 +720,7 @@ class TurnipZapbackZapView @JvmOverloads constructor(
             return view!!
         }
 
-        private fun setZapBackViewContinerDimension(view: View) {
+        private fun setZapBackViewDimension(view: View) {
             val density = Resources.getSystem().displayMetrics.density
             val windowManager = mContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             val display = windowManager.getDefaultDisplay();
@@ -876,6 +758,31 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                 0f,
                 0f,
                 0f
+            )
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+            shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+            shapeDrawable.colors = intArrayOf(startColor, endColor)
+            this.background = shapeDrawable
+        }
+
+        fun View.zapFooterBackgroundGradientDrawable(
+            @ColorInt startColor: Int,
+            @ColorInt endColor: Int
+        ) {
+            val h = this.height.toFloat()
+            val shapeDrawable = GradientDrawable()
+            shapeDrawable.shape = GradientDrawable.RECTANGLE
+//            val roundCornersRadius = FloatArray(8) { ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT }
+            shapeDrawable.cornerRadii = floatArrayOf(
+                0f,
+                0f,
+                0f,
+                0f,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT,
+                ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT
+
             )
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
             shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;

@@ -14,6 +14,8 @@ data class ShareLinkBottomSheetData(
     val backgroundTopColor: String?,
     val backgroundBottomColor: String?,
     val shareType:ShareType?,
+    val baseCaption:String?=null,
+    val footerCaption:String?=null
 ):Parcelable
 
 @Parcelize

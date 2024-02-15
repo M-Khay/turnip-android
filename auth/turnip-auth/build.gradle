@@ -33,6 +33,7 @@ dependencies {
 
     implementation project(':core:turnip-app-style')
     implementation project(':core:turnip-permission-handler')
+    implementation project(':core:turnip-analytics')
 
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
     implementation "androidx.appcompat:appcompat:$appcompat_version"
@@ -42,7 +43,6 @@ dependencies {
 
     implementation 'androidx.browser:browser:1.0.0'
 
-    implementation project(':core:turnip-analytics')
     implementation 'com.google.android.material:material:1.8.0'
     implementation 'com.google.firebase:firebase-crashlytics-buildtools:2.9.2'
     implementation 'com.google.code.gson:gson:2.8.6'

@@ -4,6 +4,8 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -26,7 +28,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
@@ -42,22 +48,6 @@ import com.rooms.network.data.clubdetail.FollowState
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
-import com.rooms.network.data.zap.AllReactionsOnZapResponse
-import com.rooms.network.data.zap.BaseFeedObject
-import com.rooms.network.data.zap.ExploreWidgetObject
-import com.rooms.network.data.zap.LinkStickerSprites
-import com.rooms.network.data.zap.Profile
-import com.rooms.network.data.zap.RecommendedProfileList
-import com.rooms.network.data.zap.RecommendedProfileListResponse
-import com.rooms.network.data.zap.TaggingStickerSprites
-import com.rooms.network.data.zap.UserInterestFeedObject
-import com.rooms.network.data.zap.UsersZapReaction
-import com.rooms.network.data.zap.WidgetType
-import com.rooms.network.data.zap.ZapDetails
-import com.rooms.network.data.zap.ZapFeedChainItem
-import com.rooms.network.data.zap.ZapListForHome
-import com.rooms.network.data.zap.ZapListForHomeBody
-import com.rooms.network.data.zap.isSupportedWidget
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.upload.ZapUploadStateResponse
 import com.rooms.ui.Dialog.AllInterestListDialogFragment
@@ -66,28 +56,17 @@ import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.ui.zap.adapter.OnFeedItemClickListener
-import com.rooms.ui.zap.adapter.OnItemClickListener
-import com.rooms.ui.zap.adapter.OnZapClickListener
-import com.rooms.ui.zap.adapter.OnZapReactionClickListener
-import com.rooms.ui.zap.adapter.OnZapScrollListener
-import com.rooms.ui.zap.adapter.PaginationScrollListener
-import com.rooms.ui.zap.adapter.PreCachingLayoutManager
-import com.rooms.ui.zap.adapter.ZapListAdapter
-import com.rooms.ui.zap.adapter.ZapType
+import com.rooms.ui.zap.adapter.*
 import com.rooms.ui.zap.reactions.ViewAllZapReactionAdapter
 import com.rooms.ui.zap.reactions.ViewAllZapReactionsBottomsheet
 import com.rooms.ui.zap.share.ShareLinkBottomSheet
 import com.rooms.ui.zap.viewHolder.BannersViewHolder
 import com.rooms.ui.zap.viewHolder.TurnipZapBackViewHolder
-import com.rooms.util.Analytics
+import com.rooms.util.*
 import com.rooms.util.Analytics.CLICK_CROSS_BUTTON
 import com.rooms.util.Analytics.CLICK_DONE_BUTTON
 import com.rooms.util.Analytics.TRACK_VIEW_EXPLORE_FEED
 import com.rooms.util.Analytics.TRACK_VIEW_FRIENDS_FEED
-import com.rooms.util.RoomRemoteConfigHelper
-import com.rooms.util.ZAP_SEEN_THRESHOLD
-import com.rooms.util.enforceSingleScrollDirection
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.isInternetAvailable
@@ -101,54 +80,21 @@ import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.checkExactAlarmPermissionGranted
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.Cached
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.FailedWithCachedData
-import gg.turnip.streamer.network.remote.Loading
-import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.APP_HEADER_TEXT
 import gg.turnip.streamer.utils.Constants.APP_ICON_URL
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.PermissionHelper
+import kotlinx.android.synthetic.main.ai_zap_share_layout.*
 import kotlinx.android.synthetic.main.empty_home_zap_feed_view.*
 import kotlinx.android.synthetic.main.fragment_home_all_zap_list.*
-import kotlinx.android.synthetic.main.empty_home_zap_feed_view.addFriends
-import kotlinx.android.synthetic.main.empty_home_zap_feed_view.explore
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_failed_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_progress
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_seekbar
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_upload_success_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ai_zap_container_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.cancel_button
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.createZapFAB
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyExploreZapsFeedView
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.emptyHomeZapsFeedView
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.header_text
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivInviteContact
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivProfile
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.ivSearchProfile
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.logo_header
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.new_zaps_notification
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.retry_button_2
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.rvZaps
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.shimmerLayout
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.success_text
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_failed_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_loader_success
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_progress_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_seekbar
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.upload_success_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_container_view
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_list_swipe_container
-import kotlinx.android.synthetic.main.fragment_home_all_zap_list.zap_profiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 
 class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
@@ -160,10 +106,14 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
+    var shareLinkBottomSheet: ShareLinkBottomSheet? = null
+
     //maintains current zap list in view
     var zapList: MutableList<ZapFeedChainItem>? = null
 
     private var rootView: View? = null
+    private var layoutInflater: LayoutInflater? = null
+    private var container: ViewGroup? = null
     private val parentJob = Job()
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Main
     private val scope = CoroutineScope(coroutineContext)
@@ -206,7 +156,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
     ): View? {
         if (rootView == null) {
             // Inflate the layout for this fragment
-
+            layoutInflater = inflater
+            this.container = container
             rootView = inflater.inflate(R.layout.fragment_home_all_zap_list, container, false)
         } else {
             // Do not inflate the layout again.
@@ -338,7 +289,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (uploadStatus == null || uploadStatus.state == WorkInfo.State.CANCELLED) {
             zap_container_view.visibility = View.GONE
             ai_zap_container_view.visibility = View.GONE
-        } else if (uploadStatus.isAiZap){
+        } else if (uploadStatus.isAiZap) {
             updateAIZapUploadStatus(uploadStatus)
         } else {
             updateZapUploadStatus(uploadStatus)
@@ -1186,11 +1137,45 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
 
         homeZapSharedViewModel.uploadStateResponse.observe(viewLifecycleOwner) { data ->
+            Log.d("UploadState", "Data ${data} feedType : ${getFeedType()}")
+
             if (data is Success<ZapUploadStateResponse>) {
+
                 val state = data.data.data.state
-                if (state == "processed") {
+                if (state == "processed") { // zap posting successful
+                    Log.d("UploadState", "ZapUploadStatus $state, feedType : ${getFeedType()}")
                     if (getFeedType() == ZapFeedType.HOME) {
                         //onZapUploaded(data.data.data)
+                        val receivedZapDetailsData = data.data.data
+                        if (receivedZapDetailsData.forceShareSheet == true) {
+                            if (getFeedType() == ZapFeedType.HOME) {
+                                forceRefresh = true
+                                fetchZapForFeed()
+                            }
+                            openShareLinkBottomSheet(receivedZapDetailsData)
+                        }
+                        if (data.data.data.forceSaveZap == true) {
+                            Glide.with(this)
+                                .asBitmap()
+                                .load(receivedZapDetailsData.fileUrl)
+                                .transform(CenterCrop(), RoundedCorners(40))
+                                .into(object : CustomTarget<Bitmap>() {
+                                    override fun onResourceReady(
+                                        resource: Bitmap,
+                                        transition: Transition<in Bitmap>?
+                                    ) {
+                                        val blurBitmap = ImageUtil.blur(requireContext(), resource)
+                                        saveZapOnDevice(
+                                            receivedZapDetailsData,
+                                            resource,
+                                            blurBitmap
+                                        )
+                                    }
+
+                                    override fun onLoadCleared(placeholder: Drawable?) {
+                                    }
+                                })
+                        }
                     }
                     showZapSuccessToast()
                     homeZapSharedViewModel._uploadStateResponse.postValue(null)
@@ -1258,6 +1243,37 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         homeZapSharedViewModel.removeRecommendZap.observe(viewLifecycleOwner) {
             adapter?.removeChain(it.chainId)
         }
+    }
+
+    private fun saveZapOnDevice(
+        zap: ZapDetails,
+        selectedZapAsBitmap: Bitmap,
+        selectedZapBlurredAsBitmap: Bitmap
+    ) {
+
+        aiZapShareView.visibility = View.INVISIBLE
+        sharedImageAI.setImageBitmap(selectedZapAsBitmap)
+        sharedImageAIBackground?.setImageBitmap(selectedZapBlurredAsBitmap.let {
+            ImageUtil.roundCornerOfBitmap(it, 5)
+        })
+        footer_caption?.text = zap?.footerCaption
+        base_caption?.text = zap?.baseCaption
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            val saveZapViewAsBitmap = ImageUtil.getBitmapFromViewUsingCanvas(aiZapShareView)
+            saveZapViewAsBitmap?.let { bitmap ->
+                val filename = "savedZap_" + File.separator + System.currentTimeMillis() + ".jpg"
+                ImageUtil.saveImageInGalleryAndGetUri(
+                    requireContext(),
+                    bitmap,
+                    filename,
+                    "turnip-zaps",
+                    requireContext().contentResolver,
+                    false
+                )
+            }
+        },2000)
+
     }
 
     private fun showCachedData(getZapListData: ZapListForHomeBody?) {
@@ -1416,18 +1432,44 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor, BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
-            val top2ReactionsList =  mutableListOf<String?>()
+            openShareLinkBottomSheet(data)
+
+        }
+    }
+
+    fun openShareLinkBottomSheet(data: ZapDetails) {
+        if (shareLinkBottomSheet == null || shareLinkBottomSheet?.isVisible?.not() == true) {
+            val shareLinkBottomSheetData = ShareLinkBottomSheetData(
+                data.shareHeader,
+                data.shareSubHeader,
+                data.shareText,
+                data.shareUrl,
+                data.baseGradientColor,
+                data.dominantDarkColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption
+            )
+            val top2ReactionsList = mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
-            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
-                getFeedType(),data._id).show(childFragmentManager, tag)
-
+            val sharedZapMetaData = SharedZapMetaData(
+                data.userUsername,
+                data.userProfilePic,
+                data.subText,
+                data.zapBackCount,
+                top2ReactionsList
+            )
+            shareLinkBottomSheet = ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheetData, sharedZapMetaData,
+                getFeedType(), data._id
+            )
+            shareLinkBottomSheet?.show(childFragmentManager, tag)
         }
+
     }
 
 

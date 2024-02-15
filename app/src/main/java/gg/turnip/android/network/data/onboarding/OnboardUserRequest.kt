@@ -13,7 +13,7 @@ data class OnboardUserRequest(
     val birthDate:Long,
     val referrer : String?,
     val gender : String?,
-    val coversionData : String?
+    val acquisitionData : String?
 )
 
 @Keep

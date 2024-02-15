@@ -135,16 +135,23 @@ class TurnipApplication : Application() {
 
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
-        AppsFlyerLib.getInstance().setOneLinkCustomDomain("p.turnip.gg","invite.turnip.gg","zaps.turnip.gg")
+        AppsFlyerLib.getInstance()
+            .setOneLinkCustomDomain("p.turnip.gg", "invite.turnip.gg", "zaps.turnip.gg")
         AppsFlyerLib.getInstance().setMinTimeBetweenSessions(0)
         AppsFlyerLib.getInstance().setAndroidIdData(
-            Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID))
+            Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID)
+        )
 
-        AppsFlyerLib.getInstance().registerConversionListener(this, object :
-            AppsFlyerConversionListener {
+
+        AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
+        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
+    }
+
+
+    val appsflyerConversionListener = object : AppsFlyerConversionListener {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
-                Prefs.getString(Constants.CONVERSION_DATA,p0.toString())
+                Prefs.putString(Constants.CONVERSION_DATA, p0.toString())
             }
 
             override fun onConversionDataFail(p0: String?) {
@@ -159,11 +166,7 @@ class TurnipApplication : Application() {
                 Log.d(TAG, "onAttributionFailure: $p0")
             }
 
-        })
-        AppsFlyerLib.getInstance().init(APPS_FLYER_API, null, this)
-        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
-    }
-
+        }
 
     private fun loggedInSessionCount() {
         // check if user is signedIn

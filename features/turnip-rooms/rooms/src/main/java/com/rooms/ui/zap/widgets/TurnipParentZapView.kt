@@ -10,6 +10,7 @@ import android.os.Build
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.databinding.DataBindingUtil
@@ -36,6 +37,7 @@ import com.rooms.util.AudioRoomCommonUtils.dpToPixel
 import com.rooms.util.ClubCommonUtil.setZapDisplayNameWithZappedText
 import com.rooms.util.DateTimeUtil
 import com.rooms.util.ZapReactionUtil
+import com.turnipstyle.UiUtil
 import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.chat.ui.adapter.EmojiReactionListAdapter
@@ -106,6 +108,20 @@ class TurnipParentZapView @JvmOverloads constructor(
             parseColorNonEmpty(parentZapDetails.dominantDarkColor),
             parseColorNonEmpty(parentZapDetails.baseGradientColor)
         )
+        if (parentZapDetails.baseCaption.isNullOrEmpty().not()) {
+            binding.zapFooter.visibility = View.VISIBLE
+            binding.captionTitle.text = parentZapDetails.footerCaption
+            binding.captionSubTitle.text = parentZapDetails.baseCaption
+            binding.zapFooter.zapFooterBackgroundGradientDrawable(
+                parseColorNonEmpty(parentZapDetails.captionColor),
+                parseColorNonEmpty(parentZapDetails.captionDarkColor)
+            )
+        } else {
+            binding.zapFooter.visibility = View.GONE
+            // Top margin of EmojiListView  needs to be adjusted if zapfooter is not showing
+            val params = binding.rvZapEmojiReactionList.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = UiUtil.dpToPx(8f, context)
+        }
         binding.zapContainer.zapContainerbackgroundGradientDrawable(
             parseColorNonEmpty(parentZapDetails.dominantColor),
             parseColorNonEmpty(parentZapDetails.baseGradientColor)
@@ -366,7 +382,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
     private fun wireListeners(parentZapDetails: ZapDetails) {
         binding.zapOptions.setOnClickListener {
-          toggleZapOptionsView(parentZapDetails)
+            toggleZapOptionsView(parentZapDetails)
         }
         binding.zapOptionContainer.setOnClickListener {
             toggleZapOptionsView(parentZapDetails)
@@ -381,14 +397,18 @@ class TurnipParentZapView @JvmOverloads constructor(
     private fun toggleZapOptionsView(parentZapDetails: ZapDetails) {
         if (zapOptionContainer.visibility == View.VISIBLE) {
             zapOptionContainer.visibility = View.GONE
-
         } else {
-            if (parentZapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
-                binding.zapOptionContainer.rootView.tv_delete.visibility = View.VISIBLE
-            } else {
-                binding.zapOptionContainer.rootView.tv_delete.visibility = View.GONE
-            }
             zapOptionContainer.visibility = View.VISIBLE
+            if (parentZapDetails.profileId == AuthPrefsUtil.getPrimaryClubId()) {
+                tv_delete.visibility = View.VISIBLE
+            } else {
+                tv_delete.visibility = View.GONE
+            }
+            if (parentZapDetails.viewable) {
+                tv_share.visibility = View.VISIBLE
+            } else {
+                tv_share.visibility = View.GONE
+            }
         }
     }
 

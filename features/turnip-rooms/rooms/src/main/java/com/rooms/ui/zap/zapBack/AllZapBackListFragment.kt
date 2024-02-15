@@ -357,7 +357,7 @@ class AllZapBackListFragment : BaseZapFragment() {
                 data.baseGradientColor,
                 data.dominantDarkColor,
                 BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
-            )
+                ,data.baseCaption,data.footerCaption)
             val top2ReactionsList =  mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
                 if(index<2){

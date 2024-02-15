@@ -3,6 +3,7 @@ package gg.turnip.android.ui.onBoarding
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -12,6 +13,7 @@ import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.clubsettings.UpdateGenderRequest
 import com.rooms.network.data.clubsettings.UpdateGenderRequestBody
 import com.rooms.util.Constants
+import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
 import gg.turnip.android.network.data.onboarding.GenerateOtpResponse
@@ -152,15 +154,16 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
-//            enteredProfileHandle,
+//          enteredProfileHandle,
             selectedProfileImage,
             graduationStatus?.value,
             selectedInstitute,
             birthdate,
             Prefs.getString(Constants.REFERRER_USER),
             genderSelected.ifEmpty { null },
-            coversionData = Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
+              Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
         )
+
         scope.launch(ApiConstant.context) {
             StatefulResponseHandler(_onboardUserResponse) {
                 repository.onboardUser(onboardUserRequest)

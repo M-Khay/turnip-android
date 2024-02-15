@@ -86,13 +86,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     }
 
 
-
     private fun setupUI() {
         sharedImageDummy.visibility = View.VISIBLE
 
         val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
-        feedType = arguments?.getString(FEED_TYPE)?:""
-        zapId = arguments?.getString(ZAP_ID)?:""
+        feedType = arguments?.getString(FEED_TYPE) ?: ""
+        zapId = arguments?.getString(ZAP_ID) ?: ""
         shareLinkBottomSheetData = arguments?.getParcelable(SHARE_LINK_BOTTOMSHEET_DATA)
         sharedZapMetaData = arguments?.getParcelable(SHARED_ZAP_META_DATA)
 
@@ -150,21 +149,21 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                         zapBackCount.visibility = View.GONE
                     }
                     it.topTwoReactionsUrl?.forEachIndexed { index, reactionUrl ->
-                            when(index){
-                                0->{
-                                    reaction1.visibility  = View.VISIBLE
-                                    Glide.with(requireContext()).load(reactionUrl).circleCrop()
-                                        .into(reaction1)
-                                }
-                                1->{
-                                    reaction2.visibility  = View.VISIBLE
-                                    Glide.with(requireContext()).load(reactionUrl).circleCrop()
-                                        .into(reaction2)
-                                }
-                                else -> {
-
-                                }
+                        when (index) {
+                            0 -> {
+                                reaction1.visibility = View.VISIBLE
+                                Glide.with(requireContext()).load(reactionUrl).circleCrop()
+                                    .into(reaction1)
                             }
+                            1 -> {
+                                reaction2.visibility = View.VISIBLE
+                                Glide.with(requireContext()).load(reactionUrl).circleCrop()
+                                    .into(reaction2)
+                            }
+                            else -> {
+
+                            }
+                        }
                     }
                 }
                 shareLinkBottomSheetData?.let {
@@ -187,6 +186,9 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                         it, 5
                     )
                 })
+                footer_caption.text = shareLinkBottomSheetData?.footerCaption
+                base_caption.text = shareLinkBottomSheetData?.baseCaption
+
 
             }
 
@@ -230,7 +232,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
         }
 
         shareToContainer.setOnClickListener {
-            logClickSharePlatform("native_share", )
+            logClickSharePlatform("native_share")
             openShareSheet()
         }
 
@@ -286,11 +288,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             }
 
         }
-        bitmap =
-            Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        view?.draw(canvas)
-        return bitmap
+       return ImageUtil.getBitmapFromViewUsingCanvas(view)
+//        bitmap =
+//            Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
+//        val canvas = Canvas(bitmap)
+//        view?.draw(canvas)
+//        return bitmap
     }
 
     private fun copyInvite(shareSourceType: Int) {
@@ -440,7 +443,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
     private fun logClickShareEvent() {
         val listOfProperties = listOf<Pair<String, String>>(
             Pair("page_type", feedType),
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
@@ -450,7 +453,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     private fun logClickSharePlatform(platform: String) {
         val listOfProperties = listOf<Pair<String, String?>>(
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("platform", platform),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
@@ -458,10 +461,11 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             "click_sharepage_platform", listOfProperties
         )
     }
+
     private fun logViewSharingPage() {
 
         val listOfProperties = listOf<Pair<String, String?>>(
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("referrer_page_type", feedType),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
@@ -509,7 +513,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
             selectedZapImageUrl: String?,
             shareLinkBottomSheetData: ShareLinkBottomSheetData,
             sharedZapMetaData: SharedZapMetaData? = null,
-            feedType:ZapContainerFragment.Companion.ZapFeedType,
+            feedType: ZapContainerFragment.Companion.ZapFeedType,
             zapId: String?,
         ) = ShareLinkBottomSheet().apply {
             arguments = Bundle().apply {
@@ -520,5 +524,9 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
                 putParcelable(SHARED_ZAP_META_DATA, sharedZapMetaData)
             }
         }
+    }
+
+    fun isBottomSheetVisible():Boolean{
+        return isVisible
     }
 }

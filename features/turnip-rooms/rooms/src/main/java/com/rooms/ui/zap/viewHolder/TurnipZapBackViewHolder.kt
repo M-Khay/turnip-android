@@ -204,7 +204,7 @@ class TurnipZapBackViewHolder(
         originalPlayerView: PlayerView,
         zapBackPlayerView: PlayerView
     ) {
-        rootView.removeVideoView(originalPlayerView, zapBackPlayerView)
+//        rootView.removeVideoView(originalPlayerView, zapBackPlayerView)
     }
 
     fun addZapBackVideoView(
@@ -213,12 +213,12 @@ class TurnipZapBackViewHolder(
         originalVideoPlayer: SimpleExoPlayer,
         zapBackVideoPlayer: SimpleExoPlayer
     ) {
-        rootView.addZapBackVideoView(
-            originalPlayerView,
-            zapBackPlayerView,
-            originalVideoPlayer,
-            zapBackVideoPlayer
-        )
+//        rootView.addZapBackVideoView(
+//            originalPlayerView,
+//            zapBackPlayerView,
+//            originalVideoPlayer,
+//            zapBackVideoPlayer
+//        )
     }
 
     fun setZapBackClickListenerOnViewPager(

@@ -58,7 +58,7 @@ import gg.turnip.streamer.network.remote.Success
 import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 
-class HomeAllZapBackListFragment : BaseZapFragment(R.layout.fragment_all_zap_back_list) {
+class HomeAllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_back_list) {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null

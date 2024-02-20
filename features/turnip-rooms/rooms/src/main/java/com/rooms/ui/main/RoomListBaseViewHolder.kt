@@ -66,7 +66,7 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
                 itemView.findViewById<TextView>(R.id.room_member_count).visibility = View.GONE
             }
         }
-        itemView.findViewById<TextView>(R.id.room_joined_indicator).visibility = if (joined == true) View.VISIBLE else View.GONE
+        itemView.findViewById<View>(R.id.room_joined_indicator).visibility = if (joined == true) View.VISIBLE else View.GONE
     }
 
     fun updateMemberCountText(unReadChatCount: Int?) {
@@ -79,16 +79,16 @@ abstract class RoomListBaseViewHolder(itemView: View) : RecyclerView.ViewHolder(
     ) {
         if (details?.prizeMoney != null) {
             itemView.findViewById<TextView>(R.id.event_prize_tv).text = details.prizeMoney.toString()
-            itemView.findViewById<TextView>(R.id.event_price_container).visibility = View.VISIBLE
+            itemView.findViewById<View>(R.id.event_price_container).visibility = View.VISIBLE
         } else {
-            itemView.findViewById<TextView>(R.id.event_price_container).visibility = View.GONE
+            itemView.findViewById<View>(R.id.event_price_container).visibility = View.GONE
         }
         if (details?.eventTime != null) {
             itemView.findViewById<TextView>(R.id.event_time_tv).text =
                 DateTimeUtil.getFormattedDateTimeAsDateAndTime(details.eventTime)
-            itemView.findViewById<TextView>(R.id.event_time_container).visibility = View.VISIBLE
+            itemView.findViewById<View>(R.id.event_time_container).visibility = View.VISIBLE
         } else {
-            itemView.findViewById<TextView>(R.id.event_time_container).visibility = View.GONE
+            itemView.findViewById<View>(R.id.event_time_container).visibility = View.GONE
         }
 
     }

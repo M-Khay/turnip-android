@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.gson.Gson
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
@@ -15,15 +16,7 @@ import com.rooms.network.data.clubsettings.UpdateGenderRequestBody
 import com.rooms.util.Constants
 import gg.turnip.android.application.TurnipApplication
 import gg.turnip.android.network.ApiClient
-import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
-import gg.turnip.android.network.data.onboarding.GenerateOtpResponse
-import gg.turnip.android.network.data.onboarding.InstitutionListResponse
-import gg.turnip.android.network.data.onboarding.OnboardUserRequest
-import gg.turnip.android.network.data.onboarding.OnboardUserResponse
-import gg.turnip.android.network.data.onboarding.OtpRequest
-import gg.turnip.android.network.data.onboarding.ResendOtpResponse
-import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
-import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
+import gg.turnip.android.network.data.onboarding.*
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.auth.network.data.GraduationStatus
 import gg.turnip.auth.network.data.Institute
@@ -33,12 +26,7 @@ import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
-import gg.turnip.streamer.network.remote.Failed
-import gg.turnip.streamer.network.remote.ResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandler
-import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
-import gg.turnip.streamer.network.remote.StatefulResult
-import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.network.remote.*
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
@@ -48,9 +36,7 @@ import kotlinx.coroutines.launch
 import okhttp3.ResponseBody
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
+import java.util.*
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
@@ -116,11 +102,11 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     private var _birthdate: Long = getAverageUserDate().time
     val birthdate: Long get() = _birthdate
 
-    var genderSelected : String =  Prefs.getString(gg.turnip.auth.util.Constants.HAS_UPDATED_GENDER)
+    var genderSelected: String = Prefs.getString(gg.turnip.auth.util.Constants.HAS_UPDATED_GENDER)
 
     private val _instituteListResponse: MutableLiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> =
         MutableLiveData()
-    val instituteListResponse: LiveData<StatefulResult<LiveEvent<InstitutionListResponse>>>  get() = _instituteListResponse
+    val instituteListResponse: LiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> get() = _instituteListResponse
 
 
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
@@ -151,17 +137,25 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun onboardUser(context: Activity) {
+        val aquisitionDataString =
+            Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
+        var map: Map<String, Any>? = HashMap()
+        val conversionDataMap : Map<String, String> = HashMap()
+        if(aquisitionDataString.isNullOrEmpty().not())
+            map = Gson().fromJson(aquisitionDataString, map?.javaClass)
 
+        map?.map { (key,value)->
+            (conversionDataMap as HashMap).put(key,"$value")
+        }
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
-//          enteredProfileHandle,
             selectedProfileImage,
-            graduationStatus?.value,
+            graduationStatus.value,
             selectedInstitute,
             birthdate,
             Prefs.getString(Constants.REFERRER_USER),
             genderSelected.ifEmpty { null },
-              Prefs.getString(gg.turnip.streamer.utils.Constants.CONVERSION_DATA)
+            conversionDataMap
         )
 
         scope.launch(ApiConstant.context) {

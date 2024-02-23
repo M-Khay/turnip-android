@@ -15,6 +15,7 @@ import com.example.turnip_audio.TurnipAudioImpl
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.api.MediaCreatorAPIImpl
 import com.facebook.stetho.Stetho
+import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.impl.TurnipRoomAPIImpl
@@ -151,7 +152,7 @@ class TurnipApplication : Application() {
     val appsflyerConversionListener = object : AppsFlyerConversionListener {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
-                Prefs.putString(Constants.CONVERSION_DATA, p0.toString())
+                Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
             }
 
             override fun onConversionDataFail(p0: String?) {

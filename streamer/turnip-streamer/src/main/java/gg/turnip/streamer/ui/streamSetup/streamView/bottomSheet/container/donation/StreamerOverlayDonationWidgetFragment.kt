@@ -11,7 +11,7 @@ import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.R
 import gg.turnip.streamer.databinding.FragmentStreamerOverlayDonationBinding
 
-class StreamerOverlayDonationWidgetFragment : Fragment() {
+class StreamerOverlayDonationWidgetFragment : Fragment(R.layout.fragment_streamer_overlay_donation) {
 
     companion object {
         fun newInstance() = StreamerOverlayDonationWidgetFragment()

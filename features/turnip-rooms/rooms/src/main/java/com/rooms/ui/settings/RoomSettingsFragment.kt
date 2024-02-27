@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
@@ -29,7 +30,6 @@ import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomSettingsBinding
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.RoomCommonUtil
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -39,7 +39,7 @@ import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.utils.PermissionHelper
 import java.io.File
 
-class RoomSettingsFragment : Fragment() {
+class RoomSettingsFragment : Fragment(R.layout.fragment_room_settings) {
 
     private val viewModel: RoomSettingsViewModel by viewModels()
     private val args: RoomSettingsFragmentArgs by navArgs()

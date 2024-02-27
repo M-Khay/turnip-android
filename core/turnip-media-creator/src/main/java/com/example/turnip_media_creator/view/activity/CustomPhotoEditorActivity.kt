@@ -168,7 +168,7 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
     @MainThread
     @OnEvent(value = [UiStateMenu.Event.ENTER_TOOL], ignoreReverts = true)
-    internal fun enterToolCallback(menuState: UiStateMenu) {
+    public fun enterToolCallback(menuState: UiStateMenu) {
         if (menuState.currentTool.javaClass == OverlayToolPanel::class.java) {
             // dont hide whos zapping view when showing overlays
             whosZappingView?.root?.visibility = View.VISIBLE
@@ -194,37 +194,19 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     }
 
     @OnEvent(value = [UiStateMenu.Event.ACCEPT_AND_LEAVE], ignoreReverts = true)
-    internal fun acceptAndLeaveCallback() {
+    public fun acceptAndLeaveCallback() {
         whosZappingView?.root?.visibility = View.VISIBLE
     }
 
-    @OnEvent(value = [UiStateMenu.Event.CANCEL_CLICKED], ignoreReverts = true)
-    internal fun cancelClicked() {
-    }
-
-    @OnEvent(value = [UiStateMenu.Event.CANCEL_AND_LEAVE], ignoreReverts = true)
-    internal fun cancelAndLeaveClicked() {
-    }
-
-
-    @OnEvent(value = [UiStateMenu.Event.CLOSE_CLICKED], ignoreReverts = true)
-    internal fun closedClickedCallback() {
-    }
 
     @OnEvent(value = [UiStateMenu.Event.LEAVE_AND_REVERT_TOOL], ignoreReverts = true)
-    internal fun leaveAndRevertCallback() {
+    public fun leaveAndRevertCallback() {
         whosZappingView?.root?.visibility = View.VISIBLE
     }
 
     @OnEvent(value = [UiStateMenu.Event.LEAVE_TOOL], ignoreReverts = true)
-    internal fun leaveToolCallback(menuState: UiStateMenu) {
+    public fun leaveToolCallback(menuState: UiStateMenu) {
         whosZappingView?.root?.visibility = View.VISIBLE
-    }
-
-
-    @OnEvent(value = [OverlaySettings.Event.STATE_REVERTED])
-    fun stateRevertedCallback(settings: OverlaySettings) {
-
     }
 
     @OnEvent(OverlaySettings.Event.BACKDROP)

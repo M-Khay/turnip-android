@@ -9,6 +9,7 @@ import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentClubRoomsListBinding
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
@@ -27,7 +28,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 
-class ClubRoomsListFragment : Fragment(),
+class ClubRoomsListFragment : Fragment(R.layout.fragment_club_rooms_list),
     RoomListAdapter.RoomListItemSelectedListener {
 
     private var updatedRoomList: MutableList<Room>? = null

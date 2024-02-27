@@ -41,7 +41,7 @@ import java.net.URI
 
 class UploadAiCoverFacesWorker(
     val appContext: Context,
-    params: WorkerParameters, override val lifecycle: Lifecycle
+    params: WorkerParameters
 ) : CoroutineWorker(appContext, params), LifecycleOwner {
 
     companion object {
@@ -247,5 +247,8 @@ class UploadAiCoverFacesWorker(
             }
         }
     }
+
+    override val lifecycle: Lifecycle
+        get() = lifecycleRegistry
 
 }

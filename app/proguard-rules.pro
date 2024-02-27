@@ -221,6 +221,7 @@
 -keep class ly.img.android.pesdk.ui.model.*
 -keep class ly.img.android.pesdk.ui.model.** {*;}
 -keep public class com.miui.referrer.** {*;}
+-keepattributes *Annotation*
 
 #
 #If you

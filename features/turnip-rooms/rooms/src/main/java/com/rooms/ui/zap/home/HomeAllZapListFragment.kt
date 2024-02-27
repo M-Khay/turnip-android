@@ -13,18 +13,19 @@ import android.text.Html
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.os.bundleOf
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
-import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.example.rooms_ui.R
@@ -136,7 +137,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
     private val coroutineContext: CoroutineContext get() = parentJob + Dispatchers.Main
     private val scope = CoroutineScope(coroutineContext)
 
-    private val binding : FragmentHomeAllZapListBinding by viewBinding(FragmentHomeAllZapListBinding::bind)
+    private lateinit var binding : FragmentHomeAllZapListBinding
 
     // Does not reply on BaseFragment to handle backpress on zaps home and explore page.
     val callback: OnBackPressedCallback =
@@ -170,6 +171,27 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         if (checkExactAlarmPermissionGranted(requireActivity())) {
             allZapListViewMode.subscribeForNewZapsMqtt()
         }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        if (rootView == null) {
+            // Inflate the layout for this fragment
+
+            binding = DataBindingUtil.inflate(inflater,R.layout.fragment_home_all_zap_list, container, false)
+            rootView = binding.root
+        } else {
+            // Do not inflate the layout again.
+            // The returned View of onCreateView will be added into the fragment.
+            // However it is not allowed to be added twice even if the parent is same.
+            // So we must remove rootView from the existing parent view group
+            // (it will be added back).
+            (rootView?.getParent() as? ViewGroup)?.removeView(rootView)
+        }
+
+        return rootView
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

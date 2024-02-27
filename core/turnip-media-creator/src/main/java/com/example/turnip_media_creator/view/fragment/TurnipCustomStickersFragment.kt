@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
@@ -48,7 +49,6 @@ import com.example.turnip_media_creator.view.imagesearch.ImageSearchViewModel
 import com.turnipstyle.adapter.StaggeredPaginationScrollListener
 import com.turnipstyle.util.RandomUtils
 import com.turnipstyle.util.TextUtil.textChanges
-import by.kirich1409.viewbindingdelegate.viewBinding
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -67,7 +67,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     var nextOffset = 1
     private var imagePickerLauncher: ImagePickerLauncher? = null
 
-    val mBinding : FragmentCustomStickersBinding by viewBinding(FragmentCustomStickersBinding::bind)
+    lateinit var mBinding : FragmentCustomStickersBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +80,7 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        mBinding = DataBindingUtil.inflate(inflater,R.layout.fragment_custom_stickers,container,false)
         return mBinding.root
     }
 

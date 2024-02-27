@@ -1,11 +1,17 @@
 apply plugin: 'com.android.application'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
+apply plugin: 'com.google.devtools.ksp'
 apply plugin: 'com.google.firebase.firebase-perf'
 apply plugin: 'kotlin-android'
 apply plugin: 'kotlin-kapt'
-
 apply plugin: "androidx.navigation.safeargs"
+
+apply plugin: 'ly.img.android.sdk'
+apply plugin: 'com.google.devtools.ksp'
+
+
+
 
 android {
     namespace 'gg.turnip.android'
@@ -98,6 +104,8 @@ android {
 
     }
 
+
+
 // To inline the bytecode built with JVM target 1.8 into
 // bytecode that is being built with JVM target 1.6. (e.g. navArgs)
 
@@ -128,6 +136,40 @@ android {
     }
 
 }
+
+imglyConfig {
+
+    pesdk {
+        enabled true
+        licencePath ("pesdk_android_license")
+        finalModule true
+        useKspProcessor = true
+    }
+
+    // Define the modules you are need
+    modules {
+        // Add all the UI modules you  need
+        include 'ui:core'
+        include 'ui:text'
+        include 'ui:brush'
+        include 'ui:overlay'
+        include 'ui:camera'
+        include 'ui:sticker'
+        include 'ui:transform'
+        include 'ui:text-design'
+        // Add the serializer if you need
+        include 'backend:serializer'
+        // smart stickers
+        include("backend:sticker-smart")
+        // Add asset packs if you need
+        include 'assets:font-basic'
+        include 'assets:frame-basic'
+        include 'assets:filter-basic'
+        include 'assets:sticker-shapes'
+        include 'assets:sticker-emoticons'
+    }
+}
+
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
@@ -209,7 +251,7 @@ dependencies {
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation project(path: ':features:turnip-screen-recorder:recorder')
     implementation 'com.google.android.gms:play-services-auth:20.4.1'
-    implementation 'androidx.work:work-runtime-ktx:2.7.1'
+    implementation "androidx.work:work-runtime-ktx:$work_manager"
     implementation 'com.google.android.exoplayer:exoplayer:2.11.8'
     implementation 'com.appsflyer:af-android-sdk:6.12.4'
     implementation "com.android.installreferrer:installreferrer:2.2"
@@ -219,10 +261,10 @@ dependencies {
 
 
 
-    implementation 'androidx.room:room-runtime:2.4.2'
+    implementation 'androidx.room:room-runtime:2.6.1'
     implementation 'com.google.firebase:firebase-crashlytics-ktx:18.6.0'
-    kapt 'androidx.room:room-compiler:2.4.2'
-    implementation "androidx.room:room-ktx:2.4.2"
+    ksp 'androidx.room:room-compiler:2.6.1'
+    implementation "androidx.room:room-ktx:2.6.1"
 
 
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'

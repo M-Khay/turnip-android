@@ -95,7 +95,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 
-class RoomDetailsContainerFragment : BaseNavFragment(R.layout.fragment_room_container),
+class RoomDetailsContainerFragment : BaseNavFragment(R.layout.fragment_room_details_container),
     RoomOptionDialogFragment.RoomOptionDialogListener {
 
     val navigationArgs: RoomDetailsContainerFragmentArgs by navArgs()

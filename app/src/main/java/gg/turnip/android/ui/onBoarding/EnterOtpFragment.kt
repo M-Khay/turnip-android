@@ -189,12 +189,14 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
                                 }
 
                                 override fun onFinish() {
-                                    mBinding.resendOtp.isEnabled = true
-                                    mBinding.resendOtp.text = TextUtil.getUnderLinedText(
-                                        requireContext(),
-                                        R.string.didnt_receive_otp,
-                                        R.string.didnt_receive_otp_send_again
-                                    )
+                                    if (isAdded && isResumed) {
+                                        mBinding.resendOtp.isEnabled = true
+                                        mBinding.resendOtp.text = TextUtil.getUnderLinedText(
+                                            requireContext(),
+                                            R.string.didnt_receive_otp,
+                                            R.string.didnt_receive_otp_send_again
+                                        )
+                                    }
                                 }
                             }.start()
                         } else {
@@ -253,21 +255,26 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
                                     1000
                                 ) {
                                 override fun onTick(duration: Long) {
-                                    mBinding.resendOtp.isEnabled = false
-                                    val Ssec = duration / 1000 % 60
-                                    mBinding.resendOtp.text = requireContext().getString(
-                                        R.string.didnt_receive_otp_timer,
-                                        Ssec.toString()
-                                    )
+                                    if (isAdded && isResumed) {
+                                        mBinding.resendOtp.isEnabled = false
+                                        val Ssec = duration / 1000 % 60
+                                        mBinding.resendOtp.text = requireContext().getString(
+                                            R.string.didnt_receive_otp_timer,
+                                            Ssec.toString()
+                                        )
+                                    }
+
                                 }
 
                                 override fun onFinish() {
-                                    mBinding.resendOtp.isEnabled = true
-                                    mBinding.resendOtp.text = TextUtil.getUnderLinedText(
-                                        requireContext(),
-                                        R.string.didnt_receive_otp,
-                                        R.string.didnt_receive_otp_send_again
-                                    )
+                                    if (isAdded && isResumed) {
+                                        mBinding.resendOtp.isEnabled = true
+                                        mBinding.resendOtp.text = TextUtil.getUnderLinedText(
+                                            requireContext(),
+                                            R.string.didnt_receive_otp,
+                                            R.string.didnt_receive_otp_send_again
+                                        )
+                                    }
                                 }
                             }.start()
                         } else {

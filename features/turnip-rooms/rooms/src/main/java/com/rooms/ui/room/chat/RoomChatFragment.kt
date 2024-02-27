@@ -20,10 +20,8 @@ import android.text.Spanned
 import android.text.TextUtils
 import android.text.style.ClickableSpan
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.Toast
@@ -47,6 +45,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.anggrayudi.storage.file.mimeType
 import com.esafirm.imagepicker.features.ImagePickerConfig
 import com.esafirm.imagepicker.features.ImagePickerLauncher
@@ -101,7 +100,6 @@ import com.rooms.worker.FileDownloadWorker
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_FILE_TYPE
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_PROGRESS
 import com.rooms.worker.FileDownloadWorker.Companion.ARG_WORK_TYPE
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -123,7 +121,7 @@ import java.io.File
 
 const val SMOOTH_SCROLL_THRESHOLD = 30
 
-class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
+class RoomChatFragment : Fragment(R.layout.fragment_room_chat), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
     ImageMessagePreviewFragment.ImageMessagePreviewCallback,
     VideoMessagePreviewFragment.VideoMessagePreviewCallback {
 
@@ -334,16 +332,6 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         setUpAdapter()
     }
 
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        subscribeToOnlineMembersUpdate()
-        // Inflate the layout for this fragment
-        return mBinding.root
-    }
-
     private fun subscribeToOnlineMembersUpdate() {
         args?.let {
             roomContainerViewModel.subscribeToRoomMetaData(requireContext(), it.clubId, it.roomID)
@@ -358,6 +346,7 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        subscribeToOnlineMembersUpdate()
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
@@ -1402,6 +1391,10 @@ class RoomChatFragment : Fragment(), ChatItemLongClickBottomSheet.ChatItemBottom
         super.onDestroy()
         RoomObjectPool.clearRoomInfo()
         unSubscribeToFirebaseForChat()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
         unSubscribeToOnlineMembersUpdate()
     }
 

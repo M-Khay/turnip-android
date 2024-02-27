@@ -1,40 +1,26 @@
 package gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navGraphViewModels
-import com.google.android.material.tabs.TabLayoutMediator
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.google.android.material.tabs.TabLayoutMediator
 import gg.turnip.streamer.R
 import gg.turnip.streamer.databinding.FragmentStreamOverlayWidgetHomeBinding
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.StreamOverlayWidgetBottomSheetViewModel
 import gg.turnip.streamer.ui.streamSetup.streamView.bottomSheet.container.infobar.InfoBarBanner
 import gg.turnip.streamer.utils.Constants
 
-class StreamAddOverlayWidgetContainerFragment : Fragment() {
+class StreamAddOverlayWidgetContainerFragment : Fragment(R.layout.fragment_stream_overlay_widget_home) {
 
     private val viewModelAdd: StreamAddOverlayWidgetContainerViewModel by navGraphViewModels(R.id.streamer_widget_setup_nav_graph)
     private val sharedViewModel: StreamOverlayWidgetBottomSheetViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
     val mBinding : FragmentStreamOverlayWidgetHomeBinding by viewBinding(FragmentStreamOverlayWidgetHomeBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        return mBinding.root
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val shouldOpenInfoBarSetting = arguments?.run {
@@ -66,9 +52,7 @@ class StreamAddOverlayWidgetContainerFragment : Fragment() {
 
         }
 
-
     }
-
 
     companion object {
         fun newInstance(): StreamAddOverlayWidgetContainerFragment =

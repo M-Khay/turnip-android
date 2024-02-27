@@ -32,7 +32,7 @@ import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.ui.BannerSelectionTooltipHelper
 
 
-class StreamerAddOverlayWidgetFragment : Fragment(),
+class StreamerAddOverlayWidgetFragment : Fragment(R.layout.fragment_streamer_overlay_payment_widget),
         StreamerOverlayWidgetSelectionListener {
 
     companion object {
@@ -45,13 +45,6 @@ class StreamerAddOverlayWidgetFragment : Fragment(),
     private val streamerSharedViewModel: StreamerSharedViewModel by activityViewModels()
 
     val binding : FragmentStreamerOverlayPaymentWidgetBinding by viewBinding(FragmentStreamerOverlayPaymentWidgetBinding:: bind)
-
-    override fun onCreateView(
-            inflater: LayoutInflater, container: ViewGroup?,
-            savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
-    }
 
     override fun onActivityCreated(savedInstanceState: Bundle?) {
         super.onActivityCreated(savedInstanceState)

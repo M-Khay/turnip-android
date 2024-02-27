@@ -26,7 +26,7 @@ import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 
-class RoomDonationFragment : Fragment(), DonationListItemAdapter.DonationItemClickListener {
+class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), DonationListItemAdapter.DonationItemClickListener {
 
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     private val roomDonationViewModel: RoomDonationViewModel by viewModels()

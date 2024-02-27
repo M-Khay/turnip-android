@@ -7,7 +7,13 @@ import com.google.firebase.auth.FirebaseAuth
 import gg.turnip.auth.util.AuthPrefsUtil
 import info.mqtt.android.service.Ack
 import info.mqtt.android.service.MqttAndroidClient
-import org.eclipse.paho.client.mqttv3.*
+import org.eclipse.paho.client.mqttv3.IMqttActionListener
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
+import org.eclipse.paho.client.mqttv3.IMqttToken
+import org.eclipse.paho.client.mqttv3.MqttCallback
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions
+import org.eclipse.paho.client.mqttv3.MqttException
+import org.eclipse.paho.client.mqttv3.MqttMessage
 
 private const val TURNIP_HOST = "ssl://blackbird.turnip.gg:8883"
 

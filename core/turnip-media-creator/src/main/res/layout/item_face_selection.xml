@@ -36,8 +36,8 @@
 
     <ImageView
         android:id="@+id/icon_button"
-        android:layout_width="100dp"
-        android:layout_height="128dp"
+        android:layout_width="112dp"
+        android:layout_height="112dp"
         android:layout_marginTop="@dimen/eight_dp"
         android:adjustViewBounds="true"
         android:scaleType="fitXY"

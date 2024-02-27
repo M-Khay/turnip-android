@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
+import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.clubdetail.ClubDetails
@@ -26,7 +27,6 @@ import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.ui.club.ClubDetailsViewModel
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType.PROFILE
 import com.rooms.ui.zap.adapter.*
@@ -47,6 +47,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_zap.*
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 import okhttp3.ResponseBody
 
 open class AllZapListFragment : BaseZapFragment() {
@@ -57,6 +58,7 @@ open class AllZapListFragment : BaseZapFragment() {
     private val clubDetailsViewModel: ClubDetailsViewModel by viewModels(ownerProducer = { requireActivity() })
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
+    private var mObserver: ScreenshotObserver? = null
 
     private var clubDetails: ClubDetails? = null
     var zapListAdapter: ZapListAdapter? = null
@@ -83,6 +85,18 @@ open class AllZapListFragment : BaseZapFragment() {
         rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
         rvZaps.enforceSingleScrollDirection()
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+                if (zapInFocus?.zap is ZapDetails) {
+                    logScreenshotEvent(zapInFocus?.zap as ZapDetails, zapInFocus?.yPosition)
+                }
+            }
+        }
+        mObserver?.startListnening()
     }
 
     private fun setUpAdapter() {
@@ -161,7 +175,14 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
 
                     zapListAdapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "", it.chainId)
+                        onZapInFocusUpdated(
+                            it,
+                            0,
+                            firstVisibleItemPosition,
+                            chainLength,
+                            "",
+                            it.chainId
+                        )
                     }
                 }
 
@@ -205,7 +226,7 @@ open class AllZapListFragment : BaseZapFragment() {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition,it.timestamp)
+                        logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                     }
                     is ZapDetails -> {
                         logZapViewEvent(
@@ -223,7 +244,15 @@ open class AllZapListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap as ZapDetails, xPosition, yPosition, chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId, maxScroll = null)
+            zapInFocus = ZapStateData(
+                zap as ZapDetails,
+                xPosition,
+                yPosition,
+                chainLength,
+                swipeFromZapId = swipeFromZapId,
+                chainId = chainId,
+                maxScroll = null
+            )
         }
     }
 
@@ -237,7 +266,7 @@ open class AllZapListFragment : BaseZapFragment() {
         chainId: String
     ) {
         val duration = System.currentTimeMillis() - time
-        val feed = "profile_page"
+        val feed = PROFILE.feedType
         ZapEventTrackerHelper(context).trackViewZap(
             zap,
             time,
@@ -246,14 +275,31 @@ open class AllZapListFragment : BaseZapFragment() {
             xPosition,
             chainLength
         )
-        if (swipeFromZapId.isNotEmpty() || duration > (RoomRemoteConfigHelper.getLong(ZAP_SEEN_THRESHOLD) ?: 1500)) {
+        if (swipeFromZapId.isNotEmpty() || duration > (RoomRemoteConfigHelper.getLong(
+                ZAP_SEEN_THRESHOLD
+            ) ?: 1500)
+        ) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
-                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!,feed, swipeFromZapId, chainId)
+                ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed, swipeFromZapId, chainId)
         }
 
     }
 
-    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long,) {
+    private fun logScreenshotEvent(
+        zap: ZapDetails,
+        currentPosition: Int?,
+    ) {
+        val feed = getFeedType().feedType
+        ZapEventTrackerHelper(context).trackScreenShotEvent(
+            zap,
+            feed,
+            currentPosition,
+            arguments?.getString(CLUB_ID)
+        )
+
+    }
+
+    private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long) {
         ZapEventTrackerHelper(context).trackViewWidget(
             ZapType.EXPLORE_REDIRECT.type,
             currentPosition,
@@ -264,11 +310,12 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
 
-
-
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(R.id.allZapBackListFragment, bundleOf("zapId" to data._id))
+            findNavController().navigate(
+                R.id.homeAllZapBackListFragment,
+                bundleOf("zapId" to data._id)
+            )
         }
     }
 
@@ -280,18 +327,37 @@ open class AllZapListFragment : BaseZapFragment() {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),data.baseCaption,data.footerCaption)
-            val top2ReactionsList =  mutableListOf<String?>()
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                data.shareHeader,
+                data.shareSubHeader,
+                data.shareText,
+                data.shareUrl,
+                data.baseGradientColor,
+                data.dominantDarkColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption,
+                analytics = Gson().toJson(data.analytics)
+            )
+            val top2ReactionsList = mutableListOf<String?>()
+
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
 
-            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData
-                 , PROFILE,data._id).show(childFragmentManager, tag)
+            val sharedZapMetaData = SharedZapMetaData(
+                data.userUsername,
+                data.userProfilePic,
+                data.subText,
+                data.zapBackCount,
+                top2ReactionsList
+            )
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData, PROFILE, data._id
+            ).show(childFragmentManager, tag)
+
         }
     }
 
@@ -346,7 +412,7 @@ open class AllZapListFragment : BaseZapFragment() {
         override fun onItemClick(view: View?, position: Int, data: TaggingStickerSprites) {
             Log.d("SPRITEEE", data.options.metadata.toString())
             if (data.options.metadata.source != ProfileSource.CONTACT.value) {
-                openProfile(data.options.metadata.profileId,"")
+                openProfile(data.options.metadata.profileId, "")
             }
         }
     }
@@ -465,7 +531,7 @@ open class AllZapListFragment : BaseZapFragment() {
                     it.data.getContentIfNotHandled()?.let {
                         isLoadingMoreZaps = false
                         val list = mutableListOf<ZapFeedChainItem>()
-                        if ( it.data.zapChains.isNullOrEmpty().not()) {
+                        if (it.data.zapChains.isNullOrEmpty().not()) {
                             it.data.zapChains.forEach { item ->
                                 list.add(item)
                             }
@@ -518,7 +584,7 @@ open class AllZapListFragment : BaseZapFragment() {
                             }
 
                             override fun onProfileClick(profileId: String) {
-                                openProfile(profileId, zapId?:"")
+                                openProfile(profileId, zapId ?: "")
                             }
                         }).show(childFragmentManager, tag)
                     selectedZapId = null
@@ -529,8 +595,12 @@ open class AllZapListFragment : BaseZapFragment() {
     }
 
     private fun openProfile(profileId: String, zapId: String) {
-        findNavController().navigate(R.id.clubDetailsFragment, bundleOf("clubId" to profileId,
-            "referrerPageType" to getFeedType().feedType,"referrerZapId" to zapId))
+        findNavController().navigate(
+            R.id.clubDetailsFragment, bundleOf(
+                "clubId" to profileId,
+                "referrerPageType" to getFeedType().feedType, "referrerZapId" to zapId
+            )
+        )
     }
 
 
@@ -572,12 +642,17 @@ open class AllZapListFragment : BaseZapFragment() {
         return PROFILE
     }
 
+    override fun onPause() {
+        super.onPause()
+        mObserver?.stopListening()
+    }
+
     override fun onStop() {
         super.onStop()
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition,it.timestamp)
+                    logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(
@@ -616,9 +691,14 @@ open class AllZapListFragment : BaseZapFragment() {
 
 
     companion object {
+        final val CLUB_ID = "club_id"
+
         @JvmStatic
-        fun newInstance() =
+        fun newInstance(clubId: String) =
             AllZapListFragment().apply {
+                arguments = Bundle().apply {
+                    putString(CLUB_ID, clubId)
+                }
             }
 
         const val TAG = "AllZapListFragment"

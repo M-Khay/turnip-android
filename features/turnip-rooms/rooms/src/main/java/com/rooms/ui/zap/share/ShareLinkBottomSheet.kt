@@ -27,6 +27,9 @@ import com.example.rooms_ui.R
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.ShareType
 import com.rooms.network.data.zap.invite.SharedZapMetaData
@@ -36,11 +39,13 @@ import com.rooms.ui.zap.invite.MyBroadCastReveicer
 import com.rooms.ui.zap.widgets.TurnipBaseZapView
 import com.rooms.util.Analytics
 import com.rooms.util.ImageUtil
+import com.squareup.moshi.Json
 import com.turnipstyle.UiUtil.parseColorNonEmpty
 import kotlinx.android.synthetic.main.ai_zap_share_layout.*
 import kotlinx.android.synthetic.main.bottomsheet_share_link.*
 import kotlinx.android.synthetic.main.default_zap_share_layout.*
 import kotlinx.android.synthetic.main.profile_share_layout.*
+import net.rbague.screenshotcallback.ScreenshotObserver
 import java.io.File
 
 
@@ -56,6 +61,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     var shareLinkBottomSheetData: ShareLinkBottomSheetData? = null
     var sharedZapMetaData: SharedZapMetaData? = null
+    private var mObserver: ScreenshotObserver? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -79,9 +85,31 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment() {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+                logScreenshotEventOnShareLinkBottomshet()
+            }
+        }
+        mObserver?.startListnening()
+    }
+
+    private fun logScreenshotEventOnShareLinkBottomshet() {
+        val feed = "sharing_page"
+        ZapEventTrackerHelper(context).trackScreenShotEventOnShareLinkBottomsheet(
+            zapId,
+            feed,
+            shareLinkBottomSheetData?.shareType?.value?:"",
+            JsonParser.parseString(shareLinkBottomSheetData?.analytics)
+                .getAsJsonObject()
+        )
+    }
+
     override fun onPause() {
         super.onPause()
         logViewSharingPage()
+        mObserver?.stopListening()
 
     }
 

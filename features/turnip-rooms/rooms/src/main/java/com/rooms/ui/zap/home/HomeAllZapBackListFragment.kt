@@ -17,13 +17,13 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.rooms_ui.R
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
+import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -43,6 +43,7 @@ import kotlinx.android.synthetic.main.fragment_all_zap_back_list.exit
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.rvZaps
 import kotlinx.android.synthetic.main.fragment_home_all_zap_back_list.*
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 import okhttp3.ResponseBody
 
 class HomeAllZapBackListFragment : BaseZapFragment() {
@@ -51,6 +52,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
 
     val arguments: HomeAllZapBackListFragmentArgs by navArgs()
+    private var mObserver: ScreenshotObserver? = null
 
 
     private var rvZapLayoutManager: PreCachingLayoutManager? = null
@@ -148,7 +150,14 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
 
                     adapter?.getZapInFocus(firstVisibleItemPosition, viewHolder)?.let {
-                        onZapInFocusUpdated(it, 0, firstVisibleItemPosition, chainLength, "", it.chainId)
+                        onZapInFocusUpdated(
+                            it,
+                            0,
+                            firstVisibleItemPosition,
+                            chainLength,
+                            "",
+                            it.chainId
+                        )
                     }
                 }
 
@@ -166,11 +175,11 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     override fun onZapUploaded(postedZap: ZapDetails) {
-        findNavController().navigate(
-            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                postedZap._id
-            )
-        )
+//        findNavController().navigate(
+////            HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf2(
+////                postedZap._id
+////            )
+//        )
     }
 
     override fun reloadFeedOnReaction(reactions: MutableList<ZapReactionItem>) {
@@ -348,10 +357,10 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             // only navigate when user is clicking on some zap other then current zap whose zap back list is already showing.
             if (arguments.zapId != data._id) {
                 findNavController().navigate(
-                    HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentSelf3(
-                        data._id
-                    )
+                    R.id.homeAllZapBackListFragment,
+                    bundleOf("zapId" to data._id)
                 )
+
             }
 
         }
@@ -359,12 +368,12 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     private val viewZapDepthClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            findNavController().navigate(
-                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(
-                    data._id,
-                    data.profileId
-                )
-            )
+//            findNavController().navigate(
+//                HomeAllZapBackListFragmentDirections.actionHomeAllZapBackListFragmentToHomeAllZapListInDepthOfZapFragment(
+//                    data._id,
+//                    data.profileId
+//                )
+//            )
         }
     }
 
@@ -424,17 +433,35 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),data.baseCaption,data.footerCaption)
-            val top2ReactionsList =  mutableListOf<String?>()
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                data.shareHeader,
+                data.shareSubHeader,
+                data.shareText,
+                data.shareUrl,
+                data.baseGradientColor,
+                data.dominantDarkColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption,
+                analytics = Gson().toJson(data.analytics)
+            )
+            val top2ReactionsList = mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
-            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
-                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
+            val sharedZapMetaData = SharedZapMetaData(
+                data.userUsername,
+                data.userProfilePic,
+                data.subText,
+                data.zapBackCount,
+                top2ReactionsList
+            )
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS, data._id
+            ).show(childFragmentManager, tag)
 
 
         }
@@ -511,17 +538,18 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
             zapInFocus?.let {
                 when (it.zap) {
                     is ExploreWidgetObject -> {
-                        logExploreWidgetViewEvent(it.yPosition,it.timestamp)
+                        logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                     }
                     is ZapDetails -> {
                         logZapViewEvent(
-                            it.zap ,
+                            it.zap,
                             it.timestamp,
                             it.yPosition,
                             it.xPosition,
                             it.chainLength,
                             swipeFromZapId,
-                            chainId)
+                            chainId
+                        )
                         if (rvZaps.isComputingLayout.not()) {
                             adapter?.removeDuplicateForId(zap._id, yPosition)
                         }
@@ -531,7 +559,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                     }
                 }
             }
-            zapInFocus = ZapStateData(zap,xPosition,yPosition,chainLength, swipeFromZapId = swipeFromZapId, chainId = chainId, maxScroll = null)
+            zapInFocus = ZapStateData(
+                zap,
+                xPosition,
+                yPosition,
+                chainLength,
+                swipeFromZapId = swipeFromZapId,
+                chainId = chainId,
+                maxScroll = null
+            )
             if (rvZaps.isComputingLayout.not()) {
                 adapter?.removeDuplicateForId(zap._id, yPosition)
             }
@@ -566,8 +602,15 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     }
 
     private fun logExploreWidgetViewEvent(currentPosition: Int, time: Long) {
-        ZapEventTrackerHelper(context).trackViewWidget(ZapType.EXPLORE_REDIRECT.type,currentPosition,getFeedType(),time, "explore_widget")
+        ZapEventTrackerHelper(context).trackViewWidget(
+            ZapType.EXPLORE_REDIRECT.type,
+            currentPosition,
+            getFeedType(),
+            time,
+            "explore_widget"
+        )
     }
+
     private fun logFeedViewEvent() {
         pageViewTimeStamp = System.currentTimeMillis()
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = getFeedType())
@@ -578,11 +621,19 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
     override fun onResume() {
         super.onResume()
         logFeedViewEvent()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+
+                if (zapInFocus?.zap is ZapDetails) {
+                    logScreenshotEvent(zapInFocus?.zap as ZapDetails, zapInFocus?.yPosition)
+                }
+            }
+        }
+        mObserver?.startListnening()
     }
 
     override fun onPause() {
         super.onPause()
-
         pageViewTimeStamp?.let {
             ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
                 eventName = Analytics.TRACK_VIEW_ZAP_DETAIL,
@@ -591,6 +642,8 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
                 null
             )
         }
+        mObserver?.stopListening()
+
     }
 
 
@@ -599,7 +652,7 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         zapInFocus?.let {
             when (it.zap) {
                 is ExploreWidgetObject -> {
-                    logExploreWidgetViewEvent(it.yPosition,it.timestamp)
+                    logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                 }
                 is ZapDetails -> {
                     logZapViewEvent(
@@ -620,6 +673,20 @@ class HomeAllZapBackListFragment : BaseZapFragment() {
         zapInFocus = null
     }
 
+
+    private fun logScreenshotEvent(
+        zap: ZapDetails,
+        currentPosition: Int?,
+    ) {
+        val feed = getFeedType()
+        ZapEventTrackerHelper(context).trackScreenShotEvent(
+            zap,
+            feed,
+            currentPosition,
+            null
+        )
+
+    }
 
     companion object {
 

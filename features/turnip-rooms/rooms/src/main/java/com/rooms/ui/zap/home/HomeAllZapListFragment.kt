@@ -38,6 +38,7 @@ import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
+import com.google.gson.Gson
 import com.rooms.appState.AppEventListener
 import com.rooms.appState.UserStateManager
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -93,6 +94,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 import okhttp3.ResponseBody
 import java.io.File
 import kotlin.coroutines.CoroutineContext
@@ -108,6 +110,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
 
     var shareLinkBottomSheet: ShareLinkBottomSheet? = null
 
+    private var mObserver: ScreenshotObserver? = null
     //maintains current zap list in view
     var zapList: MutableList<ZapFeedChainItem>? = null
 
@@ -142,7 +145,11 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         if (Prefs.getBoolean(HAS_SHOWN_ZAP_INTRODUCTION_PAGE)) {
             subscribeToNewZapsMqtt()
         }
+
+
     }
+
+
 
     private fun subscribeToNewZapsMqtt() {
         if (checkExactAlarmPermissionGranted(requireActivity())) {
@@ -392,7 +399,15 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
         }
         logFeedViewEvent()
         checkExactAlarmPermissionGranted(requireActivity())
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
 
+                if(zapInFocus?.zap is ZapDetails){
+                    logScreenshotEvent(zapInFocus?.zap as ZapDetails,zapInFocus?.yPosition)
+                }
+            }
+        }
+        mObserver?.startListnening()
         //homeZapSharedViewModel.uploadStatusData.postValue(UploadStatus(WorkInfo.State.RUNNING,50,"","",true))
     }
 
@@ -739,6 +754,20 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
                 ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed, swipeFromZapId, chainId)
         }
+
+    }
+
+    private fun logScreenshotEvent(
+        zap: ZapDetails,
+        currentPosition: Int?,
+    ) {
+        val feed = getFeedType().feedType
+        ZapEventTrackerHelper(context).trackScreenShotEvent(
+            zap,
+            feed,
+            currentPosition,
+            null
+        )
 
     }
 
@@ -1272,7 +1301,7 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                     false
                 )
             }
-        },2000)
+        }, 2000)
 
     }
 
@@ -1406,6 +1435,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
             )
             pageViewTimeStamp = System.currentTimeMillis()
         }
+
+        mObserver?.stopListening()
     }
 
     override fun onDestroyView() {
@@ -1448,7 +1479,8 @@ class HomeAllZapListFragment : BaseZapFragment(), AppEventListener {
                 data.dominantDarkColor,
                 BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
                 data.baseCaption,
-                data.footerCaption
+                data.footerCaption,
+                analytics = Gson().toJson(data.analytics)
             )
             val top2ReactionsList = mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->

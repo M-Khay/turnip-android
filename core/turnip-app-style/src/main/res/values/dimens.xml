@@ -109,5 +109,41 @@
     <dimen name="two_hundred_eighty">280dp</dimen>
     <dimen name="two_hundred_fifty_two">252dp</dimen>
 
+    <!--
+    If you defined a size in h740dp dimens.xml file, and then you define proportional size in dp of that same key in this file,
+    or vice versa, then this file will be referred by all devices whose height is less then h760dp. And dimensh740dp will be
+    referred by phones whose actual screen height is greater then 740dp
+
+    Otherwise all screen size takes size from here.
+    -->
+
+    <dimen name="flexible_16_dp_twice_on_h740dp">16dp</dimen>
+    <dimen name="flexible_16_dp_54_on_h740dp">16dp</dimen>
+    <dimen name="flexible_200_dp_twice_on_h740">200dp</dimen>
+    <dimen name="flexible_24_dp_twice_onh740dp">24dp</dimen>
+    <dimen name="flexible_64_dp_half_onh740dp">64dp</dimen>
+    <dimen name="flexible_64_48_onh740dp">64dp</dimen>
+    <dimen name="flexible_30_twice_onh740dp">30dp</dimen>
+    <dimen name="flexible_40_1.6_times_onh740dp">40dp</dimen>
+    <dimen name="flexible_66_1.6_times_onh740dp">66dp</dimen>
+
+    <dimen name="flexible_50_32_onh740dp">50dp</dimen>
+    <dimen name="flexible_125_1.6times_onh740dp">125dp</dimen>
+    <dimen name="flexible_144_160_onh740dp">144dp</dimen>
+    <dimen name="flexible_24_32_onh740dp">24dp</dimen>
+    <dimen name="flexible_24_36_onh740dp">24dp</dimen>
+
+    <dimen name="flexible_32_56_onh740dp">32dp</dimen>
+    <dimen name="flexible_32_80_onh740dp">32dp</dimen>
+    <dimen name="flexible_96_108_onh740dp">96dp</dimen>
+    <dimen name="flexible_60_80_onh740dp">60dp</dimen>
+    <dimen name="flexible_96_128_onh740dp">96dp</dimen>
+    <dimen name="flexible_108_128_onh740dp">108dp</dimen>
+    <dimen name="flexible_256_328_onh740dp">213dp</dimen>
+    <dimen name="flexible_192_216_onh740dp">160dp</dimen>
+    <dimen name="flexible_42_56_onh740dp">42dp</dimen>
+    <dimen name="flexible_8_16_onh740dp">8dp</dimen>
+
+    <dimen name="flexible_40_56_onh740dp">40dp</dimen>
 
 </resources>

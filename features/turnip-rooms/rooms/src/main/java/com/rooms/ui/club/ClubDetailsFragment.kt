@@ -881,7 +881,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance(args.clubId))
             zapsListTitle.visibility = View.VISIBLE
         }
 
@@ -988,7 +988,7 @@ class ClubDetailsFragment : BaseNavFragment(), CreateNewRoomDialogFragment.Creat
                 clubDetails?.profileShareLink,
                 null,
                 null,
-                ShareType.PROFILE
+                ShareType.PROFILE,
             )
             ShareLinkBottomSheet.newInstance(
                 clubDetails?.socialCardImageUrl, shareLinkBottomSheet,

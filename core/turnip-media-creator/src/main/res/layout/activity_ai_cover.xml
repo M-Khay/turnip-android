@@ -31,9 +31,10 @@
 
         <ImageView
             android:id="@+id/cover_image"
-            android:layout_width="180dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
+            android:layout_width="@dimen/flexible_125_1.6times_onh740dp"
+            app:layout_constraintDimensionRatio="4:5.45"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/flexible_24_36_onh740dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/back_button"
@@ -44,7 +45,7 @@
             style="@style/Rubik16spWhiteHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/flexible_24_32_onh740dp"
             android:gravity="center"
             android:text="@string/add_photos_of_you_and_your_friend"
             app:layout_constraintTop_toBottomOf="@+id/cover_image" />
@@ -124,7 +125,7 @@
             style="@style/ButtonStateWhiteBlack20BG16"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/forty_dp"
-            android:layout_marginTop="@dimen/fifty_six_dp"
+            android:layout_marginTop="@dimen/flexible_40_56_onh740dp"
             android:enabled="false"
             android:gravity="center"
             android:paddingStart="@dimen/sixteen_dp"

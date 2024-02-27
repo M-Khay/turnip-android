@@ -33,7 +33,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/fifty_six_dp"
-        android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+        android:layout_marginTop="@dimen/flexible_108_128_onh740dp"
         android:layout_marginEnd="@dimen/fifty_six_dp"
         android:gravity="center"
         android:text="@string/when_is_your_birthday_text"

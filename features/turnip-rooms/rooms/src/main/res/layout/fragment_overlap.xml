@@ -172,12 +172,14 @@
             android:id="@+id/zapBackFooter"
             android:layout_height="wrap_content"
             android:visibility="gone"
+
             app:layout_constraintEnd_toEndOf="@id/zapBackContainer"
             app:layout_constraintStart_toStartOf="@id/zapBackContainer"
             app:layout_constraintTop_toBottomOf="@id/zapBackContainer"
             android:translationY="-16dp">
             <ImageView
                 android:layout_width="@dimen/fifty_two_dp"
+                android:id="@+id/footer_logo"
                 android:layout_height="27dp"
                 android:src="@drawable/ic_turnip_branding"
                 app:layout_constraintTop_toTopOf="parent"
@@ -187,22 +189,29 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 android:layout_marginEnd="@dimen/eight_dp"/>
             <TextView
-                android:layout_width="wrap_content"
                 android:id="@+id/captionTitle"
                 android:layout_height="wrap_content"
                 style="@style/RubikMedium12spTurnipWhite"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
+                android:layout_marginEnd="@dimen/eight_dp"
+                android:layout_width="0dp"
+                android:gravity="start"
+                app:layout_constraintEnd_toStartOf="@id/footer_logo"
                 android:layout_marginStart="@dimen/eight_dp"
                 android:layout_marginTop="@dimen/eighteen_dp"
-                android:text="KK Blowing"/>
+                android:maxLines="2"
+                android:text="KK Blowing "/>
             <TextView
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:id="@+id/captionSubTitle"
                 style="@style/Rubik12spWhiteNormal"
                 android:layout_marginStart="@dimen/eight_dp"
                 android:layout_marginTop="@dimen/two_dp"
+                android:layout_width="0dp"
+                android:gravity="start"
+                app:layout_constraintEnd_toStartOf="@id/footer_logo"
+                android:maxLines="1"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/captionTitle"
                 android:text="KK Blowing"/>

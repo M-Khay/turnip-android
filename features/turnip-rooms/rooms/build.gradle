@@ -142,6 +142,11 @@ dependencies {
 
     // workmanager
     implementation "androidx.work:work-runtime-ktx:$work_manager"
+
+
+    // screenshot detection library
+    implementation'com.github.rbague:ScreenshotCallback:v1.0'
+
     testImplementation 'junit:junit:4.12'
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     androidTestImplementation "androidx.test.espresso:espresso-core:$espressoCore"

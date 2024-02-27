@@ -94,6 +94,7 @@ object Analytics {
     const val ZAP_PERMISSION_PN_ALLOW= "permission_pn_allow"
     const val ZAP_PERMISSION_PN_DENY= "permission_pn_deny"
     const val TRACK_ZAP_VIEW = "view_zap"
+    const val TRACK_TAKE_SCREENSHOT = "take_screenshot"
     const val TRACK_VIEW_WIDGET = "view_widget"
     const val TRACK_CLICK_WIDGET = "click_widget"
     const val TRACK_DISMISS_WIDGET = "dismiss_widget"

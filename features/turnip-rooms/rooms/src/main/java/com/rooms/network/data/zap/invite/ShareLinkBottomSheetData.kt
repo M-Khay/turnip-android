@@ -2,7 +2,9 @@ package com.rooms.network.data.zap.invite
 
 import android.os.Parcelable
 import androidx.annotation.Keep
+import com.google.gson.JsonObject
 import kotlinx.android.parcel.Parcelize
+import kotlinx.android.parcel.RawValue
 
 @Parcelize
 @Keep
@@ -15,7 +17,8 @@ data class ShareLinkBottomSheetData(
     val backgroundBottomColor: String?,
     val shareType:ShareType?,
     val baseCaption:String?=null,
-    val footerCaption:String?=null
+    val footerCaption:String?=null,
+    var analytics: String? = null
 ):Parcelable
 
 @Parcelize

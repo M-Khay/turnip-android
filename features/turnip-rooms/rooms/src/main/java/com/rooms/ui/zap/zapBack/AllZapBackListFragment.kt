@@ -20,7 +20,6 @@ import com.rooms.network.data.zap.*
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.SharedZapMetaData
 import com.rooms.network.data.zap.reaction.ZapReactionResponse
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.BaseZapFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -34,14 +33,20 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.android.synthetic.main.fragment_all_zap_back_list.*
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 import okhttp3.ResponseBody
 
+
+@Deprecated("This class has been deprecated in support of using a common class HomeAllZapBackListFragment," +
+        "which can be navigated to from profile page or friends feed")
 class AllZapBackListFragment : BaseZapFragment() {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
     val arguments: AllZapBackListFragmentArgs by navArgs()
     private var zapEventTrackerHelper: ZapEventTrackerHelper? = null
     var adapter: ZapListAdapter? = null
+    private var mObserver: ScreenshotObserver? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -356,11 +361,14 @@ class AllZapBackListFragment : BaseZapFragment() {
                 data.shareUrl,
                 data.baseGradientColor,
                 data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
-                ,data.baseCaption,data.footerCaption)
-            val top2ReactionsList =  mutableListOf<String?>()
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption
+            )
+            val top2ReactionsList = mutableListOf<String?>()
+
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
@@ -371,8 +379,10 @@ class AllZapBackListFragment : BaseZapFragment() {
                 data.zapBackCount,
                 top2ReactionsList
             )
-            ShareLinkBottomSheet.newInstance(data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
-                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS, data._id
+            ).show(childFragmentManager, tag)
 
         }
     }
@@ -396,6 +406,13 @@ class AllZapBackListFragment : BaseZapFragment() {
     override fun onResume() {
         super.onResume()
         logFeedViewEvent()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+
+
+            }
+        }
+        mObserver?.startListnening()
     }
 
     override fun onPause() {
@@ -409,6 +426,8 @@ class AllZapBackListFragment : BaseZapFragment() {
                 null
             )
         }
+        mObserver?.stopListening()
+
     }
 
 

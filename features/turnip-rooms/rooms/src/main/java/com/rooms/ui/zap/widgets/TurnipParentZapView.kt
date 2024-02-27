@@ -67,9 +67,8 @@ class TurnipParentZapView @JvmOverloads constructor(
     private var onLinkClickListener: com.rooms.ui.zap.adapter.OnItemClickListener<LinkStickerSprites>? =
         null
 
-    override fun onDraw(canvas: Canvas?) {
+    override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-
     }
 
     init {

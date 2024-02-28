@@ -75,7 +75,6 @@ import com.rooms.ui.room.chat.reactions.ViewAllReactionsBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerFragmentDirections
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.ui.room.hostnote.RemoveHostNoteBottomSheet
 import com.rooms.ui.room.hostnote.RoomHostNoteBottomSheet
@@ -121,7 +120,7 @@ import java.io.File
 
 const val SMOOTH_SCROLL_THRESHOLD = 30
 
-class RoomChatFragment : Fragment(R.layout.fragment_room_chat), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
+class RoomChatFragment(val roomDetailsArgs: RoomDetailsArgs?) : Fragment(R.layout.fragment_room_chat), ChatItemLongClickBottomSheet.ChatItemBottomSheetListener,
     ImageMessagePreviewFragment.ImageMessagePreviewCallback,
     VideoMessagePreviewFragment.VideoMessagePreviewCallback {
 
@@ -129,12 +128,8 @@ class RoomChatFragment : Fragment(R.layout.fragment_room_chat), ChatItemLongClic
         const val TAG = "RoomChatFragment"
 
         @JvmStatic
-        fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
-            RoomChatFragment().apply {
-                arguments = Bundle().apply {
-                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
-                }
-            }
+        fun newInstance(detailsArgs: RoomDetailsArgs?) =
+            RoomChatFragment(detailsArgs)
     }
 
     enum class ChatInputState {
@@ -195,7 +190,7 @@ class RoomChatFragment : Fragment(R.layout.fragment_room_chat), ChatItemLongClic
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        args = arguments?.getParcelable(ROOM_DETAILS_ARGS)
+        args = roomDetailsArgs
 
         activityResultLauncher = registerForActivityResult(
             StartActivityForResult()

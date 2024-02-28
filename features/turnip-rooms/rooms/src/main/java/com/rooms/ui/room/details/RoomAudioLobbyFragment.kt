@@ -45,8 +45,6 @@ import com.rooms.ui.bottomSheetDialog.ChangeAudioSourceDialogFragment
 import com.rooms.ui.bottomSheetDialog.RoomStatsBottomsheet
 import com.rooms.ui.inAppNotification.InsideRoomHeaderNotificationView
 import com.rooms.ui.main.RoomSharedViewModel
-import com.rooms.ui.onboarding.FEATURE_NAME
-import com.rooms.ui.onboarding.ShowFeatureCoachmark
 import com.rooms.ui.onboarding.club.NewClubProfileIntroBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerFragment
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
@@ -125,17 +123,17 @@ class RoomAudioLobbyFragment : BaseNavFragment(R.layout.fragment_room_audio_lobb
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        mRooMembersViewAdapter = null
-        wireObservers()
-        initView()
-        viewModel.onCreate()
-        binding.root.findViewById<View>(R.id.empty_room_invite_button).setOnClickListener {
-            inviteUsingLink()
-        }
-        initializeRoomAdapter(null,null,null)
-        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.BOTTOMSHEET_PROFILE_ONBOARDING)) {
-            showClubProfileOnboarding()
-        }
+//        mRooMembersViewAdapter = null
+//        wireObservers()
+//        initView()
+//        viewModel.onCreate()
+//        binding.root.findViewById<View>(R.id.empty_room_invite_button).setOnClickListener {
+//            inviteUsingLink()
+//        }
+//        initializeRoomAdapter(null,null,null)
+//        if (ShowFeatureCoachmark.showNewFeatureCoachmark(FEATURE_NAME.BOTTOMSHEET_PROFILE_ONBOARDING)) {
+//            showClubProfileOnboarding()
+//        }
     }
 
     private fun showClubProfileOnboarding() {
@@ -200,8 +198,8 @@ class RoomAudioLobbyFragment : BaseNavFragment(R.layout.fragment_room_audio_lobb
 
     override fun onResume() {
         super.onResume()
-        trackEnterAudioLobbyEvent()
-        updateView()
+//        trackEnterAudioLobbyEvent()
+//        updateView()
     }
 
     private fun updateView() {

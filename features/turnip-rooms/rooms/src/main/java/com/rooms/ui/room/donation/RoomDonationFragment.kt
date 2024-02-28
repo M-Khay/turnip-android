@@ -1,9 +1,7 @@
 package com.rooms.ui.room.donation
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -18,7 +16,6 @@ import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.bottomSheetDialog.AllStickerBottomSheet
 import com.rooms.ui.bottomSheetDialog.YourDonationsBottomSheet
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
-import com.rooms.ui.room.details.ROOM_DETAILS_ARGS
 import com.rooms.ui.room.details.RoomDetailsArgs
 import com.rooms.util.AudioRoomCommonUtils
 import gg.turnip.streamer.network.remote.Failed
@@ -118,7 +115,7 @@ class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), 
             Observer<StatefulResult<RoomDetailsResponse>> { state ->
                 when (state) {
                     is Success<RoomDetailsResponse> -> {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         roomInfo = state.data.data
                         if (roomInfo?.hasDonation == true)
                             fetchDonations()
@@ -126,10 +123,10 @@ class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), 
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.rootView.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }
@@ -139,18 +136,18 @@ class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), 
             })
 
         roomDonationViewModel.donationSentOrReceived.observe(viewLifecycleOwner,
-            Observer<StatefulResult<GetDonationResponse>> { state ->
+            { state ->
                 when (state) {
                     is Success<GetDonationResponse> -> {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         donationResponse = state.data
                         setupView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.rootView.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }
@@ -171,10 +168,10 @@ class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), 
                             setupEnableDonationView()
                     }
                     is Loading -> {
-                        mBinding.loadingView.rootView.visibility = View.VISIBLE
+                        mBinding.loadingView.visibility = View.VISIBLE
                     }
                     is Failed -> {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         mBinding.donationViewParticipant.visibility = View.GONE
                         mBinding.donationViewOwner.visibility = View.GONE
                     }
@@ -285,29 +282,24 @@ class RoomDonationFragment : Fragment(R.layout.fragment_donation_participants), 
     companion object {
         @JvmStatic
         fun newInstance(roomDetailsArgs: RoomDetailsArgs?) =
-            RoomDonationFragment().apply {
-                arguments = Bundle().apply {
-                    putParcelable(ROOM_DETAILS_ARGS, roomDetailsArgs)
-                }
-            }
+            RoomDonationFragment()
     }
 
     override fun onDonationItemClicked(donationItems: DonationItems) {
-        if (!donationItems.limitedInventory || (donationItems.totalInventory - donationItems.inventoryBought > 0))
-//            SendDonationFragment.newInstance(donationItems,
-//                object : SendDonationFragment.DonationSuccessCallback {
-//                    override fun onDonationSuccess() {
-//                        roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
-//                    }
-//                }).show(childFragmentManager, tag)
+        if (!donationItems.limitedInventory || (donationItems.totalInventory - donationItems.inventoryBought > 0)) {
 
-        childFragmentManager.beginTransaction().add( SendDonationFragment.newInstance(donationItems,
-            object : SendDonationFragment.DonationSuccessCallback {
-                override fun onDonationSuccess() {
-                    roomContainerViewModel.fetchRoomDetails(roomInfo?._id,requireActivity())
-                }
-            }), tag).commitAllowingStateLoss()
+            childFragmentManager.beginTransaction()
+                .add(SendDonationFragment.newInstance(donationItems,
+                    object : SendDonationFragment.DonationSuccessCallback {
+                        override fun onDonationSuccess() {
+                            roomContainerViewModel.fetchRoomDetails(
+                                roomInfo?._id,
+                                requireActivity()
+                            )
+                        }
+                    }), tag
+                ).commitAllowingStateLoss()
+        }
     }
-
 
 }

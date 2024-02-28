@@ -209,7 +209,7 @@ class InviteContactsFragment : BaseNavFragment(R.layout.fragment_invite_contacts
         inviteContactsViewModel.inviteContactList.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<InviteContactListResponse>> -> {
-                    binding.loadingView.rootView.visibility = View.GONE
+                    binding.loadingView.visibility = View.GONE
                     binding.internetError.visibility = View.GONE
                     val data = it.data.getContentIfNotHandled()
                     data?.data?.let {
@@ -253,12 +253,12 @@ class InviteContactsFragment : BaseNavFragment(R.layout.fragment_invite_contacts
                     }
                 }
                 is Loading -> {
-                    binding.loadingView.rootView.visibility = View.VISIBLE
+                    binding.loadingView.visibility = View.VISIBLE
 
                 }
 
                 is Failed -> {
-                    binding.loadingView.rootView.visibility = View.GONE
+                    binding.loadingView.visibility = View.GONE
                     binding.internetError.visibility = View.VISIBLE
                 }
 

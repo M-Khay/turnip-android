@@ -5,8 +5,10 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatImageView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.res.ResourcesCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -58,9 +60,10 @@ class PollViewHolder(val context: Context, val itemView : View, val isAdmin: Boo
                 )
 
             if (isAdmin) {
-                itemView.findViewById<TextView>(R.id.poll_actions).visibility = View.VISIBLE
-                val actionsView = itemView.findViewById<TextView>(R.id.actions_container)
-                itemView.findViewById<View>(R.id.poll_actions).setOnClickListener {
+                val pollAction = itemView.findViewById<AppCompatImageView>(R.id.poll_actions)
+                pollAction.visibility = View.VISIBLE
+                val actionsView = itemView.findViewById<FrameLayout>(R.id.actions_container)
+                pollAction.setOnClickListener {
                     actionsView.visibility = View.VISIBLE
                 }
 

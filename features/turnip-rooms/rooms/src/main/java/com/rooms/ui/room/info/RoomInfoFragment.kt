@@ -2,12 +2,11 @@ package com.rooms.ui.room.info
 
 import android.os.Bundle
 import android.text.method.ScrollingMovementMethod
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -26,7 +25,6 @@ import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.rooms.ui.widget.bannerView.TurnipBannerView
 import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.DateTimeUtil
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -36,7 +34,7 @@ import gg.turnip.streamer.utils.Log
 
 private const val NEWLY_CREATED_ROOM = "newly_created_room"
 
-class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
+class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(R.layout.fragment_room_info),
     RoomInfoMoreOptionsDialogFragment.MoreOptionsCallbackListener {
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment() })
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ this })
@@ -49,14 +47,6 @@ class RoomInfoFragment(var roomInfo: RoomInfo) : BottomSheetDialogFragment(),
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

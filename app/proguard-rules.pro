@@ -241,6 +241,7 @@ native <methods>;
 }
 -keep class androidx.renderscript.** { *; }
 -keep class ly.img.android.pesdk.** { *; }
+-keep class info.mqtt.android.service.** { *;}
 -dontwarn ly.img.android.pesdk.$*
 
 # Keep generic signature of Call, Response (R8 full mode strips signatures from non-kept items).

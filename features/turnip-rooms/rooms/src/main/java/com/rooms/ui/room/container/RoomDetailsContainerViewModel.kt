@@ -24,7 +24,11 @@ import com.rooms.network.data.editroom.UpdateHostNote
 import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.DoRoomRegistrationRequest
 import com.rooms.network.data.registration.RoomRegistrationResponseDetails
-import com.rooms.network.data.roomdetails.*
+import com.rooms.network.data.roomdetails.RoomDetailsResponse
+import com.rooms.network.data.roomdetails.RoomInfo
+import com.rooms.network.data.roomdetails.RoomMemberInfo
+import com.rooms.network.data.roomdetails.RoomState
+import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
 import com.rooms.network.remote.ApiClient
 import com.rooms.service.event.RoomEvent
@@ -196,7 +200,7 @@ class RoomDetailsContainerViewModel(val context: Application) : AndroidViewModel
     }
 
     fun updateRoomDetails(roomDetailsResponse: RoomDetailsResponse) {
-        _roomDetails.value = Success<RoomDetailsResponse>(roomDetailsResponse, false)
+        _roomDetails.value = Success(roomDetailsResponse, false)
     }
 
     fun updateNoteFromHost(context: Context, text: String, roomId: String) {

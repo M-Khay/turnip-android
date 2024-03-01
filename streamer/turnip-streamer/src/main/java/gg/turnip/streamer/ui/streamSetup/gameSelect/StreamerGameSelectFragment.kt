@@ -142,12 +142,9 @@ class StreamerGameSelectFragment() : BaseNavFragment(R.layout.fragment_stream_ga
 
     }
 
-
-
     override fun onResume() {
         super.onResume()
         App.getAPI(InAppNotificationApi::class.java)?.hideInAppHeaderNotification()
-
     }
 
     private fun configureUI() {

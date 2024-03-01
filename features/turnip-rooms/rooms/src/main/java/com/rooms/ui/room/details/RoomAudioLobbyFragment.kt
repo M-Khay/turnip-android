@@ -204,11 +204,6 @@ class RoomAudioLobbyFragment : BaseNavFragment(R.layout.fragment_room_audio_lobb
 //        updateView()
     }
 
-    private fun updateView() {
-        updateMembersView()
-        updateSettingsView()
-    }
-
 
     private fun initView() {
         setUpReactionView()

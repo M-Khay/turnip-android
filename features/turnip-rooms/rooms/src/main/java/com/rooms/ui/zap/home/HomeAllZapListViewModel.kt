@@ -123,7 +123,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
     }
 
     fun getMoreZapsForExistingZapList(feedType: ZapFeedType) {
-        Log.d("TESTINGG", "isShowingCachedFeed : ${isShowingCachedFeed()}")
         if(isShowingCachedFeed()){
            return getFreshZapList(feedType)
         }
@@ -348,7 +347,6 @@ class HomeAllZapListViewModel(private val context: Application) : AndroidViewMod
         }
 
         override fun deliveryComplete(token: IMqttDeliveryToken?) {
-            Log.d("TESTINGG", "deliveryComplete: $token")
         }
 
     }

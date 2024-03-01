@@ -8,9 +8,7 @@ import com.pusher.client.channel.Channel
 import com.pusher.client.connection.ConnectionEventListener
 import com.pusher.client.connection.ConnectionState
 import com.pusher.client.connection.ConnectionStateChange
-import gg.turnip.realtime.ChannelType
 import gg.turnip.realtime.EventType
-import gg.turnip.realtime.TurnipRealTimeEventListener
 import java.lang.Exception
 
 

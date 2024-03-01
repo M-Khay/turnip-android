@@ -17,7 +17,6 @@ import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.bottomSheetDialog.AUDIO_SOURCE
 import com.rooms.ui.bottomSheetDialog.AudioSource
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Prefs
 
 import gg.turnip.crash_reporting.TurnipCrashReportingApi

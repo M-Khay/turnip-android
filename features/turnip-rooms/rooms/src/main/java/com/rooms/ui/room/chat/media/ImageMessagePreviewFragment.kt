@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.addTextChangedListener
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import com.bumptech.glide.Glide
@@ -25,10 +26,9 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.RoomRemoteConfigHelper
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 
-class ImageMessagePreviewFragment : DialogFragment() {
+class ImageMessagePreviewFragment : DialogFragment(R.layout.fragment_media_message_preview) {
     private var CHAT_TEXT_MAX_COUNT: Int = 500
 
     var selectedMediaUri: String? = null
@@ -39,8 +39,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
     private val roomChatVieModel: ChatDetailsFragmentViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
     private val roomContainerViewModel: RoomDetailsContainerViewModel by viewModels(ownerProducer = { requireParentFragment().requireParentFragment() })
 
-    val mBinding : FragmentMediaMessagePreviewBinding by viewBinding(
-        FragmentMediaMessagePreviewBinding::bind)
+    lateinit var mBinding : FragmentMediaMessagePreviewBinding
 
     override fun onStart() {
         super.onStart()
@@ -62,7 +61,7 @@ class ImageMessagePreviewFragment : DialogFragment() {
         savedInstanceState: Bundle?
     ): View? {
         // Inflate the layout for this fragment
-
+        mBinding = DataBindingUtil.inflate(inflater,R.layout.fragment_media_message_preview, container, false)
         return mBinding.root
     }
 

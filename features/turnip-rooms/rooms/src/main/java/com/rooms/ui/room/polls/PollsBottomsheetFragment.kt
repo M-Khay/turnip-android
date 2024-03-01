@@ -177,7 +177,7 @@ class PollsBottomsheetFragment(private val liveData: MutableLiveData<MutableList
                     binding.voteEndedEt.visibility = View.VISIBLE
                 }
                 mBinding.pollContainer.removeAllViews()
-                mBinding.pollContainer.addView(view)
+                mBinding.pollContainer.addView(binding.root)
             }
         mBinding.childContainer.requestLayout()
     }

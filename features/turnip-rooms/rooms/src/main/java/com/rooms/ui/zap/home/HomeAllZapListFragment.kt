@@ -375,8 +375,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
 
 
     private fun fetchZapForFeed() {
-        gg.turnip.streamer.utils.Log.d("TESTINGG", "Calling fetchZapForFeed()")
-
         if (isAdded.not()) {
             return
         }
@@ -572,7 +570,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             binding.rvZaps.addOnScrollListener(object : PaginationScrollListener(rvZapLayoutManager!!) {
 
                 override fun loadMoreItems() {
-                    gg.turnip.streamer.utils.Log.d("TESTINGG", "LoadMoreItemsCalled")
 
                     when (getFeedType()) {
                         ZapFeedType.HOME -> {
@@ -1014,7 +1011,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                         isLoadingMoreZaps = false
                         val getZapListData = it.data.getContentIfNotHandled()?.data
                         getZapListData?.let {
-                            gg.turnip.streamer.utils.Log.d("TESTINGG", "showing newData")
 
                             zapList = it.rows
                             binding.rvZaps.adapter = adapter
@@ -1062,7 +1058,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 }
                 is Cached<LiveEvent<ZapListForHome>> -> {
 
-                    gg.turnip.streamer.utils.Log.d("TESTINGG", "showing CachedData")
                     allZapListViewMode.trackStartTimeOfFeedView()
                     stopLoadingEffectWithShimmer()
                     binding.zapListSwipeContainer.isEnabled = false
@@ -1078,7 +1073,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                     ZapEventTrackerHelper(requireContext()).trackEvent(Analytics.TRACK_SHOW_NO_INTERNET_TOAST)
 
                     allZapListViewMode.trackStartTimeOfFeedView()
-                    gg.turnip.streamer.utils.Log.d("TESTINGG", "showing FailedwithCachedData")
                     adapter?.removeLoadingIndicator()
                     binding.zapListSwipeContainer.isEnabled = false
                     binding.zapListSwipeContainer.isRefreshing = false

@@ -218,8 +218,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer
        }*/
 
     private fun wireListener() {
-        val infoBarTooltipHelper by balloon(InfoBarTooltipHelper::class)
-        val customBannerTooltipHelper by balloon(CustomBannerTooltipHelper::class)
+        val infoBarTooltipHelper by with(requireActivity()) { balloon(InfoBarTooltipHelper::class)}
+        val customBannerTooltipHelper by with(requireActivity()) {balloon(CustomBannerTooltipHelper::class)}
 
         mBinding.widget.setOnClickListener {
             AnalyticsApiImpl.track(

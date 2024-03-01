@@ -42,7 +42,12 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerSetupGameDescriptionViewModel
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
-import gg.turnip.streamer.utils.*
+import gg.turnip.streamer.utils.Config
+import gg.turnip.streamer.utils.Constants
+import gg.turnip.streamer.utils.ImageUtil
+import gg.turnip.streamer.utils.Log
+import gg.turnip.streamer.utils.PermissionHelper
+import gg.turnip.streamer.utils.ServiceTools
 
 class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsResultCallback {
 
@@ -202,7 +207,7 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
                         viewModel.selectedGamePackageName.value.toString()
                     )
                     if (requireContext().packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString()) != null) startActivity(
-                        requireContext().packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())
+                        requireContext().packageManager.getLaunchIntentForPackage(viewModel.selectedGamePackageName.value.toString())!!
                     )
                     requireActivity().finishAndRemoveTask()
                 }

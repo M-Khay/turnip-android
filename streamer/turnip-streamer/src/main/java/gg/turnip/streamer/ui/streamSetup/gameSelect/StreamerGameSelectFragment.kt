@@ -126,7 +126,7 @@ class StreamerGameSelectFragment() : BaseNavFragment(R.layout.fragment_stream_ga
                 DialogInterface.OnClickListener { dialog, which ->
                     try {
                         val intent =
-                            context?.packageManager?.getLaunchIntentForPackage(packageName)
+                            context?.packageManager?.getLaunchIntentForPackage(packageName)!!
                         startActivity(intent)
                     }catch (exception : java.lang.Exception){
 

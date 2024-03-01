@@ -18,7 +18,6 @@ import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
-import com.android.billingclient.api.ProductDetailsResponseListener
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryProductDetailsParams.Product
@@ -39,6 +38,7 @@ import com.turnipstyle.UiUtil.getTimestampOfLocal
 import com.turnipstyle.UiUtil.getUnlocksInText
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.helper.BaseEventTrackerHelper
+import gg.turnip.auth.util.AuthPrefsUtil
 import java.io.File
 
 private const val CATEGORY_ALL = "All"
@@ -220,6 +220,7 @@ class CoverBackgroundFragment : Fragment() {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
                     if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
                         Log.d("mukesh", "onBillingSetupFinished: $billingResult")
+                        launchBilling(data.first)
                     }
                 }
                 override fun onBillingServiceDisconnected() {
@@ -227,7 +228,6 @@ class CoverBackgroundFragment : Fragment() {
                     // Google Play by calling the startConnection() method.
                 }
             })
-            launchBilling(data.first)
             return
         }
 
@@ -245,25 +245,19 @@ class CoverBackgroundFragment : Fragment() {
         val productList = ArrayList<Product>()
         productList.add(
             Product.newBuilder()
-                .setProductId(first._id)
-                .setProductType(BillingClient.ProductType.SUBS)
+                .setProductId("test_inapp_01")
+                .setProductType(BillingClient.ProductType.INAPP)
                 .build()
         )
         val params = QueryProductDetailsParams.newBuilder()
         params.setProductList(productList)
 
-        billingClient.value.queryProductDetailsAsync(params.build(),object : ProductDetailsResponseListener {
-            override fun onProductDetailsResponse(
-                p0: BillingResult,
-                p1: MutableList<ProductDetails>
-            ) {
-                processBillingForProduct(p0,p1.first())
-            }
-
-        })
+        billingClient.value.queryProductDetailsAsync(params.build()
+        ) { p0, p1 -> processBillingForProduct(p0, p1.first()) }
     }
 
     private fun processBillingForProduct(p0: BillingResult, prodcut: ProductDetails) {
+        Log.d("Mukesh", "processBillingForProduct: $p0 $prodcut")
 
         // An activity reference from which the billing flow will be launched.
 
@@ -271,18 +265,20 @@ class CoverBackgroundFragment : Fragment() {
             BillingFlowParams.ProductDetailsParams.newBuilder()
                 // retrieve a value for "productDetails" by calling queryProductDetailsAsync()
                 .setProductDetails(prodcut)
+
                 // For One-time product, "setOfferToken" method shouldn't be called.
                 // For subscriptions, to get an offer token, call ProductDetails.subscriptionOfferDetails()
                 // for a list of offers that are available to the user
-                .setOfferToken(prodcut.subscriptionOfferDetails!![0].offerToken)
                 .build()
         )
 
         val billingFlowParams = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(productDetailsParamsList)
+            .setObfuscatedAccountId(AuthPrefsUtil.getPrimaryClubId())
             .build()
 
         val billingResult = billingClient.value.launchBillingFlow(requireActivity(), billingFlowParams)
+        Log.d("Mukesh", "processBillingForProduct: $billingResult")
     }
 
     private var categoryPreSelected : String? = null

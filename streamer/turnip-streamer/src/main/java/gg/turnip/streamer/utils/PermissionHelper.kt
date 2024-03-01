@@ -2,7 +2,6 @@ package gg.turnip.streamer.utils
 
 import android.Manifest
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
@@ -25,9 +24,9 @@ object PermissionHelper {
     val PERMISSIONS: List<String>
         get() = if (BuildConfig.DEBUG) {
             listOf(
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
                 Manifest.permission.CAMERA,
-                Manifest.permission.RECORD_AUDIO,
-                Manifest.permission.WRITE_EXTERNAL_STORAGE
+                Manifest.permission.RECORD_AUDIO
             )
         } else {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

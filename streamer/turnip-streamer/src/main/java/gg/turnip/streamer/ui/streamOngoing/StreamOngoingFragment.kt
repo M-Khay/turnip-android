@@ -39,7 +39,7 @@ class StreamOngoingFragment : BaseNavFragment(R.layout.fragment_stream_already_l
 
         mBinding.btnContinue.setOnClickListener {
             if (requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME)) != null) startActivity(
-                requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))
+                requireContext().packageManager.getLaunchIntentForPackage(Prefs.getString(Constants.SELECTED_PACKAGE_NAME))!!
             )
 
             requireActivity().run {

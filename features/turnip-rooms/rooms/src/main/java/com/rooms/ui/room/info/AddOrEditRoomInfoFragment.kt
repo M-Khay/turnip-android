@@ -5,10 +5,9 @@ import android.app.TimePickerDialog
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.viewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.databinding.FragmentAddOrEditRoomInfoBinding
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
@@ -16,7 +15,6 @@ import com.rooms.network.data.roomdetails.RoomDetails
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.bottomSheetDialog.EnterPrizeMoneyDialogFragment
 import com.rooms.util.DateTimeUtil
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.utils.Log
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -41,14 +39,6 @@ class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentList
     constructor() : this(null)
 
     private val mBinding : FragmentAddOrEditRoomInfoBinding by viewBinding(FragmentAddOrEditRoomInfoBinding::bind)
-
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

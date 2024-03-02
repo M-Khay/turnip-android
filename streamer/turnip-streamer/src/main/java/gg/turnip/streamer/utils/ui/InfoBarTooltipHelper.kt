@@ -1,12 +1,13 @@
 package gg.turnip.streamer.utils.ui
 
 import android.content.Context
-import android.graphics.Color
+import androidx.annotation.Keep
 import androidx.lifecycle.LifecycleOwner
 import com.skydoves.balloon.*
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.BalloonUtils
 
+@Keep
 class InfoBarTooltipHelper : Balloon.Factory() {
 
     override fun create(context: Context, lifecycle: LifecycleOwner?): Balloon {
@@ -14,10 +15,10 @@ class InfoBarTooltipHelper : Balloon.Factory() {
             setLayout(R.layout.tooltip_infobar)
             setArrowSize(10)
             setArrowColor(R.color.transparent)
-            setArrowVisible(false)
+            setIsVisibleArrow(false)
            // setArrowPosition(0f)
             setBackgroundColor(R.color.toolTipBackground)
-            isRtlSupport(BalloonUtils.isRtlLayout())
+            setRtlSupports(BalloonUtils.isRtlLayout())
             setCornerRadius(10f)
             setElevation(6)
            // setBackgroundColorResource .color.colorWhite)

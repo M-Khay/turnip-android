@@ -248,6 +248,10 @@ native <methods>;
  -keep,allowobfuscation,allowshrinking interface retrofit2.Call
  -keep,allowobfuscation,allowshrinking class retrofit2.Response
 
+ -keep class org.eclipse.paho.clent.mqttv3.** {*;}
+ -keep class org.eclipse.paho.client.mqttv3.*$* { *; }
+ -keep class org.eclipse.paho.client.mqttv3.logging.JSR47Logger { *; }
+
  # With R8 full mode generic signatures are stripped for classes that are not
  # kept. Suspend functions are wrapped in continuations where the type argument
  # is used.

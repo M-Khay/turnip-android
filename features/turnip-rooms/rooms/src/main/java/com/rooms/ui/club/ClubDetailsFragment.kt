@@ -382,7 +382,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
 
     private fun showOnboardingCoachmark() {
         if (clubDetails?.owner == false && Coachmark.showCoachmark(Coachmark.COACHMARK_CLUB_NOTIFICATIONS) && isVisible) {
-            val clubNotificationCM by balloon(ClubNotificationOnboardingCoachMark::class)
+            val clubNotificationCM by balloon<ClubNotificationOnboardingCoachMark>()
             view?.findViewById<View>(R.id.notification_iv)?.let {
                 clubNotificationCM?.showAlignBottom(it)
             }

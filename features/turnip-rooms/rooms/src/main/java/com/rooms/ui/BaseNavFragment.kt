@@ -46,7 +46,7 @@ open class BaseNavFragment(contentLayoutId: Int) : Fragment(contentLayoutId) {
      */
     fun showSimpleTextCoachmark(textSpanned: Spanned?, textString : String?, viewToShowBottomOf: View) {
         if (isVisible) {
-            val coachmark by balloon(SimpleTextCoachmark::class)
+            val coachmark by balloon<SimpleTextCoachmark>()
             coachmark?.getContentView()?.findViewById<TextView>(R.id.simple_text_tv)?.let {
                 it.text = textSpanned ?: textString
             }

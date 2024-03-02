@@ -1,18 +1,16 @@
 package gg.turnip.streamer.ui.screenRecorder.bottomsheet.recorderFrameRate
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.RecorderSharedViewModel
 import gg.turnip.streamer.databinding.BottomsheetRecordFrameRateBinding
 
-class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
+class RecorderFrameRateDialog  : BottomSheetDialogFragment(R.layout.bottomsheet_record_frame_rate) {
 
     val mBinding : BottomsheetRecordFrameRateBinding by viewBinding(BottomsheetRecordFrameRateBinding::bind)
     private val recorderSharedViewModel: RecorderSharedViewModel by activityViewModels()
@@ -26,14 +24,6 @@ class RecorderFrameRateDialog  : BottomSheetDialogFragment() {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.BottomSheetDialog)
     }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

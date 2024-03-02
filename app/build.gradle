@@ -194,7 +194,7 @@ dependencies {
     implementation project(':core:tunrip-mqtt')
     implementation project(':core:turnip-media-creator')
 
-    implementation "com.github.skydoves:balloon:1.2.4"
+    implementation "com.github.skydoves:balloon:1.6.4"
 
     // Image picker lib.
     implementation 'com.github.esafirm:android-image-picker:3.0.0'

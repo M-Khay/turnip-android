@@ -9,10 +9,8 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
-import android.view.LayoutInflater
 import android.view.OrientationEventListener
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.annotation.RequiresApi
 import androidx.core.os.bundleOf
@@ -22,10 +20,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.lifecycle.observe
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.skydoves.balloon.BalloonAlign
 import com.skydoves.balloon.balloon
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.Prefs
@@ -42,8 +41,8 @@ import gg.turnip.streamer.db.CustomBanner
 import gg.turnip.streamer.infobar.InfoBarModel
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.screenCapture.ScreenCaptureManager
-import gg.turnip.streamer.ui.overlay.AdditionalPermissionOverlay
 import gg.turnip.streamer.ui.coachmark.CustomOverlayCoachmark
+import gg.turnip.streamer.ui.overlay.AdditionalPermissionOverlay
 import gg.turnip.streamer.ui.overlay.OverlayManager
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.AdditionalPermissionRationalBottomSheet
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.PermissionDescriptionBottomSheet
@@ -146,8 +145,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer
 
     private fun showAnimatedOverlayOnboarding() {
         if (Coachmark.shouldShowCoachmark("COACHMARK_GIF_OVERLAY")) {
-                val coachmarkGifOverlay by balloon(CustomOverlayCoachmark::class)
-                coachmarkGifOverlay?.showAlignBottom(mBinding.widget,480,160)
+                val coachmarkGifOverlay by balloon<CustomOverlayCoachmark>();
+                coachmarkGifOverlay.showAlignBottom(mBinding.widget,480,160)
 
         }
 
@@ -218,8 +217,8 @@ class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer
        }*/
 
     private fun wireListener() {
-        val infoBarTooltipHelper by with(requireActivity()) { balloon(InfoBarTooltipHelper::class)}
-        val customBannerTooltipHelper by with(requireActivity()) {balloon(CustomBannerTooltipHelper::class)}
+        val infoBarTooltipHelper by with( requireActivity()) {balloon<InfoBarTooltipHelper>()}
+        val customBannerTooltipHelper by with( requireActivity()) {balloon<CustomBannerTooltipHelper>() }
 
         mBinding.widget.setOnClickListener {
             AnalyticsApiImpl.track(
@@ -311,13 +310,13 @@ class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer
             )
             val displayMetrics = requireContext().resources.displayMetrics
             when (mBinding.infoBar.tag) {
-                OverlayBannerType.CUSTOM_BANNER -> customBannerTooltipHelper?.show(
-                    it,
+                OverlayBannerType.CUSTOM_BANNER -> customBannerTooltipHelper.showAlign(BalloonAlign.TOP,
+                    it, emptyList(),
                     (displayMetrics.widthPixels - 100),
                     0
                 )
-                OverlayBannerType.INFO_BAR_BANNER -> infoBarTooltipHelper?.show(
-                    it,
+                OverlayBannerType.INFO_BAR_BANNER -> infoBarTooltipHelper.showAlign(BalloonAlign.TOP,
+                    it, emptyList(),
                     (displayMetrics.widthPixels - 100),
                     0
                 )

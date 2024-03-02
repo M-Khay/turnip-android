@@ -505,9 +505,9 @@ class RoomsListFragment : BaseNavFragment(R.layout.fragment_rooms_list), RoomLis
     private fun showOnboardingCoachmark() {
         if (UserUtil.hasZapFeatureFlagEnabled()) {
             if (Coachmark.showCoachmark(COACHMARK_1_ROOM_ONBOARDING) && isVisible) {
-                val clubOnboardingCoachmark by balloon(ClubOnboardingCoachmark::class)
+                val clubOnboardingCoachmark by balloon<ClubOnboardingCoachmark>()
 //                    view, event -> Log.d("outside of ", "baloon touched") })
-                val roomOnboardingCoachmark by balloon(RoomOnboardingCoachMark::class)
+                val roomOnboardingCoachmark by balloon<RoomOnboardingCoachMark>()
                 clubOnboardingCoachmark?.showAlignBottom(
                     mBinding.clubList?.findViewHolderForAdapterPosition(0)?.itemView ?: mBinding.clubList
                 )

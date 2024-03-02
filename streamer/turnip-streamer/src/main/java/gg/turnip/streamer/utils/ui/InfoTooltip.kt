@@ -1,10 +1,12 @@
 package gg.turnip.streamer.utils.ui
 
-import android.widget.Toast
-
 import android.content.Context
 import androidx.lifecycle.LifecycleOwner
-import com.skydoves.balloon.*
+import com.skydoves.balloon.ArrowOrientation
+import com.skydoves.balloon.Balloon
+import com.skydoves.balloon.BalloonAnimation
+import com.skydoves.balloon.createBalloon
+import com.skydoves.balloon.textForm
 import gg.turnip.streamer.R
 import gg.turnip.streamer.utils.BalloonUtils
 
@@ -25,10 +27,9 @@ class InfoTooltip(private val messageToShow:String) : Balloon.Factory() {
             setCornerRadius(8f)
             setElevation(4)
             setTextForm(textForm)
-            isRtlSupport(BalloonUtils.isRtlLayout())
+            setIsVisibleArrow(BalloonUtils.isRtlLayout())
             setArrowPosition(0.5f)
-            setArrowConstraints(ArrowConstraints.ALIGN_ANCHOR)
-            setArrowOrientation(ArrowOrientation.LEFT)
+            setArrowOrientation(ArrowOrientation.START)
             setBackgroundColorResource(R.color.colorWhite)
             setAutoDismissDuration(4000L)
             /* setOnBalloonClickListener {

@@ -18,6 +18,7 @@ import androidx.navigation.navGraphViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.skydoves.balloon.balloon
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.skydoves.balloon.BalloonAlign
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
@@ -117,15 +118,15 @@ class StreamerAddOverlayWidgetFragment : Fragment(R.layout.fragment_streamer_ove
     }
 
     override fun customBannerSelected(uri: Uri, itemView: View) {
-        val bannerSelectionTooltip by balloon(BannerSelectionTooltipHelper::class)
+        val bannerSelectionTooltip by balloon<BannerSelectionTooltipHelper>()
 
         val customBannerReplace: TextView =
                 bannerSelectionTooltip?.getContentView()!!.findViewById(R.id.tvReplace)
         val customBannerChange: TextView =
                 bannerSelectionTooltip?.getContentView()!!.findViewById(R.id.tvSelect)
         val displayMetrics = requireContext().resources.displayMetrics
+        bannerSelectionTooltip.showAlign(BalloonAlign.TOP,itemView, emptyList(),(displayMetrics.widthPixels - 100), 100)
 
-        bannerSelectionTooltip?.show(itemView, (displayMetrics.widthPixels - 100), 100)
 
         customBannerReplace.setOnClickListener {
             bannerSelectionTooltip?.dismiss()

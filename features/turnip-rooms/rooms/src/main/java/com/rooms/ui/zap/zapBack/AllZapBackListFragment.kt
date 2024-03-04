@@ -45,8 +45,12 @@ import com.rooms.util.Analytics
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 import okhttp3.ResponseBody
 
+
+@Deprecated("This class has been deprecated in support of using a common class HomeAllZapBackListFragment," +
+        "which can be navigated to from profile page or friends feed")
 class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_list) {
 
     val allZapBackListViewModel: AllZapBackListViewModel by viewModels({ requireParentFragment() })
@@ -55,6 +59,7 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
     var adapter: ZapListAdapter? = null
 
     private val binding : FragmentHomeAllZapListBinding by viewBinding(FragmentHomeAllZapListBinding::bind)
+    private var mObserver: ScreenshotObserver? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -367,11 +372,14 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 data.shareUrl,
                 data.baseGradientColor,
                 data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption
             )
-            val top2ReactionsList =  mutableListOf<String?>()
+            val top2ReactionsList = mutableListOf<String?>()
+
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
@@ -382,8 +390,10 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 data.zapBackCount,
                 top2ReactionsList
             )
-            ShareLinkBottomSheet.newInstance(data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
-                ZapFeedType.ZAP_DETAILS,data._id).show(childFragmentManager, tag)
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                ZapFeedType.ZAP_DETAILS, data._id
+            ).show(childFragmentManager, tag)
 
         }
     }
@@ -407,6 +417,13 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
     override fun onResume() {
         super.onResume()
         logFeedViewEvent()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+
+
+            }
+        }
+        mObserver?.startListnening()
     }
 
     override fun onPause() {
@@ -420,6 +437,8 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 null
             )
         }
+        mObserver?.stopListening()
+
     }
 
 

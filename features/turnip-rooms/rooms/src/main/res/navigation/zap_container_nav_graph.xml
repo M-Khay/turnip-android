@@ -190,18 +190,6 @@
     </fragment>
 
     <fragment
-        android:id="@+id/allZapBackListFragment"
-        android:name="com.rooms.ui.zap.zapBack.AllZapBackListFragment"
-        android:label="AllZapBackListFragment" >
-        <argument
-            android:name="zapId"
-            app:argType="string" />
-        <action
-            android:id="@+id/action_allZapBackListFragment_self"
-            app:destination="@id/allZapBackListFragment" />
-    </fragment>
-
-    <fragment
         android:id="@+id/profileSearchFragment"
         android:name="com.rooms.ui.profile.search.ProfileSearchFragment"
         android:label="fragment_profile_search"

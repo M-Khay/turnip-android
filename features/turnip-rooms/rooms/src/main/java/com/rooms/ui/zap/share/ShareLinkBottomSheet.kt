@@ -27,6 +27,9 @@ import com.example.rooms_ui.databinding.BottomsheetShareLinkBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import com.rooms.network.data.zap.ZapDetails
 import com.rooms.network.data.zap.invite.ShareLinkBottomSheetData
 import com.rooms.network.data.zap.invite.ShareType
 import com.rooms.network.data.zap.invite.SharedZapMetaData
@@ -36,7 +39,9 @@ import com.rooms.ui.zap.invite.MyBroadCastReveicer
 import com.rooms.ui.zap.widgets.TurnipBaseZapView
 import com.rooms.util.Analytics
 import com.rooms.util.ImageUtil
+import com.squareup.moshi.Json
 import com.turnipstyle.UiUtil.parseColorNonEmpty
+import net.rbague.screenshotcallback.ScreenshotObserver
 import java.io.File
 
 
@@ -52,6 +57,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
 
     var shareLinkBottomSheetData: ShareLinkBottomSheetData? = null
     var sharedZapMetaData: SharedZapMetaData? = null
+    private var mObserver: ScreenshotObserver? = null
 
     private val binding : BottomsheetShareLinkBinding by viewBinding(BottomsheetShareLinkBinding::bind)
 
@@ -70,20 +76,41 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+                logScreenshotEventOnShareLinkBottomshet()
+            }
+        }
+        mObserver?.startListnening()
+    }
+
+    private fun logScreenshotEventOnShareLinkBottomshet() {
+        val feed = "sharing_page"
+        ZapEventTrackerHelper(context).trackScreenShotEventOnShareLinkBottomsheet(
+            zapId,
+            feed,
+            shareLinkBottomSheetData?.shareType?.value?:"",
+            JsonParser.parseString(shareLinkBottomSheetData?.analytics)
+                .getAsJsonObject()
+        )
+    }
+
     override fun onPause() {
         super.onPause()
         logViewSharingPage()
+        mObserver?.stopListening()
 
     }
-
 
 
     private fun setupUI() {
         binding.sharedImageDummy.visibility = View.VISIBLE
 
         val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
-        feedType = arguments?.getString(FEED_TYPE)?:""
-        zapId = arguments?.getString(ZAP_ID)?:""
+        feedType = arguments?.getString(FEED_TYPE) ?: ""
+        zapId = arguments?.getString(ZAP_ID) ?: ""
         shareLinkBottomSheetData = arguments?.getParcelable(SHARE_LINK_BOTTOMSHEET_DATA)
         sharedZapMetaData = arguments?.getParcelable(SHARED_ZAP_META_DATA)
 
@@ -154,8 +181,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                                 }
                                 else -> {
 
-                                }
                             }
+                        }
                     }
                 }
                 shareLinkBottomSheetData?.let {
@@ -178,6 +205,9 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                         it, 5
                     )
                 })
+                binding.aiZapShareView.footerCaption.text = shareLinkBottomSheetData?.footerCaption
+                binding.aiZapShareView.baseCaption.text = shareLinkBottomSheetData?.baseCaption
+
 
             }
 
@@ -279,11 +309,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
 
             else -> {}
         }
-        bitmap =
-            Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        view?.draw(canvas)
-        return bitmap
+       return ImageUtil.getBitmapFromViewUsingCanvas(view)
+//        bitmap =
+//            Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
+//        val canvas = Canvas(bitmap)
+//        view?.draw(canvas)
+//        return bitmap
     }
 
     private fun copyInvite(shareSourceType: Int) {
@@ -433,7 +464,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
     private fun logClickShareEvent() {
         val listOfProperties = listOf<Pair<String, String>>(
             Pair("page_type", feedType),
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
         ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
@@ -443,7 +474,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
 
     private fun logClickSharePlatform(platform: String) {
         val listOfProperties = listOf<Pair<String, String?>>(
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("platform", platform),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
@@ -451,10 +482,11 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
             "click_sharepage_platform", listOfProperties
         )
     }
+
     private fun logViewSharingPage() {
 
         val listOfProperties = listOf<Pair<String, String?>>(
-            Pair("zap_id",zapId),
+            Pair("zap_id", zapId),
             Pair("referrer_page_type", feedType),
             Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
         )
@@ -502,7 +534,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
             selectedZapImageUrl: String?,
             shareLinkBottomSheetData: ShareLinkBottomSheetData,
             sharedZapMetaData: SharedZapMetaData? = null,
-            feedType:ZapContainerFragment.Companion.ZapFeedType,
+            feedType: ZapContainerFragment.Companion.ZapFeedType,
             zapId: String?,
         ) = ShareLinkBottomSheet().apply {
             arguments = Bundle().apply {
@@ -513,5 +545,9 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                 putParcelable(SHARED_ZAP_META_DATA, sharedZapMetaData)
             }
         }
+    }
+
+    fun isBottomSheetVisible():Boolean{
+        return isVisible
     }
 }

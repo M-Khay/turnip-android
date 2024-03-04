@@ -119,6 +119,45 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
+    fun trackScreenShotEvent(
+        zap: ZapDetails,
+        feedType: String,
+        currentPosition: Int?,
+        pageId:String?
+    ) {
+        val eventName = Analytics.TRACK_TAKE_SCREENSHOT
+        addZapDetailsToProperties(feedType, currentPosition, zap)
+        zap.analytics?.let {
+            addAnalyticsProperties(it)
+        }
+        addPropertyValues("page_id",pageId)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun trackScreenShotEventOnShareLinkBottomsheet(
+        zapId: String,
+        feedType: String,
+        shareType: String,
+        zapAnalyticsObject: JsonObject?
+    ) {
+        val eventName = Analytics.TRACK_TAKE_SCREENSHOT
+        addPropertyValues("zap_id", zapId)
+        addPropertyValues("page_type", feedType)
+        addPropertyValues("share_type", shareType)
+
+        zapAnalyticsObject?.let {
+            addAnalyticsProperties(it)
+        }
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
     fun trackViewWidget(
         widgetType: String,
         feedRank: Int,

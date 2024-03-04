@@ -68,6 +68,7 @@
             android:id="@+id/action_clubDetailsFragment_to_allZapBackListFragment"
             app:destination="@id/allZapBackListFragment" />
 
+
     </fragment>
 
     <fragment

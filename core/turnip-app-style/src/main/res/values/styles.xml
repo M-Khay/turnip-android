@@ -555,6 +555,14 @@
         <item name="android:fontFamily">@font/rubik_medium</item>
     </style>
 
+    <style name="RubikMedium10spTurnipWhite" parent="SpaceSemiBold14spTurnipWhite">
+        <item name="android:textColor">@color/turnipWhite</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:textSize">@dimen/ten_sp</item>
+        <item name="android:fontFamily">@font/rubik_medium</item>
+    </style>
+
     <style name="RubikMedium12spTurnipGreyBlack" parent="SpaceSemiBold14spTurnipWhite">
         <item name="android:textColor">@color/turnipGreyBlack</item>
         <item name="android:layout_height">wrap_content</item>

@@ -434,44 +434,58 @@
             </androidx.constraintlayout.widget.ConstraintLayout>
 
 
-            <include
-                android:id="@+id/emptyHomeZapsFeedView"
-                layout="@layout/empty_home_zap_feed_view"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="@dimen/twelve_dp"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/logo_header" />
+        <include
+            android:id="@+id/aiZapShareView"
+            layout="@layout/ai_zap_share_layout"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginStart="@dimen/thirty_two_dp"
+            android:layout_marginTop="@dimen/thirty_two_dp"
+            android:layout_marginEnd="@dimen/thirty_two_dp"
+            android:visibility="gone"
+            app:layout_constraintDimensionRatio="3:4.2"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/forty_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo_header"
+            />
+        <include
+            android:id="@+id/emptyHomeZapsFeedView"
+            layout="@layout/empty_home_zap_feed_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo_header" />
+        <include
+            android:id="@+id/emptyExploreZapsFeedView"
+            layout="@layout/empty_explore_zap_feed_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="@dimen/twelve_dp"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/logo_header" />
 
-            <include
-                android:id="@+id/emptyExploreZapsFeedView"
-                layout="@layout/empty_explore_zap_feed_view"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_marginTop="@dimen/twelve_dp"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/logo_header" />
-
-            <ImageView
-                android:id="@+id/createZapFAB"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/sixty_dp"
-                android:src="@drawable/ic_create_zap"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent" />
+        <ImageView
+            android:id="@+id/createZapFAB"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/sixty_dp"
+            android:src="@drawable/ic_create_zap"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
 
 
-            <!--        <include-->
-            <!--            android:id="@+id/zap_login_signup_bottom_view"-->
-            <!--            layout="@layout/zaps_login_signup_footer_view"-->
-            <!--            android:layout_width="match_parent"-->
-            <!--            android:layout_height="100dp"-->
-            <!--            android:layout_marginBottom="@dimen/forty_dp"-->
-            <!--            app:layout_constraintBottom_toTopOf="@id/createZapFAB" />-->
+        <!--        <include-->
+        <!--            android:id="@+id/zap_login_signup_bottom_view"-->
+        <!--            layout="@layout/zaps_login_signup_footer_view"-->
+        <!--            android:layout_width="match_parent"-->
+        <!--            android:layout_height="100dp"-->
+        <!--            android:layout_marginBottom="@dimen/forty_dp"-->
+        <!--            app:layout_constraintBottom_toTopOf="@id/createZapFAB" />-->
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

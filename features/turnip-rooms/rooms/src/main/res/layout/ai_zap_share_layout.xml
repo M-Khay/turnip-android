@@ -7,67 +7,70 @@
         android:layout_height="match_parent">
 
 
-        <ImageView
-            android:id="@+id/sharedImageAIBackground"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:scaleType="fitXY"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+    <ImageView
+        android:id="@+id/sharedImageAIBackground"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/backgroundImageBlacked"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:scaleType="fitXY"
-            android:background="@drawable/background_rounded_corners_black_14_dp_opacity_70"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+    <ImageView
+        android:id="@+id/backgroundImageBlacked"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:scaleType="fitXY"
+        android:background="@drawable/background_rounded_corners_black_14_dp_opacity_70"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <ImageView
-            android:id="@+id/sharedImageAI"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_marginStart="@dimen/eight_dp"
-            android:layout_marginTop="@dimen/eight_dp"
-            android:layout_marginEnd="@dimen/eight_dp"
-            android:layout_marginBottom="@dimen/forty_two_dp"
-            android:scaleType="fitXY"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+    <ImageView
+        android:id="@+id/sharedImageAI"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/eight_dp"
+        android:layout_marginTop="@dimen/eight_dp"
+        android:layout_marginEnd="@dimen/eight_dp"
+        android:layout_marginBottom="@dimen/forty_eight_dp"
+        android:scaleType="fitXY"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/footer_part1"
-            style="@style/RubikSemiBold9spWhite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/five_dp"
-            android:layout_marginBottom="@dimen/sixteen_dp"
-            android:text="made on"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/footer_part2" />
+    <TextView
+        android:id="@+id/footer_caption"
+        style="@style/RubikMedium10spTurnipWhite"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/two_dp"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:layout_marginBottom="@dimen/thirty_two_dp"
+        android:text="made on"
+        app:layout_constraintTop_toTopOf="@id/footer_part2"
+        app:layout_constraintStart_toStartOf="parent" />
 
-        <ImageView
-            android:id="@+id/footer_part2"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_marginStart="@dimen/four_dp"
-            android:src="@drawable/ic_turnip_logo_background_primary_dark"
-            app:layout_constraintBottom_toBottomOf="@id/footer_part1"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/footer_part1" />
+    <TextView
+        android:id="@+id/base_caption"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sixteen_dp"
+        android:text="turnip"
+        style="@style/Rubik10spWhiteNormal"
+        android:layout_marginTop="@dimen/two_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/footer_caption" />
 
-        <TextView
-            android:id="@+id/footer_part3"
-            style="@style/RubikBold14spWhite"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/four_dp"
-            android:text="turnip"
-            app:layout_constraintBottom_toBottomOf="@id/footer_part1"
-            app:layout_constraintStart_toEndOf="@id/footer_part2"
-            app:layout_constraintTop_toTopOf="@id/footer_part1" />
+    <ImageView
+        android:id="@+id/footer_part2"
+        android:layout_width="52dp"
+        android:layout_marginEnd="@dimen/sixteen_dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="@dimen/four_dp"
+        android:src="@drawable/ic_turnip_branding"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/sharedImageAI" />
+
+
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

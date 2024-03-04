@@ -9,6 +9,7 @@ sealed class StatefulResult<out T> {
 }
 @Keep
 data class Success<out T>(val data: T ,  override val isLoading: Boolean) : StatefulResult<T>()
+@Keep
 data class Cached<out T>(val data: T ,  override val isLoading: Boolean) : StatefulResult<T>()
 @Keep
 data class Loading(override val isLoading: Boolean) : StatefulResult<Nothing>()

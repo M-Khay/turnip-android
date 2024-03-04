@@ -24,7 +24,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginTop="108dp"/>
+            android:layout_marginTop="@dimen/flexible_96_108_onh740dp"/>
 
         <TextView
             android:id="@+id/hint"

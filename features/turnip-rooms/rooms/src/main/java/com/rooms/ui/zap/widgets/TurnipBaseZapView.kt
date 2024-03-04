@@ -39,6 +39,17 @@ abstract class TurnipBaseZapView(context: Context,
         this.background = shapeDrawable
     }
 
+    fun View.zapFooterBackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
+        val h = this.height.toFloat()
+        val shapeDrawable = GradientDrawable()
+        shapeDrawable.shape = GradientDrawable.RECTANGLE
+        shapeDrawable.cornerRadii = floatArrayOf( 0f, 0f, 0f, 0f,ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT, ZAP_ORIGINAL_ROUNDED_CORNER_RADIUS_FLOAT)
+//        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT
+        shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
+        shapeDrawable.colors = intArrayOf(startColor,endColor)
+        this.background = shapeDrawable
+    }
+
     fun View.zapContainerbackgroundGradientDrawable(@ColorInt startColor: Int, @ColorInt endColor: Int) {
         val h = this.height.toFloat()
         val shapeDrawable = GradientDrawable()

@@ -13,11 +13,22 @@ import android.renderscript.Element
 import android.renderscript.RenderScript
 import android.renderscript.ScriptIntrinsicBlur
 import android.util.Log
+import android.view.View
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.example.rooms_ui.R
 import java.io.*
 import java.lang.Long
+import kotlin.Array
+import kotlin.Boolean
+import kotlin.ByteArray
+import kotlin.Exception
+import kotlin.Int
+import kotlin.String
+import kotlin.also
+import kotlin.apply
+import kotlin.arrayOf
+import kotlin.let
 
 
 object ImageUtil {
@@ -42,10 +53,10 @@ object ImageUtil {
         theIntrinsic.forEach(tmpOut)
         tmpOut.copyTo(takenBitmap)
 
-        return  takenBitmap
+        return takenBitmap
     }
 
-    fun roundCornerOfBitmap(bitmap:Bitmap , pixels: Int): Bitmap {
+    fun roundCornerOfBitmap(bitmap: Bitmap, pixels: Int): Bitmap {
         val output: Bitmap = Bitmap.createBitmap(
             bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888
         )
@@ -63,7 +74,8 @@ object ImageUtil {
         canvas.drawBitmap(bitmap, rect, rect, paint)
         return output
     }
-     fun saveBitMap(context: Context, Final_bitmap: Bitmap): File? {
+
+    fun saveBitMap(context: Context, Final_bitmap: Bitmap): File? {
 
         val pictureFileDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps"),
@@ -95,13 +107,13 @@ object ImageUtil {
         return pictureFile
     }
 
-     fun showFileInGallery(cntx: Context, path: String) {
+    fun showFileInGallery(cntx: Context, path: String) {
         try {
             MediaScannerConnection.scanFile(
                 cntx, arrayOf(path),
                 Array<String>(1) { "image/*" },
             ) { path, uri ->
-               // do anything on success, like showing toast
+                // do anything on success, like showing toast
             }
         } catch (e: Exception) {
             e.printStackTrace()
@@ -109,7 +121,7 @@ object ImageUtil {
         }
     }
 
-    fun saveBitmapInCacheAndGetUri(context:Context,bitmap: Bitmap?):Uri?{
+    fun saveBitmapInCacheAndGetUri(context: Context, bitmap: Bitmap?): Uri? {
         try {
             val cacheFile = "image_${System.currentTimeMillis()}.png"
             val cachePath: File = File(context.cacheDir, "images")
@@ -120,7 +132,11 @@ object ImageUtil {
             stream.close()
             val newCreatedFile = File(cachePath, cacheFile)
             val contentUri: Uri =
-                FileProvider.getUriForFile(context, "gg.turnip.android.fileprovider", newCreatedFile)
+                FileProvider.getUriForFile(
+                    context,
+                    "gg.turnip.android.fileprovider",
+                    newCreatedFile
+                )
             return contentUri
         } catch (e: FileNotFoundException) {
             e.printStackTrace()
@@ -130,12 +146,14 @@ object ImageUtil {
         return null
     }
 
-     fun saveImageInGalleryAndGetUri(
-         context: Context,
+    fun saveImageInGalleryAndGetUri(
+        context: Context,
         bitmap: Bitmap?,
         filename: String,
         parentFileName: String,
-        contentResolver: ContentResolver
+        contentResolver: ContentResolver,
+        showToast: Boolean = true
+
     ): Uri? {
 
         val fos: OutputStream?
@@ -163,18 +181,19 @@ object ImageUtil {
         uri?.let {
             contentResolver.update(it, contentValues, null, null)
         }
-         Toast.makeText(
-             context,
-             context.resources.getString(R.string.link_copied),
-             Toast.LENGTH_SHORT
-         ).show()
+        if (showToast)
+            Toast.makeText(
+                context,
+                context.resources.getString(R.string.link_copied),
+                Toast.LENGTH_SHORT
+            ).show()
+
         return uri
     }
 
 
-
     // this is a logic of copying one file into another.
-    fun copyFileToAnotherFile(context: Context, bitmapFile:Uri) {
+    fun copyFileToAnotherFile(context: Context, bitmapFile: Uri) {
         val publicFileDirectory =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "Turnip Images")
                 .toString()
@@ -199,5 +218,17 @@ object ImageUtil {
             output.flush()
         }
 
+    }
+
+    fun getBitmapFromViewUsingCanvas(uiView: View?): Bitmap? {
+        var bitmap: Bitmap? = null
+        var view: View? = uiView
+
+        view?.isDrawingCacheEnabled = true;
+        bitmap =
+            Bitmap.createBitmap(view?.width ?: 1024, view?.height ?: 1024, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        view?.draw(canvas)
+        return bitmap
     }
 }

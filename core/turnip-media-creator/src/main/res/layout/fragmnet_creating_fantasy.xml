@@ -11,7 +11,7 @@
             android:layout_width="@dimen/ninety_six_dp"
             android:layout_height="132dp"
             app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginTop="56dp"
+            android:layout_marginTop="@dimen/flexible_42_56_onh740dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
@@ -29,8 +29,8 @@
 
         <com.airbnb.lottie.LottieAnimationView
             android:id="@+id/fantasy_icon"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/two_hundred_sixteen_dp"
+            android:layout_width="@dimen/flexible_256_328_onh740dp"
+            android:layout_height="@dimen/flexible_192_216_onh740dp"
             app:layout_constraintTop_toBottomOf="@id/face_selection_container"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
@@ -47,7 +47,7 @@
             android:gravity="center"
             android:text="@string/fantasy_is_getting_ai_ready"
             app:layout_constraintTop_toBottomOf="@+id/fantasy_icon"
-            android:layout_marginTop="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/flexible_8_16_onh740dp"
             style="@style/SansHeavy18spTurnipWhite" />
 
         <TextView

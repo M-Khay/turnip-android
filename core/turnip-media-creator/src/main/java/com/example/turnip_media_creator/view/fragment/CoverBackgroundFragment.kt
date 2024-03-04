@@ -215,7 +215,7 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
-        if (data.first.locked == true ) {
+        if (data.first.locked == true && false) {
             billingClient.value.startConnection(object : BillingClientStateListener {
                 override fun onBillingSetupFinished(billingResult: BillingResult) {
                     if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
@@ -350,8 +350,7 @@ class CoverViewHolder(val view: View) : RecyclerView.ViewHolder(view) {
         }
 
         view.clickWithDebounce(200) {
-            //todo
-            if (asset.first.locked != true || true) {
+            if (asset.first.locked != true) {
                 onItemClickListener.onItemClick(
                     view.rootView,
                     position,

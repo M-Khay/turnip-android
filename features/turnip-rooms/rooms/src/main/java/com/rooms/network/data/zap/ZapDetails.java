@@ -22,6 +22,8 @@ public class ZapDetails extends BaseZapDetails {
     @Nullable public ZapReactions reactions;
     public String dominantColor;
     public String dominantDarkColor;
+    @Nullable public String captionColor;
+    @Nullable public String captionDarkColor;
     public String baseGradientColor;
     @Nullable public ZapDetails parentZapDetails;
     @Nullable public List<TaggedProfile> taggedProfiles;
@@ -32,6 +34,8 @@ public class ZapDetails extends BaseZapDetails {
 
     @Nullable public Boolean keyZappable;
 
+    @Nullable public Boolean forceShareSheet;
+    @Nullable public Boolean forceSaveZap ;
     public String chainId = "";
 }
 

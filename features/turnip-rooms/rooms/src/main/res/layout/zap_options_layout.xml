@@ -47,7 +47,6 @@
                 android:drawableEnd="@drawable/ic_delete_zap_red"
                 android:paddingBottom="@dimen/sixteen_dp"
                 android:drawablePadding="@dimen/sixty_four_dp"
-                android:visibility="gone"
                 app:layout_constraintStart_toStartOf="parent"
                 android:text="Delete Zap" />
 

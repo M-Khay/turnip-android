@@ -884,7 +884,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
         if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance())
+            clubDetailsFragmentList.add(AllZapListFragment.newInstance(args.clubId))
             mBinding.zapsListTitle.visibility = View.VISIBLE
         }
 
@@ -991,7 +991,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
                 clubDetails?.profileShareLink,
                 null,
                 null,
-                ShareType.PROFILE
+                ShareType.PROFILE,
             )
             ShareLinkBottomSheet.newInstance(
                 clubDetails?.socialCardImageUrl, shareLinkBottomSheet,

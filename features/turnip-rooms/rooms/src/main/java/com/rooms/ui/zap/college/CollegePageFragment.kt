@@ -25,6 +25,7 @@ import com.example.rooms_ui.databinding.FragmentCollegePageBinding
 import com.example.tunrip_mqtt.TurnipMqttAPI
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.material.appbar.AppBarLayout
+import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
 import com.rooms.database.zapReaction.ZapReactionItem
 import com.rooms.network.data.zap.AllReactionsOnZapResponse
@@ -72,6 +73,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.launch
+import net.rbague.screenshotcallback.ScreenshotObserver
 
 
 class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
@@ -86,6 +88,7 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
     var zapInFocus: ZapStateData? = null
 
     private val args: CollegePageFragmentArgs by navArgs()
+    private var mObserver: ScreenshotObserver? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -135,6 +138,23 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
         binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ZAPBACK.value, 0)
         binding.rvZaps.recycledViewPool.setMaxRecycledViews(ZapType.ORIGINAL.value, 0)
 
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mObserver = object : ScreenshotObserver() {
+            override fun onScreenshotTaken(path: String?) {
+                if (zapInFocus?.zap is ZapDetails) {
+                    logScreenshotEvent(zapInFocus?.zap as ZapDetails, zapInFocus?.yPosition)
+                }
+            }
+        }
+        mObserver?.startListnening()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        mObserver?.stopListening()
     }
 
     private fun wireListener() {
@@ -249,7 +269,7 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
         binding?.membersCount?.text = data.memberCount.toString()
         binding?.membersText?.text = data.memberText
         if (data.imageUrl.isNullOrEmpty()) {
-            val resource =   resources.getDrawable(R.drawable.ic_default_college_icon).toBitmap()
+            val resource = resources.getDrawable(R.drawable.ic_default_college_icon).toBitmap()
             val blurBitmap = ImageUtil.blur(requireContext(), resource)
             Glide.with(requireContext()).load(blurBitmap)
                 .into(binding!!.toolbarBackground)
@@ -445,18 +465,34 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
 
     private val shareZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-            val shareLinkBottomSheet = ShareLinkBottomSheetData(data.shareHeader,data.shareSubHeader,data.shareText,data.shareUrl,data.baseGradientColor,data.dominantColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category))
-            val top2ReactionsList =  mutableListOf<String?>()
+            val shareLinkBottomSheet = ShareLinkBottomSheetData(
+                data.shareHeader,
+                data.shareSubHeader,
+                data.shareText,
+                data.shareUrl,
+                data.baseGradientColor,
+                data.dominantColor,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                analytics = Gson().toJson(data.analytics)
+            )
+            val top2ReactionsList = mutableListOf<String?>()
             data.reactions?.topReactions?.forEachIndexed { index, reactionUrl ->
-                if(index<2){
+                if (index < 2) {
                     top2ReactionsList.add(reactionUrl.reactionUrl)
                 }
             }
 
-            val sharedZapMetaData = SharedZapMetaData(data.userUsername,data.userProfilePic,data.subText,data.zapBackCount,top2ReactionsList)
-            ShareLinkBottomSheet.newInstance(data.fileUrl,shareLinkBottomSheet,sharedZapMetaData,
-                ZapFeedType.FEED_PAGE,data._id).show(childFragmentManager, tag)
+            val sharedZapMetaData = SharedZapMetaData(
+                data.userUsername,
+                data.userProfilePic,
+                data.subText,
+                data.zapBackCount,
+                top2ReactionsList
+            )
+            ShareLinkBottomSheet.newInstance(
+                data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
+                ZapFeedType.FEED_PAGE, data._id
+            ).show(childFragmentManager, tag)
 
         }
     }
@@ -621,6 +657,20 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipMqttAPI::class.java)
                 ?.publishZapSeenEvent(zap._id!!, zap.timestamp!!, feed, swipeFromZapId, chainId)
         }
+
+    }
+
+    private fun logScreenshotEvent(
+        zap: ZapDetails,
+        currentPosition: Int?,
+    ) {
+        val feed = getFeedType().feedType
+        ZapEventTrackerHelper(context).trackScreenShotEvent(
+            zap,
+            feed,
+            currentPosition,
+            feedTagId
+        )
 
     }
 

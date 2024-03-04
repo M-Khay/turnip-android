@@ -214,26 +214,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                 return@DeepLinkListener
             }
         })
-
-        AppsFlyerLib.getInstance().registerConversionListener(this, object :
-            AppsFlyerConversionListener {
-            override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
-                android.util.Log.d(TurnipApplication.TAG, "onConversionDataSuccess: $p0")
-            }
-
-            override fun onConversionDataFail(p0: String?) {
-                android.util.Log.d(TurnipApplication.TAG, "onConversionDataFail: $p0")
-            }
-
-            override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
-                android.util.Log.d(TurnipApplication.TAG, "onAppOpenAttribution: $p0")
-            }
-
-            override fun onAttributionFailure(p0: String?) {
-                android.util.Log.d(TurnipApplication.TAG, "onAttributionFailure: $p0")
-            }
-
-        })
     }
 
     override fun onStart() {

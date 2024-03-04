@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- This file tells size to screen height greater then 760dp
+         which is the base size of screen used in design.-->
+    <dimen name="flexible_16_dp_twice_on_h740dp">32dp</dimen>
+    <dimen name="flexible_16_dp_54_on_h740dp">54dp</dimen>
+    <dimen name="flexible_200_dp_twice_on_h740">400dp</dimen>
+    <dimen name="flexible_24_dp_twice_onh740dp">48dp</dimen>
+    <dimen name="flexible_64_dp_half_onh740dp">32dp</dimen>
+    <dimen name="flexible_64_48_onh740dp">48dp</dimen>
+
+    <dimen name="flexible_30_twice_onh740dp">60dp</dimen>
+    <dimen name="flexible_40_1.6_times_onh740dp">66dp</dimen>
+    <dimen name="flexible_66_1.6_times_onh740dp">40dp</dimen>
+    <dimen name="flexible_50_32_onh740dp">32dp</dimen>
+    <dimen name="flexible_125_1.6times_onh740dp">180dp</dimen>
+    <dimen name="flexible_144_160_onh740dp">160dp</dimen>
+
+    <dimen name="flexible_24_32_onh740dp">32dp</dimen>
+    <dimen name="flexible_24_36_onh740dp">36dp</dimen>
+    <dimen name="flexible_40_56_onh740dp">56dp</dimen>
+    <dimen name="flexible_96_108_onh740dp">108dp</dimen>
+    <dimen name="flexible_96_128_onh740dp">128dp</dimen>
+    <dimen name="flexible_32_80_onh740dp">80dp</dimen>
+    <dimen name="flexible_60_80_onh740dp">80dp</dimen>
+
+    <dimen name="flexible_256_328_onh740dp">328dp</dimen>
+    <dimen name="flexible_108_128_onh740dp">128dp</dimen>
+
+    <dimen name="flexible_192_216_onh740dp">216dp</dimen>
+    <dimen name="flexible_42_56_onh740dp">56dp</dimen>
+    <dimen name="flexible_8_16_onh740dp">16dp</dimen>
+
+</resources>

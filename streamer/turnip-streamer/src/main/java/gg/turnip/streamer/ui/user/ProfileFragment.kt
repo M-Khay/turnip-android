@@ -5,6 +5,7 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.View
 import android.view.View.OnClickListener
 import android.widget.ImageView
@@ -202,6 +203,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
     }
 
     private fun setUpTabsView() {
+
         with(mBinding) {
             root.findViewById<View>(R.id.stream_info).setOnClickListener {
                 onTabSelected(true)
@@ -285,7 +287,11 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
     }
 
     private fun launchKYCDetails() {
-        findNavController().navigate(R.id.KYCDetailsFragment)
+        try {
+            findNavController().navigate(R.id.KYCDetailsFragment)
+        } catch (e : Exception) {
+            Log.e("ProfileFragment", "launchKYCDetails: ", e)
+        }
     }
 
 
@@ -595,7 +601,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
                 }
         }
 
-        view.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+        mBinding.profileTabContent.twitch.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
             loginWithTwitch()
         }
     }
@@ -636,7 +642,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
 
         }
 
-        view.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
+        mBinding.profileTabContent.fb.findViewById<AppCompatButton>(R.id.btnAddAccount).setOnClickListener {
 
             loginWithFacebook()
         }
@@ -648,7 +654,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
         view: View,
         list: List<StreamingAccount>
     ) {
-        val ytChannelList = view.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
+        val ytChannelList = mBinding.profileTabContent.yt.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
         ytChannelList!!.layoutManager = LinearLayoutManager(
             requireContext()
         )
@@ -671,7 +677,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
         view: View,
         list: List<StreamingAccount>
     ) {
-        val fbChannelList = view.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
+        val fbChannelList = mBinding.profileTabContent.fb.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
         fbChannelList!!.layoutManager = LinearLayoutManager(
             requireContext()
         )
@@ -694,7 +700,7 @@ class ProfileFragment : BaseNavFragment(R.layout.fragment_profile), FbConnectHel
         view: View,
         list: List<StreamingAccount>
     ) {
-        val twitchChannelList = view.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
+        val twitchChannelList = mBinding.profileTabContent.twitch.findViewById<RecyclerView>(R.id.recyclerViewForChannels)
         twitchChannelList!!.layoutManager = LinearLayoutManager(
             requireContext()
         )

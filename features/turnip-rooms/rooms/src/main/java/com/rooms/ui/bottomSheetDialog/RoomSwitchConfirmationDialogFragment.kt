@@ -4,9 +4,8 @@ import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import com.example.rooms_ui.R
@@ -15,7 +14,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.service.event.RoomEvent
 import com.rooms.service.event.RoomRxBus
 import com.rooms.ui.main.RoomSelected
-import by.kirich1409.viewbindingdelegate.viewBinding
 
 interface RoomSwitchConfirmationListener {
     fun onConfirmed(roomSelected: RoomSelected)
@@ -24,24 +22,16 @@ interface RoomSwitchConfirmationListener {
 class RoomSwitchConfirmationDialogFragment(
     private val roomSelected: RoomSelected?,
     private val roomSwitchConfirmationListener: RoomSwitchConfirmationListener?
-) : BottomSheetDialogFragment() {
+) : BottomSheetDialogFragment(R.layout.bottomsheet_room_switch) {
 
     constructor(): this(null,null)
 
     val mBinding : BottomsheetRoomSwitchBinding by viewBinding(
         BottomsheetRoomSwitchBinding::bind)
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        return mBinding.root
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
 
         val event = getCurrentChannelInfo()
         if (event != null && event is RoomEvent) {

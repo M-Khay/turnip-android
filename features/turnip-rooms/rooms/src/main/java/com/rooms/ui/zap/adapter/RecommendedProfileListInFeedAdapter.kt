@@ -300,10 +300,11 @@ class RecommendedProfileListInFeedAdapter(
                     profileList[aggregateAfterIndex]
                 )
             }
-            binding.root.findViewById<TextView>(R.id.ctaButton).text = "See All"
-            binding.root.findViewById<TextView>(R.id.ctaButton)?.isSelected = true
+            binding.root.findViewById<TextView>(R.id.ctaButton)?.let {
+                it.text = "See All"
+                it.isSelected = true
+            }
         }
-
     }
 
     class ListStyleIndividualProfileViewHolder(

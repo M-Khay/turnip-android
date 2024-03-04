@@ -253,7 +253,7 @@ class RoomRegistrationFragment : BaseNavFragment(R.layout.fragment_room_registra
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     if (it != null) {
-                        binding.loadingView.rootView.visibility = View.GONE
+                        binding.loadingView.visibility = View.GONE
 
                         onBackPressed()
 
@@ -264,11 +264,11 @@ class RoomRegistrationFragment : BaseNavFragment(R.layout.fragment_room_registra
                     }
                 }
                 is Loading -> {
-                    binding.loadingView.rootView.visibility = View.VISIBLE
+                    binding.loadingView.visibility = View.VISIBLE
                     Log.d("RoomRegistration", "Loading")
                 }
                 is Failed -> {
-                    binding.loadingView.rootView.visibility = View.GONE
+                    binding.loadingView.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Something went wrong, try again later",

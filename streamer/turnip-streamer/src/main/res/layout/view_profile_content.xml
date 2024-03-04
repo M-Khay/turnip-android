@@ -1,91 +1,103 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:orientation="vertical"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:background="@color/colorPrimaryDark">
-
-    <com.turnipstyle.adapter.TurnipWrapContentViewPager
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/profile_tab_switcher">
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
 
     <LinearLayout
-        android:id="@+id/stream_acc_info"
+        android:orientation="vertical"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:background="@color/colorPrimaryDark">
 
-        <include
-            android:id="@+id/yt"
-            layout="@layout/input_streaming_accounts"
+        <com.turnipstyle.adapter.TurnipWrapContentViewPager
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/twelve_dp" />
+            android:id="@+id/profile_tab_switcher">
 
-        <include
-            android:id="@+id/fb"
-            layout="@layout/input_streaming_accounts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/twelve_dp"/>
+            <LinearLayout
+                android:id="@+id/stream_acc_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-        <include
-            android:id="@+id/twitch"
-            layout="@layout/input_streaming_accounts"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+                <include
+                    android:id="@+id/yt"
+                    layout="@layout/input_streaming_accounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/twelve_dp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_marginTop="@dimen/twenty_four_dp"
-            android:layout_height="wrap_content"
-            style="@style/SpaceBold14spWhiteNormal"
-            android:text="Screen Recorder"/>
+                <include
+                    android:id="@+id/fb"
+                    layout="@layout/input_streaming_accounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/twelve_dp" />
 
-        <androidx.appcompat.widget.AppCompatButton
-            android:id="@+id/btnGotoRecordings"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/thirty_two_dp"
-            android:layout_below="@+id/tvEmptyState"
-            android:layout_marginLeft="@dimen/twelve_dp"
-            android:layout_marginRight="@dimen/twelve_dp"
-            android:layout_marginBottom="@dimen/twelve_dp"
-            android:background="@drawable/border_rounded_corner_white_12dp"
-            android:fontFamily="@font/space_bold"
-            android:gravity="center"
-            android:layout_marginTop="@dimen/sixteen_dp"
-            android:text="Go to Recordings"
-            android:textAllCaps="false"
-            android:textColor="@color/colorWhite"
-            android:textSize="@dimen/fourteen_sp" />
+                <include
+                    android:id="@+id/twitch"
+                    layout="@layout/input_streaming_accounts"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="@dimen/twenty_four_dp"
+                    android:layout_height="wrap_content"
+                    style="@style/SpaceBold14spWhiteNormal"
+                    android:text="Screen Recorder" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btnGotoRecordings"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/thirty_two_dp"
+                    android:layout_below="@+id/tvEmptyState"
+                    android:layout_marginLeft="@dimen/twelve_dp"
+                    android:layout_marginRight="@dimen/twelve_dp"
+                    android:layout_marginBottom="@dimen/twelve_dp"
+                    android:background="@drawable/border_rounded_corner_white_12dp"
+                    android:fontFamily="@font/space_bold"
+                    android:gravity="center"
+                    android:layout_marginTop="@dimen/sixteen_dp"
+                    android:text="Go to Recordings"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorWhite"
+                    android:textSize="@dimen/fourteen_sp" />
+
+            </LinearLayout>
+
+            <FrameLayout
+                android:id="@+id/kyc_info"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <include
+                    layout="@layout/view_kyc_complete_no_payment"
+                    android:id="@+id/no_payments_view"
+                    android:visibility="invisible" />
+
+                <include
+                    layout="@layout/view_update_kyc"
+                    android:id="@+id/updateKYC"
+                    android:visibility="invisible" />
+
+                <include
+                    layout="@layout/view_login_to_see_payments"
+                    android:id="@+id/no_login_payments"
+                    android:visibility="invisible" />
+
+                <include
+                    layout="@layout/view_kyc_payments"
+                    android:id="@+id/view_kyc_payments"
+                    android:visibility="invisible" />
+
+                <include
+                    layout="@layout/payments_coming_soon_view"
+                    android:id="@+id/payments_coming_soon"
+                    android:visibility="gone" />
+
+            </FrameLayout>
+
+
+        </com.turnipstyle.adapter.TurnipWrapContentViewPager>
 
     </LinearLayout>
-
-        <FrameLayout
-            android:id="@+id/kyc_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <include layout="@layout/view_kyc_complete_no_payment"
-                android:id="@+id/no_payments_view"
-                android:visibility="invisible"/>
-            <include layout="@layout/view_update_kyc"
-                android:id="@+id/updateKYC"
-                android:visibility="invisible"/>
-            <include layout="@layout/view_login_to_see_payments"
-                android:id="@+id/no_login_payments"
-                android:visibility="invisible"/>
-            <include layout="@layout/view_kyc_payments"
-                android:id="@+id/view_kyc_payments"
-                android:visibility="invisible"/>
-            <include layout="@layout/payments_coming_soon_view"
-                android:id="@+id/payments_coming_soon"
-                android:visibility="gone"/>
-
-        </FrameLayout>
-
-
-    </com.turnipstyle.adapter.TurnipWrapContentViewPager>
-
-</LinearLayout>
+</layout>

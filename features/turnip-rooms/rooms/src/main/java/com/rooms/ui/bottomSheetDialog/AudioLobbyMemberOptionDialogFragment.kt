@@ -18,7 +18,7 @@ class AudioLobbyMemberOptionDialogFragment(
     val hasAudience: Boolean?,
     val isMuted: Boolean?,
     val permissions: List<String>?
-) : BottomSheetDialogFragment(R.layout.bottomsheet_room_info_more_options) {
+) : BottomSheetDialogFragment(R.layout.bottomsheet_audio_room_member_option) {
 
     val mBinding : BottomsheetAudioRoomMemberOptionBinding by viewBinding(BottomsheetAudioRoomMemberOptionBinding::bind)
 

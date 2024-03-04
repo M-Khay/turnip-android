@@ -1,18 +1,16 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetChangeChatSettingsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import by.kirich1409.viewbindingdelegate.viewBinding
 
 const val SLOW_MODE_ENABLED = "slow_mode_enabled"
 const val SENDING_LINK_ALLOWED = "sending_link_allowed"
 
-class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
+class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment(R.layout.bottomsheet_change_chat_settings) {
     var chatSettingListener: ChatSettingListener? = null
 
     interface ChatSettingListener {
@@ -42,13 +40,6 @@ class ChangeChatSettingsDialogFragment: BottomSheetDialogFragment() {
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_change_chat_settings, container, false)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

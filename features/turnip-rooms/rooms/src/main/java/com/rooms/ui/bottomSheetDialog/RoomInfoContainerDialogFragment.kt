@@ -1,13 +1,12 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.widget.ViewPager2
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetRoomInfoContainerBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -16,11 +15,10 @@ import com.rooms.ui.room.info.AddOrEditRoomInfoFragment
 import com.rooms.ui.room.info.AddOrEditRoomRegistrationFragment
 import com.rooms.ui.room.info.AddRoomPaymentFragment
 import com.rooms.ui.room.info.ContainerFragmentListener
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.util.Constants.FEATURE_REGISTRATION
 import gg.turnip.auth.util.Prefs
 
-class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
+class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(R.layout.bottomsheet_room_info_container),
     ContainerFragmentListener {
 
     private val highlighterList = mutableListOf<ImageView>()
@@ -36,14 +34,6 @@ class RoomInfoContainerDialogFragment() : BottomSheetDialogFragment(),
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
     }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_room_info_container, container, false)
-    }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

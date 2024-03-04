@@ -5,14 +5,14 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
-import com.example.rooms_ui.databinding.FragmentReportRoomUserBinding
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
+import com.example.rooms_ui.databinding.FragmentReportRoomUserBinding
 
-class ReportClubOrRoomFragment : DialogFragment() {
+class ReportClubOrRoomFragment : DialogFragment(R.layout.fragment_report_room_user) {
 
     private val binding : FragmentReportRoomUserBinding by viewBinding(FragmentReportRoomUserBinding::bind)
 
@@ -26,17 +26,6 @@ class ReportClubOrRoomFragment : DialogFragment() {
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT));
 
     }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
-        return binding.root
-
-    }
-
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

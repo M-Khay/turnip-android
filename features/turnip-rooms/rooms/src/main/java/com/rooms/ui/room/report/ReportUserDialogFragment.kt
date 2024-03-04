@@ -3,18 +3,16 @@ package com.rooms.ui.room.report
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetReportUserBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.details.RoomAudioLobbyFragment
-import by.kirich1409.viewbindingdelegate.viewBinding
 
 const val USER_ID = "AUDIO_SOURCE"
 
-class ReportUserDialogFragment : BottomSheetDialogFragment() {
+class ReportUserDialogFragment : BottomSheetDialogFragment(R.layout.bottomsheet_report_user) {
 
     private val binding : BottomsheetReportUserBinding by viewBinding(BottomsheetReportUserBinding::bind)
 
@@ -31,14 +29,6 @@ class ReportUserDialogFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

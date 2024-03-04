@@ -7,33 +7,23 @@ import android.text.SpannableString
 import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.URLSpan
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.RelativeLayout
 import android.widget.TextView
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.DialogBottomSheetSignInBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.helper.activity.SignInActivity
 
 
-open class SignInDialogFragment : BottomSheetDialogFragment() {
+open class SignInDialogFragment : BottomSheetDialogFragment(R.layout.dialog_bottom_sheet_sign_in) {
 
     private val binding : DialogBottomSheetSignInBinding by viewBinding(DialogBottomSheetSignInBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

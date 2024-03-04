@@ -1,9 +1,8 @@
 package com.rooms.ui.settings
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -12,7 +11,6 @@ import com.example.rooms_ui.databinding.BottomsheetMemberListOptionsBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.util.AudioRoomCommonUtils
-import by.kirich1409.viewbindingdelegate.viewBinding
 class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
     BottomSheetDialogFragment() {
 
@@ -21,14 +19,6 @@ class RoomMemberOptionsBottomSheet(private val member: RoomMemberInfo) :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

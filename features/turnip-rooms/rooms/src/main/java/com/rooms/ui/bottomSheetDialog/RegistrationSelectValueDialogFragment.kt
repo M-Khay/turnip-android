@@ -1,17 +1,15 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetRegistrationSelectValueBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.network.data.roomdetails.Fields
-import by.kirich1409.viewbindingdelegate.viewBinding
 
-class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
+class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment(R.layout.bottomsheet_registration_select_value) {
 
     interface RegistrationValueListener{
         fun registrationValueSelected(string: String?)
@@ -22,13 +20,6 @@ class RegistrationSelectValueDialogFragment :  BottomSheetDialogFragment() {
 
     val mBinding : BottomsheetRegistrationSelectValueBinding by viewBinding(
         BottomsheetRegistrationSelectValueBinding::bind)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_registration_select_value, container, false)
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

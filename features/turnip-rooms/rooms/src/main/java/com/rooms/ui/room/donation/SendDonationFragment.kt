@@ -8,13 +8,13 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -25,7 +25,6 @@ import com.rooms.network.data.registration.DoRegistrationResponse
 import com.rooms.network.data.registration.RegistrationResponseData
 import com.rooms.ui.inAppNotification.DonationSentFloatingNotification
 import com.rooms.util.RoomPaymentsUtil
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
 import gg.turnip.streamer.network.remote.Failed
@@ -98,7 +97,7 @@ class SendDonationFragment : DialogFragment() {
                 is Success<DoRegistrationResponse> -> {
                     Log.d("RoomRegistration", "success")
                     if (it != null) {
-                        mBinding.loadingView.rootView.visibility = View.GONE
+                        mBinding.loadingView.visibility = View.GONE
                         if (!it.data.data.isComplete) {
                             launchPayments(it.data.data)
                         } else {
@@ -108,10 +107,10 @@ class SendDonationFragment : DialogFragment() {
                     }
                 }
                 is Loading -> {
-                    mBinding.loadingView.rootView.visibility = View.VISIBLE
+                    mBinding.loadingView.visibility = View.VISIBLE
                 }
                 is Failed -> {
-                    mBinding.loadingView.rootView.visibility = View.GONE
+                    mBinding.loadingView.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Something went wrong, try again later",

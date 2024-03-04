@@ -1,11 +1,10 @@
 package com.rooms.ui.bottomSheetDialog
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -18,12 +17,11 @@ import com.rooms.network.data.roomdetails.RoomStatsResponse
 import com.rooms.ui.room.container.RoomDetailsContainerViewModel
 import com.turnipstyle.UiUtil.getPresentationStringForCount
 import com.turnipstyle.UiUtil.setGradientTextToTextView
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 
-class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment() {
+class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment(R.layout.bottomsheet_room_stats) {
 
     constructor() : this(null)
 
@@ -39,13 +37,6 @@ class RoomStatsBottomsheet(val roomInfo: RoomInfo?) : BottomSheetDialogFragment(
         roomInfo?.let {
             viewModel.getRoomStats(it._id,requireContext())
         }
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_room_stats, container, false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

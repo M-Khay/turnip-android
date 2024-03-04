@@ -2,17 +2,15 @@ package com.rooms.ui.bottomSheetDialog
 
 import android.content.Context
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetEnterPrizeAmountBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.textfield.TextInputEditText
-import by.kirich1409.viewbindingdelegate.viewBinding
 
-class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
+class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment(R.layout.bottomsheet_enter_prize_amount) {
 
     var mListener : PrizeMoneyDialogFragmentListener? = null
 
@@ -31,14 +29,6 @@ class EnterPrizeMoneyDialogFragment : BottomSheetDialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.TurnipTransparentBottomSheetDialogTheme)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_enter_prize_amount, container, false)
-
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

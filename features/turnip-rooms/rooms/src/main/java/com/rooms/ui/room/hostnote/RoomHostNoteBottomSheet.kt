@@ -1,31 +1,21 @@
 package com.rooms.ui.room.hostnote
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import androidx.core.widget.doOnTextChanged
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.BottomsheetHostNoteBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.rooms.ui.room.chat.RoomChatFragment
-import by.kirich1409.viewbindingdelegate.viewBinding
 
-class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragment() {
+class RoomHostNoteBottomSheet(val presetText: String?) : BottomSheetDialogFragment(R.layout.bottomsheet_host_note) {
 
     private val binding : BottomsheetHostNoteBinding by viewBinding(BottomsheetHostNoteBinding::bind)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetAboveKeyboard)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return inflater.inflate(R.layout.bottomsheet_host_note,container,false)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

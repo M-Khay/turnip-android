@@ -11,7 +11,7 @@ import com.rooms.network.data.roomdetails.RoomMemberInfo
 import com.rooms.ui.club.setting.ClubMembersFragment
 import by.kirich1409.viewbindingdelegate.viewBinding
 
-class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val removeFromRoom : Boolean) : BottomSheetDialogFragment() {
+class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val removeFromRoom : Boolean) : BottomSheetDialogFragment(R.layout.bottomsheet_remove_user) {
 
     private val binding : BottomsheetRemoveUserBinding by viewBinding(BottomsheetRemoveUserBinding::bind)
 
@@ -19,14 +19,6 @@ class RemoveUserBottomSheet(private val member: RoomMemberInfo, private val remo
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
-    }
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

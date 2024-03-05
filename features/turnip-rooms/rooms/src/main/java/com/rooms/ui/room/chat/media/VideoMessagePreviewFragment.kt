@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.InputFilter
 import android.util.Patterns
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -15,6 +14,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentVideoMessagePreviewBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -29,11 +29,10 @@ import com.rooms.util.AudioRoomCommonUtils
 import com.rooms.util.KEY_AUDIO_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.KEY_CHAT_ROOM_CAPTION_TEXT_MAX_COUNT
 import com.rooms.util.RoomRemoteConfigHelper
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 
 
-class VideoMessagePreviewFragment : DialogFragment() {
+class VideoMessagePreviewFragment : DialogFragment(R.layout.fragment_video_message_preview) {
     private var CHAT_TEXT_MAX_COUNT: Int = 500
 
 

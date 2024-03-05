@@ -1,14 +1,13 @@
 package com.rooms.ui.room.info
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentAddOrEditRegistrationBinding
 import com.rooms.network.data.registration.AllRegistrationFieldsResponse
@@ -23,7 +22,6 @@ import com.rooms.ui.bottomSheetDialog.ConfirmationDialogFragment
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.ui.room.info.adapter.RegistrationSelectedItemAdapter
 import com.rooms.ui.room.info.adapter.RegistrationUnselectedItemAdapter
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -31,7 +29,7 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Log
 
 class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFragmentListener?) :
-    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener,
+    InfoContainerBaseFragment(containerFragmentListener, R.layout.fragment_add_or_edit_registration), RegistrationItemClickListener,
     ConfirmationDialogFragment.PositiveNegativeConfirmationListener {
 
     val ROOM_INFO = "room_info"
@@ -46,13 +44,6 @@ class AddOrEditRoomRegistrationFragment(containerFragmentListener: ContainerFrag
 
 
     constructor() : this(null)
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mbinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

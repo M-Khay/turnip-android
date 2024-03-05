@@ -8,6 +8,7 @@ import android.text.TextWatcher
 import android.view.View
 import androidx.fragment.app.viewModels
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentAddOrEditRoomInfoBinding
 import com.rooms.network.data.editroom.AddOrEditRoomInfo
 import com.rooms.network.data.editroom.EditRoomInfoRequest
@@ -22,7 +23,7 @@ import java.util.Locale
 
 
 class AddOrEditRoomInfoFragment(containerFragmentListener: ContainerFragmentListener?) :
-    InfoContainerBaseFragment(containerFragmentListener),
+    InfoContainerBaseFragment(containerFragmentListener, R.layout.fragment_add_or_edit_room_info),
     EnterPrizeMoneyDialogFragment.PrizeMoneyDialogFragmentListener {
     val ROOM_INFO = "room_info"
     val addOrEditRoomInfoViewModel: AddOrEditRoomInfoViewModel by viewModels({ requireParentFragment().requireParentFragment() })

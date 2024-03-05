@@ -2,20 +2,17 @@ package com.rooms.ui.room.info
 
 import android.os.Bundle
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentAddRoomPaymentBinding
-import com.example.rooms_ui.databinding.PaymentsComingSoonViewBinding
 import com.example.rooms_ui.databinding.ViewSetUpPaymentsBinding
-import com.example.turnip_app_style.databinding.ViewUpdateKycBinding
 import com.rooms.network.data.registration.PriceUpdate
 import com.rooms.network.data.registration.UpdateItemPriceRequest
 import com.rooms.network.data.roomdetails.RegistrationState
@@ -23,14 +20,13 @@ import com.rooms.network.data.roomdetails.RoomDetailsResponse
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.ui.room.info.adapter.RegistrationItemClickListener
 import com.rooms.util.AudioRoomCommonUtils.isOwner
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 
 
 class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListener?) :
-    InfoContainerBaseFragment(containerFragmentListener), RegistrationItemClickListener {
+    InfoContainerBaseFragment(containerFragmentListener, R.layout.fragment_add_room_payment), RegistrationItemClickListener {
 
     private val mBinding : FragmentAddRoomPaymentBinding by viewBinding(FragmentAddRoomPaymentBinding::bind)
 
@@ -42,13 +38,6 @@ class AddRoomPaymentFragment(containerFragmentListener: ContainerFragmentListene
     var roomInfo: RoomInfo? = null
 
     val viewModel: RoomRegistrationDetailsViewModel by viewModels({ requireParentFragment().requireParentFragment() })
-
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        return mBinding.root
-    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

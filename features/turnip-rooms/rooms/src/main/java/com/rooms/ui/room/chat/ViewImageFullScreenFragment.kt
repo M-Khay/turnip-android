@@ -6,7 +6,6 @@ import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.Looper
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
@@ -29,7 +28,7 @@ import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 
-class ViewImageFullScreenFragment : DialogFragment() {
+class ViewImageFullScreenFragment : DialogFragment(R.layout.fragment_full_screen_image_preview) {
 
 //   val args :FullScreenImagePreviewFragmentArgs by navArgs()
 
@@ -46,19 +45,12 @@ class ViewImageFullScreenFragment : DialogFragment() {
     val mBinding : FragmentFullScreenImagePreviewBinding by viewBinding(
         FragmentFullScreenImagePreviewBinding::bind)
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
         mBinding.backIcon.setOnClickListener {
             dismiss()
         }
-        return mBinding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
         val roomId = arguments?.getString(ROOM_ID)
         val clubId = arguments?.getString(CLUB_ID)
         val objectKey = arguments?.getString(OBJECT_KEY)

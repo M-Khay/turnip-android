@@ -3,21 +3,21 @@ package com.rooms.ui.room.images
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.DialogFragment
 import androidx.viewpager.widget.ViewPager
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentFullScreenImagePreivewScrollableBinding
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.database.DataSnapshot
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.chat.ui.data.RoomChatMessage
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
 import gg.turnip.realtime.firebaseDatabase.data.ImageChatMessageData
 
-class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
+class RoomAllImageFullscreenImageViewFragment  : DialogFragment(R.layout.fragment_full_screen_image_preivew_scrollable) {
 
     var imageList: List<ImageChatMessageData>? = null
     var startPosition: Int = 0
@@ -36,20 +36,12 @@ class RoomAllImageFullscreenImageViewFragment  : DialogFragment() {
 
     var mView: View? = null
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        // Inflate the layout for this fragment
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
         binding.backIcon.setOnClickListener {
             dismiss()
         }
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
         val adapter = FullScreenImageViewPagerAdapter(requireContext(), imageList!!)
         binding.imageViewPager.adapter = adapter
         val listOfImage = arguments?.getParcelableArrayList<ImageChatMessageData>(IMAGE_URL)

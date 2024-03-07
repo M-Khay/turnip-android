@@ -4,10 +4,13 @@ import com.example.turnip_media_creator.data.SearchedStickerResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.network.data.SelectFriendContactList
+import com.example.turnip_media_creator.network.data.SubscribeProRequest
+import com.example.turnip_media_creator.network.data.SubscribeProResponse
 import okhttp3.ResponseBody
-import retrofit2.Call
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Query
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -36,5 +39,10 @@ interface ApiService {
 
     @GET(ApiConstant.FRIEND_CONTACT_LIST)
     suspend fun getFriendContactList(): Response<SelectFriendContactList>
+
+    @POST(ApiConstant.SUBSCRIBE_PRO)
+    suspend fun proSubscribed(
+        @Body request: SubscribeProRequest
+    ) : Response<SubscribeProResponse>
 
 }

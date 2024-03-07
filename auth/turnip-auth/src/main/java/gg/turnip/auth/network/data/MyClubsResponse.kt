@@ -30,6 +30,7 @@ data class MyClubInfo(
     val markedBesties: Boolean?,
     val topics:List<UserInterestObject>?,
     val canInvitePeople:Boolean?,
-    val gender : String?
+    val gender : String?,
+    val aiSubscribed : Boolean?
 
 )

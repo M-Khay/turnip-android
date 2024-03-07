@@ -1,0 +1,236 @@
+package com.example.turnip_media_creator.view.payments
+
+import android.os.Bundle
+import android.util.Log
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.RadioButton
+import android.widget.TextView
+import android.widget.Toast
+import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+import androidx.core.view.children
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.viewModels
+import by.kirich1409.viewbindingdelegate.viewBinding
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClient.BillingResponseCode
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.PurchasesUpdatedListener
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.CustomZapAsset
+import com.example.turnip_media_creator.databinding.DialogGetProBinding
+import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.network.data.SubscribeProResponse
+import com.example.turnip_media_creator.view.fragment.CoverBackgroundFragment
+import com.google.gson.JsonParser
+import com.turnipstyle.UiUtil.dpToPx
+import gg.turnip.auth.util.AuthPrefsUtil
+import ly.img.android.pesdk.utils.runOnMainThread
+import java.io.File
+
+
+class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragment(R.layout.dialog_get_pro) {
+
+    private val mBinding : DialogGetProBinding by viewBinding(DialogGetProBinding::bind)
+
+    private var checkedProPlan : String? = null
+    private lateinit var product : ProductDetails
+
+    val viewModel : GetProViewModel by viewModels()
+
+    private val purchasesUpdatedListener =
+        PurchasesUpdatedListener { billingResult, purchases ->
+            if (isAdded && isRemoving.not()) {
+
+                if (billingResult.responseCode == BillingResponseCode.OK) {
+                    purchases?.first()?.let {
+                        viewModel.updateProSubscription(
+                            requireContext(), JsonParser.parseString(it.originalJson).asJsonObject
+                        )
+                    }
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        billingResult.debugMessage,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    dismissDialogFragment()
+                }
+            }
+            Log.d("Mukesh", ": $billingResult ,,, $purchases")
+        }
+
+    private var billingClient = lazy {
+        BillingClient.newBuilder(requireActivity().baseContext)
+            .setListener(purchasesUpdatedListener)
+            .enablePendingPurchases()
+            .build()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+        initView()
+        initBilling()
+    }
+
+    private fun initView() {
+        mBinding.backButton.setOnClickListener {
+            dismissDialogFragment()
+        }
+
+        mBinding.getProButton.setOnClickListener {
+            if (checkedProPlan != null) {
+                processBillingForProduct(product,checkedProPlan!!)
+            }
+        }
+
+        viewModel.updateProSubscription.observe(viewLifecycleOwner) {
+            if (it is Success<SubscribeProResponse>) {
+                onPaymentFlowCompleted()
+            }
+        }
+    }
+
+
+    private fun initBilling() {
+        billingClient.value.startConnection(object : BillingClientStateListener {
+            override fun onBillingSetupFinished(billingResult: BillingResult) {
+                if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
+                    launchBilling()
+                }
+            }
+            override fun onBillingServiceDisconnected() {
+                // Try to restart the connection on the next request to
+                // Google Play by calling the startConnection() method.
+            }
+        })
+    }
+
+    private fun launchBilling() {
+
+        val productList = ArrayList<QueryProductDetailsParams.Product>()
+        productList.add(
+            QueryProductDetailsParams.Product.newBuilder()
+                .setProductId("gg.turnip.androidapp.sub.test1")
+                .setProductType(BillingClient.ProductType.SUBS)
+                .build()
+        )
+        val params = QueryProductDetailsParams.newBuilder()
+        params.setProductList(productList)
+
+        billingClient.value.queryProductDetailsAsync(params.build()
+        ) { p0, p1 ->
+            product = p1.first()
+            runOnMainThread {
+                showOptionsForBilling(p0)
+            }
+        }
+    }
+
+    private fun showOptionsForBilling(result: BillingResult) {
+        mBinding.offersGroup.removeAllViews()
+
+        val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+        params.setMargins(0,0,0,dpToPx(16f,requireContext()))
+
+        product.subscriptionOfferDetails?.forEach {
+            val button = View.inflate(requireContext(),R.layout.item_radio_button_get_pro,null)
+            button.layoutParams = params
+            val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
+            button.tag = it.offerToken
+            val priceData = it.pricingPhases.pricingPhaseList.first()
+            button.findViewById<TextView>(R.id.rate).text = priceData.formattedPrice
+            button.findViewById<TextView>(R.id.period).text = getTextStringForPeriod(priceData.billingPeriod)
+            button.setOnClickListener {view ->
+                if (radioBtn.isChecked) {
+                    checkedProPlan = null
+                    radioBtn.isChecked = false
+                    updateActionButton()
+                } else {
+                    radioBtn.isChecked = true
+                    checkedProPlan = it.offerToken
+                    unCheckOtherRadioButtons(it.offerToken)
+                    updateActionButton()
+                }
+            }
+            mBinding.offersGroup.addView(button)
+        }
+    }
+
+    private fun getTextStringForPeriod(billingPeriod: String): String {
+        return when (billingPeriod) {
+             "P1W" -> "Weekly"
+             "P1M" -> "Monthly"
+             "P1Y" -> "Yearly"
+            else -> "base"
+        }
+    }
+
+    private fun updateActionButton() {
+        mBinding.getProButton.isEnabled = checkedProPlan != null
+        mBinding.cancelAnytimeText.isEnabled = checkedProPlan != null
+    }
+
+    private fun unCheckOtherRadioButtons(offerToken: String) {
+        mBinding.offersGroup.children.forEach {
+            if (it.tag != offerToken) {
+                it.findViewById<RadioButton>(R.id.offer_radio_btn).isChecked = false
+            }
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val dialog = dialog
+        if (dialog != null) {
+            val width = ViewGroup.LayoutParams.MATCH_PARENT
+            val height = ViewGroup.LayoutParams.MATCH_PARENT
+            dialog.window!!.setLayout(width, height)
+        }
+    }
+
+    private fun processBillingForProduct(product: ProductDetails, offerToken : String) {
+        // An activity reference from which the billing flow will be launched.
+
+        val productDetailsParamsList = listOf(
+            BillingFlowParams.ProductDetailsParams.newBuilder()
+                //.setOfferToken(product.subscriptionOfferDetails!![0].offerToken)
+                .setOfferToken(offerToken)
+                // retrieve a value for "productDetails" by calling queryProductDetailsAsync()
+                .setProductDetails(product)
+
+                // For One-time product, "setOfferToken" method shouldn't be called.
+                // For subscriptions, to get an offer token, call ProductDetails.subscriptionOfferDetails()
+                // for a list of offers that are available to the user
+                .build()
+        )
+
+        val billingFlowParams = BillingFlowParams.newBuilder()
+            .setProductDetailsParamsList(productDetailsParamsList)
+            .setObfuscatedAccountId(AuthPrefsUtil.getPrimaryClubId())
+            .build()
+
+
+        val billingResult = billingClient.value.launchBillingFlow(requireActivity(), billingFlowParams)
+    }
+
+    private fun onPaymentFlowCompleted() {
+        Toast.makeText(requireContext(), "Successfully became a Pro Member", Toast.LENGTH_SHORT).show()
+        dismissDialogFragment()
+        (parentFragment as? CoverBackgroundFragment)?.onCoverSelected(data)
+    }
+
+    private fun GetProDialogFragment.dismissDialogFragment() {
+        if (billingClient.isInitialized()) {
+            billingClient.value.endConnection()
+        }
+        dismiss()
+    }
+
+}

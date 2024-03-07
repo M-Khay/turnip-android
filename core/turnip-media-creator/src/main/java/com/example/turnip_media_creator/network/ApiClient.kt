@@ -4,7 +4,7 @@ import android.content.Context
 import android.os.Build
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.turnip_media_creator.BuildConfig
-
+import com.example.turnip_media_creator.network.data.SubscribeProRequest
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
@@ -15,7 +15,6 @@ import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -116,5 +115,8 @@ class ApiClient(val context: Context) {
     suspend fun getStickerListForKeyword(searchText:String) = apiService.getStickerListForKeyword(searchText)
 
     suspend fun getInviteContactList() = apiService.getFriendContactList()
+
+    suspend fun proSubscribed( request : SubscribeProRequest) = apiService.proSubscribed(request)
+
 
 }

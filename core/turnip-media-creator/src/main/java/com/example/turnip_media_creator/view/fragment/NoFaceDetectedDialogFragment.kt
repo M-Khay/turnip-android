@@ -64,5 +64,4 @@ class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
             dialog.window!!.setLayout(width, height)
         }
     }
-
 }

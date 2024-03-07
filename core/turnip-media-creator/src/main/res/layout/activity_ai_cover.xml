@@ -11,7 +11,7 @@
             android:layout_height="@dimen/thirty_two_dp"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginTop="@dimen/sixteen_dp"
-            android:background="@drawable/ic_circle_black_20"
+            android:background="@drawable/btn_bg_circular_grey_border"
             android:padding="@dimen/four_dp"
             android:src="@drawable/ic_zap_cross_white"
             app:layout_constraintStart_toStartOf="parent"

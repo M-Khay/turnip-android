@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/turnipDarthVaderDark">
+
+        <ImageView
+            android:id="@+id/back_button"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:background="@drawable/btn_bg_circular_grey_border"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_zap_cross_white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+
+        <ImageView
+            android:id="@+id/background_image_shadow"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:elevation="-1dp"
+            android:scaleType="center"
+            android:src="@drawable/get_pro_bg" />
+
+
+        <TextView
+            android:id="@+id/terms_of_use"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Rubik14spWhiteMedium"
+            android:text="Terms of Use"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/privacy_policy"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+        <TextView
+            android:id="@+id/privacy_policy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Rubik14spWhiteMedium"
+            android:text="Privacy Policy"
+            app:layout_constraintStart_toEndOf="@id/terms_of_use"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/terms_of_use" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toEndOf="@id/terms_of_use"
+            app:layout_constraintEnd_toStartOf="@id/privacy_policy"
+            app:layout_constraintTop_toTopOf="@id/terms_of_use"
+            style="@style/Rubik14spWhiteMedium"
+            android:text="|" />
+
+        <TextView
+            android:id="@+id/cancel_anytime_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:text="Cancel anytime"
+            app:layout_constraintBottom_toTopOf="@id/terms_of_use"
+            android:layout_marginBottom="@dimen/thirty_two_dp"
+            android:textColor="@drawable/selector_text_color_turnip_grey_med_and_white"
+            android:textSize="@dimen/fourteen_sp"
+            android:enabled="false" />
+
+        <TextView
+            android:id="@+id/get_pro_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/ButtonWithStateWhiteTextGreyBG16"
+            android:paddingStart="@dimen/ninety_six_dp"
+            android:paddingEnd="@dimen/ninety_six_dp"
+            android:paddingTop="@dimen/eight_dp"
+            android:paddingBottom="@dimen/eight_dp"
+            app:layout_constraintBottom_toTopOf="@id/cancel_anytime_text"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/eight_dp"
+            android:text="Get Pro"
+            android:enabled="false"/>
+
+
+        <LinearLayout
+            android:id="@+id/offers_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toTopOf="@id/get_pro_button"
+            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:orientation="vertical"
+            android:minHeight="240dp"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

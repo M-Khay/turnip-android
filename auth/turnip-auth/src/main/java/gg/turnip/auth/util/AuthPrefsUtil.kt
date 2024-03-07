@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.gson.Gson
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthUtils.getAccessToken
+import gg.turnip.auth.util.Constants.AI_SUBSCRIBED
 import gg.turnip.auth.util.Constants.OWNED_CLUB_LIST
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
@@ -72,7 +73,10 @@ object AuthPrefsUtil {
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL, info.thumbnailUrl)
         Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
+        Prefs.putBoolean(AI_SUBSCRIBED,info.aiSubscribed ?: false)
     }
+
+    fun isPrimaryClubAiSubscribed() : Boolean = Prefs.getBoolean(AI_SUBSCRIBED)
 
     fun updateClubInfo(name: String, thumbnailUrl: String, clubToken: String?) {
         Prefs.putString(PRIMARY_CLUB_NAME, name)

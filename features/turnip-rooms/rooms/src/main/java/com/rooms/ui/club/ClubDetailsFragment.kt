@@ -703,6 +703,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
 
     private fun initClubDetailsView() {
         clubDetails?.let {
+
             showClubHeaders()
             showSelectedFragmentView(0)
             Glide.with(requireContext()).load(it.thumbnailUrl)
@@ -764,6 +765,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
             mBinding.followersContainer.visibility = View.VISIBLE
             mBinding.followingContainer.visibility = View.VISIBLE
             mBinding.followContainer.visibility = View.VISIBLE
+            mBinding.proEnabledIcon.visibility  = if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) View.VISIBLE else View.GONE
 
             mBinding.followingContainer.setOnClickListener {
                 navigateToClubMembers(true)

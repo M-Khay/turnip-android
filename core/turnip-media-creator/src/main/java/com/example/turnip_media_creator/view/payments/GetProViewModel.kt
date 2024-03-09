@@ -29,10 +29,22 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
         MutableLiveData()
     val updateProSubscription: LiveData<StatefulResult<SubscribeProResponse>> get() = _updateProSubscription
 
+    private var _SkuResponse: MutableLiveData<StatefulResult<Any>> =
+        MutableLiveData()
+    val SkuResponse: LiveData<StatefulResult<Any>> get() = _SkuResponse
+
     fun updateProSubscription(context: Context, product: JsonObject) {
         scope.launch {
             StatefulResponseHandler(_updateProSubscription) {
                 repository.proSubscribed(SubscribeProRequest(product))
+            }.handleResponse(context)
+        }
+    }
+
+    fun getSkuForType(context: Context,type : String) {
+        scope.launch {
+            StatefulResponseHandler(_SkuResponse) {
+                repository.getSkuForType(type)
             }.handleResponse(context)
         }
     }

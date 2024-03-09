@@ -238,5 +238,9 @@
             app:argType="string" />
     </fragment>
 
+    <fragment
+        android:id="@+id/proSubscriptionDetailsFragment"
+        android:name="com.example.turnip_media_creator.view.payments.ProSubscriptionDetailsFragment"
+        android:label="ProSubscriptionDetailsFragment" />
 
 </navigation>

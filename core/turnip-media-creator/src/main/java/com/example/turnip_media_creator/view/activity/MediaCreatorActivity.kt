@@ -10,11 +10,13 @@ import android.os.*
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.camera.core.ImageCapture.*
 import androidx.core.net.toUri
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.viewModels
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
@@ -28,6 +30,7 @@ import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.example.turnip_media_creator.view.payments.GetProViewModel
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -70,12 +73,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var mAdapter: MediaSelectTabAdapter? = null
     var imageInputOverlay: Pair<CustomZapAsset, File>? = null
 
+    val viewModel : GetProViewModel by viewModels()
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_media_creator)
         actionBar?.hide()
         logFeedViewEvent()
         initView()
+        viewModel.getSkuForType(this,"aiCovers")
     }
 
     private fun initView() {
@@ -643,6 +650,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         }
     }
 
+    fun getCoverFragment(): CoverBackgroundFragment? {
+        return mAdapter?.getCoverFragment()
+    }
+
 }
 
 class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>) :
@@ -662,6 +673,10 @@ class MediaSelectTabAdapter(activity: FragmentActivity, val list: List<Fragment>
 
     fun getCameraFragmentIndex(): Int {
         return list.indexOfFirst { it is CameraCaptureFragment }
+    }
+
+    fun getCoverFragment(): CoverBackgroundFragment? {
+        return list.firstOrNull { it is CoverBackgroundFragment } as CoverBackgroundFragment?
     }
 
 }

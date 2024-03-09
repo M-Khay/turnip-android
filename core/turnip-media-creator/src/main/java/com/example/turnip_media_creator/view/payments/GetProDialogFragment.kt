@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.RadioButton
 import android.widget.TextView
-import android.widget.Toast
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.core.view.children
 import androidx.fragment.app.DialogFragment
@@ -24,9 +23,13 @@ import com.android.billingclient.api.QueryProductDetailsParams
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.DialogGetProBinding
+import com.example.turnip_media_creator.network.Failed
+import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
-import com.example.turnip_media_creator.view.fragment.CoverBackgroundFragment
+import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.getTextStringForPeriod
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.JsonParser
 import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -53,16 +56,13 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
                             requireContext(), JsonParser.parseString(it.originalJson).asJsonObject
                         )
                     }
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        billingResult.debugMessage,
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    dismissDialogFragment()
+                } else if (billingResult.responseCode == BillingResponseCode.USER_CANCELED
+                    || billingResult.responseCode == BillingResponseCode.BILLING_UNAVAILABLE
+                    || billingResult.responseCode == BillingResponseCode.NETWORK_ERROR){
+                    PaymentStatusDialogFragment(data,true).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
                 }
             }
-            Log.d("Mukesh", ": $billingResult ,,, $purchases")
+            Log.d("Mukesh", "response code: ${billingResult.responseCode} ")
         }
 
     private var billingClient = lazy {
@@ -70,6 +70,11 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
             .setListener(purchasesUpdatedListener)
             .enablePendingPurchases()
             .build()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(BottomSheetDialogFragment.STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -92,7 +97,16 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
 
         viewModel.updateProSubscription.observe(viewLifecycleOwner) {
             if (it is Success<SubscribeProResponse>) {
-                onPaymentFlowCompleted()
+                AuthPrefsUtil.setIsPrimaryClubAiSubscribed(true)
+                onPaymentFlowCompleted(false)
+                mBinding.progress.visibility = View.GONE
+            } else if (it is Failed) {
+                mBinding.progress.visibility = View.GONE
+                onPaymentFlowCompleted(true)
+            } else if (it is Loading) {
+                mBinding.progress.visibility = View.VISIBLE
+            } else {
+                mBinding.progress.visibility = View.GONE
             }
         }
     }
@@ -106,6 +120,7 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
                 }
             }
             override fun onBillingServiceDisconnected() {
+                onPaymentFlowCompleted(true)
                 // Try to restart the connection on the next request to
                 // Google Play by calling the startConnection() method.
             }
@@ -163,15 +178,6 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
         }
     }
 
-    private fun getTextStringForPeriod(billingPeriod: String): String {
-        return when (billingPeriod) {
-             "P1W" -> "Weekly"
-             "P1M" -> "Monthly"
-             "P1Y" -> "Yearly"
-            else -> "base"
-        }
-    }
-
     private fun updateActionButton() {
         mBinding.getProButton.isEnabled = checkedProPlan != null
         mBinding.cancelAnytimeText.isEnabled = checkedProPlan != null
@@ -220,13 +226,12 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
         val billingResult = billingClient.value.launchBillingFlow(requireActivity(), billingFlowParams)
     }
 
-    private fun onPaymentFlowCompleted() {
-        Toast.makeText(requireContext(), "Successfully became a Pro Member", Toast.LENGTH_SHORT).show()
+    private fun onPaymentFlowCompleted(isCancelled : Boolean) {
         dismissDialogFragment()
-        (parentFragment as? CoverBackgroundFragment)?.onCoverSelected(data)
+        (requireActivity() as MediaCreatorActivity).getCoverFragment()?.showProPurchaseStatus(data,isCancelled)
     }
 
-    private fun GetProDialogFragment.dismissDialogFragment() {
+    private fun dismissDialogFragment() {
         if (billingClient.isInitialized()) {
             billingClient.value.endConnection()
         }

@@ -433,5 +433,10 @@
         android:label="ViewAllProfileSearchFragment"
         tools:layout="@layout/fragment_view_all_profile_search"/>
 
+    <fragment
+        android:id="@+id/proSubscriptionDetailsFragment"
+        android:name="com.example.turnip_media_creator.view.payments.ProSubscriptionDetailsFragment"
+        android:label="ProSubscriptionDetailsFragment" />
+
 
 </navigation>

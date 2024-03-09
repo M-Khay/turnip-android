@@ -136,4 +136,7 @@
     <color name="gradient_color_6">#7D72FA</color>
     <color name="turnip_pink_background">#FF92B1</color>
 
+    //pro purchase
+    <color name="bg_greyish_popup">#11151A33</color>
+
 </resources>

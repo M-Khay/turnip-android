@@ -111,6 +111,11 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             (parentFragment as? ClubDetailsFragment)?.reportClub()
             dismiss()
         }
+
+        mBinding.aiPro.setOnClickListener {
+            (parentFragment as? ClubDetailsFragment)?.launchManageSubscription()
+            dismiss()
+        }
     }
 
     companion object {

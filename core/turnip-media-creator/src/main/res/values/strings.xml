@@ -42,4 +42,15 @@
     <string name="desc_single_face">Add a photo of you or your friend</string>
     <string name="you_name">%s (You)</string>
     <string name="dropping_soon">Dropping soon...</string>
+    <string name="having_cold_feet">"Having cold feet? 🥶 "</string>
+    <string name="pro_status_cancelled_desc2">"Don’t worry our premium covers will be here, chilling, whenever you’re ready"</string>
+    <string name="payment_cancelled">Payment Cancelled</string>
+    <string name="you_re_pro">YOU’RE PRO</string>
+    <string name="plan_details">PLAN DETAILS</string>
+    <string name="current_plan">Current Plan</string>
+    <string name="next_billing_date">Next Billing Date</string>
+    <string name="last_billing_date">Last Billing Date</string>
+    <string name="have_questions">HAVE QUESTIONS?</string>
+    <string name="frequently_asked_questions">Frequently Asked Questions</string>
+    <string name="write_to_us">Write to us</string>
 </resources>

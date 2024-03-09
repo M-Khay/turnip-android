@@ -100,6 +100,13 @@
                     app:layout_collapseMode="none"
                     tools:visibility="visible">
 
+                    <ImageView
+                        android:id="@+id/pro_enabled_icon"
+                        android:layout_width="@dimen/thirty_two_dp"
+                        android:layout_height="@dimen/thirty_two_dp"
+                        android:src="@drawable/pro_crown"
+                        android:visibility="gone"/>
+
                     <TextView
                         android:id="@+id/edit_details_btn"
                         style="@style/RubikMedium14spWhite"

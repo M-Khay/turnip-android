@@ -93,4 +93,8 @@ object AuthPrefsUtil {
         return Prefs.getString(USER_PHONE_NUMER)
     }
 
+    fun setIsPrimaryClubAiSubscribed(b: Boolean) {
+        Prefs.putBoolean(AI_SUBSCRIBED,b)
+    }
+
 }

@@ -25,6 +25,7 @@ import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.example.turnip_media_creator.view.fragment.AddPickFriendViewModel
+import com.example.turnip_media_creator.view.fragment.CoverBackgroundFragment
 import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil.dpToPx
@@ -203,5 +204,4 @@ class AICoverCreatorActivity : FragmentActivity() {
         })
         finish()
     }
-
 }

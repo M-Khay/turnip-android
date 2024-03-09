@@ -45,4 +45,9 @@ interface ApiService {
         @Body request: SubscribeProRequest
     ) : Response<SubscribeProResponse>
 
+    @GET(ApiConstant.GET_SKUS)
+    suspend fun getSkuForType(
+        @Query("type") type : String
+    ) : Response<Any>
+
 }

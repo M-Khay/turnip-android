@@ -118,5 +118,7 @@ class ApiClient(val context: Context) {
 
     suspend fun proSubscribed( request : SubscribeProRequest) = apiService.proSubscribed(request)
 
+    suspend fun getSkuForType(type : String) = apiService.getSkuForType(type)
+
 
 }

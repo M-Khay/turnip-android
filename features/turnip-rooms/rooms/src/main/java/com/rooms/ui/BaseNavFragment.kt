@@ -56,4 +56,8 @@ open class BaseNavFragment(contentLayoutId: Int) : Fragment(contentLayoutId) {
         }
     }
 
+    fun launchManageSubscription() {
+        findNavController().navigate(R.id.proSubscriptionDetailsFragment)
+    }
+
 }

@@ -1,6 +1,5 @@
 package com.example.turnip_media_creator.view
 
-import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -8,11 +7,8 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.net.Uri
-import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.annotation.NonNull
-import androidx.core.net.toFile
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
@@ -31,8 +27,6 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.io.OutputStream
-import java.nio.file.Files
 
 
 object AssetUtil {
@@ -505,4 +499,13 @@ fun mergeBitmap(bmp1: Bitmap, bmp2: Bitmap): Bitmap? {
     bmp1.recycle()
     bmp2.recycle()
     return bmOverlay
+}
+
+fun getTextStringForPeriod(billingPeriod: String): String {
+    return when (billingPeriod) {
+        "P1W" -> "Weekly"
+        "P1M" -> "Monthly"
+        "P1Y" -> "Yearly"
+        else -> "base"
+    }
 }

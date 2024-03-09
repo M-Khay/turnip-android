@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/transparent"
+        android:layout_marginBottom="@dimen/ninety_six_dp">
+
+        <ImageView
+            android:id="@+id/back_button"
+            android:layout_width="@dimen/thirty_two_dp"
+            android:layout_height="@dimen/thirty_two_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:background="@drawable/btn_bg_circular_grey_border"
+            android:padding="@dimen/four_dp"
+            android:src="@drawable/ic_zap_cross_white"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBottom_toTopOf="@id/view_container"
+            android:layout_marginBottom="@dimen/sixteen_dp"/>
+        
+        <androidx.cardview.widget.CardView
+            android:id="@+id/view_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/ninety_six_dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:background="@color/bg_greyish_popup"
+            app:cardCornerRadius="@dimen/sixteen_dp"
+            android:layout_marginStart="@dimen/twenty_eight_dp"
+            android:layout_marginEnd="@dimen/twenty_eight_dp"
+            android:padding="@dimen/four_dp"
+            android:shadowColor="@color/bg_greyish_popup">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/popup_grey_bg">
+                
+                <ImageView
+                    android:id="@+id/state_image"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:adjustViewBounds="true"
+                    android:src="@drawable/pro_purchase_success"
+                    app:layout_constraintTop_toTopOf="parent"/>
+
+                <TextView
+                    android:id="@+id/titleText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintBottom_toBottomOf="@id/state_image"
+                    android:layout_marginBottom="@dimen/four_dp"
+                    android:text="Welcome to the \nPRO Club"
+                    android:layout_marginStart="@dimen/forty_dp"
+                    android:layout_marginEnd="@dimen/forty_dp"
+                    android:gravity="center"
+                    style="@style/SansHeavy20spTurnipWhite"/>
+                
+                <TextView
+                    android:id="@+id/desc1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/titleText"
+                    android:layout_marginTop="@dimen/sixteen_dp"
+                    style="@style/Rubik14spWhiteNormal"
+                    android:text="The regular covers just got jealous "/>
+
+                <TextView
+                    android:id="@+id/desc2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/desc1"
+                    android:layout_marginTop="@dimen/sixteen_dp"
+                    style="@style/Rubik14spWhiteNormal"
+                    android:text="You now have access to all our premium covers"/>
+
+                <TextView
+                    android:id="@+id/ok_button"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintTop_toBottomOf="@id/desc2"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    android:text="@string/got_it"
+                    style="@style/ButtonStateWhiteBlack20BG16"
+                    android:paddingTop="@dimen/eight_dp"
+                    android:paddingBottom="@dimen/eight_dp"
+                    android:gravity="center"
+                    android:layout_marginStart="@dimen/sixteen_dp"
+                    android:layout_marginEnd="@dimen/sixteen_dp"
+                    android:layout_marginTop="@dimen/thirty_two_dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    android:layout_marginBottom="@dimen/sixteen_dp"/>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.cardview.widget.CardView>
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

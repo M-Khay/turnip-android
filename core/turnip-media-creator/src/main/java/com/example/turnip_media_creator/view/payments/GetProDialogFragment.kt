@@ -21,23 +21,21 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.DialogGetProBinding
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
-import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
+import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.getTextStringForPeriod
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.JsonParser
 import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.utils.runOnMainThread
-import java.io.File
 
 
-class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragment(R.layout.dialog_get_pro) {
+class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
 
     private val mBinding : DialogGetProBinding by viewBinding(DialogGetProBinding::bind)
 
@@ -59,7 +57,7 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
                 } else if (billingResult.responseCode == BillingResponseCode.USER_CANCELED
                     || billingResult.responseCode == BillingResponseCode.BILLING_UNAVAILABLE
                     || billingResult.responseCode == BillingResponseCode.NETWORK_ERROR){
-                    PaymentStatusDialogFragment(data,true).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
+                    PaymentStatusDialogFragment(true).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
                 }
             }
             Log.d("Mukesh", "response code: ${billingResult.responseCode} ")
@@ -228,7 +226,7 @@ class GetProDialogFragment(val data: Pair<CustomZapAsset, File>) : DialogFragmen
 
     private fun onPaymentFlowCompleted(isCancelled : Boolean) {
         dismissDialogFragment()
-        (requireActivity() as MediaCreatorActivity).getCoverFragment()?.showProPurchaseStatus(data,isCancelled)
+        (requireActivity() as? AICoverCreatorActivity)?.showProPurchaseStatus(isCancelled)
     }
 
     private fun dismissDialogFragment() {

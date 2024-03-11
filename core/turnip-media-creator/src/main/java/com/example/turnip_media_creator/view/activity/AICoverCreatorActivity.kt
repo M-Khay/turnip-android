@@ -25,10 +25,12 @@ import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.example.turnip_media_creator.view.fragment.AddPickFriendViewModel
-import com.example.turnip_media_creator.view.fragment.CoverBackgroundFragment
 import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
+import com.example.turnip_media_creator.view.payments.GetProDialogFragment
+import com.example.turnip_media_creator.view.payments.PaymentStatusDialogFragment
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil.dpToPx
+import gg.turnip.auth.util.AuthPrefsUtil
 import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.File
 
@@ -79,8 +81,18 @@ class AICoverCreatorActivity : FragmentActivity() {
         }
     }
 
-    private fun onCreateFantasyClicked() {
-        startFantasyCreation()
+    fun onCreateFantasyClicked() {
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
+            GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
+            return
+        } else {
+            startFantasyCreation()
+        }
+    }
+
+
+    fun showProPurchaseStatus( isCancelled : Boolean) {
+        PaymentStatusDialogFragment(isCancelled).show(supportFragmentManager,"PaymentStatusDialogFragment")
     }
 
     private fun addViewForCharacterSelection(faceList: List<FaceItem>) {

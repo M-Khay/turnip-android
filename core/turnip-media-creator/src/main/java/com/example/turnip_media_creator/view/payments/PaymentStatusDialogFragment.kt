@@ -8,12 +8,10 @@ import android.view.View
 import androidx.fragment.app.DialogFragment
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.DialogPaymentStatusBinding
-import com.example.turnip_media_creator.view.fragment.CoverBackgroundFragment
-import java.io.File
+import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 
-class PaymentStatusDialogFragment(val data: Pair<CustomZapAsset, File>, private val isCancelled : Boolean) : DialogFragment(R.layout.dialog_payment_status) {
+class PaymentStatusDialogFragment( private val isCancelled : Boolean) : DialogFragment(R.layout.dialog_payment_status) {
 
     private val mBinding : DialogPaymentStatusBinding by viewBinding(DialogPaymentStatusBinding::bind)
 
@@ -33,7 +31,7 @@ class PaymentStatusDialogFragment(val data: Pair<CustomZapAsset, File>, private 
         mBinding.okButton.setOnClickListener {
             dismiss()
             if (isCancelled.not()) {
-                (parentFragment as? CoverBackgroundFragment)?.onCoverSelected(data)
+                (requireActivity() as? AICoverCreatorActivity)?.onCreateFantasyClicked()
             }
         }
 

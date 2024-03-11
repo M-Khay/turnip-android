@@ -22,8 +22,6 @@ import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
-import com.example.turnip_media_creator.view.payments.GetProDialogFragment
-import com.example.turnip_media_creator.view.payments.PaymentStatusDialogFragment
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayout.OnTabSelectedListener
 import com.turnipstyle.UiUtil.dpToPx
@@ -31,7 +29,6 @@ import com.turnipstyle.UiUtil.getTimestampOfLocal
 import com.turnipstyle.UiUtil.getUnlocksInText
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.helper.BaseEventTrackerHelper
-import gg.turnip.auth.util.AuthPrefsUtil
 import java.io.File
 
 private const val CATEGORY_ALL = "All"
@@ -198,9 +195,6 @@ class CoverBackgroundFragment : Fragment() {
     private fun onCoverBackgroundSelected(data: Pair<CustomZapAsset, File>) {
         if (data.first.locked == true ) {
             return
-        } else if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
-            GetProDialogFragment(data).show(requireActivity().supportFragmentManager,"GetProDialogFragment")
-            return
         }
         onCoverSelected(data)
     }
@@ -230,10 +224,6 @@ class CoverBackgroundFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         logViewCoverCategory()
-    }
-
-    fun showProPurchaseStatus(data: Pair<CustomZapAsset, File>, isCancelled : Boolean) {
-        PaymentStatusDialogFragment(data,isCancelled).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
     }
 
 }

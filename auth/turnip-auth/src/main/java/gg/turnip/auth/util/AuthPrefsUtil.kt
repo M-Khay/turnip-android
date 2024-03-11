@@ -74,6 +74,7 @@ object AuthPrefsUtil {
         Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
         Prefs.putBoolean(AI_SUBSCRIBED,info.aiSubscribed ?: false)
+        Prefs.putBoolean(AI_SUBSCRIBED, false)
     }
 
     fun isPrimaryClubAiSubscribed() : Boolean = Prefs.getBoolean(AI_SUBSCRIBED)

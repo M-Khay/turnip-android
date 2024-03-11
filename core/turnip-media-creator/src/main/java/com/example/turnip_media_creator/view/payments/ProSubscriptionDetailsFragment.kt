@@ -11,12 +11,14 @@ import com.android.billingclient.api.BillingClient.ProductType
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetailsResult
-import com.android.billingclient.api.PurchaseHistoryRecord
+import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchaseHistoryParams
+import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchaseHistory
+import com.android.billingclient.api.queryPurchasesAsync
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentProSubscriptionsBinding
 import gg.turnip.streamer.BaseNavFragment
@@ -78,8 +80,8 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
     }
 
     suspend fun fetchSubscriptions() {
-        val result = billingClient.value.queryPurchaseHistory(QueryPurchaseHistoryParams.newBuilder().setProductType(ProductType.SUBS).build())
-        result.purchaseHistoryRecordList?.firstOrNull()?.let {record ->
+        val result = billingClient.value.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.SUBS).build())
+        result.purchasesList.firstOrNull()?.let {record ->
             Log.d("mukesh", "record: $record")
 
             val product = billingClient.value.queryProductDetails(QueryProductDetailsParams.newBuilder().setProductList(
@@ -89,9 +91,12 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
                 showSubscription(product,record)
             }
         }
+
+        val ph = billingClient.value.queryPurchaseHistory(QueryPurchaseHistoryParams.newBuilder().setProductType(ProductType.SUBS).build())
+        Log.d("Mukesh", "fetchSubscriptions: $ph")
     }
 
-    private fun showSubscription(result: ProductDetailsResult, record: PurchaseHistoryRecord) {
+    private fun showSubscription(result: ProductDetailsResult, record: Purchase) {
         result.productDetailsList?.first()?.let {
             Log.d("mukesh", "showSubscription: ${it.subscriptionOfferDetails}")
             Log.d("mukesh", "result: $result")
@@ -102,5 +107,6 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
             mBinding.currentPlanValue.text = it.name
             mBinding.nextBillingDate.text = formatDateTime(requireContext(),record.purchaseTime,0)
         }
+
     }
 }

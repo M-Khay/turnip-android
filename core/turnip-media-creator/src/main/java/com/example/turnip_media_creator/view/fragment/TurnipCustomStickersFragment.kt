@@ -95,10 +95,6 @@ class TurnipCustomStickersFragment : CustomStickersFragment() {
     }
 
     var selectedImageUri: Uri? = null
-    override fun onResume() {
-        super.onResume()
-
-    }
 
     private fun initImagePicker() {
         imagePickerLauncher = registerImagePicker {

@@ -124,8 +124,6 @@ dependencies {
     implementation 'com.google.mlkit:face-detection:16.1.5'
     implementation "com.airbnb.android:lottie:$lottieVersion"
 
-    implementation "com.android.billingclient:billing:$billing_version"
-    implementation "com.android.billingclient:billing-ktx:$billing_version"
     implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
 
 

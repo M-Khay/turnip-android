@@ -241,7 +241,7 @@ class InAppNotificationsFragment : BaseNavFragment(R.layout.fragment_inapp_notif
                                     viewing_profile_id = profileInfo.profileId,
                                     viewing_profile_name = profileInfo.profileName,
                                     viewing_profile_follow_state = "requested",
-                                    my_profile_follow_state = profileInfo.myFollowState,
+                                    my_profile_follow_state = profileInfo.myFollowState ?:"",
                                     isConfirm = profileInfo.accepted,
                                     analytics = profile.value.asJsonObject
                                 )

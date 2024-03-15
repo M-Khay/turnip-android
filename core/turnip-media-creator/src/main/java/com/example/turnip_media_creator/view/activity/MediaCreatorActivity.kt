@@ -82,6 +82,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         actionBar?.hide()
         logFeedViewEvent()
         initView()
+
         viewModel.getSkuForType(this,"aiCovers")
     }
 

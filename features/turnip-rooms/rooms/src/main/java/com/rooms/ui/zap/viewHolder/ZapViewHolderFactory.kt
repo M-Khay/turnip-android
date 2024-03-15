@@ -11,7 +11,6 @@ import com.rooms.network.data.zap.WidgetType
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.ZapHeaderDetails
 import com.rooms.ui.zap.adapter.ZapType
-import com.rooms.ui.zap.widgets.HeaderZapView
 
 object ZapViewHolderFactory {
     fun createViewHolder(
@@ -51,12 +50,16 @@ object ZapViewHolderFactory {
      */
     private fun getZapType(zap: ZapFeedChainItem): ZapType {
             return if (zap.type == "widget") {
-                when (zap.widgetType) {
-                    WidgetType.FOLLOW_RECOMMENDATION.type -> ZapType.SUGGESTED_PROFILE
-                    WidgetType.USER_INTEREST_TOPIC.type -> ZapType.EXPLORE_FEED_HEADER
-                    WidgetType.USER_TOPIC.type -> ZapType.USER_INTEREST_WIDGET
-                    WidgetType.BANNER.type -> ZapType.BANNER
-                    else -> ZapType.UNKNOWN
+                if (zap.name == "explore_widget") {
+                    ZapType.EXPLORE_REDIRECT
+                } else {
+                    when (zap.widgetType) {
+                        WidgetType.FOLLOW_RECOMMENDATION.type -> ZapType.SUGGESTED_PROFILE
+                        WidgetType.USER_INTEREST_TOPIC.type -> ZapType.EXPLORE_FEED_HEADER
+                        WidgetType.USER_TOPIC.type -> ZapType.USER_INTEREST_WIDGET
+                        WidgetType.BANNER.type -> ZapType.BANNER
+                        else -> ZapType.UNKNOWN
+                    }
                 }
             } else if (zap.metaData  is LoadingMoreZapFeedObject) {
                 ZapType.LOADING_MORE_ZAPS

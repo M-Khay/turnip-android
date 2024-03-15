@@ -79,6 +79,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         super.onViewCreated(view, savedInstanceState)
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         initView()
+        initObs
         initBilling()
     }
 

@@ -27,6 +27,7 @@ import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.example.turnip_media_creator.view.fragment.AddPickFriendViewModel
 import com.example.turnip_media_creator.view.fragment.IdentifyUserFragment
 import com.example.turnip_media_creator.view.payments.GetProDialogFragment
+import com.example.turnip_media_creator.view.payments.GetProViewModel
 import com.example.turnip_media_creator.view.payments.PaymentStatusDialogFragment
 import com.google.gson.Gson
 import com.turnipstyle.UiUtil.dpToPx
@@ -48,6 +49,9 @@ class AICoverCreatorActivity : FragmentActivity() {
     val selectedUsers : MutableList<ContactList> = mutableListOf()
     val selectContactsViewModel: AddPickFriendViewModel by viewModels()
 
+    val viewModel : GetProViewModel by viewModels()
+
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,7 +63,9 @@ class AICoverCreatorActivity : FragmentActivity() {
         coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
         coverThumbnail = intent.extras?.getSerializable(MediaCreatorActivity.COVER_THUMBNAIL_URL) as File
         setUpView(properties)
+        viewModel.getSkuForType(this,"aiCovers")
         selectContactsViewModel.getSelectContactList(this)
+
     }
 
     private fun setUpView(properties: AiProperties?) {
@@ -82,7 +88,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     fun onCreateFantasyClicked() {
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()|| true) {
             GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {

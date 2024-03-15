@@ -2,6 +2,7 @@ package com.example.turnip_media_creator.network
 
 import com.example.turnip_media_creator.data.SearchedStickerResponse
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
+import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.network.data.SelectFriendContactList
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
@@ -48,6 +49,6 @@ interface ApiService {
     @GET(ApiConstant.GET_SKUS)
     suspend fun getSkuForType(
         @Query("type") type : String
-    ) : Response<Any>
+    ) : Response<SKUResponseData>
 
 }

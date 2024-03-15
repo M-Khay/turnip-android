@@ -25,6 +25,8 @@ import com.example.turnip_media_creator.databinding.DialogGetProBinding
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.network.data.SKUResponse
+import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.getTextStringForPeriod
@@ -41,8 +43,9 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
 
     private var checkedProPlan : String? = null
     private lateinit var product : ProductDetails
+    private var skuDetails : SKUResponse? = null
 
-    val viewModel : GetProViewModel by viewModels()
+    val viewModel : GetProViewModel by viewModels(ownerProducer = {requireActivity()})
 
     private val purchasesUpdatedListener =
         PurchasesUpdatedListener { billingResult, purchases ->
@@ -79,9 +82,18 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         super.onViewCreated(view, savedInstanceState)
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         initView()
-        initObs
-        initBilling()
+        initObservers()
     }
+
+    private fun initObservers() {
+        viewModel.SkuResponse.observe(viewLifecycleOwner) {
+            if (it is Success<SKUResponseData>) {
+                skuDetails = it.data.data
+                initBilling()
+            }
+        }
+    }
+
 
     private fun initView() {
         mBinding.backButton.setOnClickListener {
@@ -114,7 +126,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private fun initBilling() {
         billingClient.value.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
+                if (billingResult.responseCode ==  BillingResponseCode.OK) {
                     launchBilling()
                 }
             }
@@ -131,7 +143,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         val productList = ArrayList<QueryProductDetailsParams.Product>()
         productList.add(
             QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("gg.turnip.androidapp.sub.test1")
+                .setProductId(skuDetails!!.skus[1].skuId)
                 .setProductType(BillingClient.ProductType.SUBS)
                 .build()
         )
@@ -142,38 +154,43 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         ) { p0, p1 ->
             product = p1.first()
             runOnMainThread {
-                showOptionsForBilling(p0)
+            showOptionsForBilling( skuDetails!!)
             }
+
         }
     }
 
-    private fun showOptionsForBilling(result: BillingResult) {
+    private fun showOptionsForBilling( result: SKUResponse) {
         mBinding.offersGroup.removeAllViews()
 
         val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         params.setMargins(0,0,0,dpToPx(16f,requireContext()))
 
-        product.subscriptionOfferDetails?.forEach {
-            val button = View.inflate(requireContext(),R.layout.item_radio_button_get_pro,null)
-            button.layoutParams = params
-            val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
-            button.tag = it.offerToken
-            val priceData = it.pricingPhases.pricingPhaseList.first()
-            button.findViewById<TextView>(R.id.rate).text = priceData.formattedPrice
-            button.findViewById<TextView>(R.id.period).text = getTextStringForPeriod(priceData.billingPeriod)
-            button.setOnClickListener {view ->
-                if (radioBtn.isChecked) {
-                    checkedProPlan = null
-                    radioBtn.isChecked = false
-                    updateActionButton()
-                } else {
-                    radioBtn.isChecked = true
-                    checkedProPlan = it.offerToken
-                    unCheckOtherRadioButtons(it.offerToken)
-                    updateActionButton()
+        result.skus.forEach {sku ->
+            val offerItem = product.subscriptionOfferDetails?.firstOrNull {it.basePlanId == sku.basePlanId  }
+            if (offerItem != null) {
+                val button = View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
+                button.layoutParams = params
+                val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
+                button.tag = sku.basePlanId
+                val priceData = offerItem.pricingPhases.pricingPhaseList.first()
+                button.findViewById<TextView>(R.id.rate).text = priceData.formattedPrice
+                button.findViewById<TextView>(R.id.period).text =
+                    getTextStringForPeriod(priceData.billingPeriod)
+                button.setOnClickListener { view ->
+                    if (radioBtn.isChecked) {
+                        checkedProPlan = null
+                        radioBtn.isChecked = false
+                        updateActionButton()
+                    } else {
+                        radioBtn.isChecked = true
+                        checkedProPlan = sku.basePlanId
+                        unCheckOtherRadioButtons(sku.basePlanId!!)
+                        updateActionButton()
+                    }
                 }
+                mBinding.offersGroup.addView(button)
             }
-            mBinding.offersGroup.addView(button)
         }
     }
 

@@ -73,17 +73,12 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var mAdapter: MediaSelectTabAdapter? = null
     var imageInputOverlay: Pair<CustomZapAsset, File>? = null
 
-    val viewModel : GetProViewModel by viewModels()
-
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_media_creator)
         actionBar?.hide()
         logFeedViewEvent()
         initView()
-
-        viewModel.getSkuForType(this,"aiCovers")
     }
 
     private fun initView() {

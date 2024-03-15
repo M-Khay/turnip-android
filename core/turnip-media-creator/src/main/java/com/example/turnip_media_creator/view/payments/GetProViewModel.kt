@@ -2,12 +2,14 @@ package com.example.turnip_media_creator.view.payments
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.turnip_media_creator.network.ApiClient
 import com.example.turnip_media_creator.network.StatefulResponseHandler
 import com.example.turnip_media_creator.network.StatefulResult
+import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
 import com.google.gson.JsonObject
@@ -29,9 +31,13 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
         MutableLiveData()
     val updateProSubscription: LiveData<StatefulResult<SubscribeProResponse>> get() = _updateProSubscription
 
-    private var _SkuResponse: MutableLiveData<StatefulResult<Any>> =
+    private var _SkuResponse: MutableLiveData<StatefulResult<SKUResponseData>> =
         MutableLiveData()
-    val SkuResponse: LiveData<StatefulResult<Any>> get() = _SkuResponse
+    val SkuResponse: LiveData<StatefulResult<SKUResponseData>> get() = _SkuResponse
+
+    init {
+        Log.d("GetProViewModel", ": initialized")
+    }
 
     fun updateProSubscription(context: Context, product: JsonObject) {
         scope.launch {
@@ -48,5 +54,4 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
             }.handleResponse(context)
         }
     }
-
 }

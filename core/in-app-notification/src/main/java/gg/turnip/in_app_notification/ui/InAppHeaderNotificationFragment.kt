@@ -10,7 +10,7 @@ import gg.turnip.in_app_notification.R
 
 class InAppHeaderNotificationFragment : Fragment() {
 
-    lateinit var headerNotificationContainer : FrameLayout
+    var headerNotificationContainer : FrameLayout? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,15 +33,15 @@ class InAppHeaderNotificationFragment : Fragment() {
     }
 
     fun hideHeader() {
-        headerNotificationContainer.visibility = View.GONE
+        headerNotificationContainer?.visibility = View.GONE
     }
 
     fun showHeader() {
-        headerNotificationContainer.visibility = View.VISIBLE
+        headerNotificationContainer?.visibility = View.VISIBLE
     }
 
     fun setupHeaderView(view: View?) {
-        headerNotificationContainer.let {
+        headerNotificationContainer?.let {
             it.removeAllViews()
             it.addView(view)
         }

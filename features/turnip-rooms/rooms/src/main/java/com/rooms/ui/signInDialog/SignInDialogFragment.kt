@@ -12,8 +12,8 @@ import android.widget.RelativeLayout
 import android.widget.TextView
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
-import com.example.rooms_ui.databinding.DialogBottomSheetSignInBinding
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import gg.turnip.auth.databinding.DialogBottomSheetSignInBinding
 import gg.turnip.auth.helper.activity.SignInActivity
 
 
@@ -48,7 +48,6 @@ open class SignInDialogFragment : BottomSheetDialogFragment(R.layout.dialog_bott
         linkTextView.movementMethod = LinkMovementMethod.getInstance();
         linkTextView.setLinkTextColor(resources.getColor(R.color.colorWhite))
         stripUnderlines(linkTextView)
-
     }
 
     private fun showSignInView() {

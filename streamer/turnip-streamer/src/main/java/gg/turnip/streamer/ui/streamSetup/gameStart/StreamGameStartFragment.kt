@@ -26,7 +26,6 @@ import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
-import gg.turnip.auth.util.UserUtil
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -88,8 +87,6 @@ class StreamGameStartFragment() : BaseNavFragment(R.layout.fragment_game_start_s
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        UserUtil.checkExactAlarmPermissionGranted(requireActivity())
 
         //changing status bar color
         requireActivity().window.statusBarColor =

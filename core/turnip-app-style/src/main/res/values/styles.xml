@@ -1430,6 +1430,12 @@
         <item name="android:fontFamily">@font/sans_regular</item>
     </style>
 
+    <style name="Sans8spWhite" parent="Sans12spWhite">
+        <item name="android:textSize">@dimen/eight_sp</item>
+        <item name="lineHeight">@dimen/ten_sp</item>
+        <item name="android:fontFamily">@font/sans_heavy</item>
+    </style>
+
     <style name="Sans18spWhite" parent="Sans12spWhite">
         <item name="android:textSize">@dimen/eighteen_sp</item>
         <item name="lineHeight">@dimen/twenty_four_dp</item>

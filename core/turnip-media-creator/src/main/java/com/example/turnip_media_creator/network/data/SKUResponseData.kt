@@ -11,7 +11,7 @@ data class SKUResponse(val bgImageUrl : String, val text : String, val skus : Li
 
 @Keep
 data class SKUItem(val tags : List<SKUTAGItem>?, val priceSubText : String, val skuId : String,
-                   val multiplierUnit : String?, val multiplierFactor : String?, val basePlanId : String?)
+                   val multiplierUnit : String?, val multiplierFactor : Float, val basePlanId : String?)
 
 @Keep
 data class SKUTAGItem(val bgColor : String, val textColor : String, val text : String)

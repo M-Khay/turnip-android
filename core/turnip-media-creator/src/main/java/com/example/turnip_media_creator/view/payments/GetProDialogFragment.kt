@@ -1,10 +1,13 @@
 package com.example.turnip_media_creator.view.payments
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
@@ -32,9 +35,9 @@ import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.getTextStringForPeriod
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.JsonParser
-import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.utils.runOnMainThread
+import java.text.NumberFormat
 
 
 class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
@@ -164,7 +167,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         mBinding.offersGroup.removeAllViews()
 
         val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
-        params.setMargins(0,0,0,dpToPx(16f,requireContext()))
+        //params.setMargins(0,0,0,dpToPx(16f,requireContext()))
 
         result.skus.forEach {sku ->
             val offerItem = product.subscriptionOfferDetails?.firstOrNull {it.basePlanId == sku.basePlanId  }
@@ -174,7 +177,15 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                 val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
                 button.tag = sku.basePlanId
                 val priceData = offerItem.pricingPhases.pricingPhaseList.first()
-                button.findViewById<TextView>(R.id.rate).text = priceData.formattedPrice
+                val priceValue = priceData.priceAmountMicros/1000000 * sku.multiplierFactor
+                button.findViewById<TextView>(R.id.rate).text = NumberFormat.getCurrencyInstance().format(priceValue.toInt())
+                if (sku.multiplierFactor != 1.0f) {
+                    button.findViewById<TextView>(R.id.extra_details)?.let {
+                        it.text = sku.priceSubText.replace("{{price}}",
+                            priceData.formattedPrice,true)
+                        it.visibility = View.VISIBLE
+                    }
+                }
                 button.findViewById<TextView>(R.id.period).text =
                     getTextStringForPeriod(priceData.billingPeriod)
                 button.setOnClickListener { view ->
@@ -184,9 +195,22 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                         updateActionButton()
                     } else {
                         radioBtn.isChecked = true
-                        checkedProPlan = sku.basePlanId
+                        checkedProPlan = offerItem.offerToken
                         unCheckOtherRadioButtons(sku.basePlanId!!)
                         updateActionButton()
+                    }
+                }
+                if (sku.tags.isNullOrEmpty().not()) {
+                    button.findViewById<LinearLayout>(R.id.tags_container)?.let {
+                        it.removeAllViews()
+                        sku.tags?.forEach {skuTag ->
+                            val tv = layoutInflater.inflate(R.layout.item_sku_tag,it).findViewById<TextView>(R.id.tag_text)
+                            //tv.setBackgroundColor(skuTag.bgColor.toInt())
+                            tv.text = skuTag.text
+                            tv.setTextColor(Color.parseColor(skuTag.textColor))
+                            tv.backgroundTintList = ColorStateList.valueOf(Color.parseColor(skuTag.bgColor))
+
+                        }
                     }
                 }
                 mBinding.offersGroup.addView(button)

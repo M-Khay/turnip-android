@@ -2,7 +2,7 @@ package gg.turnip.analytics
 
 import android.content.Context
 import org.json.JSONObject
-import java.util.*
+import java.util.Currency
 
 interface AnalyticsApi {
     fun register(context: Context)
@@ -47,6 +47,7 @@ interface AnalyticsApi {
     fun trackOnMixpanel(event : String, properties : JSONObject)
 
     fun optInMixpanel(optIn: Boolean,context: Context)
+    fun setMixPanelUserObjectOnce(key: String, value: Any)
 }
 
 data class Trait(val key: String, val value: String)

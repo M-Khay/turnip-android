@@ -143,6 +143,11 @@ object AnalyticsApiImpl : AnalyticsApi {
         mixpanelLogger.setUserPropertiesOnce(userPropertyMap)
     }
 
+    override fun setMixPanelUserObjectOnce(key : String, value :  Any) {
+        Log.d("mixpanelLogger", "setMixPanelUserPropertyOnce: $key $value")
+        mixpanelLogger.setUserPropertiesObjectOnce(key = key, value = value)
+    }
+
 
     override fun trackOnMixpanel(event: String, properties: JSONObject) {
         mixpanelLogger.track(event, properties)

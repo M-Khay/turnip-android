@@ -155,12 +155,8 @@ class TurnipApplication : Application() {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
                     if (p0?.get("is_first_launch") == true) {
-                        val newMap : MutableMap<String,String> =  mutableMapOf()
-                        newMap["acquisition_data"] = p0.toString()
                         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                            ?.setMixPanelUserPropertyOnce(
-                                newMap
-                            )
+                            ?.setMixPanelUserObjectOnce("acquisition_data", p0)
                     }
                 Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
             }

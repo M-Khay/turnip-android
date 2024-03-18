@@ -2,6 +2,9 @@ package com.example.turnip_media_creator.view.payments
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -257,6 +260,14 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                 updateActionButton()
             }
         }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            button.findViewById<View>(R.id.blur_view).setRenderEffect(
+                RenderEffect.createBlurEffect(
+                    90.0f, 90.0f, Shader.TileMode.CLAMP
+                )
+            )
+        }
+
     }
 
     private fun addTagsToView(

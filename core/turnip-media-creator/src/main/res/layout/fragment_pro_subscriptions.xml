@@ -85,7 +85,7 @@
 
                 <TextView
                     android:id="@+id/current_plan"
-                    style="@style/Rubik16spWhiteNormal"
+                    style="@style/RubikSemiBold16spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/current_plan"
@@ -115,7 +115,7 @@
                     app:layout_constraintTop_toBottomOf="@id/current_plan_value" />
 
                 <TextView
-                    style="@style/Rubik16spWhiteNormal"
+                    style="@style/RubikSemiBold16spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/sixteen_dp"
@@ -161,12 +161,12 @@
 
                 <TextView
                     android:id="@+id/faq"
-                    style="@style/Rubik16spGreyMediumNormal"
+                    style="@style/RubikSemiBold16spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
-                    android:drawablePadding="@dimen/four_dp"
+                    android:drawablePadding="@dimen/eight_dp"
                     android:text="@string/frequently_asked_questions"
                     android:drawableStart="@drawable/question"
 />
@@ -192,13 +192,13 @@
 
                 <TextView
                     android:id="@+id/write_to_us"
-                    style="@style/Rubik16spGreyMediumNormal"
+                    style="@style/RubikSemiBold16spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/seperator2"
                     android:text="@string/write_to_us"
-                    android:drawablePadding="@dimen/four_dp"
+                    android:drawablePadding="@dimen/eight_dp"
                     android:layout_marginTop="@dimen/sixteen_dp"
                     android:drawableStart="@drawable/envelope_mail"
                     android:drawableTint="@color/grey_med" />
@@ -220,7 +220,7 @@
                 android:id="@+id/terms_of_use"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                style="@style/Rubik14spWhiteMedium"
+                style="@style/Rubik14spGreyMediumNormal"
                 android:text="Terms of Use"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/privacy_policy"
@@ -231,11 +231,20 @@
                 android:id="@+id/privacy_policy"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                style="@style/Rubik14spWhiteMedium"
+                style="@style/Rubik14spGreyMediumNormal"
                 android:text="Privacy Policy"
                 app:layout_constraintStart_toEndOf="@id/terms_of_use"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="@id/terms_of_use" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:layout_constraintStart_toEndOf="@id/terms_of_use"
+                app:layout_constraintEnd_toStartOf="@id/privacy_policy"
+                app:layout_constraintTop_toTopOf="@id/terms_of_use"
+                style="@style/Rubik14spGreyMediumNormal"
+                android:text="|" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
 

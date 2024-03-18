@@ -88,7 +88,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     fun onCreateFantasyClicked() {
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()|| true) {
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
             GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {

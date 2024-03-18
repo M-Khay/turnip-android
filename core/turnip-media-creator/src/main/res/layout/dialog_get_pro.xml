@@ -32,7 +32,7 @@
             android:id="@+id/terms_of_use"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Rubik14spWhiteMedium"
+            style="@style/Rubik14spGreyMediumNormal"
             android:text="Terms of Use"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toStartOf="@id/privacy_policy"
@@ -43,7 +43,7 @@
             android:id="@+id/privacy_policy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            style="@style/Rubik14spWhiteMedium"
+            style="@style/Rubik14spGreyMediumNormal"
             android:text="Privacy Policy"
             app:layout_constraintStart_toEndOf="@id/terms_of_use"
             app:layout_constraintEnd_toEndOf="parent"
@@ -55,7 +55,7 @@
             app:layout_constraintStart_toEndOf="@id/terms_of_use"
             app:layout_constraintEnd_toStartOf="@id/privacy_policy"
             app:layout_constraintTop_toTopOf="@id/terms_of_use"
-            style="@style/Rubik14spWhiteMedium"
+            style="@style/Rubik14spGreyMediumNormal"
             android:text="|" />
 
         <TextView

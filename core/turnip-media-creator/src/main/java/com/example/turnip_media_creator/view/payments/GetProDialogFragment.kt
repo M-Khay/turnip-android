@@ -17,17 +17,20 @@ import androidx.fragment.app.viewModels
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.BillingResponseCode
+import com.android.billingclient.api.BillingClient.ProductType
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.bumptech.glide.Glide
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.DialogGetProBinding
 import com.example.turnip_media_creator.network.Failed
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.network.data.SKUItem
 import com.example.turnip_media_creator.network.data.SKUResponse
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
@@ -45,7 +48,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private val mBinding : DialogGetProBinding by viewBinding(DialogGetProBinding::bind)
 
     private var checkedProPlan : String? = null
-    private lateinit var product : ProductDetails
+    private val products : MutableList<ProductDetails>  = mutableListOf()
     private var skuDetails : SKUResponse? = null
 
     val viewModel : GetProViewModel by viewModels(ownerProducer = {requireActivity()})
@@ -92,6 +95,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         viewModel.SkuResponse.observe(viewLifecycleOwner) {
             if (it is Success<SKUResponseData>) {
                 skuDetails = it.data.data
+                Glide.with(requireContext()).load(skuDetails!!.bgImageUrl).into(mBinding.backgroundImageShadow)
                 initBilling()
             }
         }
@@ -105,7 +109,8 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
 
         mBinding.getProButton.setOnClickListener {
             if (checkedProPlan != null) {
-                processBillingForProduct(product,checkedProPlan!!)
+                processBillingForProduct(products.firstOrNull { if (it.productType == ProductType.INAPP) it.productId.contains("inapp",true)
+                else it.productId.contains("sub",true) }!!,checkedProPlan!!)
             }
         }
 
@@ -130,7 +135,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         billingClient.value.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode ==  BillingResponseCode.OK) {
-                    launchBilling()
+                    fetchProductDetails()
                 }
             }
             override fun onBillingServiceDisconnected() {
@@ -141,26 +146,34 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         })
     }
 
-    private fun launchBilling() {
+    private fun fetchProductDetails() {
+        val uniqueProducts : MutableSet<String> =  mutableSetOf()
+        skuDetails!!.skus.forEach { sku ->
+            uniqueProducts.add(sku.skuId)
 
-        val productList = ArrayList<QueryProductDetailsParams.Product>()
-        productList.add(
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(skuDetails!!.skus[1].skuId)
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build()
-        )
-        val params = QueryProductDetailsParams.newBuilder()
-        params.setProductList(productList)
+                val productList = ArrayList<QueryProductDetailsParams.Product>()
+                productList.add(
+                    QueryProductDetailsParams.Product.newBuilder()
+                        .setProductId(sku.skuId)
+                        .setProductType(if (sku.skuId.contains("inapp",true)) ProductType.INAPP else ProductType.SUBS)
+                        .build()
+                )
+                val params = QueryProductDetailsParams.newBuilder()
+                params.setProductList(productList)
 
-        billingClient.value.queryProductDetailsAsync(params.build()
-        ) { p0, p1 ->
-            product = p1.first()
-            runOnMainThread {
-            showOptionsForBilling( skuDetails!!)
-            }
+                billingClient.value.queryProductDetailsAsync(params.build()
+                ) { p0, p1 ->
+                    products.add(p1.first())
+                    if (products.size == uniqueProducts.size) {
+                        runOnMainThread {
+                            showOptionsForBilling(skuDetails!!)
+                        }
+                    }
+                }
 
         }
+
+
     }
 
     private fun showOptionsForBilling( result: SKUResponse) {
@@ -170,52 +183,119 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         //params.setMargins(0,0,0,dpToPx(16f,requireContext()))
 
         result.skus.forEach {sku ->
-            val offerItem = product.subscriptionOfferDetails?.firstOrNull {it.basePlanId == sku.basePlanId  }
-            if (offerItem != null) {
-                val button = View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
-                button.layoutParams = params
-                val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
-                button.tag = sku.basePlanId
-                val priceData = offerItem.pricingPhases.pricingPhaseList.first()
-                val priceValue = priceData.priceAmountMicros/1000000 * sku.multiplierFactor
-                button.findViewById<TextView>(R.id.rate).text = NumberFormat.getCurrencyInstance().format(priceValue.toInt())
-                if (sku.multiplierFactor != 1.0f) {
-                    button.findViewById<TextView>(R.id.extra_details)?.let {
-                        it.text = sku.priceSubText.replace("{{price}}",
-                            priceData.formattedPrice,true)
-                        it.visibility = View.VISIBLE
-                    }
-                }
-                button.findViewById<TextView>(R.id.period).text =
-                    getTextStringForPeriod(priceData.billingPeriod)
-                button.setOnClickListener { view ->
-                    if (radioBtn.isChecked) {
-                        checkedProPlan = null
-                        radioBtn.isChecked = false
-                        updateActionButton()
-                    } else {
-                        radioBtn.isChecked = true
-                        checkedProPlan = offerItem.offerToken
-                        unCheckOtherRadioButtons(sku.basePlanId!!)
-                        updateActionButton()
-                    }
-                }
-                if (sku.tags.isNullOrEmpty().not()) {
-                    button.findViewById<LinearLayout>(R.id.tags_container)?.let {
-                        it.removeAllViews()
-                        sku.tags?.forEach {skuTag ->
-                            val tv = layoutInflater.inflate(R.layout.item_sku_tag,it).findViewById<TextView>(R.id.tag_text)
-                            //tv.setBackgroundColor(skuTag.bgColor.toInt())
-                            tv.text = skuTag.text
-                            tv.setTextColor(Color.parseColor(skuTag.textColor))
-                            tv.backgroundTintList = ColorStateList.valueOf(Color.parseColor(skuTag.bgColor))
-
+            if (sku.skuId.contains("inapp", true)) {
+                val offerItem = findOneTimeOfferItemInApp(sku)
+                if (offerItem != null) {
+                    val button =
+                        View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
+                    button.layoutParams = params
+                    val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
+                    button.tag = sku.skuId
+                    button.findViewById<TextView>(R.id.rate).text = offerItem.formattedPrice
+                    button.findViewById<TextView>(R.id.rate_period).visibility = View.GONE
+                    if (sku.multiplierFactor != 1.0f) {
+                        button.findViewById<TextView>(R.id.extra_details)?.let {
+                            it.text = sku.priceSubText.replace(
+                                "{{price}}",
+                                offerItem.formattedPrice, true
+                            )
+                            it.visibility = View.VISIBLE
                         }
                     }
+
+                    button.findViewById<TextView>(R.id.period).text =
+                        getString(R.string.lifetime)
+                    setListenerForOfferView(button, radioBtn, sku.skuId, sku.skuId)
+                    addTagsToView(sku, button)
+                    mBinding.offersGroup.addView(button)
                 }
-                mBinding.offersGroup.addView(button)
+            } else {
+                val offerItem = findMatchingOfferItem(sku)
+                if (offerItem != null) {
+                    val button =
+                        View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
+                    button.layoutParams = params
+                    val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
+                    button.tag = sku.basePlanId
+                    val priceData = offerItem.pricingPhases.pricingPhaseList.first()
+                    val priceValue = priceData.priceAmountMicros / 1000000 * sku.multiplierFactor
+                    button.findViewById<TextView>(R.id.rate).text = NumberFormat.getCurrencyInstance().format(priceValue.toInt());
+                    if (sku.multiplierFactor != 1.0f) {
+                        button.findViewById<TextView>(R.id.extra_details)?.let {
+                            it.text = sku.priceSubText.replace(
+                                "{{price}}",
+                                priceData.formattedPrice, true
+                            )
+                            it.visibility = View.VISIBLE
+                        }
+                    }
+                    button.findViewById<TextView>(R.id.period).text =
+                        getTextStringForPeriod(priceData.billingPeriod)
+                    setListenerForOfferView(button, radioBtn, offerItem.offerToken, sku.basePlanId!!)
+                    addTagsToView(sku, button)
+                    mBinding.offersGroup.addView(button)
+                }
             }
         }
+    }
+
+    private fun setListenerForOfferView(
+        button: View,
+        radioBtn: RadioButton,
+        offerToken: String,
+        OfferId: String
+    ) {
+        button.setOnClickListener { view ->
+            if (radioBtn.isChecked) {
+                checkedProPlan = null
+                radioBtn.isChecked = false
+                updateActionButton()
+            } else {
+                radioBtn.isChecked = true
+                checkedProPlan = offerToken
+                unCheckOtherRadioButtons(OfferId)
+                updateActionButton()
+            }
+        }
+    }
+
+    private fun addTagsToView(
+        sku: SKUItem,
+        button: View
+    ) {
+        if (sku.tags.isNullOrEmpty().not()) {
+            button.findViewById<LinearLayout>(R.id.tags_container)?.let {
+                it.removeAllViews()
+                sku.tags?.forEach { skuTag ->
+                    val tv = layoutInflater.inflate(R.layout.item_sku_tag, it)
+                        .findViewById<TextView>(R.id.tag_text)
+                    //tv.setBackgroundColor(skuTag.bgColor.toInt())
+                    tv.text = skuTag.text
+                    tv.setTextColor(Color.parseColor(skuTag.textColor))
+                    tv.backgroundTintList =
+                        ColorStateList.valueOf(Color.parseColor(skuTag.bgColor))
+
+                }
+            }
+        }
+    }
+
+    private fun findMatchingOfferItem(sku: SKUItem): ProductDetails.SubscriptionOfferDetails? {
+        products.forEach {p ->
+            if (p.productId == sku.skuId) {
+                return p.subscriptionOfferDetails?.firstOrNull { it.basePlanId == sku.basePlanId }
+            }
+        }
+        return null
+    }
+
+    private fun findOneTimeOfferItemInApp(sku: SKUItem): ProductDetails.OneTimePurchaseOfferDetails? {
+        products.forEach {p ->
+            if (p.productId == sku.skuId) {
+                return p.oneTimePurchaseOfferDetails
+            }
+        }
+        return null
     }
 
     private fun updateActionButton() {
@@ -241,27 +321,28 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         }
     }
 
-    private fun processBillingForProduct(product: ProductDetails, offerToken : String) {
+    private fun processBillingForProduct(product: ProductDetails, offerToken: String) {
         // An activity reference from which the billing flow will be launched.
 
-        val productDetailsParamsList = listOf(
+        val productDetailsParams =
             BillingFlowParams.ProductDetailsParams.newBuilder()
                 //.setOfferToken(product.subscriptionOfferDetails!![0].offerToken)
-                .setOfferToken(offerToken)
                 // retrieve a value for "productDetails" by calling queryProductDetailsAsync()
-                .setProductDetails(product)
+                .setProductDetails(product);
+            if (product.productType == ProductType.SUBS) {
+                productDetailsParams.setOfferToken(offerToken)
+            }
 
                 // For One-time product, "setOfferToken" method shouldn't be called.
                 // For subscriptions, to get an offer token, call ProductDetails.subscriptionOfferDetails()
                 // for a list of offers that are available to the user
-                .build()
-        )
+
+
 
         val billingFlowParams = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(productDetailsParamsList)
+            .setProductDetailsParamsList(listOf(productDetailsParams.build()))
             .setObfuscatedAccountId(AuthPrefsUtil.getPrimaryClubId())
             .build()
-
 
         val billingResult = billingClient.value.launchBillingFlow(requireActivity(), billingFlowParams)
     }

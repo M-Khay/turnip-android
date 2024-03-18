@@ -323,6 +323,10 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
             findNavController().navigate(R.id.profilePictureFragment)
         }
 
+        mBinding.proEnabledIcon.setOnClickListener {
+            launchManageSubscription()
+        }
+
     }
 
     private fun gotoTagFeedPage() {

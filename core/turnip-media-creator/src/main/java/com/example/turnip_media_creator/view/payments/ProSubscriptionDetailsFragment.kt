@@ -14,10 +14,8 @@ import com.android.billingclient.api.ProductDetailsResult
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
-import com.android.billingclient.api.QueryPurchaseHistoryParams
 import com.android.billingclient.api.QueryPurchasesParams
 import com.android.billingclient.api.queryProductDetails
-import com.android.billingclient.api.queryPurchaseHistory
 import com.android.billingclient.api.queryPurchasesAsync
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentProSubscriptionsBinding
@@ -68,6 +66,7 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
                     lifecycleScope.launch {
+                        fetchInAppProducts()
                         fetchSubscriptions()
                     }
                 }
@@ -88,19 +87,33 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
                 listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(record.products.first()).setProductType(ProductType.SUBS).build())
             ).build())
             runOnMainThread {
-                showSubscription(product,record)
+                showSubscription(product,record,true)
+            }
+        }
+    }
+
+    suspend fun fetchInAppProducts() {
+        val result = billingClient.value.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build())
+        result.purchasesList.firstOrNull()?.let {record ->
+            Log.d("mukesh", "record: $record")
+
+            val product = billingClient.value.queryProductDetails(QueryProductDetailsParams.newBuilder().setProductList(
+                listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(record.products.first()).setProductType(ProductType.INAPP).build())
+            ).build())
+            runOnMainThread {
+                showSubscription(product, record, false)
             }
         }
 
-        val ph = billingClient.value.queryPurchaseHistory(QueryPurchaseHistoryParams.newBuilder().setProductType(ProductType.SUBS).build())
-        Log.d("Mukesh", "fetchSubscriptions: $ph")
     }
 
-    private fun showSubscription(result: ProductDetailsResult, record: Purchase) {
+    private fun showSubscription(
+        result: ProductDetailsResult,
+        record: Purchase,
+        isSubscription: Boolean
+    ) {
         result.productDetailsList?.first()?.let {
-            Log.d("mukesh", "showSubscription: ${it.subscriptionOfferDetails}")
-            Log.d("mukesh", "result: $result")
-            mBinding.manage.visibility = View.VISIBLE
+            mBinding.manage.visibility = if (isSubscription) View.VISIBLE else View.GONE
             mBinding.manage.setOnClickListener {view ->
                 launchURLinChrome("https://play.google.com/store/account/subscriptions?sku=${it.productId}&package=gg.turnip.android",requireContext())
             }

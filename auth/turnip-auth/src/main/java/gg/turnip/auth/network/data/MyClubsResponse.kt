@@ -1,6 +1,7 @@
 package gg.turnip.auth.network.data
 
 import androidx.annotation.Keep
+import com.google.gson.JsonObject
 
 @Keep
 data class MyClubsResponse(val data : MyClubsList?)
@@ -31,6 +32,6 @@ data class MyClubInfo(
     val topics:List<UserInterestObject>?,
     val canInvitePeople:Boolean?,
     val gender : String?,
-    val aiSubscribed : Boolean?
-
+    val aiSubscribed : Boolean?,
+    val aiPlanDetails : JsonObject
 )

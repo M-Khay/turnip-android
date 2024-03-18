@@ -105,6 +105,8 @@
                         android:layout_width="@dimen/thirty_two_dp"
                         android:layout_height="@dimen/thirty_two_dp"
                         android:src="@drawable/pro_crown"
+                        android:scaleType="fitXY"
+                        android:padding="@dimen/zero_dp"
                         android:visibility="gone"/>
 
                     <TextView

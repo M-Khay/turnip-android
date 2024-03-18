@@ -38,7 +38,7 @@ class MixpanelLogger {
         mMixpanel?.people?.setOnceMap(userProperties)
     }
 
-    fun setUserPropertiesObjectOnce(key : String, value :  Any) {
+    fun setUserPropertiesObjectOnce(key : String, value :  Map<String,String>) {
         //mMixpanel?.people?.setOnce(key,value)
         mMixpanel?.people?.setOnce(key,value)
     }

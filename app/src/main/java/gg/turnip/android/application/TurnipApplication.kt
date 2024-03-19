@@ -56,6 +56,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import org.json.JSONObject
 
 
 class TurnipApplication : Application() {
@@ -155,12 +156,12 @@ class TurnipApplication : Application() {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
                     if (p0?.get("is_first_launch") == true) {
-                        val copyMap : MutableMap<String,String> = mutableMapOf()
+                        val copyObject = JSONObject()
                         p0.forEach { (key, value) ->
-                            copyMap[key] = value.toString()
+                            copyObject.put(key,value.toString())
                         }
                         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                            ?.setMixPanelUserObjectOnce("acquisition_data", copyMap)
+                            ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data",copyObject))
                     }
                 Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
             }

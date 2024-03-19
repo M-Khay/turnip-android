@@ -907,9 +907,6 @@ class RoomsListFragment : BaseNavFragment(R.layout.fragment_rooms_list), RoomLis
     }
 
     fun launchRoomDetails(roomSelected: RoomSelected, isNewleyCreatedRoom: Boolean) {
-        if (UserUtil.checkExactAlarmPermissionGranted(requireActivity()).not()) {
-            return
-        }
         if (findNavController().currentDestination?.id == roomsListFragment) {
             val action =
                 RoomsListFragmentDirections.actionRoomsListFragmentToRoomDetailsContainerFragment(

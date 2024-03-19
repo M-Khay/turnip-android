@@ -11,12 +11,12 @@ class MixpanelLogger {
 
     fun createInstance(context: Context) {
         optInTracking(true,context)
-        //mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true,false)
+        mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
     }
 
     fun optInTracking(optIn : Boolean, context: Context) {
         Log.d("MIXPANEL", "optInTracking: $optIn")
-        if (optIn) {
+        if (optIn || true) {
             if (mMixpanel == null) {
                 mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
             }
@@ -36,6 +36,10 @@ class MixpanelLogger {
 
     fun setUserPropertiesOnce(userProperties :Map<String, String?>){
         mMixpanel?.people?.setOnceMap(userProperties)
+    }
+
+    fun setUserPropertiesObjectOnce(value: JSONObject) {
+        mMixpanel?.people?.setOnce(value)
     }
 
     fun track(event : String, properties : JSONObject) {

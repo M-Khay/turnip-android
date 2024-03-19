@@ -6,7 +6,7 @@ import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
 import org.json.JSONObject
-import java.util.*
+import java.util.Currency
 
 object AnalyticsApiImpl : AnalyticsApi {
 
@@ -139,8 +139,13 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     // only to be done once when the user logs in.
     override fun setMixPanelUserPropertyOnce(userPropertyMap: Map<String, String?>) {
+        Log.d("mixpanelLogger", "setMixPanelUserPropertyOnce: $userPropertyMap")
         mixpanelLogger.setUserPropertiesOnce(userPropertyMap)
+    }
 
+    override fun setMixPanelUserObjectOnce(value: JSONObject) {
+        Log.d("mixpanelLogger", "setMixPanelUserPropertyOnce: $value")
+        mixpanelLogger.setUserPropertiesObjectOnce(value = value)
     }
 
 

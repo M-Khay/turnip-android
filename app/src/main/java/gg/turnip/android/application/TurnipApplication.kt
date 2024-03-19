@@ -56,6 +56,7 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
+import org.json.JSONObject
 
 
 class TurnipApplication : Application() {
@@ -63,7 +64,7 @@ class TurnipApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        configureAppsFlyer()
+
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -109,9 +110,9 @@ class TurnipApplication : Application() {
             .build()
 
         //need to refactor it accordingly
-        gg.turnip.auth.util.Prefs.Builder()
+        Prefs.Builder()
             .setContext(this)
-            .setMode(ContextWrapper.MODE_PRIVATE)
+            .setMode(MODE_PRIVATE)
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
@@ -125,11 +126,13 @@ class TurnipApplication : Application() {
 
         LogoutAgnosticPrefs.build(this)
 
+        setUpAnalytics()
+        configureAppsFlyer()
+
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
 
-        setUpAnalytics()
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
     }
@@ -152,6 +155,14 @@ class TurnipApplication : Application() {
     val appsflyerConversionListener = object : AppsFlyerConversionListener {
             override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
                 Log.d(TAG, "onConversionDataSuccess: $p0")
+                    if (p0?.get("is_first_launch") == true) {
+                        val copyObject = JSONObject()
+                        p0.forEach { (key, value) ->
+                            copyObject.put(key,value.toString())
+                        }
+                        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                            ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data",copyObject))
+                    }
                 Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
             }
 
@@ -179,7 +190,7 @@ class TurnipApplication : Application() {
     }
 
     private fun setUpAnalytics() {
-        if (Prefs.getBoolean(Constants.OPT_IN_ZAP,false)){
+        if (true || Prefs.getBoolean(Constants.OPT_IN_ZAP,false)){
             AnalyticsApiImpl.register(this)
         }
     }

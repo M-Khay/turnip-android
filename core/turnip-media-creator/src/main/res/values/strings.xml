@@ -45,7 +45,7 @@
     <string name="having_cold_feet">"Having cold feet? 🥶 "</string>
     <string name="pro_status_cancelled_desc2">"Don’t worry our premium covers will be here, chilling, whenever you’re ready"</string>
     <string name="payment_cancelled">Payment Cancelled</string>
-    <string name="you_re_pro">YOU’RE PRO</string>
+    <string name="you_re_pro">PRO</string>
     <string name="plan_details">PLAN DETAILS</string>
     <string name="current_plan">Current Plan</string>
     <string name="next_billing_date">Next Billing Date</string>
@@ -54,4 +54,7 @@
     <string name="frequently_asked_questions">Frequently Asked Questions</string>
     <string name="write_to_us">Write to us</string>
     <string name="lifetime">Lifetime</string>
+    <string name="no_active_plan">No active plan</string>
+    <string name="get_pro">GET PRO</string>
+    <string name="get">GET </string>
 </resources>

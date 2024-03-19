@@ -1,7 +1,6 @@
 package com.example.turnip_media_creator.view.payments
 
 import android.os.Bundle
-import android.text.format.DateUtils.formatDateTime
 import android.util.Log
 import android.view.View
 import androidx.lifecycle.lifecycleScope
@@ -10,16 +9,24 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClient.ProductType
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.ConsumeParams
 import com.android.billingclient.api.ProductDetailsResult
-import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.android.billingclient.api.consumePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentProSubscriptionsBinding
+import com.google.gson.Gson
+import com.google.gson.JsonObject
+import com.turnipstyle.UiUtil.changeUTCDateFormat
+import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BaseNavFragment
+import gg.turnip.streamer.ui.user.EmailParam
+import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.RandomUtils.launchURLinChrome
 import kotlinx.coroutines.launch
 import ly.img.android.pesdk.utils.runOnMainThread
@@ -57,8 +64,47 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
         mBinding.backButton.setOnClickListener {
             onBackPressed()
         }
-        initBilling()
+        mBinding.writeToUs.setOnClickListener {
+            Config.sendEmail(
+                requireActivity(),
+                EmailParam(gg.turnip.streamer.utils.Constants.TURNIP_CONTACT_EMAIL, "Write to Us", "")
+            )
+        }
+        mBinding.faq.setOnClickListener {
+            launchURLinChrome("https://shard-distance-d3a.notion.site/Turnip-FAQ-v1-a13329c658744097be7decbf578961d5?pvs=4",requireContext())
+        }
 
+        mBinding.termsOfUse.setOnClickListener {
+            launchURLinChrome("https://turnip.gg/terms",requireContext())
+        }
+
+        mBinding.privacyPolicy.setOnClickListener {
+            launchURLinChrome("https://turnip.gg/privacy",requireContext())
+        }
+
+        initBilling()
+        showPlanDetails()
+
+    }
+
+    private fun showPlanDetails() {
+        try {
+            val planData = Gson().fromJson(Prefs.getString(Constants.AI_PLAN_DETAILS), JsonObject::class.java)
+            mBinding.currentPlanValue.text = planData.get("recurrence").asString
+            mBinding.nextBillingDate.text = changeUTCDateFormat(planData.get("activeUntil").asString, "yyyy-MM-dd'T'HH:mm:ss", "dd MMM yyyy")
+        } catch (e : Exception) {
+            Log.e(TAG, "showPlanDetails: ",e )
+            mBinding.proPreHeader.visibility = View.VISIBLE
+            mBinding.currentPlanValue.text = getString(R.string.no_active_plan)
+            mBinding.nextBillingDate.visibility = View.GONE
+            mBinding.lastBillingDate.visibility = View.GONE
+            mBinding.seperator.visibility = View.GONE
+            mBinding.manage.text = getString(R.string.get_pro)
+            mBinding.manage.visibility = View.VISIBLE
+            mBinding.manage.setOnClickListener {
+                GetProDialogFragment().show(requireActivity().supportFragmentManager, TAG)
+            }
+        }
     }
 
     private fun initBilling() {
@@ -66,7 +112,6 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
             override fun onBillingSetupFinished(billingResult: BillingResult) {
                 if (billingResult.responseCode ==  BillingClient.BillingResponseCode.OK) {
                     lifecycleScope.launch {
-                        fetchInAppProducts()
                         fetchSubscriptions()
                     }
                 }
@@ -80,46 +125,50 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
 
     suspend fun fetchSubscriptions() {
         val result = billingClient.value.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.SUBS).build())
-        result.purchasesList.firstOrNull()?.let {record ->
-            Log.d("mukesh", "record: $record")
 
+        result.purchasesList.firstOrNull()?.let {record ->
+            Log.d(TAG, "subscription: $record")
             val product = billingClient.value.queryProductDetails(QueryProductDetailsParams.newBuilder().setProductList(
                 listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(record.products.first()).setProductType(ProductType.SUBS).build())
             ).build())
             runOnMainThread {
-                showSubscription(product,record,true)
+                showManageSubscription(product)
             }
         }
+    }
+
+    private fun showManageSubscription(purchase: ProductDetailsResult) {
+        purchase.productDetailsList?.first()?.let { product ->
+            mBinding.manage.visibility = if (product.productType == ProductType.SUBS) View.VISIBLE else View.GONE
+            mBinding.manage.setOnClickListener {view ->
+                launchURLinChrome("https://play.google.com/store/account/subscriptions?sku=${product.productId}&package=gg.turnip.android",requireContext())
+            }
+        }
+
     }
 
     suspend fun fetchInAppProducts() {
         val result = billingClient.value.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(ProductType.INAPP).build())
         result.purchasesList.firstOrNull()?.let {record ->
-            Log.d("mukesh", "record: $record")
+            Log.d(TAG, "inapp: $record")
 
             val product = billingClient.value.queryProductDetails(QueryProductDetailsParams.newBuilder().setProductList(
                 listOf(QueryProductDetailsParams.Product.newBuilder().setProductId(record.products.first()).setProductType(ProductType.INAPP).build())
             ).build())
             runOnMainThread {
-                showSubscription(product, record, false)
+                //showSubscription(product, record, false)
             }
+
+            billingClient.value.consumePurchase(ConsumeParams.newBuilder().setPurchaseToken(record.purchaseToken).build())
         }
 
     }
+    fun showProPurchaseStatus( isCancelled : Boolean) {
+        PaymentStatusDialogFragment(isCancelled).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
+    }
 
-    private fun showSubscription(
-        result: ProductDetailsResult,
-        record: Purchase,
-        isSubscription: Boolean
-    ) {
-        result.productDetailsList?.first()?.let {
-            mBinding.manage.visibility = if (isSubscription) View.VISIBLE else View.GONE
-            mBinding.manage.setOnClickListener {view ->
-                launchURLinChrome("https://play.google.com/store/account/subscriptions?sku=${it.productId}&package=gg.turnip.android",requireContext())
-            }
-            mBinding.currentPlanValue.text = it.name
-            mBinding.nextBillingDate.text = formatDateTime(requireContext(),record.purchaseTime,0)
-        }
 
+    companion object {
+        const val TAG = "ProSubscriptionDetails"
     }
 }

@@ -113,9 +113,12 @@ open class BaseLoginActivity : AppCompatActivity() {
                 ?.setCustomKey(
                     Pair(Constants.EMAIL, userData.email ?: "")
                 )
+        } else {
+            val primaryClub = AuthPrefsUtil.getPrimaryClubId()
+            userData.clubs.firstOrNull {it._id == primaryClub}?.let {
+                AuthPrefsUtil.savePrimaryClub(it)
+            }
         }
-
-
     }
 
     private fun setHaveMarkedBestie(userData: List<MyClubInfo>) {

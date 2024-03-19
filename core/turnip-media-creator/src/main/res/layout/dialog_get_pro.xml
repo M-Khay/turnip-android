@@ -46,15 +46,37 @@
             style="@style/Rubik14spGreyMediumNormal"
             android:text="Privacy Policy"
             app:layout_constraintStart_toEndOf="@id/terms_of_use"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/faqs"
             app:layout_constraintTop_toTopOf="@id/terms_of_use" />
 
         <TextView
+            android:id="@+id/separator"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:layout_constraintStart_toEndOf="@id/terms_of_use"
             app:layout_constraintEnd_toStartOf="@id/privacy_policy"
             app:layout_constraintTop_toTopOf="@id/terms_of_use"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:text="|" />
+
+        <TextView
+            android:id="@+id/faqs"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Rubik14spGreyMediumNormal"
+            android:text="FAQs"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/privacy_policy"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:layout_marginBottom="@dimen/twenty_four_dp" />
+
+        <TextView
+            android:id="@+id/separator2"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintStart_toEndOf="@id/privacy_policy"
+            app:layout_constraintEnd_toStartOf="@id/faqs"
+            app:layout_constraintTop_toTopOf="@id/privacy_policy"
             style="@style/Rubik14spGreyMediumNormal"
             android:text="|" />
 
@@ -84,7 +106,8 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             android:layout_marginBottom="@dimen/eight_dp"
-            android:text="Get Pro"
+            android:fontFamily="@font/sans_heavy"
+            android:text="GET PRO"
             android:enabled="false"/>
 
 
@@ -96,8 +119,7 @@
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:layout_marginStart="@dimen/sixteen_dp"
             android:layout_marginEnd="@dimen/sixteen_dp"
-            android:orientation="vertical"
-            android:minHeight="240dp"/>
+            android:orientation="vertical"/>
 
         <ProgressBar
             android:id="@+id/progress"

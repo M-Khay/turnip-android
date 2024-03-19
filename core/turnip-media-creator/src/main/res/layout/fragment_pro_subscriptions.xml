@@ -20,17 +20,35 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/back_button"
+            app:layout_constraintBottom_toBottomOf="@id/back_button">
+
+
         <TextView
+            android:id="@+id/pro_pre_header"
+            style="@style/SansHeavy18spTurnipWhite"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:drawablePadding="@dimen/eight_dp"
+            android:text="@string/get"
+            android:paddingEnd="@dimen/eight_dp"
+             android:visibility="gone"/>
+
+        <TextView
+            android:id="@+id/pro_header"
             style="@style/SansHeavy18spTurnipWhite"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:drawableStart="@drawable/crown_filled_white"
             android:drawablePadding="@dimen/eight_dp"
-            android:text="@string/you_re_pro"
-            app:layout_constraintBottom_toBottomOf="@id/back_button"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/back_button" />
+            android:text="@string/you_re_pro"/>
+        </LinearLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -42,17 +60,16 @@
                 android:id="@+id/bg_image"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:scaleType="fitXY"
                 android:src="@drawable/pro_subscription_bg"
                 app:layout_constraintDimensionRatio="0.8"
                 app:layout_constraintTop_toTopOf="parent"/>
 
             <TextView
                 android:id="@+id/plan_details"
-                style="@style/Rubik14spWhiteNormal"
+                style="@style/RubikSemiBold14spWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginStart="@dimen/twenty_four_dp"
                 android:alpha="0.7"
                 android:text="@string/plan_details"
                 android:layout_marginBottom="@dimen/eight_dp"
@@ -61,16 +78,17 @@
 
             <TextView
                 android:id="@+id/manage"
-                style="@style/Rubik14spWhiteNormal"
+                style="@style/RubikSemiBold14spWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="MANAGE"
                 android:alpha="0.7"
-                android:visibility="gone"
+                android:visibility="visible"
                 android:drawablePadding="@dimen/four_dp"
                 android:drawableEnd="@drawable/ic_chevron_forward"
                 app:layout_constraintTop_toTopOf="@id/plan_details"
-                app:layout_constraintEnd_toEndOf="@id/current_plan_container" />
+                app:layout_constraintEnd_toEndOf="@id/current_plan_container"
+                android:layout_marginEnd="@dimen/eight_dp"/>
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/current_plan_container"
@@ -81,7 +99,7 @@
                 android:background="@drawable/background_rounded_corner_gray_black_16dp"
                 android:padding="@dimen/sixteen_dp"
                 app:layout_constraintBottom_toBottomOf="@id/bg_image"
-                android:layout_marginBottom="@dimen/twenty_four_dp">
+                android:layout_marginBottom="@dimen/ninety_six_dp">
 
                 <TextView
                     android:id="@+id/current_plan"
@@ -104,7 +122,8 @@
                     android:ellipsize="end"
                     android:gravity="end"
                     android:maxLines="1"
-                    tools:text="@string/current_plan" />
+                    tools:text="@string/current_plan"
+                    android:inputType="textCapWords"/>
 
                 <ImageView
                     android:id="@+id/seperator"
@@ -115,11 +134,12 @@
                     app:layout_constraintTop_toBottomOf="@id/current_plan_value" />
 
                 <TextView
+                    android:id="@+id/last_billing_date"
                     style="@style/RubikSemiBold16spWhite"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/sixteen_dp"
-                    android:text="@string/last_billing_date"
+                    android:text="@string/next_billing_date"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/seperator" />
 
@@ -137,10 +157,10 @@
 
             <TextView
                 android:id="@+id/have_questions"
-                style="@style/Rubik14spWhiteNormal"
+                style="@style/RubikSemiBold14spWhite"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/sixteen_dp"
+                android:layout_marginStart="@dimen/twenty_four_dp"
                 android:alpha="0.7"
                 android:text="@string/have_questions"
                 android:layout_marginBottom="@dimen/eight_dp"
@@ -180,7 +200,8 @@
                     app:layout_constraintTop_toTopOf="@id/faq"
                     app:layout_constraintBottom_toBottomOf="@id/faq"
                     app:layout_constraintEnd_toEndOf="parent"
-                    android:alpha="0.7"/>
+                    android:alpha="0.7"
+                    android:clickable="false"/>
 
                 <ImageView
                     android:id="@+id/seperator2"
@@ -212,7 +233,8 @@
                     app:layout_constraintTop_toTopOf="@id/write_to_us"
                     app:layout_constraintBottom_toBottomOf="@id/write_to_us"
                     app:layout_constraintEnd_toEndOf="parent"
-                    android:alpha="0.7"/>
+                    android:alpha="0.7"
+                    android:clickable="false"/>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 

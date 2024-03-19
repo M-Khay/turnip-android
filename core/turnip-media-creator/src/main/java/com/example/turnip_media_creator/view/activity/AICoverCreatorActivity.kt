@@ -36,6 +36,7 @@ import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.File
 
 const val BLUR_RADIUS_COVER = 200
+const val SKU_TYPE_AI_COVERS = "aiCovers"
 
 class AICoverCreatorActivity : FragmentActivity() {
 
@@ -63,7 +64,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
         coverThumbnail = intent.extras?.getSerializable(MediaCreatorActivity.COVER_THUMBNAIL_URL) as File
         setUpView(properties)
-        viewModel.getSkuForType(this,"aiCovers")
+        viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
         selectContactsViewModel.getSelectContactList(this)
 
     }
@@ -88,7 +89,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     fun onCreateFantasyClicked() {
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() || false) {
             GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {

@@ -13,6 +13,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.core.view.children
 import androidx.fragment.app.DialogFragment
@@ -31,6 +32,7 @@ import com.bumptech.glide.Glide
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.DialogGetProBinding
 import com.example.turnip_media_creator.network.Failed
+import com.example.turnip_media_creator.network.LiveEvent
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.SKUItem
@@ -38,12 +40,14 @@ import com.example.turnip_media_creator.network.data.SKUResponse
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
+import com.example.turnip_media_creator.view.activity.SKU_TYPE_AI_COVERS
 import com.example.turnip_media_creator.view.getTextStringForPeriod
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.JsonParser
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.streamer.utils.RandomUtils
 import ly.img.android.pesdk.utils.runOnMainThread
-import java.text.NumberFormat
+import java.util.Currency
 
 
 class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
@@ -85,6 +89,10 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(BottomSheetDialogFragment.STYLE_NORMAL, gg.turnip.streamer.R.style.BottomSheetDialog)
+
+        if (requireActivity() !is AICoverCreatorActivity) {
+            viewModel.getSkuForType(requireContext(),SKU_TYPE_AI_COVERS)
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -110,19 +118,40 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
             dismissDialogFragment()
         }
 
+        mBinding.faqs.setOnClickListener {
+            RandomUtils.launchURLinChrome(
+                "https://shard-distance-d3a.notion.site/Turnip-FAQ-v1-a13329c658744097be7decbf578961d5?pvs=4",
+                requireContext()
+            )
+        }
+
+        mBinding.termsOfUse.setOnClickListener {
+            RandomUtils.launchURLinChrome("https://turnip.gg/terms", requireContext())
+        }
+
+        mBinding.privacyPolicy.setOnClickListener {
+            RandomUtils.launchURLinChrome("https://turnip.gg/privacy", requireContext())
+        }
+
         mBinding.getProButton.setOnClickListener {
             if (checkedProPlan != null) {
-                processBillingForProduct(products.firstOrNull { if (it.productType == ProductType.INAPP) it.productId.contains("inapp",true)
-                else it.productId.contains("sub",true) }!!,checkedProPlan!!)
+
+                if (checkedProPlan!!.contains("inapp")) {
+                    processBillingForProduct(products.firstOrNull { it.productType == ProductType.INAPP}!!,checkedProPlan!!)
+                } else {
+                    processBillingForProduct(products.firstOrNull { it.productType == ProductType.SUBS}!!,checkedProPlan!!)
+                }
             }
         }
 
         viewModel.updateProSubscription.observe(viewLifecycleOwner) {
-            if (it is Success<SubscribeProResponse>) {
-                AuthPrefsUtil.setIsPrimaryClubAiSubscribed(true)
-                onPaymentFlowCompleted(false)
-                mBinding.progress.visibility = View.GONE
-            } else if (it is Failed) {
+            if (it is Success<LiveEvent<SubscribeProResponse>>) {
+                it.data.getContentIfNotHandled()?.let {
+                    AuthPrefsUtil.setIsPrimaryClubAiSubscribed(true)
+                    onPaymentFlowCompleted(false)
+                    mBinding.progress.visibility = View.GONE
+                }
+            } else if (it is Failed && skuDetails != null) {
                 mBinding.progress.visibility = View.GONE
                 onPaymentFlowCompleted(true)
             } else if (it is Loading) {
@@ -152,19 +181,27 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private fun fetchProductDetails() {
         val uniqueProducts : MutableSet<String> =  mutableSetOf()
         skuDetails!!.skus.forEach { sku ->
-            uniqueProducts.add(sku.skuId)
+            if (uniqueProducts.contains(sku.skuId).not()) {
 
+                uniqueProducts.add(sku.skuId)
                 val productList = ArrayList<QueryProductDetailsParams.Product>()
                 productList.add(
                     QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(sku.skuId)
-                        .setProductType(if (sku.skuId.contains("inapp",true)) ProductType.INAPP else ProductType.SUBS)
+                        .setProductType(
+                            if (sku.skuId.contains(
+                                    "inapp",
+                                    true
+                                )
+                            ) ProductType.INAPP else ProductType.SUBS
+                        )
                         .build()
                 )
                 val params = QueryProductDetailsParams.newBuilder()
                 params.setProductList(productList)
 
-                billingClient.value.queryProductDetailsAsync(params.build()
+                billingClient.value.queryProductDetailsAsync(
+                    params.build()
                 ) { p0, p1 ->
                     products.add(p1.first())
                     if (products.size == uniqueProducts.size) {
@@ -173,7 +210,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                         }
                     }
                 }
-
+            }
         }
 
 
@@ -208,8 +245,14 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
 
                     button.findViewById<TextView>(R.id.period).text =
                         getString(R.string.lifetime)
-                    setListenerForOfferView(button, radioBtn, sku.skuId, sku.skuId)
+                    setListenerForOfferView(button, radioBtn, offerId =  sku.skuId)
                     addTagsToView(sku, button)
+                    if (sku.preSelected == true) {
+                        radioBtn.isChecked = true
+                        button.findViewById<ConstraintLayout>(R.id.item_container).isActivated = true
+                        checkedProPlan = sku.skuId
+                        updateActionButton()
+                    }
                     mBinding.offersGroup.addView(button)
                 }
             } else {
@@ -222,7 +265,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                     button.tag = sku.basePlanId
                     val priceData = offerItem.pricingPhases.pricingPhaseList.first()
                     val priceValue = priceData.priceAmountMicros / 1000000 * sku.multiplierFactor
-                    button.findViewById<TextView>(R.id.rate).text = NumberFormat.getCurrencyInstance().format(priceValue.toInt());
+                    button.findViewById<TextView>(R.id.rate).text = Currency.getInstance(priceData.priceCurrencyCode).symbol + priceValue.toInt()
                     if (sku.multiplierFactor != 1.0f) {
                         button.findViewById<TextView>(R.id.extra_details)?.let {
                             it.text = sku.priceSubText.replace(
@@ -234,8 +277,15 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
                     }
                     button.findViewById<TextView>(R.id.period).text =
                         getTextStringForPeriod(priceData.billingPeriod)
-                    setListenerForOfferView(button, radioBtn, offerItem.offerToken, sku.basePlanId!!)
+                    setListenerForOfferView(button, radioBtn, sku.basePlanId ?: offerItem.basePlanId)
                     addTagsToView(sku, button)
+                    if (sku.preSelected == true) {
+                        radioBtn.isChecked = true
+                        button.findViewById<ConstraintLayout>(R.id.item_container).isActivated = true
+                        checkedProPlan = sku.basePlanId ?: offerItem.basePlanId
+                        updateActionButton()
+                    }
+
                     mBinding.offersGroup.addView(button)
                 }
             }
@@ -245,25 +295,24 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private fun setListenerForOfferView(
         button: View,
         radioBtn: RadioButton,
-        offerToken: String,
-        OfferId: String
+        offerId: String
     ) {
         button.setOnClickListener { view ->
             if (radioBtn.isChecked) {
-                checkedProPlan = null
-                radioBtn.isChecked = false
-                updateActionButton()
+//                checkedProPlan = null
+//                radioBtn.isChecked = false
+//                updateActionButton()
             } else {
                 radioBtn.isChecked = true
-                checkedProPlan = offerToken
-                unCheckOtherRadioButtons(OfferId)
+                checkedProPlan = offerId
+                unCheckOtherRadioButtons(offerId)
                 updateActionButton()
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             button.findViewById<View>(R.id.blur_view).setRenderEffect(
                 RenderEffect.createBlurEffect(
-                    90.0f, 90.0f, Shader.TileMode.CLAMP
+                    180.0f, 270.0f, Shader.TileMode.CLAMP
                 )
             )
         }
@@ -318,6 +367,10 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         mBinding.offersGroup.children.forEach {
             if (it.tag != offerToken) {
                 it.findViewById<RadioButton>(R.id.offer_radio_btn).isChecked = false
+                it.findViewById<ConstraintLayout>(R.id.item_container).isActivated = false
+            } else {
+                //it.findViewById<RadioButton>(R.id.offer_radio_btn).isChecked = true
+                it.findViewById<ConstraintLayout>(R.id.item_container).isActivated = true
             }
         }
     }
@@ -332,16 +385,15 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         }
     }
 
-    private fun processBillingForProduct(product: ProductDetails, offerToken: String) {
+    private fun processBillingForProduct(product: ProductDetails, basePlanId: String) {
         // An activity reference from which the billing flow will be launched.
 
-        val productDetailsParams =
-            BillingFlowParams.ProductDetailsParams.newBuilder()
+        val productDetailsParams = BillingFlowParams.ProductDetailsParams.newBuilder()
                 //.setOfferToken(product.subscriptionOfferDetails!![0].offerToken)
                 // retrieve a value for "productDetails" by calling queryProductDetailsAsync()
                 .setProductDetails(product);
             if (product.productType == ProductType.SUBS) {
-                productDetailsParams.setOfferToken(offerToken)
+                productDetailsParams.setOfferToken(product.subscriptionOfferDetails!!.firstOrNull { it.basePlanId == basePlanId }!!.offerToken)
             }
 
                 // For One-time product, "setOfferToken" method shouldn't be called.
@@ -361,6 +413,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private fun onPaymentFlowCompleted(isCancelled : Boolean) {
         dismissDialogFragment()
         (requireActivity() as? AICoverCreatorActivity)?.showProPurchaseStatus(isCancelled)
+        (parentFragment as? ProSubscriptionDetailsFragment)?.showProPurchaseStatus(isCancelled)
     }
 
     private fun dismissDialogFragment() {

@@ -7,7 +7,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.turnip_media_creator.network.ApiClient
+import com.example.turnip_media_creator.network.LiveEvent
 import com.example.turnip_media_creator.network.StatefulResponseHandler
+import com.example.turnip_media_creator.network.StatefulResponseHandlerWithLiveEvent
 import com.example.turnip_media_creator.network.StatefulResult
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
@@ -27,9 +29,9 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
     private val scope = CoroutineScope(coroutineContext)
 
 
-    private var _updateProSubscription: MutableLiveData<StatefulResult<SubscribeProResponse>> =
+    private var _updateProSubscription: MutableLiveData<StatefulResult<LiveEvent<SubscribeProResponse>>> =
         MutableLiveData()
-    val updateProSubscription: LiveData<StatefulResult<SubscribeProResponse>> get() = _updateProSubscription
+    val updateProSubscription: LiveData<StatefulResult<LiveEvent<SubscribeProResponse>>> get() = _updateProSubscription
 
     private var _SkuResponse: MutableLiveData<StatefulResult<SKUResponseData>> =
         MutableLiveData()
@@ -41,7 +43,7 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
 
     fun updateProSubscription(context: Context, product: JsonObject) {
         scope.launch {
-            StatefulResponseHandler(_updateProSubscription) {
+            StatefulResponseHandlerWithLiveEvent(_updateProSubscription) {
                 repository.proSubscribed(SubscribeProRequest(product))
             }.handleResponse(context)
         }

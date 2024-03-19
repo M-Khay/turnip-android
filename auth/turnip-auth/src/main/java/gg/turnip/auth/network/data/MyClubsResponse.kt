@@ -33,5 +33,5 @@ data class MyClubInfo(
     val canInvitePeople:Boolean?,
     val gender : String?,
     val aiSubscribed : Boolean?,
-    val aiPlanDetails : JsonObject
+    val aiPlanDetails : JsonObject?
 )

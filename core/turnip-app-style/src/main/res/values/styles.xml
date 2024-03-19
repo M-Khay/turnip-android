@@ -1648,6 +1648,11 @@
         <item name="android:fontFamily">@font/sans_heavy</item>
     </style>
 
+    <style name="SansHeavy14spTurnipWhite" parent="SansHeavy16spTurnipWhite">
+        <item name="android:textSize">@dimen/fourteen_sp</item>
+    </style>
+
+
     <style name="SansHeavy18spTurnipWhite" parent="SansHeavy16spTurnipWhite">
         <item name="android:textSize">@dimen/eighteen_sp</item>
         <item name="lineHeight">@dimen/twenty_four_sp</item>

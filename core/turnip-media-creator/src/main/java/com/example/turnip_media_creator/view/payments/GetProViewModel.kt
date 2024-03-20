@@ -14,6 +14,9 @@ import com.example.turnip_media_creator.network.StatefulResult
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
+import com.example.turnip_media_creator.network.data.ValidateCoverRequest
+import com.example.turnip_media_creator.network.data.ValidateCoverRequestBody
+import com.example.turnip_media_creator.network.data.ValidateCoverResponse
 import com.google.gson.JsonObject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +40,10 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
         MutableLiveData()
     val SkuResponse: LiveData<StatefulResult<SKUResponseData>> get() = _SkuResponse
 
+    private var _validateCoverData: MutableLiveData<StatefulResult<LiveEvent<ValidateCoverResponse>>> =
+        MutableLiveData()
+    val validateCoverData: LiveData<StatefulResult<LiveEvent<ValidateCoverResponse>>> get() = _validateCoverData
+
     init {
         Log.d("GetProViewModel", ": initialized")
     }
@@ -53,6 +60,14 @@ class GetProViewModel (context: Application) : AndroidViewModel(context) {
         scope.launch {
             StatefulResponseHandler(_SkuResponse) {
                 repository.getSkuForType(type)
+            }.handleResponse(context)
+        }
+    }
+
+    fun validateCover(context: Context, coverId : String) {
+        scope.launch {
+            StatefulResponseHandlerWithLiveEvent(_validateCoverData) {
+                repository.validateCover(ValidateCoverRequest(ValidateCoverRequestBody(coverId)))
             }.handleResponse(context)
         }
     }

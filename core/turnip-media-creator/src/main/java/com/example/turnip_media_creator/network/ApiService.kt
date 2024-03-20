@@ -7,6 +7,8 @@ import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
 import com.example.turnip_media_creator.network.data.SelectFriendContactList
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
+import com.example.turnip_media_creator.network.data.ValidateCoverRequest
+import com.example.turnip_media_creator.network.data.ValidateCoverResponse
 import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
@@ -50,5 +52,10 @@ interface ApiService {
     suspend fun getSkuForType(
         @Query("type") type : String
     ) : Response<SKUResponseData>
+
+    @POST(ApiConstant.VALIDATE_COVER)
+    suspend fun validateCover(
+        @Body request : ValidateCoverRequest
+    ) : Response<ValidateCoverResponse>
 
 }

@@ -20,7 +20,12 @@ import com.example.turnip_media_creator.data.AiProperties
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
+import com.example.turnip_media_creator.network.LiveEvent
+import com.example.turnip_media_creator.network.Loading
+import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.ContactList
+import com.example.turnip_media_creator.network.data.ValidateCoverData
+import com.example.turnip_media_creator.network.data.ValidateCoverResponse
 import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
@@ -52,6 +57,7 @@ class AICoverCreatorActivity : FragmentActivity() {
 
     val viewModel : GetProViewModel by viewModels()
 
+    var validateCoverData : ValidateCoverData? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,6 +71,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         coverThumbnail = intent.extras?.getSerializable(MediaCreatorActivity.COVER_THUMBNAIL_URL) as File
         setUpView(properties)
         viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
+        viewModel.validateCover(this,coverId)
         selectContactsViewModel.getSelectContactList(this)
 
     }
@@ -86,10 +93,20 @@ class AICoverCreatorActivity : FragmentActivity() {
             setResult(RESULT_CANCELED)
             finish()
         }
+
+        viewModel.validateCoverData.observe(this) {
+            if (it is Success<LiveEvent<ValidateCoverResponse>>) {
+                it.data.getContentIfNotHandled()?.let {
+                    validateCoverData = it.data
+                }
+            } else if (it is Loading) {
+                validateCoverData = null
+            }
+        }
     }
 
     fun onCreateFantasyClicked() {
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() || false) {
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() || validateCoverData?.requiresPayment == false) {
             GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {

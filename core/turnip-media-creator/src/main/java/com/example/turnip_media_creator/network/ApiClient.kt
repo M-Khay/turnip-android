@@ -5,6 +5,7 @@ import android.os.Build
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.turnip_media_creator.BuildConfig
 import com.example.turnip_media_creator.network.data.SubscribeProRequest
+import com.example.turnip_media_creator.network.data.ValidateCoverRequest
 import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
@@ -119,6 +120,8 @@ class ApiClient(val context: Context) {
     suspend fun proSubscribed( request : SubscribeProRequest) = apiService.proSubscribed(request)
 
     suspend fun getSkuForType(type : String) = apiService.getSkuForType(type)
+
+    suspend fun validateCover(request: ValidateCoverRequest) = apiService.validateCover(request)
 
 
 }

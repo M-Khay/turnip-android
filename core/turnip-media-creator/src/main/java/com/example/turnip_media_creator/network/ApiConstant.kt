@@ -7,4 +7,5 @@ object ApiConstant {
     const val FRIEND_CONTACT_LIST = "/api/v1/contact/profiles"
     const val SUBSCRIBE_PRO = "/api/v1/subscriptions/subscribe"
     const val GET_SKUS = "/api/v1/skus"
+    const val VALIDATE_COVER = "/api/v1/zaps/validate"
 }

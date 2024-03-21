@@ -118,6 +118,7 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
 
     private fun initView() {
         mBinding.backButton.setOnClickListener {
+            MediaCreatorEventLogger(requireContext()).trackClickEvent(getPageType(),"click_dismiss_paywall_page")
             dismissDialogFragment()
         }
 

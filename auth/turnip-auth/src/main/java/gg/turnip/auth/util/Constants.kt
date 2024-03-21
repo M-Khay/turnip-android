@@ -23,6 +23,7 @@ object Constants {
     const val ADDED_BIRTHDAY_INFO = "birthday_info"
     const val FEATURE_ZAPS = "FEATURE_ZAPS"
     const val AI_SUBSCRIBED = "AI_SUBSCRIBED"
+    const val AI_SUBSCRIBED_TIER = "AI_SUBSCRIBED_TIER"
     const val AI_PLAN_DETAILS = "AI_PLAN_DETAILS"
     const val FEATURE_ROOMS = "FEATURE_ROOMS"
     const val FEATURE_STREAMER = "FEATURE_STREAMER"

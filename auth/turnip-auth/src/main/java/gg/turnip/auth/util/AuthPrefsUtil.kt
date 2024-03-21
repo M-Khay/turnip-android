@@ -2,9 +2,11 @@ package gg.turnip.auth.util
 
 import android.util.Log
 import com.google.gson.Gson
+import com.google.gson.JsonObject
 import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.auth.util.AuthUtils.getAccessToken
 import gg.turnip.auth.util.Constants.AI_SUBSCRIBED
+import gg.turnip.auth.util.Constants.AI_SUBSCRIBED_TIER
 import gg.turnip.auth.util.Constants.OWNED_CLUB_LIST
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB
 import gg.turnip.auth.util.Constants.PRIMARY_CLUB_HANDLE
@@ -75,6 +77,7 @@ object AuthPrefsUtil {
         Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
         setIsPrimaryClubAiSubscribed(info.aiSubscribed?: false)
+        setSubscriptionTier(info.aiPlanDetails)
 
         if (info.aiPlanDetails == null)  {
             Prefs.remove(Constants.AI_PLAN_DETAILS)
@@ -104,5 +107,16 @@ object AuthPrefsUtil {
         Log.d(TAG, "setIsPrimaryClubAiSubscribed: $b")
         Prefs.putBoolean(AI_SUBSCRIBED,b)
     }
+
+    private fun setSubscriptionTier(data: JsonObject?) {
+        try {
+            Prefs.putString(AI_SUBSCRIBED_TIER,data!!.get("recurrence").asString)
+        } catch (e : Exception) {
+            Log.d(TAG, "setSubscriptionTier: empty")
+            Prefs.putString(AI_SUBSCRIBED_TIER,"")
+        }
+    }
+
+    fun getSubscriptionTier() : String = Prefs.getString(AI_SUBSCRIBED_TIER)
 
 }

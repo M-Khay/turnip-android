@@ -331,6 +331,11 @@ open class AllZapListFragment : BaseZapFragment(R.layout.fragment_zap) {
 
     private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
+            zapInFocus?.let {
+                ZapEventTrackerHelper(requireContext()).logDeleteZap(zap_id = data._id,page_type = getFeedType().feedType,feed_rank = position,chain_position = it.xPosition,
+                    chain_length = it.chainLength, reaction_count = data.reactions?.count?.toString() ?: "0",zapback_count = data.zapBackCount?.toString() ?: "0",
+                    cta_text = data.ctaDetails?.text ?: "",timestamp =  it.timestamp,subtext = data.subText, analytics = data.analytics)
+            }
             allZapListViewMode.deleteZap(data._id)
         }
     }

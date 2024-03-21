@@ -18,6 +18,7 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.network.data.UserInterestObject
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthPrefsUtil.getSubscriptionTier
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
 import org.json.JSONArray
@@ -40,6 +41,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
         mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
         mixPanelTrackerProperties.put("subscription_status", if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free" )
+        mixPanelTrackerProperties.put("subscription_tier", getSubscriptionTier() )
     }
 
     private fun addPropertyValues(property: String, value: String?) {
@@ -853,6 +855,42 @@ class ZapEventTrackerHelper(context: Context?) {
         }
         addPropertyValues("total_widget_cards", size.toString())
         trackViewWidget("banner", yPosition, feed, duration, widgetName)
+    }
+
+    fun logDeleteZap(
+        zap_id: String?,
+        page_type: String,
+        feed_rank: Int,
+        chain_position: Int,
+        chain_length: Int,
+        reaction_count: String,
+        zapback_count: String,
+        cta_text: String,
+        timestamp: Long?,
+        subtext: String?,
+        analytics: JsonObject?
+    ) {
+        val eventName = "delete_zap"
+        addTimeElapsedProperty(timestamp)
+        addPropertyValues("zap_id", zap_id)
+        addPropertyValues("page_type", page_type)
+        addPropertyValues("feed_rank", feed_rank.toString())
+        addPropertyValues("chain_position", chain_position.toString())
+        addPropertyValues("chain_length", chain_length.toString())
+        addPropertyValues("reaction_count", reaction_count)
+        addPropertyValues("zapback_count", zapback_count)
+        addPropertyValues("cta_text", cta_text)
+        addPropertyValues("subtext", subtext)
+
+        analytics?.let {
+            addAnalyticsProperties(it)
+        }
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
 }

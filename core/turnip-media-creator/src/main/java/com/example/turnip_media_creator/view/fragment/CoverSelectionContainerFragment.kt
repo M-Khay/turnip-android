@@ -194,20 +194,22 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
     }
 
     fun openCoverClassForId(coverClassId: String) {
-        coverClassIdPreSelected = run {
+        coverClassIdPreSelected = if (isAdded) {
             binding.tabs.tabsItems.find {
                 it.tag == coverClassId
             }?.select()
             null
-        }
+        } else
+            coverClassId
     }
 
     fun openCoverListForCategoryId(categoryId: String) {
-        categoryIdPreSelected = run {
+        categoryIdPreSelected = if (isAdded) {
             CoverListForCategoryFragment.newInstance(categoryId, "", "", "", "","")
                 .show(childFragmentManager, "CoverListForCategoryFragment")
             null
-        }
+        } else
+            categoryId
 
     }
 

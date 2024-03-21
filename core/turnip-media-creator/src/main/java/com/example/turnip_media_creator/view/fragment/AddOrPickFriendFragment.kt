@@ -82,6 +82,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
         profile?.let {
             onUserSelected(it)
         }
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(getPageType())
     }
 
     private fun initImagePicker() {
@@ -203,8 +204,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
 
     private fun showScannedFace(croppedFace: MutableList<Bitmap>, bitmap: Bitmap) {
         (requireActivity() as AICoverCreatorActivity).onPersonSelected(selectedUser!!,croppedFace,item, bitmap)
-        logViewPageEvent(false,selectedUser?.userId != null, contactProperties = selectedUser?.toString() ?: "",
-            contactType = if (AuthPrefsUtil.getUserId() == selectedUser?.userId) "self" else "friends")
+        logViewPageEvent(false,selectedUser?.profileId != null, contactProperties = selectedUser?.toString() ?: "",
+            contactType = if (AuthPrefsUtil.getPrimaryClubId() == selectedUser?.profileId) "self" else "friends")
         dismiss()
     }
 
@@ -377,6 +378,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
             )
         }
     }
+
+    private fun getPageType() = "select_contacts_page"
 
     companion object {
         const val TAG = "AddOrPickFriend"

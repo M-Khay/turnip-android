@@ -26,8 +26,6 @@ import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
-import com.example.turnip_media_creator.view.fragment.CategoryListForCoverClassFragment
-import com.example.turnip_media_creator.view.fragment.CoverListForCategoryFragment
 import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
 import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -59,7 +57,6 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 import kotlinx.coroutines.launch
-import java.io.File
 
 open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayoutId) {
 
@@ -212,7 +209,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
             fileNames.add(it.name.split(".")[0])
         }
         overlayList.forEach {
-            if (fileNames.contains(it.tag).not() && it.textCover==true) {
+            if (fileNames.contains(it.tag).not()) {
                 val workManager = WorkManager.getInstance(requireContext())
                 val workManagerData: Data.Builder = Data.Builder()
                 workManagerData.putString("url", it.url)

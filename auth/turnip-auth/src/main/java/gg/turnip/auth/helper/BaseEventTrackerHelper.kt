@@ -27,6 +27,8 @@ class BaseEventTrackerHelper(context: Context?) {
         mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
         mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
         mixPanelTrackerProperties.put("subscription_status", if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free" )
+        mixPanelTrackerProperties.put("subscription_tier", AuthPrefsUtil.getSubscriptionTier())
+
     }
 
     private fun addPropertyValues(property: String, value: String?) {

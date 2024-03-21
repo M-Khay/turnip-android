@@ -24,6 +24,8 @@ class MediaCreatorEventLogger(context: Context?) {
             "subscription_status",
             if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free"
         )
+        mixPanelTrackerProperties.put("subscription_tier", AuthPrefsUtil.getSubscriptionTier())
+
     }
 
     private fun addPropertyValues(property: String, value: String) {

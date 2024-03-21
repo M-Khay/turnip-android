@@ -398,6 +398,14 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 ZapFeedType.ZAP_DETAILS, data._id
             ).show(childFragmentManager, tag)
 
+            val listOfProperties = listOf<Pair<String, String>>(
+                Pair("page_type", ZapFeedType.ZAP_DETAILS.feedType),
+                Pair("zap_id", data._id),
+                Pair("share_type", shareLinkBottomSheet?.shareType?.value ?: "")
+            )
+            ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
+                "click_share", listOfProperties
+            )
         }
     }
 

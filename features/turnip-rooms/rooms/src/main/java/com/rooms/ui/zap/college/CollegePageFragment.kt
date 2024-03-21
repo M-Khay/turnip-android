@@ -45,6 +45,7 @@ import com.rooms.network.data.zap.reaction.ZapReactionResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponse
 import com.rooms.network.data.zap.tagFeed.TagFeedDetailsResponseBody
 import com.rooms.network.data.zap.tagFeed.TagFeedResponse
+import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.navcontainer.ZapContainerFragment.Companion.ZapFeedType
 import com.rooms.ui.zap.AllZapListFragmentViewModel
 import com.rooms.ui.zap.AppBarStateChangeListener
@@ -493,6 +494,16 @@ class CollegePageFragment : BaseZapFragment(R.layout.fragment_college_page) {
                 data.fileUrl, shareLinkBottomSheet, sharedZapMetaData,
                 ZapFeedType.FEED_PAGE, data._id
             ).show(childFragmentManager, tag)
+
+            val listOfProperties = listOf<Pair<String, String>>(
+                Pair("page_type", ZapFeedType.FEED_PAGE.feedType),
+                Pair("zap_id", data._id),
+                Pair("share_type", shareLinkBottomSheet?.shareType?.value ?: "")
+            )
+            ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
+                "click_share", listOfProperties
+            )
+
 
         }
     }

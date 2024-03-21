@@ -372,7 +372,14 @@ open class AllZapListFragment : BaseZapFragment(R.layout.fragment_zap) {
             ShareLinkBottomSheet.newInstance(
                 data.fileUrl, shareLinkBottomSheet, sharedZapMetaData, PROFILE, data._id
             ).show(childFragmentManager, tag)
-
+            val listOfProperties = listOf<Pair<String, String>>(
+                Pair("page_type", ZapFeedType.PROFILE.feedType),
+                Pair("zap_id", data._id),
+                Pair("share_type", shareLinkBottomSheet?.shareType?.value ?: "")
+            )
+            ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
+                "click_share", listOfProperties
+            )
         }
     }
 

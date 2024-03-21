@@ -1224,7 +1224,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                                 forceRefresh = true
                                 fetchZapForFeed()
                             }
-                            openShareLinkBottomSheet(receivedZapDetailsData)
+                            openShareLinkBottomSheet(receivedZapDetailsData,false)
                         }
                         if (data.data.data.forceSaveZap == true) {
                             Glide.with(this)
@@ -1515,7 +1515,8 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         }
     }
 
-    fun openShareLinkBottomSheet(data: ZapDetails) {
+    fun openShareLinkBottomSheet(data: ZapDetails,shouldTrackShareEvent:Boolean=true) {
+
         if (shareLinkBottomSheet == null || shareLinkBottomSheet?.isVisible?.not() == true) {
             val shareLinkBottomSheetData = ShareLinkBottomSheetData(
                 data.shareHeader,
@@ -1547,6 +1548,16 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                 getFeedType(), data._id
             )
             shareLinkBottomSheet?.show(childFragmentManager, tag)
+            if(shouldTrackShareEvent) {
+                val listOfProperties = listOf<Pair<String, String>>(
+                    Pair("page_type", getFeedType().feedType),
+                    Pair("zap_id", data._id),
+                    Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
+                )
+                ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
+                    "click_share", listOfProperties
+                )
+            }
         }
 
     }

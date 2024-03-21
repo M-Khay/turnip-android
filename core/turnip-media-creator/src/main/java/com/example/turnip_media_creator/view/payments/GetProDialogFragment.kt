@@ -39,6 +39,7 @@ import com.example.turnip_media_creator.network.data.SKUItem
 import com.example.turnip_media_creator.network.data.SKUResponse
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SubscribeProResponse
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.activity.SKU_TYPE_AI_COVERS
 import com.example.turnip_media_creator.view.getTextStringForPeriod
@@ -50,7 +51,7 @@ import ly.img.android.pesdk.utils.runOnMainThread
 import java.util.Currency
 
 
-class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
+class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout.dialog_get_pro) {
 
     private val mBinding : DialogGetProBinding by viewBinding(DialogGetProBinding::bind)
 
@@ -59,6 +60,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
     private var skuDetails : SKUResponse? = null
 
     val viewModel : GetProViewModel by viewModels(ownerProducer = {requireActivity()})
+    var pageViewTimeStamp : Long? = null
 
     private val purchasesUpdatedListener =
         PurchasesUpdatedListener { billingResult, purchases ->
@@ -93,6 +95,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         if (requireActivity() !is AICoverCreatorActivity) {
             viewModel.getSkuForType(requireContext(),SKU_TYPE_AI_COVERS)
         }
+        logPageView()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -100,6 +103,7 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         initView()
         initObservers()
+        pageViewTimeStamp = System.currentTimeMillis()
     }
 
     private fun initObservers() {
@@ -111,7 +115,6 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
             }
         }
     }
-
 
     private fun initView() {
         mBinding.backButton.setOnClickListener {
@@ -135,18 +138,35 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
 
         mBinding.getProButton.setOnClickListener {
             if (checkedProPlan != null) {
-
+                var selectedSku : String? = null
+                var selectedBasePlan : String? = null
                 if (checkedProPlan!!.contains("inapp")) {
-                    processBillingForProduct(products.firstOrNull { it.productType == ProductType.INAPP}!!,checkedProPlan!!)
+                    val product = products.firstOrNull { it.productType == ProductType.INAPP}
+                    selectedSku = product?.productId
+                    selectedBasePlan = checkedProPlan
+                    processBillingForProduct(product!!,checkedProPlan!!)
                 } else {
-                    processBillingForProduct(products.firstOrNull { it.productType == ProductType.SUBS}!!,checkedProPlan!!)
+                    val product = products.firstOrNull { it.productType == ProductType.SUBS}
+                    selectedSku = product?.productId
+                    selectedBasePlan = checkedProPlan
+                    processBillingForProduct(product!!,checkedProPlan!!)
                 }
+                MediaCreatorEventLogger(requireContext()).trackClickEvent(getPageType(),"click_get_pro" , mutableMapOf<String, String>().apply {
+                    put("list_sku_id",uniqueProducts.toString())
+                    put("list_base_plan_id", getSkuList().toString())
+                    put("selected_sku_id", selectedSku ?: "")
+                    put("selected_base_plan_id", selectedBasePlan ?: "" )
+                })
             }
         }
 
         viewModel.updateProSubscription.observe(viewLifecycleOwner) {
             if (it is Success<LiveEvent<SubscribeProResponse>>) {
                 it.data.getContentIfNotHandled()?.let {
+                    AuthPrefsUtil.saveClubsList(it.data.clubs)
+                    it.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }?.let { clubInfo ->
+                        AuthPrefsUtil.savePrimaryClub(clubInfo)
+                    }
                     AuthPrefsUtil.setIsPrimaryClubAiSubscribed(true)
                     onPaymentFlowCompleted(false)
                     mBinding.progress.visibility = View.GONE
@@ -178,8 +198,9 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         })
     }
 
+    val uniqueProducts : MutableSet<String> =  mutableSetOf()
+
     private fun fetchProductDetails() {
-        val uniqueProducts : MutableSet<String> =  mutableSetOf()
         skuDetails!!.skus.forEach { sku ->
             if (uniqueProducts.contains(sku.skuId).not()) {
 
@@ -414,6 +435,12 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         dismissDialogFragment()
         (requireActivity() as? AICoverCreatorActivity)?.showProPurchaseStatus(isCancelled)
         (parentFragment as? ProSubscriptionDetailsFragment)?.showProPurchaseStatus(isCancelled)
+        MediaCreatorEventLogger(requireContext()).trackViewStatusToast(mutableMapOf<String, String>().apply {
+            put("list_sku_id",uniqueProducts.toString())
+            put("list_base_plan_id", getSkuList().toString())
+            put("status_type", if (isCancelled) "cancelled" else "success")
+            put("selected_sku_id",checkedProPlan ?: "")
+        })
     }
 
     private fun dismissDialogFragment() {
@@ -422,5 +449,35 @@ class GetProDialogFragment() : DialogFragment(R.layout.dialog_get_pro) {
         }
         dismiss()
     }
+
+    private fun logPageView() {
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(getPageType(), referrerPage = referrerPage)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        pageViewTimeStamp?.let {
+            val skuList = getSkuList()
+            MediaCreatorEventLogger(requireContext()).trackPageViewDuration("view_paywall_page",it,
+                mutableMapOf<String, String>().apply {
+                    put("list_sku_id",uniqueProducts.toString())
+                    put("list_base_plan_id", skuList.toString())
+                }
+            )
+        }
+    }
+
+    private fun getSkuList(): MutableList<String> {
+        val skuList = mutableListOf<String>().also { list ->
+            skuDetails?.skus?.forEach { item ->
+                item.basePlanId?.let { basePlan ->
+                    list.add(basePlan)
+                }
+            }
+        }
+        return skuList
+    }
+
+    fun getPageType() = "paywall_page"
 
 }

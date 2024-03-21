@@ -32,6 +32,7 @@ import com.example.turnip_media_creator.databinding.FragmentAddPickFriendBinding
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.network.data.ContactListResponseBody
 import com.example.turnip_media_creator.network.data.SelectFriendContactList
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
@@ -50,11 +51,12 @@ import java.io.IOException
 const val HEIGHT_PADDING_FACTOR_IMAGE = 0.4
 const val WIDTH_PADDING_FACTOR_IMAGE = 0.2
 
-class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : DialogFragment() {
+class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val coverId : String? = null) : DialogFragment() {
 
     private lateinit var mBinding : FragmentAddPickFriendBinding
     private var selectContactListAdapter: SelectFriendAdapter? = null
     private var imagePickerLauncher: ImagePickerLauncher? = null
+    var pageViewTimeStamp : Long? = null
 
 
     override fun onCreateView(
@@ -68,6 +70,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        pageViewTimeStamp = System.currentTimeMillis()
 
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -199,6 +203,8 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
 
     private fun showScannedFace(croppedFace: MutableList<Bitmap>, bitmap: Bitmap) {
         (requireActivity() as AICoverCreatorActivity).onPersonSelected(selectedUser!!,croppedFace,item, bitmap)
+        logViewPageEvent(false,selectedUser?.userId != null, contactProperties = selectedUser?.toString() ?: "",
+            contactType = if (AuthPrefsUtil.getUserId() == selectedUser?.userId) "self" else "friends")
         dismiss()
     }
 
@@ -225,6 +231,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
     private fun wireListener() {
         mBinding.backIcon.setOnClickListener {
             dismiss()
+            logViewPageEvent(true,false, contactProperties =  "", contactType = "")
         }
         mBinding.searchTextView?.textChanges()?.debounce(400)
             ?.onEach { searchedText ->
@@ -351,7 +358,23 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?) : D
             )
         } else {
             (requireActivity() as AICoverCreatorActivity).onPreExistingMediaExist(selectedUser!!,item)
+            logViewPageEvent(false,selectedUser?.userId != null, contactProperties = selectedUser?.toString() ?: "",
+                contactType = if (AuthPrefsUtil.getUserId() == selectedUser?.userId) "self" else "friends")
             dismiss()
+        }
+    }
+
+    private fun logViewPageEvent(pageDismiss : Boolean, existingUser : Boolean, contactProperties : String, contactType : String ) {
+        pageViewTimeStamp?.let {
+            MediaCreatorEventLogger(requireContext()).trackPageViewDuration("view_select_contact_page",it,
+                mutableMapOf<String, String>().apply {
+                    put("cover_id",coverId ?: "")
+                    put("page_dismiss",if (pageDismiss) "true" else "false")
+                    put("existing_user", if (existingUser) "true" else "false")
+                    put("contact_type",contactType)
+                    put("contact_properties",contactProperties)
+                }
+            )
         }
     }
 

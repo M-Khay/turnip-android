@@ -104,9 +104,10 @@
                         android:id="@+id/pro_enabled_icon"
                         android:layout_width="@dimen/thirty_two_dp"
                         android:layout_height="@dimen/thirty_two_dp"
-                        android:src="@drawable/pro_crown"
+                        android:src="@drawable/pro_icon_club"
                         android:scaleType="fitXY"
                         android:padding="@dimen/zero_dp"
+                        android:layout_marginEnd="@dimen/eight_dp"
                         android:visibility="gone"/>
 
                     <TextView

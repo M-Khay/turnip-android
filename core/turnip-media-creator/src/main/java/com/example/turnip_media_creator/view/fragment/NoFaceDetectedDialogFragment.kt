@@ -14,6 +14,7 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentDialogNoFaceDetectedBinding
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.activity.BLUR_RADIUS_COVER
 import com.turnipstyle.UiUtil
 import jp.wasabeef.glide.transformations.BlurTransformation
@@ -39,6 +40,7 @@ class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         initView()
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent(pageType = "no_face_found")
     }
 
     private fun initView() {

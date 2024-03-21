@@ -19,6 +19,7 @@ import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentProSubscriptionsBinding
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.turnipstyle.UiUtil.changeUTCDateFormat
@@ -34,6 +35,7 @@ import ly.img.android.pesdk.utils.runOnMainThread
 class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_subscriptions) {
 
     val mBinding : FragmentProSubscriptionsBinding by viewBinding(FragmentProSubscriptionsBinding::bind)
+    var pageViewTimeStamp : Long? = null
 
     private var billingClient = lazy {
         BillingClient.newBuilder(requireActivity().baseContext)
@@ -52,7 +54,6 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.USER_CANCELED
                     || billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE
                     || billingResult.responseCode == BillingClient.BillingResponseCode.NETWORK_ERROR){
-                    //PaymentStatusDialogFragment(data,true).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
                 }
             }
             Log.d("Mukesh", "response code: ${billingResult.responseCode} ")
@@ -60,6 +61,7 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        pageViewTimeStamp = System.currentTimeMillis()
 
         mBinding.backButton.setOnClickListener {
             onBackPressed()
@@ -67,7 +69,7 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
         mBinding.writeToUs.setOnClickListener {
             Config.sendEmail(
                 requireActivity(),
-                EmailParam(gg.turnip.streamer.utils.Constants.TURNIP_CONTACT_EMAIL, "Write to Us", "")
+                EmailParam(gg.turnip.streamer.utils.Constants.TURNIP_SUPPORT_EMAIL, "Write to Us", "")
             )
         }
         mBinding.faq.setOnClickListener {
@@ -102,7 +104,7 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
             mBinding.manage.text = getString(R.string.get_pro)
             mBinding.manage.visibility = View.VISIBLE
             mBinding.manage.setOnClickListener {
-                GetProDialogFragment().show(requireActivity().supportFragmentManager, TAG)
+                GetProDialogFragment(getPageType()).show(requireActivity().supportFragmentManager, TAG)
             }
         }
     }
@@ -167,6 +169,14 @@ class ProSubscriptionDetailsFragment : BaseNavFragment(R.layout.fragment_pro_sub
         PaymentStatusDialogFragment(isCancelled).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
     }
 
+    override fun onDestroyView() {
+        super.onDestroyView()
+        pageViewTimeStamp?.let {
+            MediaCreatorEventLogger(requireContext()).trackPageViewDuration("view_subscriptions_page",it,null)
+        }
+    }
+
+    fun getPageType() = "view_subscriptions_page"
 
     companion object {
         const val TAG = "ProSubscriptionDetails"

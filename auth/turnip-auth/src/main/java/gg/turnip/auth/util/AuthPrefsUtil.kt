@@ -67,6 +67,7 @@ object AuthPrefsUtil {
     }
 
     fun savePrimaryClub(info: MyClubInfo) {
+        Log.d(TAG, "savePrimaryClub: $info")
         Prefs.putString(PRIMARY_CLUB, info._id)
         Prefs.putString(PRIMARY_CLUB_NAME, info.name)
         Prefs.putString(PRIMARY_CLUB_HANDLE, info.username)
@@ -100,6 +101,7 @@ object AuthPrefsUtil {
     }
 
     fun setIsPrimaryClubAiSubscribed(b: Boolean) {
+        Log.d(TAG, "setIsPrimaryClubAiSubscribed: $b")
         Prefs.putBoolean(AI_SUBSCRIBED,b)
     }
 

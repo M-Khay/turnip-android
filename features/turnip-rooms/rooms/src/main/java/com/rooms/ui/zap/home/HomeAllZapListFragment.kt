@@ -1970,6 +1970,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             .transform(CircleCrop())
             .placeholder(gg.turnip.streamer.R.drawable.ic_profile_placeholder)
             .into(binding.ivProfile)
+        binding.proIcon.visibility = if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) View.VISIBLE else View.GONE
     }
 
     companion object {

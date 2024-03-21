@@ -22,7 +22,6 @@ import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
-import com.appsflyer.AppsFlyerConversionListener
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkListener
 import com.appsflyer.deeplink.DeepLinkResult
@@ -708,6 +707,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
         wireObserver()
         wireListener()
 
+        Log.d("mukesh", "startApp: ")
         if (AuthUtils.isUserTokenPresent() ) {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         } else {

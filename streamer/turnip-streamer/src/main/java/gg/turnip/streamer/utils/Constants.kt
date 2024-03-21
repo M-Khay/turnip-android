@@ -41,6 +41,7 @@ object Constants {
         get() = Config.getURL(Config.API.TWITCH_LOGIN)
 
     const val TURNIP_CONTACT_EMAIL = "hello@turnip.gg"
+    const val TURNIP_SUPPORT_EMAIL = "support@turnip.gg"
     const val TURNIP_PRIVACY_URL = "https://turnip.gg/privacy/"
     const val TURNIP_TERMS_AND_CONDITIONS_URL = "https://turnip.gg/terms/"
 

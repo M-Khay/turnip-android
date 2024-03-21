@@ -154,7 +154,6 @@ class CoverBackgroundFragment : Fragment() {
             BaseEventTrackerHelper(requireContext()).trackViewCoverCategory(categoryTab = it.first, startTime = it.second)
             categorySelected = null
         }
-
     }
 
     private fun getPrioritySortedKeys(keys: MutableSet<String>): MutableList<String> {

@@ -16,6 +16,7 @@ import com.example.rooms_ui.databinding.DialogClubDetailsOptionsBinding
 import com.rooms.network.data.clubdetail.ClubDetails
 import com.rooms.ui.club.ClubDetailsFragment
 import com.rooms.util.AudioRoomCommonUtils
+import gg.turnip.auth.util.AuthPrefsUtil
 
 class ClubOptionsDialog( private val clubDetails: ClubDetails, private val memberCount: Int,
                          private val showClubSelect : Boolean) : DialogFragment(R.layout.dialog_club_details_options) {
@@ -53,6 +54,11 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             mBinding.deleteIcon.visibility = View.GONE
             mBinding.editClub.visibility = View.GONE
             mBinding.editIcon.visibility = View.GONE
+        }
+
+        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
+            mBinding.aiPro.visibility =View.GONE
+            mBinding.aiProIcon.visibility =View.GONE
         }
 
         Glide.with(requireContext()).load(clubDetails.thumbnailUrl)

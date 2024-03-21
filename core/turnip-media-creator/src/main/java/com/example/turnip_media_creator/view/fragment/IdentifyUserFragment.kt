@@ -16,6 +16,7 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.databinding.FragmentIdentifyUserBinding
 import com.example.turnip_media_creator.network.data.ContactList
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.turnipstyle.UiUtil
 
@@ -45,6 +46,11 @@ class IdentifyUserFragment(
         dialog?.window?.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         dialog?.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         initView()
+        MediaCreatorEventLogger(requireContext()).trackPageViewEvent("face_select_group_photos",
+            extraProperties = mutableMapOf<String, String>().apply {
+                put("face_count_group_photos",croppedBmp.size.toString())
+            }
+        )
     }
 
     private fun initView() {

@@ -44,7 +44,18 @@
                 android:layout_marginEnd="@dimen/sixteen_dp"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:srcCompat="@drawable/ic_profile_placeholder" />
+                app:srcCompat="@drawable/ic_profile_placeholder"
+                />
+
+            <ImageView
+                android:id="@+id/pro_icon"
+                android:layout_width="@dimen/sixteen_dp"
+                android:layout_height="@dimen/sixteen_dp"
+                android:src="@drawable/profile_pro_badge"
+                app:layout_constraintEnd_toEndOf="@id/ivProfile"
+                android:layout_marginBottom="-4dp"
+                app:layout_constraintBottom_toBottomOf="@id/ivProfile"
+                android:scaleType="fitXY"/>
 
             <ImageView
                 android:id="@+id/ivSearchProfile"

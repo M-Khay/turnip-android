@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
@@ -26,6 +27,7 @@ import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.network.data.ValidateCoverData
 import com.example.turnip_media_creator.network.data.ValidateCoverResponse
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
@@ -54,16 +56,16 @@ class AICoverCreatorActivity : FragmentActivity() {
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
     val selectedUsers : MutableList<ContactList> = mutableListOf()
     val selectContactsViewModel: AddPickFriendViewModel by viewModels()
-
     val viewModel : GetProViewModel by viewModels()
-
     var validateCoverData : ValidateCoverData? = null
+    var pageViewTimeStamp : Long? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mBinding = DataBindingUtil.setContentView(this,R.layout.activity_ai_cover)
         setContentView(mBinding.root)
+        pageViewTimeStamp = System.currentTimeMillis()
         properties = intent.extras?.getParcelable("data")!!
         coverId = intent.extras?.getString("coverId") ?: ""
         coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
@@ -73,7 +75,12 @@ class AICoverCreatorActivity : FragmentActivity() {
         viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
         viewModel.validateCover(this,coverId)
         selectContactsViewModel.getSelectContactList(this)
+        logPageView()
 
+    }
+
+    private fun logPageView() {
+        MediaCreatorEventLogger(this).trackPageViewEvent(getPageType())
     }
 
     private fun setUpView(properties: AiProperties?) {
@@ -92,6 +99,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         mBinding.backButton.setOnClickListener {
             setResult(RESULT_CANCELED)
             finish()
+            MediaCreatorEventLogger(this).trackClickEvent(getPageType(),"click_dismiss_ai_creation_page")
         }
 
         viewModel.validateCoverData.observe(this) {
@@ -106,14 +114,23 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     fun onCreateFantasyClicked() {
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() || validateCoverData?.requiresPayment == false) {
-            GetProDialogFragment().show(supportFragmentManager,"GetProDialogFragment")
+        if (validateCoverData == null) {
+            Toast.makeText(this,getString(R.string.validating_cover),Toast.LENGTH_SHORT).show()
+            return
+        } else if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() && validateCoverData?.requiresPayment == true || true) {
+            GetProDialogFragment(getPageType()).show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {
+            MediaCreatorEventLogger(this).trackClickEvent(getPageType(),"click_ai_generate_button",
+                mutableMapOf<String, String>().apply {
+                    put("cover_id", coverId)
+                    put("max_face_count", properties.faceList.size.toString())
+                    put("min_face_count", properties.minimumCount.toString())
+                    put("added_face_count", selectedUsers.size.toString())
+                })
             startFantasyCreation()
         }
     }
-
 
     fun showProPurchaseStatus( isCancelled : Boolean) {
         PaymentStatusDialogFragment(isCancelled).show(supportFragmentManager,"PaymentStatusDialogFragment")
@@ -144,7 +161,8 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     private fun launchPickFriendFragment(it: FaceItem, phone: String?) {
-        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }?.also { it.userUploadedImage = null }).show(supportFragmentManager, "AddPickFriend")
+        MediaCreatorEventLogger(this).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","add_new_image")})
+        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }?.also { it.userUploadedImage = null }, coverId = coverId).show(supportFragmentManager, "AddPickFriend")
     }
 
     private fun showSelectionForRemoveOption(item: FaceItem) {
@@ -152,16 +170,19 @@ class AICoverCreatorActivity : FragmentActivity() {
             override fun onRemoveImage() {
                 removeSelection(item)
                 validateRequirements()
+                MediaCreatorEventLogger(this@AICoverCreatorActivity).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","remove_image")})
             }
 
             override fun onSelectNewImage() {
                 val phone = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.phoneNumber
                 launchPickFriendFragment(item,phone)
+                MediaCreatorEventLogger(this@AICoverCreatorActivity).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","change_image")})
             }
 
             override fun onChangeUser() {
                 removeSelection(item)
                 launchPickFriendFragment(item,null)
+                MediaCreatorEventLogger(this@AICoverCreatorActivity).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","pick_another_friend")})
             }
         }).show(supportFragmentManager,"SelectRemoveOptionBottomsheet")
     }
@@ -240,4 +261,20 @@ class AICoverCreatorActivity : FragmentActivity() {
         })
         finish()
     }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        pageViewTimeStamp?.let {
+            MediaCreatorEventLogger(this).trackPageViewDuration("view_ai_creation_page",it,
+                mutableMapOf<String, String>().apply {
+                    put("cover_id", coverId)
+                    put("max_face_count", properties.faceList.size.toString())
+                    put("min_face_count", properties.minimumCount.toString())
+                    put("added_face_count", selectedUsers.size.toString())
+                }
+            )
+        }
+    }
+
+    private fun getPageType() = "ai_creation_page"
 }

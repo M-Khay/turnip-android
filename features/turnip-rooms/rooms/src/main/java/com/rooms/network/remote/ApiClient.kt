@@ -9,10 +9,19 @@ import com.rooms.network.data.audioLobby.ChangeRoomReactionRequest
 import com.rooms.network.data.audioLobby.ChangeUserAudioLobbyRoleRequest
 import com.rooms.network.data.clubdetail.AddBestiesRequestBody
 import com.rooms.network.data.clubdetail.FollowRequestBody
-import com.rooms.network.data.clubsettings.*
+import com.rooms.network.data.clubsettings.ClubImageUploadUrlRequest
+import com.rooms.network.data.clubsettings.ClubNotificationsRequest
+import com.rooms.network.data.clubsettings.UpdateClubBannerRequest
+import com.rooms.network.data.clubsettings.UpdateClubDetailsRequest
+import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.donation.SendDonationRequest
 import com.rooms.network.data.editClub.ClubBannerUploadUrlRequest
-import com.rooms.network.data.editroom.*
+import com.rooms.network.data.editroom.EditAudioLobbySettingsRequest
+import com.rooms.network.data.editroom.EditChatSettingsRequest
+import com.rooms.network.data.editroom.EditRoomInfoRequest
+import com.rooms.network.data.editroom.RoomBannerUploadUrlRequest
+import com.rooms.network.data.editroom.UpdateHostNote
+import com.rooms.network.data.editroom.UpdateRoomBannerRequest
 import com.rooms.network.data.notificaton.FollowActionRequest
 import com.rooms.network.data.poll.AddPollData
 import com.rooms.network.data.poll.SubmitPollResponseRequest
@@ -25,11 +34,25 @@ import com.rooms.network.data.roomdetails.RaiseHandRequestBody
 import com.rooms.network.data.roomsettings.RoomImageUploadUrlRequest
 import com.rooms.network.data.roomsettings.UpdateRoomInfoRequest
 import com.rooms.network.data.watchparty.CreateWatchPartyRequest
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.PostAiZapRequestBody
+import com.rooms.network.data.zap.PostNewZapRequest
+import com.rooms.network.data.zap.PostZapBackRequest
+import com.rooms.network.data.zap.RecommendLessRequest
+import com.rooms.network.data.zap.RecommendLessRequestBody
+import com.rooms.network.data.zap.SetUserInterestRequest
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.ZapFeedChainItem
+import com.rooms.network.data.zap.ZapListForExplore
+import com.rooms.network.data.zap.ZapListForHome
+import com.rooms.network.data.zap.ZapListForHomeBody
 import com.rooms.network.data.zap.invite.MarkInvitedRequest
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
-import com.rooms.network.remote.data.*
+import com.rooms.network.remote.data.CreateNewClubRequest
+import com.rooms.network.remote.data.CreateNewRoomRequest
+import com.rooms.network.remote.data.FacebookAuthParam
+import com.rooms.network.remote.data.GoogleAuthParam
+import com.rooms.network.remote.data.MeResponse
 import com.rooms.network.reportUser.ReportUserRequest
 import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import com.rooms.util.RoomRemoteConfigHelper
@@ -39,14 +62,25 @@ import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.Cached
+import gg.turnip.streamer.network.remote.Loading
+import gg.turnip.streamer.network.remote.NullOrEmptyConverterFactory
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import okhttp3.*
+import okhttp3.Interceptor
+import okhttp3.MediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Call
 import retrofit2.Response
@@ -594,14 +628,17 @@ class ApiClient(context: Context) {
     suspend fun getMeData(
         accessToken: String, userCountry: String, scope: CoroutineScope
     ): Response<MeResponse> {
-        var savedResponse = TurnipRoomDatabaseClient.instance.meResponseDao().getMeResponse()
         val fetchMeData = scope.async {
             val data = apiService.getMeData(accessToken, userCountry)
             data.body()
-                ?.let { TurnipRoomDatabaseClient.instance.meResponseDao().saveMeResponse(it) }
+                ?.let {
+                    TurnipRoomDatabaseClient.instance.meResponseDao().saveMeResponse(it)
+                }
             Log.d(TAG, "saving new fetched me data to DB")
             return@async
         }
+        fetchMeData.await()
+        val savedResponse = TurnipRoomDatabaseClient.instance.meResponseDao().getMeResponse()
         if (savedResponse != null) {
             Log.d(TAG, "returning last saved me data")
             return Response.success(
@@ -610,8 +647,6 @@ class ApiClient(context: Context) {
                     .request(Request.Builder().url("http://localhost/").build()).build()
             )
         }
-        fetchMeData.await()
-        savedResponse = TurnipRoomDatabaseClient.instance.meResponseDao().getMeResponse()
         return Response.success(
             savedResponse, okhttp3.Response.Builder() //
                 .code(200).message("Returned new fetched ME Data").protocol(Protocol.HTTP_1_1)

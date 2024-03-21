@@ -39,6 +39,7 @@ class ZapEventTrackerHelper(context: Context?) {
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
         mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
         mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
+        mixPanelTrackerProperties.put("subscription_status", if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free" )
     }
 
     private fun addPropertyValues(property: String, value: String?) {

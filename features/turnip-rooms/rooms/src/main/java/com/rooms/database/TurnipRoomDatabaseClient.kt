@@ -13,7 +13,7 @@ object TurnipRoomDatabaseClient {
                 return INSTANCE!!
             }
             throw RuntimeException(
-                "StreamerDatabaseClient class not correctly instantiated. Please call StreamerDatabaseClient.initStreamerDatabase() in the Application class onCreate."
+                "TurnipRoomDatabaseClient class not correctly instantiated. Please call StreamerDatabaseClient.initStreamerDatabase() in the Application class onCreate."
             )
         }
 

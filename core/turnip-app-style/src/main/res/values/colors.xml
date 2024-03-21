@@ -31,9 +31,11 @@
     <color name="turnipBlackOpacity0">#43000000</color>
     <color name="turnipWhiteOpacity20">#33ffffff</color>
     <color name="turnipWhiteOpacity70">#b3ffffff</color>
+
     <color name="colorAccent">#7d72fa</color>
     <color name="turnipGreyLight">#e0e4e9</color>
     <color name="textRed">#EB5757</color>
+    <color name="gradientGreen">#0D7737</color>
     <color name="textRed_opacity_30">#4dEB5757</color>
     <color name="errorTextRed">#b10202</color>
     <color name="errorTextRed_2">#540101</color>
@@ -98,6 +100,7 @@
     <color name="turnipBlueBackground">#8DD3FB</color>
     <color name="green_internal_notification_background">#cafbd4</color>
     <color name="red_internal_notification_background">#ffd6d3</color>
+    <color name="turnip_white_opactiy_50">#A3FFFFFF</color>
 
     <color name="yellow_amount">#EBD182</color>
     <color name="turnip_orange">#ff4f4f</color>

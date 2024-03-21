@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:bind="http://schemas.android.com/tools">
+
+
+    <com.example.turnip_media_creator.view.widgets.CoverCategoryView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/coverCategoryView"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        bind:categoryDetails="@{categoryDetails}"
+        />
+
+    <data>
+        <variable
+            name="categoryDetails"
+            type="com.example.turnip_media_creator.data.CoverListForCategoryBody" />
+    </data>
+
+</layout>

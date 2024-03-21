@@ -14,6 +14,7 @@ object ApiConstant {
     const val INSTITUTE_LIST = "/api/v1/search/institute"
     const val ADD_BESTIES = "/api/v1/clubs/friends/besties"
     const val GET_ONBOARDED_USERS = "/api/v1/users/institute/onboarded"
+    const val GET_COVER_CLASS_LIST = "/api/v1/covers/class/list"
     const val SYNC_CONTACT = "/api/v1/contact"
     const val GET_UPLOAD_URL = "/api/v1/uploadUrl"
     const val PRE_BOARD = "/api/v1/settings/pre-board"

@@ -199,15 +199,14 @@ class CoverBackgroundFragment : Fragment() {
     }
 
     fun onCoverSelected(data: Pair<CustomZapAsset, File>) {
-        (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
-            data,
-            coverProperty = "image_based_cover",
-            imageInput = "",
-            null,
-            data.first.attributes?.get("anonymous").toString() == "true"
-        )
+//        (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
+//            data,
+//            coverProperty = "image_based_cover",
+//            imageInput = "",
+//            null,
+//            data.first.attributes?.get("anonymous").toString() == "true"
+//        )
     }
-
 
     private var categoryPreSelected : String? = null
     fun setCategorySelected(category: String) {

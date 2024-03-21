@@ -1,4 +1,4 @@
-package com.example.turnip_media_creator.view.adapter
+package com.example.turnip_media_creator.view.viewholder
 
 import android.view.View
 import android.widget.ImageView

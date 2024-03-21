@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SendBirdTheme">
+    <attr name="sb_appbar_style" format="reference"/>
+    <attr name="sb_recycler_view_style" format="reference"/>
+    <attr name="sb_channel_preview_style" format="reference"/>
+    <attr name="sb_user_preview_style" format="reference"/>
+    <attr name="sb_member_preview_style" format="reference"/>
+    <attr name="sb_channel_message_list_style" format="reference"/>
+    <attr name="sb_dialog_view_style" format="reference"/>
+    <attr name="sb_status_frame_style" format="reference"/>
+    <attr name="sb_message_user_style" format="reference"/>
+    </declare-styleable>
+</resources>

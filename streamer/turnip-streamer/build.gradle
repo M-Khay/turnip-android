@@ -109,8 +109,9 @@ dependencies {
     implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
 
 
-    ksp 'androidx.room:room-compiler:2.6.1'
-    implementation "androidx.room:room-ktx:2.6.1"
+    ksp "androidx.room:room-compiler:$room_version"
+    implementation "androidx.room:room-ktx:$room_version"
+    implementation "androidx.room:room-runtime:$room_version"
     //for tooltips
     implementation "com.github.skydoves:balloon:1.6.4"
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'

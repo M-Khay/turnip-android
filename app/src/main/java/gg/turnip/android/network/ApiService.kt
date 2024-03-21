@@ -1,5 +1,6 @@
 package gg.turnip.android.network
 
+import com.example.turnip_media_creator.data.CoverClassListResponse
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateGenderRequest
@@ -79,6 +80,10 @@ interface ApiService {
     @GET(ApiConstant.GET_ONBOARDED_USERS)
     suspend fun getOnboardedUsersForInstitute(
     ): Response<GetOnboardedUsersForUniversityResponse>
+
+    @GET(ApiConstant.GET_COVER_CLASS_LIST)
+    suspend fun getCoverClassList(
+    ): Response<CoverClassListResponse>
 
 
     @PUT

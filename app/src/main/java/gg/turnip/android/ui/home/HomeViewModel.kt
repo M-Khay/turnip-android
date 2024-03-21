@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.example.turnip_media_creator.data.CoverClassListResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
 import com.rooms.network.remote.data.FacebookAuthParam
@@ -43,6 +44,9 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
     val _meResponse: MutableLiveData<StatefulResult<LiveEvent<MeResponse>>> = MutableLiveData()
     val meResponse: LiveData<StatefulResult<LiveEvent<MeResponse>>> get() = _meResponse
 
+
+   private val _coverClassListResponse: MutableLiveData<StatefulResult<LiveEvent<CoverClassListResponse>>> = MutableLiveData()
+    val coverClassListResponse: LiveData<StatefulResult<LiveEvent<CoverClassListResponse>>> get() = _coverClassListResponse
     //    val overlayFile =
 //        app.filesDir.toString() + "Turnip"
     val outputFileName = "Turnip-Intro-Video-" + ".mp4"
@@ -140,5 +144,12 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
 
     }
 
+    fun getAllCoverClassListAvailableForUser(context: Context) {
+        scope.launch(ApiConstant.context) {
+            StatefulResponseHandlerWithLiveEvent(_coverClassListResponse) {
+                homeRepository.getAllCoverClassList()
+            }.handleResponse(context)
+        }
+    }
 
 }

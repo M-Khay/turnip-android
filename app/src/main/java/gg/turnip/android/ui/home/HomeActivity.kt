@@ -25,6 +25,8 @@ import androidx.work.WorkManager
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkListener
 import com.appsflyer.deeplink.DeepLinkResult
+import com.example.turnip_media_creator.api.MediaCreatorAPI
+import com.example.turnip_media_creator.data.CoverClassListResponse
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.android.gms.tasks.OnFailureListener
 import com.google.android.gms.tasks.OnSuccessListener
@@ -376,6 +378,18 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             onMeDataReceived(it)
         })
 
+        viewModel.coverClassListResponse.observe(this, Observer {
+            when (it) {
+                is Success<LiveEvent<CoverClassListResponse>> -> {
+                    TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)?.saveAvailableCoverListForUser(it.data.getContentIfNotHandled())
+                }
+
+                else -> {}
+            }
+        })
+
+
+
         // To update firebase token when you login to the app from ProfileFragment
         // or StreamerSetupFragment,
         streamerSharedViewModel.meDataSaved.observe(this, Observer {
@@ -452,6 +466,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     updateUserIdOnMixpanel()
                     updateUserProfileOnMixPanel()
                     updateViewsAfterMeDataReceived()
+                    getAllCoverClassListAvailableForUser()
                 }
             }
 
@@ -461,6 +476,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             else -> {}
         }
     }
+
 
     private fun showEnterBirthdateFragmentIfRequired(shouldShowEnterBirthdayPage: Boolean) {
         if (shouldShowEnterBirthdayPage) {
@@ -971,6 +987,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
             remove(ZapIntroductionFragment())
         }
     }*/
+
+    private fun getAllCoverClassListAvailableForUser() {
+        viewModel.getAllCoverClassListAvailableForUser(this)
+    }
 
     companion object {
         const val TAG = "HomeActivity"

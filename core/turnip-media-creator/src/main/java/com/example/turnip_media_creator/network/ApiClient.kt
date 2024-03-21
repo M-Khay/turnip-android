@@ -116,6 +116,11 @@ class ApiClient(val context: Context) {
     suspend fun getStickerListForKeyword(searchText:String) = apiService.getStickerListForKeyword(searchText)
 
     suspend fun getInviteContactList() = apiService.getFriendContactList()
+    suspend fun getCoverCategoryListForCoverClass(coverClassId: String,nextToken:String) = apiService.getCoverCategoryListForCoverClass(coverClassId,nextToken)
+    suspend fun getCoverListForCoverCategory(categoryId: String,nextToken:String) = apiService.getCoverListForCoverCategory(categoryId,nextToken)
+    suspend fun getCoverDetailsFor(coverId: String) = apiService.getCoverDetails(coverId)
+
+
 
     suspend fun proSubscribed( request : SubscribeProRequest) = apiService.proSubscribed(request)
 

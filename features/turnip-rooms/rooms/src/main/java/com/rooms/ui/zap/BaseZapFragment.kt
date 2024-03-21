@@ -26,6 +26,8 @@ import com.example.turnip_media_creator.data.ZapImageInfo
 import com.example.turnip_media_creator.view.AssetUtil.getAllOverlaysDownloaded
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.AI_COVER_INFO
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity.Companion.META_INFO
+import com.example.turnip_media_creator.view.fragment.CategoryListForCoverClassFragment
+import com.example.turnip_media_creator.view.fragment.CoverListForCategoryFragment
 import com.example.turnip_media_creator.view.fragment.CreatingFantasyDialogFragment
 import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -72,6 +74,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     var overlays: List<CustomZapAsset>? = null
     var overlayCategories: List<OverlayCategory>? = null
     var selectedZapId: String? = null
+    var selectedAiCoverId: String? = null
 
 
     private val intentLauncher =
@@ -79,7 +82,6 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
                     val imageMetaInfo = result?.data?.getParcelableExtra(META_INFO) as ZapImageInfo?
-
                     imageMetaInfo?.let {
                         homeZapSharedViewModel.startZapUploadJob(selectedZapId, imageMetaInfo)
                         logZapCreationCompleted(
@@ -210,7 +212,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
             fileNames.add(it.name.split(".")[0])
         }
         overlayList.forEach {
-            if (fileNames.contains(it.tag).not()) {
+            if (fileNames.contains(it.tag).not() && it.textCover==true) {
                 val workManager = WorkManager.getInstance(requireContext())
                 val workManagerData: Data.Builder = Data.Builder()
                 workManagerData.putString("url", it.url)
@@ -239,35 +241,33 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     ) {
         val zapBackUSerInfo = ZappingBackUserInfo(userZapping, zappingUserImage)
         launchMediaParams = Pair(zapBackUSerInfo, allowedZapBackCoverTypes)
-        if (true || isMediaPermissionGranted()) {
-            launchMediaParams = null
-            if (isAdded) {
-                logAddZapClick()
-                TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
-                    ?.launchZapMediaCreator(
-                        intentLauncher,
-                        stickers ?: emptyList(),
-                        overlays ?: emptyList(),
-                        requireActivity(),
-                        userZapping,
-                        zappingUserImage,
-                        allowedZapBackCoverTypes,
-                        subType,
-                        sourceZapId,
-                        allowedModules,
-                        overlayCategories,
-                        defaultTab = defaultTab ?: RoomRemoteConfigHelper.getString(
-                            ZAP_CREATION_DEFAULT_FLOW
-                        ) ?: "covers",
-                        additionalParams = additionalParams
-                    )
-            }
+        launchMediaParams = null
+        if (isAdded) {
+            logAddZapClick()
+            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                ?.launchZapMediaCreator(
+                    intentLauncher,
+                    stickers ?: emptyList(),
+                    overlays ?: emptyList(),
+                    requireActivity(),
+                    userZapping,
+                    zappingUserImage,
+                    allowedZapBackCoverTypes,
+                    subType,
+                    sourceZapId,
+                    allowedModules,
+                    overlayCategories,
+                    defaultTab = defaultTab ?: RoomRemoteConfigHelper.getString(
+                        ZAP_CREATION_DEFAULT_FLOW
+                    ) ?: "covers",
+                    additionalParams = additionalParams
+                )
         }
     }
 
     private fun launchAICoverCreator(coverId: String) {
         if (isAdded) {
-            overlays?.firstOrNull { it._id == coverId }?.let { customAsset ->
+          /*  overlays?.firstOrNull { it._id == coverId }?.let { customAsset ->
                 getAllOverlaysDownloaded(requireContext())?.firstOrNull {
                     it.path.contains(customAsset.tag)
                 }?.let { file ->
@@ -279,7 +279,15 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
                             asset
                         )
                 }
-            }
+            }*/
+
+            TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)
+                ?.launchAICoverCreator(
+                    intentLauncher,
+                    requireActivity(),
+                    coverId,
+                    null
+                )
         }
     }
 
@@ -457,8 +465,24 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
         } else if (deeplink.contains(AppDeepLinks.OPEN_AI_ZAP.basePath)) {
             val coverId = deeplink.split("/").last()
             launchAICoverCreator(coverId)
+            // download and send custom zap asset.
+
         } else if (deeplink.contains(AppDeepLinks.OPEN_CREATE_ZAP.basePath)) {
             val additionalParam = deeplink.split("?").last()
+
+            if (additionalParam.contains("aiCover")) {
+                additionalParam.split("&").forEach {
+                    val keyValuePair = it.split("=")
+                    keyValuePair.forEachIndexed {index, keyParam ->
+                        if (keyParam.toString() == "coverId") {
+                            selectedAiCoverId = keyValuePair[1].toString()
+                            launchAICoverCreator(selectedAiCoverId?:"")
+                            return
+                        }
+                    }
+                }
+            }
+
             if (additionalParam.contains("parentId")) {
                 additionalParam.split("&").forEach {
                     it.split("=").forEach { keyParam ->
@@ -485,8 +509,9 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
                 data.shareUrl,
                 data.baseGradientColor,
                 data.dominantDarkColor,
-                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category)
-                ,data.baseCaption,data.footerCaption,
+                BaseZapDetails.ZapCategory.getZapShareTypeValue(data.category),
+                data.baseCaption,
+                data.footerCaption,
                 analytics = Gson().toJson(data.analytics)
             )
             val top2ReactionsList = mutableListOf<String?>()

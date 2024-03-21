@@ -7,7 +7,7 @@ import kotlinx.parcelize.Parcelize
 
 @Keep
 @Parcelize
-data class ZapImageInfo(val uri: Uri?, val coverId: String?,val metaDataPath: String,
+data class ZapImageInfo(val uri: Uri?, val coverId: String?,val categoryId: String?,val metaDataPath: String,
                         val coverType : String?, val attributes: String?,
                         val sourceZapId : String?, val sourceCtaSubType : String?, val texts : Array<String>) : Parcelable {
 }

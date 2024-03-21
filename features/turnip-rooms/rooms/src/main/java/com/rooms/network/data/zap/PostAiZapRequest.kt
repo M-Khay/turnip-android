@@ -8,6 +8,7 @@ data class PostAiZapRequestBody(val data: PostAiZapRequest)
 
 @Keep
 data class PostAiZapRequest(val coverId : String,
+                            val coverCategoryId: String,
                             val contentType : String = "image",
                             val faceList : List<FaceUploadData>,
                             val type: String = "",

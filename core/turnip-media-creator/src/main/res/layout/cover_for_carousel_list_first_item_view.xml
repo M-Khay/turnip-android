@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:bind="http://schemas.android.com/tools">
+
+
+    <com.example.turnip_media_creator.view.widgets.CoverViewForCarouselUI
+        android:id="@+id/coverCategoryView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        android:layout_marginStart="@dimen/eight_dp"
+        bind:width="@{width}"
+        bind:coverDetails="@{coverDetails}" />
+
+
+    <data>
+
+        <variable
+            name="coverDetails"
+            type="com.example.turnip_media_creator.data.CategoryCoverDetails" />
+        <variable
+            name="width"
+            type="Double" />
+    </data>
+</layout>

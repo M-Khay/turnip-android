@@ -1,6 +1,6 @@
 package com.example.turnip_media_creator.network
 
-import com.example.turnip_media_creator.data.SearchedStickerResponse
+import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.network.data.ImageSearchResponse
 import com.example.turnip_media_creator.network.data.SKUResponseData
 import com.example.turnip_media_creator.network.data.SearchProfileForTagResponse
@@ -14,6 +14,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 import retrofit2.http.Streaming
 import retrofit2.http.Url
@@ -57,5 +58,22 @@ interface ApiService {
     suspend fun validateCover(
         @Body request : ValidateCoverRequest
     ) : Response<ValidateCoverResponse>
+
+     @GET(ApiConstant.COVER_CATEGORY_LIST_FOR_CLASS)
+    suspend fun getCoverCategoryListForCoverClass(
+         @Path("coverClassId") coverClassId: String?,
+         @Query("startToken") startToken: String?
+    ): Response<CategoryListForCoverClassResponse>
+
+     @GET(ApiConstant.COVER_LIST_FOR_CATEGORY)
+    suspend fun getCoverListForCoverCategory(
+         @Path("categoryId") categoryId: String?,
+         @Query("startToken") startToken: String?
+    ): Response<CoverListForCategoryResponse>
+
+    @GET(ApiConstant.COVER_DETAILS)
+    suspend fun getCoverDetails(
+        @Path("coverId") coverId: String?,
+    ): Response<CoverDetailsResponse>
 
 }

@@ -17,6 +17,7 @@ buildscript {
         espressoCore ='3.5.1'
         billing_version ='6.1.0'
         logging_interceptor = '3.14.0'
+        room_version = '2.6.1'
     }
 
     apply from: 'appversion.gradle'

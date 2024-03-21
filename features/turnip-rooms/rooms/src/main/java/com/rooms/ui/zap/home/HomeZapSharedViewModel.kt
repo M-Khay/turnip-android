@@ -455,6 +455,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
             if (imageInfo?.attributes.isNullOrEmpty()) "" else cleanJsonString(imageInfo?.attributes!!)
         )
         workManagerData.putString(UploadZapWorker.COVER_ID, imageInfo?.coverId)
+        workManagerData.putString(UploadZapWorker.CATEGORY_ID, imageInfo?.categoryId)
         workManagerData.putString(UploadZapWorker.COVER_TYPE, imageInfo?.coverType)
         workManagerData.putString(UploadZapWorker.SOURCE_ZAP, imageInfo?.sourceZapId)
         workManagerData.putString(UploadZapWorker.CTA_SUBTYPE, imageInfo?.sourceCtaSubType)

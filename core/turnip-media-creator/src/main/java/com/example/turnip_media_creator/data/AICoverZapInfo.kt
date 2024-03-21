@@ -10,6 +10,7 @@ data class AICoverZapInfo(
     val properties: AiProperties,
     val selectedFacePairs: MutableList<Pair<FaceUploadData, String>>,
     val coverId : String,
+    val categoryId : String,
     val coverType : String,
     val url : String
 ) : Parcelable

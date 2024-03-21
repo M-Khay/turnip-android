@@ -129,9 +129,6 @@ object MediaUtil {
         bitmap: Bitmap,
         context: Context
     ): File? {
-        // File name like "image.png"
-        //create a file to write bitmap data
-
         val filePath =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
                 .toString()
@@ -144,8 +141,6 @@ object MediaUtil {
         if (!file.parentFile.exists()) {
             file.parentFile.mkdirs()
         }
-//        val file =
-//            File(context.getExternalFilesDir(Environment.DIRECTORY_PICTURES), "turnip_zap.jpeg")
         return try {
             //Convert bitmap to byte array
             val bos = ByteArrayOutputStream()
@@ -162,6 +157,34 @@ object MediaUtil {
             file // it will return null
         }
     }
+      fun bitmapToFileInInternalStorage(
+        bitmap: Bitmap,
+        context: Context
+    ): File? {
+          val file = File(context.filesDir, "Turnip-zap-" +
+                  Long.toHexString(System.currentTimeMillis()) + ".png")
+
+        if (!file.parentFile.exists()) {
+            file.parentFile.mkdirs()
+        }
+        return try {
+            //Convert bitmap to byte array
+            val bos = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, bos) // YOU can also save it in JPEG
+            val bitmapdata = bos.toByteArray()
+            //write the bytes in file
+            val fos = FileOutputStream(file)
+            fos.write(bitmapdata)
+            fos.flush()
+            fos.close()
+            file
+        } catch (e: Exception) {
+            e.printStackTrace()
+            file // it will return null
+        }
+    }
+
+
 
     @RequiresApi(Build.VERSION_CODES.M)
     fun scaleImageWhilePreservingAspectRatio(

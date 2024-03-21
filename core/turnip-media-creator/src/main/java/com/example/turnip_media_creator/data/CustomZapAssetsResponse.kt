@@ -8,31 +8,49 @@ import kotlinx.parcelize.Parcelize
 import java.io.Serializable
 
 @Keep
-data class CustomZapAssetsResponse(val data : CustomZapAssetData)
+data class CustomZapAssetsResponse(val data: CustomZapAssetData)
 
-@Keep data class CustomZapAssetData(
-    val stickers : List<CustomZapAsset>?,
-    val overlays : List<CustomZapAsset>?,
-    val categories : List<OverlayCategory>
+@Keep
+data class CustomZapAssetData(
+    val stickers: List<CustomZapAsset>?,
+    val overlays: List<CustomZapAsset>?,
+    val categories: List<OverlayCategory>
 )
 
 @Keep
 data class OverlayCategory(
-    val name : String,
-    val priority : Int
+    val name: String,
+    val priority: Int
 )
 
 @Keep
-data class CustomZapAsset(val _id : String, val url : String, val tag : String, val attributes: JsonObject?, val type : String, val minimumTagCount : Int, val textCover : Boolean?,
-                          val imageRequired : Boolean?, val minimumImageCount : Int?, val categories : List<String>?, val pastVerb : String?, val presentVerb:String?,
-                          val thumbnailUrl: String?, val aiCover : Boolean?, val aiProperties : AiProperties, val unlocksAt : String? ,val lockText : String?, val locked : Boolean? ) : Serializable {
+data class CustomZapAsset(
+    val _id: String,
+    val url: String,
+    val tag: String,
+    val attributes: JsonObject?,
+    val type: String,
+    val minimumTagCount: Int,
+    val textCover: Boolean?,
+    val imageRequired: Boolean?,
+    val minimumImageCount: Int?,
+    val categories: List<String>?,
+    val pastVerb: String?,
+    val presentVerb: String?,
+    val thumbnailUrl: String?,
+    val aiCover: Boolean?,
+    val aiProperties: AiProperties,
+    val unlocksAt: String?,
+    val lockText: String?,
+    val locked: Boolean?
+) : Serializable {
 
-    fun getAttributesString() :String {
+    fun getAttributesString(): String {
         try {
             if (attributes != null) {
                 return Gson().toJson(attributes)
             }
-        }catch (e : java.lang.Exception) {
+        } catch (e: java.lang.Exception) {
         }
         return ""
     }
@@ -40,17 +58,26 @@ data class CustomZapAsset(val _id : String, val url : String, val tag : String, 
 
 @Keep
 @Parcelize
-data class AiProperties(val faceList : List<FaceItem>, val baseImageUrl : String?, val minimumCount : Int) : Parcelable
+data class AiProperties(
+    val faceList: List<FaceItem>,
+    val baseImageUrl: String?,
+    val minimumCount: Int
+) : Parcelable
 
 @Keep
 @Parcelize
-data class FaceItem(val index : Int, val name : String, val faceIconUrl : String) : Parcelable
-
+data class FaceItem(val index: Int, val name: String, val faceIconUrl: String,val gender: String?) : Parcelable
 
 @Keep
-data class AttributesData(val anonymous : Boolean, val guessable : Boolean)
+data class AttributesData(val anonymous: Boolean, val guessable: Boolean)
 
 
 @Keep
 @Parcelize
-data class FaceUploadData(val index : Int, var url : String, val profileId : String?, val profileName : String?, val phoneNumber : String?) : Parcelable
+data class FaceUploadData(
+    val index: Int,
+    var url: String,
+    val profileId: String?,
+    val profileName: String?,
+    val phoneNumber: String?
+) : Parcelable

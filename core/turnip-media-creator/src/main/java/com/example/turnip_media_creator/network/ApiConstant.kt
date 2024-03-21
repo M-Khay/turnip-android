@@ -8,4 +8,7 @@ object ApiConstant {
     const val SUBSCRIBE_PRO = "/api/v1/subscriptions/subscribe"
     const val GET_SKUS = "/api/v1/skus"
     const val VALIDATE_COVER = "/api/v1/zaps/validate"
+    const val COVER_CATEGORY_LIST_FOR_CLASS = "/api/v1/covers/class/{coverClassId}"
+    const val COVER_LIST_FOR_CATEGORY = "/api/v1/covers/category/{categoryId}"
+    const val COVER_DETAILS = "api/v1/covers/{coverId} "
 }

@@ -14,6 +14,7 @@ import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.TurnipAudioImpl
 import com.example.turnip_media_creator.api.MediaCreatorAPI
 import com.example.turnip_media_creator.api.MediaCreatorAPIImpl
+import com.example.turnip_media_creator.database.MediaCreatorDatabaseClient
 import com.facebook.stetho.Stetho
 import com.google.gson.Gson
 import com.rooms.database.TurnipRoomDatabaseClient
@@ -132,6 +133,7 @@ class TurnipApplication : Application() {
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
+        MediaCreatorDatabaseClient.initMediaCreatorDatabase(this)
 
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)

@@ -40,6 +40,23 @@
             app:layout_constraintTop_toBottomOf="@id/back_button"
             android:adjustViewBounds="true"/>
 
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/coverImageShimmer"
+            android:layout_width="@dimen/flexible_125_1.6times_onh740dp"
+            android:layout_height="0dp"
+            android:elevation="@dimen/ten_dp"
+            app:layout_constraintDimensionRatio="4:5.45"
+            android:nestedScrollingEnabled="true"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/cover_image">
+
+            <include layout="@layout/ai_zap_creation_page_shimmer_item1" />
+
+
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
         <TextView
             android:id="@+id/desc_text"
             style="@style/Rubik16spWhiteHeader"
@@ -104,6 +121,25 @@
             </LinearLayout>
         </HorizontalScrollView>
 
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/faceSelectionShimmer"
+            android:layout_marginTop="@dimen/thirty_six_dp"
+
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:elevation="@dimen/ten_dp"
+            android:nestedScrollingEnabled="true"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/separator">
+
+            <include layout="@layout/ai_zap_creation_page_shimmer_item2" />
+
+
+        </com.facebook.shimmer.ShimmerFrameLayout>
+
+
         <ImageView
             android:id="@+id/background_image"
             android:layout_width="match_parent"
@@ -132,8 +168,9 @@
             android:paddingEnd="@dimen/sixteen_dp"
             android:text="@string/create_fantasy_now"
             app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginBottom="@dimen/forty_eight_dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/face_selection" />
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

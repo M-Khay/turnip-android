@@ -148,4 +148,6 @@ class ApiClient(context: Context) {
     suspend fun addBesties(addBestieRequest: AddBestiesRequest) = apiService.addBesties(addBestieRequest)
     suspend fun getOnboardedUsersForInstitute() = apiService.getOnboardedUsersForInstitute()
 
+    suspend fun getAllCoverClassList() = apiService.getCoverClassList()
+
 }

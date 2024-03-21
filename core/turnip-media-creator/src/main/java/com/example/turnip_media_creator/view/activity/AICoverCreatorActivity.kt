@@ -18,6 +18,7 @@ import com.bumptech.glide.request.RequestOptions.bitmapTransform
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.AiProperties
+import com.example.turnip_media_creator.data.CoverDetailsResponse
 import com.example.turnip_media_creator.data.FaceItem
 import com.example.turnip_media_creator.data.FaceUploadData
 import com.example.turnip_media_creator.databinding.ActivityAiCoverBinding
@@ -40,7 +41,6 @@ import com.google.gson.Gson
 import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.auth.util.AuthPrefsUtil
 import jp.wasabeef.glide.transformations.BlurTransformation
-import java.io.File
 
 const val BLUR_RADIUS_COVER = 200
 const val SKU_TYPE_AI_COVERS = "aiCovers"
@@ -48,17 +48,19 @@ const val SKU_TYPE_AI_COVERS = "aiCovers"
 class AICoverCreatorActivity : FragmentActivity() {
 
     lateinit var mBinding : ActivityAiCoverBinding
-    lateinit var properties : AiProperties
+    var properties : AiProperties? = null
     lateinit var coverId : String
+    lateinit var categoryId : String
     lateinit var coverType : String
     lateinit var coverUrl : String
-    lateinit var coverThumbnail : File
+    lateinit var coverThumbnail : String
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
     val selectedUsers : MutableList<ContactList> = mutableListOf()
     val selectContactsViewModel: AddPickFriendViewModel by viewModels()
     val viewModel : GetProViewModel by viewModels()
     var validateCoverData : ValidateCoverData? = null
     var pageViewTimeStamp : Long? = null
+    val aiCoverCreatorViewModel: AICoverCreatorViewModel by viewModels()
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,14 +70,24 @@ class AICoverCreatorActivity : FragmentActivity() {
         pageViewTimeStamp = System.currentTimeMillis()
         properties = intent.extras?.getParcelable("data")!!
         coverId = intent.extras?.getString("coverId") ?: ""
+        properties = intent.extras?.getParcelable("data")
+        categoryId = intent.extras?.getString("categoryId") ?: ""
         coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
         coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
-        coverThumbnail = intent.extras?.getSerializable(MediaCreatorActivity.COVER_THUMBNAIL_URL) as File
-        setUpView(properties)
+        coverThumbnail = intent.extras?.getString(MediaCreatorActivity.COVER_THUMBNAIL_URL)?:""
         viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
         viewModel.validateCover(this,coverId)
+        if(properties!=null) {
+            setUpView(properties)
+            stopLoadingEffectWithShimmer()
+        }else{
+            coverId = intent.extras?.getString("coverId") ?: ""
+        wireObserver()
+        aiCoverCreatorViewModel.getCoverDetails(coverId,baseContext)
+        }
         selectContactsViewModel.getSelectContactList(this)
         logPageView()
+
 
     }
 
@@ -83,10 +95,31 @@ class AICoverCreatorActivity : FragmentActivity() {
         MediaCreatorEventLogger(this).trackPageViewEvent(getPageType())
     }
 
+    private fun wireObserver() {
+        aiCoverCreatorViewModel.coverDetails.observe(this) {
+            when (it) {
+                is Success<CoverDetailsResponse> -> {
+                    stopLoadingEffectWithShimmer()
+                    properties = it.data.data.aiProperties
+                    coverId = intent.extras?.getString("coverId") ?: ""
+                    categoryId = intent.extras?.getString("categoryId") ?: ""
+                    coverType = it.data.data.coverType
+                    coverUrl = it.data.data.url
+                    coverThumbnail = it.data.data.thumbnailUrl
+                    setUpView(properties)
+                }
+                is Loading->{
+                    showLoadingEffectWithShimmer()
+                }
+                else -> {}
+            }
+        }
+    }
+
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
-            Glide.with(baseContext).load(coverThumbnail).transform(RoundedCorners(dpToPx(16f,this))).into(mBinding.coverImage)
-            Glide.with(baseContext).load(coverThumbnail).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
+            Glide.with(baseContext).load(coverUrl).transform(RoundedCorners(dpToPx(16f,this))).into(mBinding.coverImage)
+            Glide.with(baseContext).load(coverUrl).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
             addViewForCharacterSelection(it.faceList)
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()
@@ -117,15 +150,17 @@ class AICoverCreatorActivity : FragmentActivity() {
         if (validateCoverData == null) {
             Toast.makeText(this,getString(R.string.validating_cover),Toast.LENGTH_SHORT).show()
             return
-        } else if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() && validateCoverData?.requiresPayment == true || true) {
+        } else if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() && validateCoverData?.requiresPayment == true) {
             GetProDialogFragment(getPageType()).show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {
             MediaCreatorEventLogger(this).trackClickEvent(getPageType(),"click_ai_generate_button",
                 mutableMapOf<String, String>().apply {
                     put("cover_id", coverId)
-                    put("max_face_count", properties.faceList.size.toString())
-                    put("min_face_count", properties.minimumCount.toString())
+                    properties?.let {
+                        put("max_face_count", it.faceList.size.toString())
+                        put("min_face_count", it.minimumCount.toString())
+                    }
                     put("added_face_count", selectedUsers.size.toString())
                 })
             startFantasyCreation()
@@ -249,18 +284,34 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     private fun validateRequirements() {
-        mBinding.createCta.isEnabled = selectedFacePairs.size >= properties.minimumCount
+        mBinding.createCta.isEnabled = selectedFacePairs.size >= properties?.minimumCount ?: 1
     }
 
     fun startFantasyCreation() {
         setResult(RESULT_OK, Intent().apply {
             putExtra(
                 MediaCreatorActivity.AI_COVER_INFO,
-                Gson().toJson(AICoverZapInfo(properties,selectedFacePairs,coverId, coverType,coverUrl))
+                Gson().toJson(AICoverZapInfo(properties!!,selectedFacePairs,coverId, categoryId,coverType,coverUrl))
             )
         })
         finish()
     }
+
+   private fun showLoadingEffectWithShimmer() {
+        mBinding.faceSelectionShimmer.visibility = View.VISIBLE
+        mBinding.coverImageShimmer.visibility = View.VISIBLE
+        mBinding.faceSelectionShimmer.startShimmer()
+        mBinding.coverImageShimmer.startShimmer()
+    }
+
+    private fun stopLoadingEffectWithShimmer() {
+        mBinding.faceSelectionShimmer.stopShimmer()
+        mBinding.coverImageShimmer.stopShimmer()
+        mBinding.faceSelectionShimmer.visibility = View.GONE
+        mBinding.coverImageShimmer.visibility = View.GONE
+    }
+
+
 
     override fun onDestroy() {
         super.onDestroy()
@@ -268,8 +319,10 @@ class AICoverCreatorActivity : FragmentActivity() {
             MediaCreatorEventLogger(this).trackPageViewDuration("view_ai_creation_page",it,
                 mutableMapOf<String, String>().apply {
                     put("cover_id", coverId)
-                    put("max_face_count", properties.faceList.size.toString())
-                    put("min_face_count", properties.minimumCount.toString())
+                    properties?.let {
+                        put("max_face_count", it.faceList.size.toString())
+                        put("min_face_count", it.minimumCount.toString())
+                    }
                     put("added_face_count", selectedUsers.size.toString())
                 }
             )

@@ -28,8 +28,6 @@ import com.rooms.network.data.zap.ZapImageUploadUrlResponse
 import com.rooms.network.data.zap.upload.NewProgressRequestBody
 import com.rooms.network.remote.ApiClient
 import com.rooms.ui.zap.ZapEventTrackerHelper
-import com.rooms.util.RoomMediaUtil.bitmapToFile
-import com.rooms.util.RoomMediaUtil.bitmapToFileLocal
 import com.rooms.worker.FileDownloadWorker
 import gg.turnip.streamer.network.remote.ResponseHandler
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +35,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.net.URI
 
 class UploadAiCoverFacesWorker(
     val appContext: Context,
@@ -209,7 +206,7 @@ class UploadAiCoverFacesWorker(
                 it.first.url = images[it.first.index]!!.second
                 faceList.add(it.first)
             }
-            postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, faceList = faceList,
+            postAIZap(PostAiZapRequestBody(PostAiZapRequest(coverId = aiCoverInfo!!.coverId, coverCategoryId = aiCoverInfo!!.categoryId,faceList = faceList,
                 parentZapId = parentZapId, type = if (parentZapId.isNullOrEmpty()) "zap" else "zapBack", coverType = aiCoverInfo!!.coverType)),appContext)
         }
     }

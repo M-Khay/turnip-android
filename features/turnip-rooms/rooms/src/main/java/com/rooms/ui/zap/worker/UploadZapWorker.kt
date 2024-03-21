@@ -50,6 +50,7 @@ class UploadZapWorker(
         const val METADATA_FILE_PATH = "metadata_file_path"
         const val ATTRIBUTES = "attributes"
         const val COVER_ID = "coverId"
+        const val CATEGORY_ID = "categoryId"
         const val COVER_TYPE = "coverType"
         const val SOURCE_ZAP = "source_zap"
         const val CTA_SUBTYPE = "cta_subtype"
@@ -65,6 +66,7 @@ class UploadZapWorker(
     var contentType: String? = null
     var attributes : String? = null
     var coverId : String? = null
+    var categoryId : String? = null
     var coverType : String? = null
     var fileUri: String? = null
     var metadataFilePath: String? = null
@@ -103,6 +105,7 @@ class UploadZapWorker(
         workType = inputData.getString(ARG_WORK_TYPE)
         contentType = inputData.getString(CONTENT_TYPE)
         coverId = inputData.getString(COVER_ID)
+        categoryId = inputData.getString(CATEGORY_ID)
         coverType = inputData.getString(COVER_TYPE)
         attributes = inputData.getString(ATTRIBUTES)
         sourceZapId = inputData.getString(SOURCE_ZAP)
@@ -365,6 +368,7 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
+                                coverCategoryId= categoryId,
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java),
                                 coverType = coverType,
                                 sourceZapId = sourceZapId,
@@ -384,6 +388,7 @@ class UploadZapWorker(
                                 taggedProfiles = taggedProfiles,
                                 taggedLinks = taggedLinks,
                                 coverId = coverId,
+                                coverCategoryId= categoryId,
                                 attributes = if (attributes.isNullOrEmpty()) null else Gson().fromJson(attributes,JsonObject::class.java) ,
                                 coverType = coverType,
                                 sourceZapId = sourceZapId,

@@ -288,7 +288,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                        data.coverId,
                     data.coverType,
                     data.url,
-                    data.thumbnailUrl)
+                    data.thumbnailUrl,)
                 }else {
 //                coverSelectionContainerViewModel.downloadSelectedOverlay(data.url, requireContext())
                     Glide.with(requireContext())

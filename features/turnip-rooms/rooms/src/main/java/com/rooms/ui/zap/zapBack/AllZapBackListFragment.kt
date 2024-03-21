@@ -359,8 +359,8 @@ class AllZapBackListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
 
     private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
-                ZapEventTrackerHelper(requireContext()).logDeleteZap(zap_id = data._id,page_type = ZapFeedType.ZAP_DETAILS.feedType,feed_rank = position,chain_position = "",
-                    chain_length = "", reaction_count = data.reactions?.count?.toString() ?: "0",zapback_count = data.zapBackCount?.toString() ?: "0",
+                ZapEventTrackerHelper(requireContext()).logDeleteZap(zap_id = data._id,page_type = ZapFeedType.ZAP_DETAILS.feedType,feed_rank = position,chain_position = 1,
+                    chain_length = 1, reaction_count = data.reactions?.count?.toString() ?: "0",zapback_count = data.zapBackCount?.toString() ?: "0",
                     cta_text = data.ctaDetails?.text ?: "",timestamp =  null,subtext = data.subText, analytics = data.analytics)
             allZapBackListViewModel.deleteZap(data._id)
         }

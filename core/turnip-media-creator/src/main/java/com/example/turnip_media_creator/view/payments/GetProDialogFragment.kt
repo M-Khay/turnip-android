@@ -51,7 +51,7 @@ import ly.img.android.pesdk.utils.runOnMainThread
 import java.util.Currency
 
 
-class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout.dialog_get_pro) {
+class GetProDialogFragment(val referrerPage : String?, val analyticsProperties : Map<String,String>? = null) : DialogFragment(R.layout.dialog_get_pro) {
 
     private val mBinding : DialogGetProBinding by viewBinding(DialogGetProBinding::bind)
 
@@ -61,6 +61,10 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
 
     val viewModel : GetProViewModel by viewModels(ownerProducer = {requireActivity()})
     var pageViewTimeStamp : Long? = null
+
+    //analytics things :(
+    val shownPrice : MutableList<String> = mutableListOf()
+    val skuPrice : MutableList<String> = mutableListOf()
 
     private val purchasesUpdatedListener =
         PurchasesUpdatedListener { billingResult, purchases ->
@@ -157,6 +161,9 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
                     put("list_base_plan_id", getSkuList().toString())
                     put("selected_sku_id", selectedSku ?: "")
                     put("selected_base_plan_id", selectedBasePlan ?: "" )
+                    analyticsProperties?.let { properties ->
+                        this.putAll(properties)
+                    }
                 })
             }
         }
@@ -240,6 +247,8 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
 
     private fun showOptionsForBilling( result: SKUResponse) {
         mBinding.offersGroup.removeAllViews()
+        shownPrice.clear()
+        skuPrice.clear()
 
         val params = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         //params.setMargins(0,0,0,dpToPx(16f,requireContext()))
@@ -248,12 +257,13 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
             if (sku.skuId.contains("inapp", true)) {
                 val offerItem = findOneTimeOfferItemInApp(sku)
                 if (offerItem != null) {
-                    val button =
-                        View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
+                    val button = View.inflate(requireContext(), R.layout.item_radio_button_get_pro, null)
                     button.layoutParams = params
                     val radioBtn = button.findViewById<RadioButton>(R.id.offer_radio_btn)
                     button.tag = sku.skuId
                     button.findViewById<TextView>(R.id.rate).text = offerItem.formattedPrice
+                    shownPrice.add(offerItem.formattedPrice)
+                    skuPrice.add(offerItem.formattedPrice)
                     button.findViewById<TextView>(R.id.rate_period).visibility = View.GONE
                     if (sku.multiplierFactor != 1.0f) {
                         button.findViewById<TextView>(R.id.extra_details)?.let {
@@ -287,7 +297,11 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
                     button.tag = sku.basePlanId
                     val priceData = offerItem.pricingPhases.pricingPhaseList.first()
                     val priceValue = priceData.priceAmountMicros / 1000000 * sku.multiplierFactor
-                    button.findViewById<TextView>(R.id.rate).text = Currency.getInstance(priceData.priceCurrencyCode).symbol + priceValue.toInt()
+                    val priceToShow = Currency.getInstance(priceData.priceCurrencyCode).symbol + priceValue.toInt()
+                    button.findViewById<TextView>(R.id.rate).text = priceToShow
+                    shownPrice.add(priceToShow)
+                    skuPrice.add(priceData.formattedPrice)
+
                     if (sku.multiplierFactor != 1.0f) {
                         button.findViewById<TextView>(R.id.extra_details)?.let {
                             it.text = sku.priceSubText.replace(
@@ -441,7 +455,24 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
             put("list_base_plan_id", getSkuList().toString())
             put("status_type", if (isCancelled) "cancelled" else "success")
             put("selected_sku_id",checkedProPlan ?: "")
+            analyticsProperties?.let { properties ->
+                this.putAll(properties)
+            }
+            addAdditionalSelectedSKUProperties(checkedProPlan,this)
         })
+    }
+
+    private fun addAdditionalSelectedSKUProperties(
+        checkedProPlan: String?,
+        mutableMap: MutableMap<String, String>
+    ) {
+        mBinding.offersGroup.children.firstOrNull { it.tag == checkedProPlan }?.let {
+            it.findViewById<LinearLayout>(R.id.tags_container)?.children?.firstOrNull()?.let { v ->
+                mutableMap.put("selected_subscription_tag",v.findViewById<TextView>(R.id.tag_text)?.text?.toString() ?: "")
+            }
+            mutableMap["selected_subscription_price"] = it.findViewById<TextView>(R.id.rate)?.text?.toString() ?: ""
+            mutableMap.put("selected_subscription_sku_price",it.findViewById<TextView>(R.id.extra_details)?.text?.toString()  ?: "")
+        }
     }
 
     private fun dismissDialogFragment() {
@@ -462,7 +493,13 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
             MediaCreatorEventLogger(requireContext()).trackPageViewDuration("view_paywall_page",it,
                 mutableMapOf<String, String>().apply {
                     put("list_sku_id",uniqueProducts.toString())
-                    put("list_base_plan_id", skuList.toString())
+                    put("visible_subscriptions_id", skuList.toString())
+                    put("visible_subscriptions_tag", getSKUTagsList().toString())
+                    put("visible_subscriptions_sku_price", skuPrice.toString())
+                    put("visible_subscriptions_price",shownPrice.toString())
+                    analyticsProperties?.let { properties ->
+                        this.putAll(properties)
+                    }
                 }
             )
         }
@@ -477,6 +514,16 @@ class GetProDialogFragment(val referrerPage : String?) : DialogFragment(R.layout
             }
         }
         return skuList
+    }
+
+    private fun getSKUTagsList(): MutableList<String> {
+        return mutableListOf<String>().also {list ->
+            skuDetails?.skus?.forEach {
+                it.tags?.forEach {item ->
+                    list.add(item.text)
+                }
+            }
+        }
     }
 
     fun getPageType() = "paywall_page"

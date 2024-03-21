@@ -151,7 +151,14 @@ class AICoverCreatorActivity : FragmentActivity() {
             Toast.makeText(this,getString(R.string.validating_cover),Toast.LENGTH_SHORT).show()
             return
         } else if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not() && validateCoverData?.requiresPayment == true) {
-            GetProDialogFragment(getPageType()).show(supportFragmentManager,"GetProDialogFragment")
+            GetProDialogFragment(getPageType(),analyticsProperties = mutableMapOf<String, String>().apply {
+                put("cover_id", coverId)
+                put("cover_category_id", categoryId)
+                properties?.let {
+                    put("max_face_count", it.faceList.size.toString())
+                    put("min_face_count", it.minimumCount.toString())
+                }
+            }).show(supportFragmentManager,"GetProDialogFragment")
             return
         } else {
             MediaCreatorEventLogger(this).trackClickEvent(getPageType(),"click_ai_generate_button",

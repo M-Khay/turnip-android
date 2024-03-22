@@ -14,10 +14,14 @@ import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
 
 
 class GenderSelectionFragment : Fragment() {
+
+    var pageViewTimeStamp: Long? = null
 
     private lateinit var mBinding : FragmentGenderSelectionBinding
     private var selectedOption = ""
@@ -73,7 +77,9 @@ class GenderSelectionFragment : Fragment() {
         }
 
         mBinding.continueButton.setOnClickListener {
+
             onFinalOptionSelected(selectedOption)
+
         }
         mBinding.backButton.setOnClickListener {
             findNavController().popBackStack()
@@ -90,8 +96,30 @@ class GenderSelectionFragment : Fragment() {
         )
 
         onGenderOptionClicked(userOnboardingViewModel.genderSelected == "male",userOnboardingViewModel.genderSelected == "female",userOnboardingViewModel.genderSelected == "non-binary")
+        trackPageViewEvent(AnalyticsConstants.TRACK_GENDER_ONBOARDING_PAGE)
+
     }
 
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("gender",userOnboardingViewModel.genderSelected)
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_GENDER_ONBOARDING_PAGE,extraProperties)
+
+    }
+    fun trackPageViewEvent(pageType:String){
+        pageViewTimeStamp = System.currentTimeMillis()
+        MainAppModuleEventTracker(requireContext()).trackPageViewEvent(pageType,System.currentTimeMillis())
+    }
+
+    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, String>? = null) {
+        MainAppModuleEventTracker(requireContext()).trackPageViewDuration(
+            pageType,
+            pageViewTimeStamp,
+            extraProperties
+        )
+    }
     private fun onFinalOptionSelected(selectedOption: String) {
         OnboardingUtils.saveGenderUpdated(selectedOption)
         userOnboardingViewModel.genderSelected = selectedOption

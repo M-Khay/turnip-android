@@ -25,6 +25,8 @@ import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.bottomsheet.AddNewInstituteBottomsheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter
+import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.network.data.Institute
@@ -50,6 +52,7 @@ class AddGraduationInfoFragment : Fragment() {
     private lateinit var binding: FragmentAddGraduationInfoBinding
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     var adapter: AllInstituteListAdapter? = null
+    var pageViewTimeStamp: Long? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,6 +77,31 @@ class AddGraduationInfoFragment : Fragment() {
         wireListener()
         wireObserver()
         setupView()
+        trackPageViewEvent(AnalyticsConstants.TRACK_INSTITUTE_ONBOARDING_PAGE)
+
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("custom_institute",userOnboardingViewModel.addCustomInstitute.toString())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_INSTITUTE_ONBOARDING_PAGE,extraProperties)
+    }
+
+    fun trackPageViewEvent(pageType:String){
+
+        pageViewTimeStamp = System.currentTimeMillis()
+
+        MainAppModuleEventTracker(requireContext()).trackPageViewEvent(pageType,System.currentTimeMillis())
+    }
+
+    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, String>? = null) {
+        MainAppModuleEventTracker(requireContext()).trackPageViewDuration(
+            pageType,
+            pageViewTimeStamp,
+            extraProperties
+        )
     }
 
     private fun setupView() {
@@ -254,6 +282,7 @@ class AddGraduationInfoFragment : Fragment() {
 
     val newInstituteAddedListener = object : AddNewInstituteBottomsheet.NewInstituteAddedListener {
         override fun onNewInstituteAdded(institute: InstituteInfo) {
+            userOnboardingViewModel.addCustomInstitute = true
             onInstituteSelected(institute)
             onboardUser()
         }

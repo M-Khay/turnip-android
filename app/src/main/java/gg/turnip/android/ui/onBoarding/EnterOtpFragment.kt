@@ -30,6 +30,7 @@ import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
+import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.streamer.network.remote.Failed
@@ -39,12 +40,13 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 
 
-class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
+class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
     val args: EnterOtpFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var countDownTimer: CountDownTimer? = null
     val mySMSBroadcastReceiver = MySMSBroadcastReceiver();
+    private var autoFillOtp : Boolean  = false
 
 
     val mBinding : FragmentEnterOtpBinding by viewBinding(
@@ -92,6 +94,7 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
         )
         mBinding.enterOtpNumber.text = "+${args.countryCode}${args.phoneNumber}"
         mBinding.incorrectOtpTv.visibility = View.GONE
+        trackPageViewEvent(AnalyticsConstants.TRACK_OTP_ONBOARDING_PAGE)
     }
 
     override fun onResume() {
@@ -105,6 +108,7 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
         )
         mySMSBroadcastReceiver.init(object : OTPReceiveListener {
             override fun onOTPReceived(otp: String?) {
+                autoFillOtp = true
                 mBinding.opt1.setText(otp)
             }
 
@@ -116,18 +120,33 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
         )
     }
 
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("auto_fill",autoFillOtp.toString())
+            put("otp_error_count",userOnboardingViewModel.otpErrorCount.toString())
+            put("otp_resend_count",userOnboardingViewModel.getOtpResendCountClick().toString())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_OTP_ONBOARDING_PAGE,extraProperties)
+
+    }
+
     private fun wireObserver() {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
+
                     mBinding.incorrectOtpTv.visibility = View.GONE
                     if (it.data != null) {
                         when (it.data.data.error) {
                             OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
+                                userOnboardingViewModel.otpErrorCount +=1
                                 mBinding.incorrectOtpTv.visibility = View.VISIBLE
                                 clearOtpFields()
                             }
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
+                                userOnboardingViewModel.otpErrorCount +=1
+
                                 OTPErrorStateDialog(requireContext()).showDialog(
                                     args.countryCode + args.phoneNumber,
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
@@ -139,6 +158,7 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
                             }
                             else -> {
                                 if (it.data.data.verified) {
+
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
                                     OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
@@ -202,6 +222,8 @@ class EnterOtpFragment : Fragment(R.layout.fragment_enter_otp) {
                         } else {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
+                                    userOnboardingViewModel.otpErrorCount +=1
+
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,

@@ -80,7 +80,7 @@
         tools:layout="@layout/fragment_add_graduation_info" />
     <fragment
         android:id="@+id/addBirthdayFragment"
-        android:name="gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment"
+        android:name="gg.turnip.android.ui.onBoarding.AddBirthdayFragment"
         android:label="fragment_add_birthday"
         tools:layout="@layout/fragment_add_birthday" >
         <action

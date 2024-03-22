@@ -15,10 +15,11 @@ import by.kirich1409.viewbindingdelegate.viewBinding
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentEnterUserNameBinding
+import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import java.lang.Float.min
 
-class EnterUserNameFragment : Fragment(R.layout.fragment_enter_user_name) {
+class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user_name) {
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
@@ -56,12 +57,21 @@ class EnterUserNameFragment : Fragment(R.layout.fragment_enter_user_name) {
             R.string.existing_user_text,
             R.string.existing_user_underline_text
         )
+        trackPageViewEvent(AnalyticsConstants.TRACK_PROFILE_NAME_ONBOARDING_PAGE)
     }
+
 
     override fun onResume() {
         super.onResume()
         mBinding.enterUsernameEt.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
         updateEditTextViewSize()
+    }
+
+    override fun onStop() {
+        super.onStop()
+
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PROFILE_NAME_ONBOARDING_PAGE)
+
     }
 
     private fun updateEditTextViewSize() {

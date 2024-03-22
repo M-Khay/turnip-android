@@ -12,7 +12,6 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -29,6 +28,7 @@ import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentPhoneNumberSignupBinding
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
+import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
@@ -43,7 +43,7 @@ import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
 import okhttp3.ResponseBody
 import java.util.Locale
 
-class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup) {
+class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone_number_signup) {
 
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
@@ -51,7 +51,7 @@ class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
-
+    private var defaultCountryCode : Boolean  = true
     val mBinding : FragmentPhoneNumberSignupBinding by viewBinding(
         FragmentPhoneNumberSignupBinding::bind)
 
@@ -84,11 +84,24 @@ class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup
         wireListeners()
         wireObserver()
         setupView()
+        trackPageViewEvent(AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE)
+
     }
+
+
 
     override fun onResume() {
         super.onResume()
         mBinding.userPhoneNumber.requestFocus()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("default_country_code",defaultCountryCode.toString())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
+
     }
 
     private fun setupView() {
@@ -201,6 +214,7 @@ class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup
         }
         mBinding.userPhoneNumber.addTextChangedListener(phoneNumberTextWatcher)
         mBinding.continueButton.setOnClickListener {
+
             findNavController().navigate(
                 PhoneNumberSignupFragmentDirections.actionPhoneNumberSignupFragmentToEnterOtpFragment(
                     mBinding.userPhoneNumber.text.toString(),
@@ -213,6 +227,7 @@ class PhoneNumberSignupFragment : Fragment(R.layout.fragment_phone_number_signup
             AllCountryListBottomSheet(selectedCountry = userCountry, object :
                 AllCountryListBottomSheet.AllCountryListItemSelector {
                 override fun onCountrySelected(country: Country) {
+                    defaultCountryCode = false
                     mBinding.countryCodeTv.text =
                         "+ ${phoneNumberUtil?.getCountryCodeForRegion(country.countryNameCode)}"
                     Glide.with(requireContext()).load(World.getFlagOf(country.countryNameCode))

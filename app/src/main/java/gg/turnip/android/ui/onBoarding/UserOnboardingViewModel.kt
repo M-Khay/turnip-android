@@ -109,6 +109,17 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     val instituteListResponse: LiveData<StatefulResult<LiveEvent<InstitutionListResponse>>> get() = _instituteListResponse
 
 
+    private var otpResendCount : Int  = 0
+     var otpErrorCount : Int  = 0
+     var profilePictureUploadErrorCount : Int  = 0
+     var defaultBirthdateUsed : Boolean  = true
+     var addCustomInstitute : Boolean  = false
+
+    fun getOtpResendCountClick():Int {
+        return otpResendCount
+    }
+
+
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_generateOtpResponse) {
@@ -118,6 +129,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     }
 
     fun resentOptRequest(generateOtpRequest: OtpRequest, context: Context) {
+        otpResendCount += 1
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_resendOtpResponse) {
                 repository.resendOtpRequest(generateOtpRequest)

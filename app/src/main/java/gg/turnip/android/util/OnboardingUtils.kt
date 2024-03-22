@@ -4,7 +4,7 @@ import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
 import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
-import gg.turnip.android.ui.onBoarding.followrecommendation.AddBirthdayFragment
+import gg.turnip.android.ui.onBoarding.AddBirthdayFragment
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTURE
 import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.util.AuthUtils

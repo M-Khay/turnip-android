@@ -28,6 +28,7 @@ import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddProfilePictureBinding
 import gg.turnip.android.ui.onBoarding.dialogbox.FaceDetectionErrorStateDialog
+import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
@@ -41,7 +42,7 @@ import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
 import java.io.File
 
-class AddProfilePictureFragment : Fragment(R.layout.fragment_add_profile_picture) {
+class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_profile_picture) {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
@@ -105,6 +106,7 @@ class AddProfilePictureFragment : Fragment(R.layout.fragment_add_profile_picture
         setupVieW()
         wireObservers()
         wireListener()
+        trackPageViewEvent(AnalyticsConstants.TRACK_PROFILE_PICTURE_ONBOARDING_PAGE)
 
 
     }
@@ -113,13 +115,22 @@ class AddProfilePictureFragment : Fragment(R.layout.fragment_add_profile_picture
         findNavController().popBackStack()
     }
 
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PROFILE_PICTURE_ONBOARDING_PAGE,extraProperties)
+
+    }
     private fun wireListener() {
         mBinding.loginFlow.setOnClickListener {
             initiateLogin(true)
         }
 
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
+
             override fun performClick(v: View?) {
+
                 mBinding.continueButton.isEnabled = false
                 OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
@@ -310,8 +321,10 @@ class AddProfilePictureFragment : Fragment(R.layout.fragment_add_profile_picture
                 if (faces.size == 1) {
                     initializeUpload()
                 } else if (faces.size == 0) {
+                    userOnboardingViewModel.profilePictureUploadErrorCount += 1
                     FaceDetectionErrorStateDialog(requireActivity()).showDialog(false,::onGalleryIconClicked)
                 } else {
+                    userOnboardingViewModel.profilePictureUploadErrorCount += 1
                     FaceDetectionErrorStateDialog(requireActivity()).showDialog(true,::onGalleryIconClicked)
                 }
             }

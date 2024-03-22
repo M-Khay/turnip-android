@@ -1,4 +1,4 @@
-package gg.turnip.android.ui.onBoarding.followrecommendation
+package gg.turnip.android.ui.onBoarding
 
 import android.os.Bundle
 import android.util.Log
@@ -13,8 +13,9 @@ import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddBirthdayBinding
-import gg.turnip.android.ui.onBoarding.UserOnboardingViewModel
+import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.DateTimeUtil
+import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
 import java.util.Calendar
 
@@ -23,6 +24,8 @@ class AddBirthdayFragment : Fragment() {
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
 
     lateinit var binding: FragmentAddBirthdayBinding
+    var pageViewTimeStamp: Long? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
@@ -50,8 +53,22 @@ class AddBirthdayFragment : Fragment() {
                 Log.e(TAG, "onViewCreated: ", e)
             }
         }
+        trackPageViewEvent(AnalyticsConstants.TRACK_BIRTHDAY_ONBOARDING_PAGE)
+
     }
 
+    fun trackPageViewEvent(pageType:String){
+        pageViewTimeStamp = System.currentTimeMillis()
+
+        MainAppModuleEventTracker(requireContext()).trackPageViewEvent(pageType,System.currentTimeMillis())
+    }
+    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, String>? = null) {
+        MainAppModuleEventTracker(requireContext()).trackPageViewDuration(
+            pageType,
+            pageViewTimeStamp,
+            extraProperties
+        )
+    }
     private fun wireObserver() {
 
 
@@ -59,6 +76,7 @@ class AddBirthdayFragment : Fragment() {
 
     val birthdateChangeListener = object : OnDateChangedListener {
         override fun onDateChanged(a: DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
+            userOnboardingViewModel.defaultBirthdateUsed = false
             binding.selectedBirthDate.text =
                 DateTimeUtil.getFormattedDateForBirthday(year, month, dayOfMonth)
             binding.continueButton.isEnabled = true
@@ -73,12 +91,20 @@ class AddBirthdayFragment : Fragment() {
 
     }
 
+    override fun onStop() {
+        super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("default_birth_date",userOnboardingViewModel.defaultBirthdateUsed.toString())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_BIRTHDAY_ONBOARDING_PAGE,extraProperties)
+    }
     private fun wireListener() {
         binding.backButton.setOnClickListener {
             findNavController().popBackStack()
         }
 
         binding.continueButton.setOnClickListener {
+
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
             if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
                 findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)

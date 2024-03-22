@@ -167,9 +167,8 @@
             android:translationY="-16dp">
             <ImageView
                 android:id="@+id/footer_logo"
-                android:layout_width="@dimen/fifty_two_dp"
+                android:layout_width="0dp"
                 android:layout_height="27dp"
-                android:src="@drawable/ic_turnip_branding"
                 app:layout_constraintTop_toTopOf="parent"
                 android:layout_marginTop="@dimen/sixteen_dp"
                 app:layout_constraintBottom_toBottomOf="parent"

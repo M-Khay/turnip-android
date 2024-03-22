@@ -39,9 +39,10 @@
     <TextView
         android:id="@+id/footer_caption"
         style="@style/RubikMedium10spTurnipWhite"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/two_dp"
+        android:gravity="left"
         android:layout_marginStart="@dimen/sixteen_dp"
         android:layout_marginBottom="@dimen/thirty_two_dp"
         android:text="made on"
@@ -50,22 +51,23 @@
 
     <TextView
         android:id="@+id/base_caption"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/sixteen_dp"
-        android:text="turnip"
+        android:text="Turnip"
+        android:gravity="start"
         style="@style/Rubik10spWhiteNormal"
         android:layout_marginTop="@dimen/two_dp"
         app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/footer_caption" />
 
     <ImageView
         android:id="@+id/footer_part2"
-        android:layout_width="52dp"
+        android:layout_width="0dp"
         android:layout_marginEnd="@dimen/sixteen_dp"
         android:layout_height="28dp"
         android:layout_marginStart="@dimen/four_dp"
-        android:src="@drawable/ic_turnip_branding"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@id/sharedImageAI" />

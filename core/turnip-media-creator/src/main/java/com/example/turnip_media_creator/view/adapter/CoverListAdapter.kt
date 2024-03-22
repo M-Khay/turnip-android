@@ -134,6 +134,10 @@ class CoverListAdapter(
     fun setCoverViewType(viewType: CoverListViewType) {
         this.viewType = viewType
     }
+
+    fun getCoverInFocus(itemPosition: Int): CategoryCoverDetails? {
+        return coverList?.get(itemPosition)
+    }
 }
 
 enum class CoverListViewType(val viewType: Int) {

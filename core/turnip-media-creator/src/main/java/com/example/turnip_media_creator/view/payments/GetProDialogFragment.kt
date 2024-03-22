@@ -44,6 +44,7 @@ import com.example.turnip_media_creator.view.activity.AICoverCreatorActivity
 import com.example.turnip_media_creator.view.activity.SKU_TYPE_AI_COVERS
 import com.example.turnip_media_creator.view.getTextStringForPeriod
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.gson.Gson
 import com.google.gson.JsonParser
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.utils.RandomUtils
@@ -65,6 +66,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
     //analytics things :(
     val shownPrice : MutableList<String> = mutableListOf()
     val skuPrice : MutableList<String> = mutableListOf()
+    var offerSelectionProperties : MutableMap<String,String>? = null
 
     private val purchasesUpdatedListener =
         PurchasesUpdatedListener { billingResult, purchases ->
@@ -80,6 +82,19 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                     || billingResult.responseCode == BillingResponseCode.BILLING_UNAVAILABLE
                     || billingResult.responseCode == BillingResponseCode.NETWORK_ERROR){
                     PaymentStatusDialogFragment(true).show(requireActivity().supportFragmentManager,"PaymentStatusDialogFragment")
+                    MediaCreatorEventLogger(requireContext()).trackViewStatusToast(mutableMapOf<String, String>().apply {
+                        put("status_type", "cancelled")
+                        put("selected_sku_id",checkedProPlan ?: "")
+                        put("list_sku_id",uniqueProducts.toString())
+                        put("list_base_plan_id", getSkuList())
+                        analyticsProperties?.let { properties ->
+                            this.putAll(properties)
+                        }
+                        offerSelectionProperties?.let { selectedProps ->
+                            putAll(selectedProps)
+                        }
+                        addAdditionalSelectedSKUProperties(checkedProPlan,this)
+                    })
                 }
             }
             Log.d("Mukesh", "response code: ${billingResult.responseCode} ")
@@ -143,26 +158,22 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
 
         mBinding.getProButton.setOnClickListener {
             if (checkedProPlan != null) {
-                var selectedSku : String? = null
-                var selectedBasePlan : String? = null
+
                 if (checkedProPlan!!.contains("inapp")) {
                     val product = products.firstOrNull { it.productType == ProductType.INAPP}
-                    selectedSku = product?.productId
-                    selectedBasePlan = checkedProPlan
                     processBillingForProduct(product!!,checkedProPlan!!)
                 } else {
                     val product = products.firstOrNull { it.productType == ProductType.SUBS}
-                    selectedSku = product?.productId
-                    selectedBasePlan = checkedProPlan
                     processBillingForProduct(product!!,checkedProPlan!!)
                 }
                 MediaCreatorEventLogger(requireContext()).trackClickEvent(getPageType(),"click_get_pro" , mutableMapOf<String, String>().apply {
                     put("list_sku_id",uniqueProducts.toString())
-                    put("list_base_plan_id", getSkuList().toString())
-                    put("selected_sku_id", selectedSku ?: "")
-                    put("selected_base_plan_id", selectedBasePlan ?: "" )
+                    put("list_base_plan_id", getSkuList())
                     analyticsProperties?.let { properties ->
                         this.putAll(properties)
+                    }
+                    offerSelectionProperties?.let { selectedProps ->
+                        putAll(selectedProps)
                     }
                 })
             }
@@ -274,11 +285,18 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                             it.visibility = View.VISIBLE
                         }
                     }
+                    val name = getString(R.string.lifetime)
 
-                    button.findViewById<TextView>(R.id.period).text =
-                        getString(R.string.lifetime)
-                    setListenerForOfferView(button, radioBtn, offerId =  sku.skuId)
-                    addTagsToView(sku, button)
+                    button.findViewById<TextView>(R.id.period).text = name
+                    val tagString = addTagsToView(sku, button)
+                    val analyticsMap = mutableMapOf<String,String>().apply {
+                        put("selectedSku",sku.skuId)
+                        put("selectedBasePlan",sku.basePlanId ?: "")
+                        put("selected_subscription_name", name)
+                        put("selected_subscription_tag", tagString)
+                        put("selected_subscription_sku_price", offerItem.formattedPrice)
+                    }
+                    setListenerForOfferView(button, radioBtn, offerId =  sku.skuId, analyticsMap)
                     if (sku.preSelected == true) {
                         radioBtn.isChecked = true
                         button.findViewById<ConstraintLayout>(R.id.item_container).isActivated = true
@@ -311,10 +329,24 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                             it.visibility = View.VISIBLE
                         }
                     }
-                    button.findViewById<TextView>(R.id.period).text =
-                        getTextStringForPeriod(priceData.billingPeriod)
-                    setListenerForOfferView(button, radioBtn, sku.basePlanId ?: offerItem.basePlanId)
-                    addTagsToView(sku, button)
+                    val name  = getTextStringForPeriod(priceData.billingPeriod)
+                    button.findViewById<TextView>(R.id.period).text = name
+
+                    val tagString = addTagsToView(sku, button)
+                    val analyticsMap = mutableMapOf<String,String>().apply {
+                        put("selectedSku",sku.skuId)
+                        put("selectedBasePlan",sku.basePlanId ?: "")
+                        put("selected_subscription_name", name)
+                        put("selected_subscription_tag", tagString)
+                        put("selected_subscription_price", priceToShow)
+                        put("selected_subscription_sku_price", priceData.formattedPrice)
+                    }
+                    setListenerForOfferView(
+                        button,
+                        radioBtn,
+                        sku.basePlanId ?: offerItem.basePlanId,
+                        analyticsMap
+                    )
                     if (sku.preSelected == true) {
                         radioBtn.isChecked = true
                         button.findViewById<ConstraintLayout>(R.id.item_container).isActivated = true
@@ -331,7 +363,8 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
     private fun setListenerForOfferView(
         button: View,
         radioBtn: RadioButton,
-        offerId: String
+        offerId: String,
+        analyticsMap: MutableMap<String, String>
     ) {
         button.setOnClickListener { view ->
             if (radioBtn.isChecked) {
@@ -343,6 +376,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                 checkedProPlan = offerId
                 unCheckOtherRadioButtons(offerId)
                 updateActionButton()
+                offerSelectionProperties = analyticsMap
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -358,7 +392,8 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
     private fun addTagsToView(
         sku: SKUItem,
         button: View
-    ) {
+    ) : String {
+        val allTags : MutableList<String> = mutableListOf()
         if (sku.tags.isNullOrEmpty().not()) {
             button.findViewById<LinearLayout>(R.id.tags_container)?.let {
                 it.removeAllViews()
@@ -366,6 +401,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                     val tv = layoutInflater.inflate(R.layout.item_sku_tag, it)
                         .findViewById<TextView>(R.id.tag_text)
                     //tv.setBackgroundColor(skuTag.bgColor.toInt())
+                    allTags.add(skuTag.text)
                     tv.text = skuTag.text
                     tv.setTextColor(Color.parseColor(skuTag.textColor))
                     tv.backgroundTintList =
@@ -374,6 +410,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                 }
             }
         }
+        return Gson().toJson(allTags)
     }
 
     private fun findMatchingOfferItem(sku: SKUItem): ProductDetails.SubscriptionOfferDetails? {
@@ -452,9 +489,12 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
         (parentFragment as? ProSubscriptionDetailsFragment)?.showProPurchaseStatus(isCancelled)
         MediaCreatorEventLogger(requireContext()).trackViewStatusToast(mutableMapOf<String, String>().apply {
             put("list_sku_id",uniqueProducts.toString())
-            put("list_base_plan_id", getSkuList().toString())
+            put("list_base_plan_id", getSkuList())
             put("status_type", if (isCancelled) "cancelled" else "success")
             put("selected_sku_id",checkedProPlan ?: "")
+            offerSelectionProperties?.let { selectedProps ->
+                putAll(selectedProps)
+            }
             analyticsProperties?.let { properties ->
                 this.putAll(properties)
             }
@@ -493,10 +533,10 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
             MediaCreatorEventLogger(requireContext()).trackPageViewDuration("view_paywall_page",it,
                 mutableMapOf<String, String>().apply {
                     put("list_sku_id",uniqueProducts.toString())
-                    put("visible_subscriptions_id", skuList.toString())
-                    put("visible_subscriptions_tag", getSKUTagsList().toString())
-                    put("visible_subscriptions_sku_price", skuPrice.toString())
-                    put("visible_subscriptions_price",shownPrice.toString())
+                    put("visible_subscriptions_id", skuList)
+                    put("visible_subscriptions_tag", getSKUTagsList())
+                    put("visible_subscriptions_sku_price", Gson().toJson(skuPrice))
+                    put("visible_subscriptions_price",Gson().toJson(shownPrice))
                     analyticsProperties?.let { properties ->
                         this.putAll(properties)
                     }
@@ -505,7 +545,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
         }
     }
 
-    private fun getSkuList(): MutableList<String> {
+    private fun getSkuList(): String {
         val skuList = mutableListOf<String>().also { list ->
             skuDetails?.skus?.forEach { item ->
                 item.basePlanId?.let { basePlan ->
@@ -513,17 +553,18 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                 }
             }
         }
-        return skuList
+        return Gson().toJson(skuList)
     }
 
-    private fun getSKUTagsList(): MutableList<String> {
-        return mutableListOf<String>().also {list ->
+    private fun getSKUTagsList(): String {
+        val list = mutableListOf<String>().also {list ->
             skuDetails?.skus?.forEach {
                 it.tags?.forEach {item ->
                     list.add(item.text)
                 }
             }
         }
+        return Gson().toJson(list)
     }
 
     fun getPageType() = "paywall_page"

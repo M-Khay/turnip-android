@@ -86,7 +86,7 @@ class ScreenViewEventsLogger(val context: Context?) {
 
 
     fun trackClickCoverEvent(
-        coverId:String,
+        coverId: String,
         coverClassName: String,
         coverClassId: String,
         coverCategoryName: String?,
@@ -94,6 +94,8 @@ class ScreenViewEventsLogger(val context: Context?) {
         pageType: String?,
         coverIndex: String?,
         coverCategoryFeedIndex: String?,
+        max_face_count: Int,
+        min_face_count: Int,
     ) {
         val eventName = CLICK_COVER
         addPropertyValues("cover_id", coverId)
@@ -106,6 +108,8 @@ class ScreenViewEventsLogger(val context: Context?) {
         coverCategoryFeedIndex?.let { addPropertyValues("cover_category_feed_rank", it) }
         coverCategoryName?.let { addPropertyValues("cover_category_name", it) }
         coverCategoryId?.let { addPropertyValues("cover_category_id", it) }
+        addPropertyValues("max_face_count",max_face_count.toString())
+        addPropertyValues("min_face_count",min_face_count.toString())
         context?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
         }

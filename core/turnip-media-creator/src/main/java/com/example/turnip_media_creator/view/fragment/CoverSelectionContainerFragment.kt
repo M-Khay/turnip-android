@@ -78,11 +78,10 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 tab.customView = view
             }.attach()
             binding.tabs.selectTab(binding.tabs.getTabAt(0))
-
         categoryIdPreSelected?.let { openCoverListForCategoryId(it) }
         coverClassIdPreSelected?.let { openCoverClassForId(it) }
-
     }
+
 
     private val onTabSelectedListener = object : TabLayout.OnTabSelectedListener {
         override fun onTabSelected(tab: TabLayout.Tab?) {

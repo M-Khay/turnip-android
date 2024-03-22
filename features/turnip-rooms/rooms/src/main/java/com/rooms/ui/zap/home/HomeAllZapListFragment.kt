@@ -1497,11 +1497,8 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
     private val viewOriginalZapClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
-                findNavController().navigate(
-                    HomeAllZapListFragmentDirections.actionHomeAllZapListFragmentToHomeAllZapBackListFragment(
-                        data._id,
-                    )
-                )
+                findNavController().navigate(R.id.homeAllZapBackListFragment,
+                    bundleOf("zapId" to data._id ))
             } else {
                 initiateLogin(false)
             }

@@ -1563,12 +1563,9 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
     private val deleteZapOptionsClickListener = object : OnItemClickListener<ZapDetails> {
         override fun onItemClick(view: View?, position: Int, data: ZapDetails) {
             if (AuthUtils.isUserLoggedIn()) {
-                zapInFocus?.let {
-                    ZapEventTrackerHelper(requireContext()).logDeleteZap(zap_id = data._id,page_type = getFeedType().feedType,feed_rank = position,chain_position = it.xPosition,
-                        chain_length = it.chainLength, reaction_count = data.reactions?.count?.toString() ?: "0",zapback_count = data.zapBackCount?.toString() ?: "0",
-                        cta_text = data.ctaDetails?.text ?: "",timestamp =  it.timestamp,subtext = data.subText, analytics = data.analytics)
-                }
-
+                    ZapEventTrackerHelper(requireContext()).logDeleteZap(zap_id = data._id,page_type = getFeedType().feedType,feed_rank = position,chain_position = zapInFocus?.xPosition ?: 1,
+                        chain_length = zapInFocus?.chainLength ?: 1, reaction_count = data.reactions?.count?.toString() ?: "0",zapback_count = data.zapBackCount?.toString() ?: "0",
+                        cta_text = data.ctaDetails?.text ?: "",timestamp =  zapInFocus?.timestamp,subtext = data.subText, analytics = data.analytics)
                 allZapListViewMode.deleteZap(data._id)
             } else {
                 initiateLogin(false)

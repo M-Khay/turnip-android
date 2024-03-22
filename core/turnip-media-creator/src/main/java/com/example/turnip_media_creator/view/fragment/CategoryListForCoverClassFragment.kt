@@ -115,6 +115,10 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                                 loadMoreItems()
                             }
                         }
+
+//                        categoryListAdapter.getCoverInFocus(linearLayoutManager.findFirstCompletelyVisibleItemPosition())?.let {
+//                            Log.d("mukesh", "onListScrolled: ${it.name}")
+//                        }
                     }
                 })
             }
@@ -278,6 +282,8 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                     COVER_CLASS_PAGE,
                     position.toString(),
                     additionalDataPosition.toString(),
+                    max_face_count = data.aiProperties.faceList.size,
+                    min_face_count = data.aiProperties.minimumCount,
                 )
 
                 selectedCoverDetails = data

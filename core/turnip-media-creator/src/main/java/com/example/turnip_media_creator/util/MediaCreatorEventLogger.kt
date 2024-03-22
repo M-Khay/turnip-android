@@ -18,8 +18,8 @@ class MediaCreatorEventLogger(context: Context?) {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user", AuthPrefsUtil.getUserId())
+        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
+        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
         mixPanelTrackerProperties.put(
             "subscription_status",
             if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free"
@@ -145,9 +145,28 @@ class MediaCreatorEventLogger(context: Context?) {
 
         val eventName = "view_status_toast"
         mContext?.let {
-            AnalyticsApiImpl.trackOnFirebase(mContext, "eventName", firebaseTrackerProperties)
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun logViewCoverEvent(
+        cover_id: String,
+        cover_class_name: String,
+        page_type: String,
+        max_face_count: String,
+        min_face_count: Int
+    ) {
+        val event = AnalyticsEvents.TRACK_VIEW_COVER
+        addPropertyValues("cover_id", cover_id)
+        addPropertyValues("cover_class_name", cover_class_name)
+        addPropertyValues("page_type", page_type)
+        addPropertyValues("max_face_count", max_face_count)
+        addPropertyValues("min_face_count", min_face_count.toString())
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, event, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(event, mixPanelTrackerProperties)
     }
 }
 
@@ -157,5 +176,6 @@ object AnalyticsEvents {
     const val TRACK_CLICK_IMAGE_WEB_SEARCH = "click_image_web_search"
     const val TRACK_CLICK_GALLERY = "click_gallery"
     const val TRACK_OPEN_EDITOR = "open_editor"
+    const val TRACK_VIEW_COVER = "view_cover"
 
 }

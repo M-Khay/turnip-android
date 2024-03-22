@@ -28,6 +28,7 @@ import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCoverListForCategoryBinding
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.adapter.CoverListAdapter
@@ -187,6 +188,8 @@ class CoverListForCategoryFragment : DialogFragment() {
             })
     }
 
+    val coverViewEventSet : MutableSet<CategoryCoverDetails> = mutableSetOf()
+
     private fun setupUI() {
         if (arguments?.getString(
                 GRADIENT_COLOR
@@ -242,10 +245,28 @@ class CoverListForCategoryFragment : DialogFragment() {
                             loadMoreItems()
                         }
                     }
+
+                    adapter.getCoverInFocus(gridLayoutManager.findFirstCompletelyVisibleItemPosition())?.let {
+                        Log.d("mukesh", "onListScrolled: ${it.name}")
+                        coverViewEventSet.add(it)
+                        if (coverViewEventSet.size > 10) {
+                            logAllViewEvents()
+                        }
+                    }
                 }
             })
         }
     }
+
+    private fun logAllViewEvents() {
+        coverViewEventSet.forEach {
+            MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover_id = it.coverId,cover_class_name = it.coverType,
+                page_type = getPageType(), max_face_count = it.aiProperties.faceList.size.toString(), min_face_count = it.aiProperties.minimumCount)
+        }
+        coverViewEventSet.clear()
+    }
+
+    fun getPageType() = "cover_category_page"
 
     val onCoverSelectedClickListener =
         object : com.example.turnip_media_creator.view.OnItemClickListener<CategoryCoverDetails> {
@@ -259,7 +280,9 @@ class CoverListForCategoryFragment : DialogFragment() {
                     arguments?.getString(CATEGORY_ID) ?: "",
                     AnalyticsConstants.COVER_CATEGORY_PAGE,
                     position.toString(),
-                    null
+                    null,
+                    data.aiProperties.faceList.size,
+                    data.aiProperties.minimumCount
                 )
                 if (data.aiCover) {
                     (requireActivity() as MediaCreatorActivity).onoverlayForAiZapCreated(
@@ -343,6 +366,11 @@ class CoverListForCategoryFragment : DialogFragment() {
         shapeDrawable.gradientType = GradientDrawable.LINEAR_GRADIENT;
         shapeDrawable.colors = intArrayOf(startColor, endColor)
         return shapeDrawable
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        logAllViewEvents()
     }
 
     companion object {

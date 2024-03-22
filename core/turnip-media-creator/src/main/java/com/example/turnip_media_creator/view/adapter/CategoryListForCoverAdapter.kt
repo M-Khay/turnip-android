@@ -12,7 +12,6 @@ import com.example.turnip_media_creator.view.OnItemClickListenerWithMultipleData
 import com.example.turnip_media_creator.view.viewholder.BaseViewHolder
 import com.example.turnip_media_creator.view.viewholder.CategoryListViewHolderFactory
 import com.example.turnip_media_creator.view.viewholder.CoverCategoryViewHolder
-import com.example.turnip_media_creator.view.widgets.CoverCategoryView
 
 class CategoryListForCoverAdapter(
     private val categoryList: CategoryListForCoverClassBody
@@ -86,4 +85,5 @@ class CategoryListForCoverAdapter(
         }
         return CategoryListViewHolderFactory.CategoryListViewType.CATEGORY_LIST_ITEM.viewTypeValue
     }
+
 }

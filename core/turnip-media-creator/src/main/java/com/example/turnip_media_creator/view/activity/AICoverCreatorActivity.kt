@@ -68,7 +68,6 @@ class AICoverCreatorActivity : FragmentActivity() {
         mBinding = DataBindingUtil.setContentView(this,R.layout.activity_ai_cover)
         setContentView(mBinding.root)
         pageViewTimeStamp = System.currentTimeMillis()
-        properties = intent.extras?.getParcelable("data")!!
         coverId = intent.extras?.getString("coverId") ?: ""
         properties = intent.extras?.getParcelable("data")
         categoryId = intent.extras?.getString("categoryId") ?: ""

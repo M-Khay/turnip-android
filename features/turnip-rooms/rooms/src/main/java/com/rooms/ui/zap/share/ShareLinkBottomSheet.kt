@@ -72,7 +72,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
         wireListener()
         setupUI()
         logPageViewEvent()
-        logClickShareEvent()
 
     }
 
@@ -461,16 +460,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
         ZapEventTrackerHelper(requireContext()).trackPageViewEvent(pageType = "sharing_page")
     }
 
-    private fun logClickShareEvent() {
-        val listOfProperties = listOf<Pair<String, String>>(
-            Pair("page_type", feedType),
-            Pair("zap_id", zapId),
-            Pair("share_type", shareLinkBottomSheetData?.shareType?.value ?: "")
-        )
-        ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
-            "click_share", listOfProperties
-        )
-    }
 
     private fun logClickSharePlatform(platform: String) {
         val listOfProperties = listOf<Pair<String, String?>>(

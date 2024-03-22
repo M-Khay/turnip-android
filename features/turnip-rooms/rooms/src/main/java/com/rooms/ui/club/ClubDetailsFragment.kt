@@ -1003,6 +1003,14 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
                 clubDetails?.socialCardImageUrl, shareLinkBottomSheet,
                 null, ZapFeedType.PROFILE, null
             ).show(childFragmentManager, tag)
+            val listOfProperties = listOf<Pair<String, String>>(
+                Pair("page_type", ZapFeedType.PROFILE.feedType),
+                Pair("zap_id", ""),
+                Pair("share_type", shareLinkBottomSheet?.shareType?.value ?: "")
+            )
+            ZapEventTrackerHelper(requireContext()).trackClickEventWithCustomProperties(
+                "click_share", listOfProperties
+            )
         } else {
             if (!TextUtils.isEmpty(AuthPrefsUtil.getPrimaryClubInviteLink())) {
                 launchShareClub()

@@ -62,6 +62,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
             findNavController().navigate(
                 R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
             )
+            //findNavController().navigate(R.id.enterUserNameFragment)
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())

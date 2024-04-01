@@ -8,7 +8,6 @@ import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
 import androidx.core.widget.doAfterTextChanged
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -108,8 +107,10 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         )
         mySMSBroadcastReceiver.init(object : OTPReceiveListener {
             override fun onOTPReceived(otp: String?) {
-                autoFillOtp = true
-                mBinding.opt1.setText(otp)
+                if (isAdded) {
+                    autoFillOtp = true
+                    mBinding.opt1.setText(otp)
+                }
             }
 
             override fun onOTPTimeOut() {}

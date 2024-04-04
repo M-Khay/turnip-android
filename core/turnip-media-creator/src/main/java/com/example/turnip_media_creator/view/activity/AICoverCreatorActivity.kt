@@ -195,8 +195,17 @@ class AICoverCreatorActivity : FragmentActivity() {
                     showSelectionForRemoveOption(face)
                 }
             }
-            view.findViewById<ImageView>(R.id.remove_photo).setOnClickListener { v ->
+            val removePhotoIcon = view.findViewById<ImageView>(R.id.remove_photo)
+            removePhotoIcon.setOnClickListener { v ->
                 showSelectionForRemoveOption(face)
+            }
+
+            face.defaultProfile?.let {defaultProfile->
+                selectedFacePairs.add(Pair(FaceUploadData(face.index,defaultProfile.userUploadedImage,defaultProfile._id,defaultProfile.name,defaultProfile.phoneNumber),""))
+                selectedUsers.add(ContactList(defaultProfile._id,defaultProfile.phoneNumber ?: "",defaultProfile.userId,defaultProfile.name,defaultProfile._id,defaultProfile.userUploadedImage,0))
+                Glide.with(this).load(defaultProfile.userUploadedImage).transform(RoundedCorners(32)).into(view.findViewById(R.id.icon_button))
+                removePhotoIcon.visibility = View.VISIBLE
+                validateRequirements()
             }
         }
     }
@@ -258,6 +267,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         }
         validateRequirements()
     }
+
 
     private fun removeSelectedItem(item: FaceItem) : Int {
         val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }

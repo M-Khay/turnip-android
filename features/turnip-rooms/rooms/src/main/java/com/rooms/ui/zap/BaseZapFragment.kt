@@ -120,7 +120,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     fun fetchStickersOverlays() {
         if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
             homeZapSharedViewModel.getCustomStickers()
-            homeZapSharedViewModel.getCustomOverlays()
+            //homeZapSharedViewModel.getCustomOverlays()
             homeZapSharedViewModel.getCustomReactions()
             homeZapSharedViewModel.fetchedCustomAssets = true
         }

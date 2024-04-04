@@ -774,15 +774,9 @@ class StreamerSharedViewModel(private val context: Application) : AndroidViewMod
 
             if (data.newUser) {
                 data._id?.let { AnalyticsApiImpl.setAlias(context, it) }
-                data._id?.let { AnalyticsApiImpl.setIdentify(context, it, traits) }
                 AnalyticsApiImpl.track(context, Constants.SIGN_UP)
             } else {
                 data._id?.let {
-                    AnalyticsApiImpl.setIdentify(
-                        context,
-                        it,
-                        traits
-                    )
                 }
                 AnalyticsApiImpl.track(context, Constants.LOGIN)
             }

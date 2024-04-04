@@ -131,22 +131,11 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         mBinding.phoneNumberSignupHeading.visibility = View.VISIBLE
         mBinding.phoneNumberLoginHeading.visibility = View.GONE
         mBinding.loginAsDifferentUserTv.visibility = View.GONE
-        mBinding.loginTv.visibility = View.VISIBLE
         mBinding.tnc.visibility = View.VISIBLE
-//        phone_number_signup_sub_title.visibility = View.GONE
         mBinding.privacyPolicyTv.visibility = View.GONE
         val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
-        try{
-            mBinding.loginTv.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.existing_user_text,
-            R.string.login_text,
-        )}catch (exception: Exception){
-            mBinding.loginTv.text = resources.getString(R.string.existing_user_text)
-
-        }
         mBinding.continueButton.text = resources.getString(R.string.continue_text)
         mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
@@ -154,10 +143,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
     private fun showLoginView() {
         mBinding.phoneNumberSignupHeading.visibility = View.GONE
         mBinding.tnc.visibility = View.GONE
-        mBinding.loginTv.visibility = View.GONE
         mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
-
-//        phone_number_signup_sub_title.visibility = View.VISIBLE
         mBinding.privacyPolicyTv.visibility = View.VISIBLE
         mBinding.privacyPolicyTv.movementMethod = LinkMovementMethod.getInstance();
         mBinding.privacyPolicyTv.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
@@ -172,15 +158,12 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
     private fun showAddPhoneNumberView() {
         mBinding.phoneNumberSignupHeading.visibility = View.INVISIBLE
         mBinding.tnc.visibility = View.GONE
-        mBinding.loginTv.visibility = View.INVISIBLE
         mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
 //        phone_number_signup_sub_title.visibility = View.VISIBLE
         mBinding.privacyPolicyTv.visibility = View.VISIBLE
         mBinding.privacyPolicyTv?.movementMethod = LinkMovementMethod.getInstance();
         mBinding.privacyPolicyTv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         mBinding.phoneNumberSignupTitle.text = resources.getString(R.string.phone_number_login_title)
-//        changeMargins(96, phoneNumberSignupTitle)
-//        changeMargins(80, country_code_container)
         mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
         mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
         if (args?.userName.isNullOrEmpty().not()) {
@@ -195,7 +178,6 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                 R.string.login_as_different_user_underline_text,
             )
         }catch (exception: Exception){
-            mBinding.loginTv.text = resources.getString(R.string.existing_user_text)
 
         }
     }
@@ -209,9 +191,6 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
     private fun wireListeners() {
         mBinding.loginAsDifferentUserTv.setOnClickListener {
             userOnboardingViewModel.logoutUser(requireContext())
-        }
-        mBinding.loginTv.setOnClickListener {
-            initiateLogin(true)
         }
         mBinding.userPhoneNumber.addTextChangedListener(phoneNumberTextWatcher)
         mBinding.continueButton.setOnClickListener {
@@ -316,13 +295,5 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 
-//        @JvmStatic
-//        fun newInstance(isLoggingIn: Boolean): PhoneNumberSignupFragment {
-//            return PhoneNumberSignupFragment().apply {
-//                arguments = Bundle().apply {
-//                    putBoolean(IS_LOGGING_IN, isLoggingIn)
-//                }
-//            }
-//        }
     }
 }

@@ -123,7 +123,7 @@
             style="@style/RubikSemiBold16spMonoPurple"
             android:layout_width="200dp"
             android:layout_height="40dp"
-            android:layout_marginBottom="@dimen/sixteen_dp"
+            android:layout_marginBottom="@dimen/forty_dp"
             android:background="@drawable/selector_continue_button_background_purple_border"
             android:enabled="false"
             android:gravity="center"
@@ -134,13 +134,13 @@
             android:paddingBottom="@dimen/eight_dp"
             android:text="@string/continue_text"
             android:textColor="@drawable/selector_continue_button_text_color_purple"
-            app:layout_constraintBottom_toTopOf="@id/login_flow"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/guideline6"
             app:layout_constraintVertical_bias="1" />
 
-        <androidx.appcompat.widget.AppCompatTextView
+       <!-- <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/login_flow"
             style="@style/RubikSemiBold12spTurnipGreyDarkest"
             android:layout_width="wrap_content"
@@ -155,7 +155,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/enter_username_et"
             app:layout_constraintVertical_bias="1" />
-
+-->
         <androidx.constraintlayout.widget.Guideline
             android:id="@+id/guideline6"
             android:layout_width="wrap_content"

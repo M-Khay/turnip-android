@@ -109,7 +109,6 @@
         style="@style/SpaceBold16spGrayDarkest"
         android:layout_width="wrap_content"
         android:layout_height="40dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
         android:background="@drawable/selector_continue_button_background_black_border"
         android:enabled="true"
         android:gravity="center"
@@ -118,12 +117,14 @@
         android:paddingEnd="@dimen/sixty_dp"
         android:paddingBottom="@dimen/eight_dp"
         android:text="@string/continue_text"
+        android:layout_marginBottom="@dimen/sixty_four_dp"
+
         android:textColor="@drawable/selector_continue_button_text_color_black"
-        app:layout_constraintBottom_toTopOf="@id/login_flow"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatTextView
+  <!--  <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/login_flow"
         style="@style/RubikSemiBold12spWhite"
         android:layout_width="wrap_content"
@@ -135,7 +136,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
-
+-->
     <ImageView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

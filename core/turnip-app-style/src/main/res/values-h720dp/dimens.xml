@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- This file tells size to screen height greater then 760dp
+    <!-- This file tells size to screen height greater then 720dp
          which is the base size of screen used in design.-->
     <dimen name="flexible_16_dp_twice_on_h740dp">32dp</dimen>
     <dimen name="flexible_16_dp_54_on_h740dp">54dp</dimen>
@@ -9,7 +9,7 @@
     <dimen name="flexible_64_dp_half_onh740dp">32dp</dimen>
     <dimen name="flexible_64_48_onh740dp">48dp</dimen>
 
-    <dimen name="flexible_30_twice_onh740dp">60dp</dimen>
+    <dimen name="flexible_30_twice_onh740dp">52dp</dimen>
     <dimen name="flexible_40_1.6_times_onh740dp">66dp</dimen>
     <dimen name="flexible_66_1.6_times_onh740dp">40dp</dimen>
     <dimen name="flexible_50_32_onh740dp">32dp</dimen>

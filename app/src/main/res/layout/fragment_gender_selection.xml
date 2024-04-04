@@ -177,7 +177,7 @@
             android:layout_marginBottom="@dimen/sixteen_dp"
             android:layout_marginEnd="-16dp"/>
 
-        <androidx.appcompat.widget.AppCompatTextView
+       <!-- <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/login_flow"
             style="@style/RubikSemiBold12spTurnipGreyDarkest"
             android:layout_width="wrap_content"
@@ -191,7 +191,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/continue_button"
             app:layout_constraintVertical_bias="1" />
-
+-->
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

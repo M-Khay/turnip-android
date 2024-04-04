@@ -463,7 +463,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
                     startAdditionalOnboarding(it)
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
-                    updateUserIdOnMixpanel()
                     updateUserProfileOnMixPanel()
                     updateViewsAfterMeDataReceived()
                     getAllCoverClassListAvailableForUser()
@@ -829,9 +828,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity,
 
     }
 
-    private fun updateUserIdOnMixpanel() {
-        AnalyticsApiImpl.setMixpanelUserID(Prefs.getString(Constants.USER_ID))
-    }
 
     private fun updateUserProfileOnMixPanel() {
         val currentLocale: Locale? =

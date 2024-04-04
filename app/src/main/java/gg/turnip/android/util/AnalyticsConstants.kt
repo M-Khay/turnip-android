@@ -24,6 +24,9 @@ object AnalyticsConstants {
     const val TRACK_INSTITUTE_ONBOARDING_PAGE = "institute_onboarding_page"
     const val TRACK_VIEW_INSTITUTE_ONBOARDING_PAGE = "view_institute_onboarding_page"
 
+    const val TRACK_PUSH_NOTIFICATION_PERMISSION_PAGE = "onboarding_notification_permission"
+    const val TRACK_VIEW_PUSH_NOTIFICATION_PERMISSION_PAGE = "view_onboarding_notification_permission_page"
+
     const val TRACK_VIEW_ERROR_MESSAGE_TOAST = "view_error_message_toast"
 
     const val TRACK_VIEW_EXISTING_USER_LOGING_TOAST = "view_existing_user_login_toast"

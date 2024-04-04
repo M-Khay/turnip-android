@@ -179,25 +179,25 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintVertical_bias="1"
+            app:layout_constraintBottom_toTopOf="@id/tnc"
             app:layout_constraintTop_toBottomOf="@id/user_phone_number"
-            app:layout_constraintBottom_toTopOf="@id/login_tv"
             android:layout_marginTop="@dimen/twenty_four_dp"
-            android:layout_marginBottom="@dimen/sixteen_dp" />
+            android:layout_marginBottom="@dimen/twenty_four_dp" />
 
-        <androidx.appcompat.widget.AppCompatTextView
+       <!-- <androidx.appcompat.widget.AppCompatTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/existing_user_text"
             android:padding="@dimen/four_dp"
-            app:layout_constraintBottom_toTopOf="@id/tnc"
             android:layout_marginBottom="@dimen/twenty_four_dp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintVertical_bias="1"
+            app:layout_constraintBottom_toTopOf="@id/tnc"
             app:layout_constraintTop_toBottomOf="@id/user_phone_number"
             android:id="@+id/login_tv"
             style="@style/RubikSemiBold12spTurnipGreyBlack"
             app:layout_constraintEnd_toEndOf="parent" />
-
+-->
         <androidx.appcompat.widget.AppCompatTextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

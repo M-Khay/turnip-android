@@ -17,6 +17,8 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient
 import com.google.android.gms.tasks.Task
 import com.turnipstyle.util.TextUtil
+import gg.turnip.analytics.AnalyticsApi
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver
 import gg.turnip.android.broadcastReceiver.MySMSBroadcastReceiver.OTPReceiveListener
@@ -32,11 +34,15 @@ import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.Prefs
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
+import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
+import org.json.JSONObject
 
 
 class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
@@ -162,6 +168,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
+                                    identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
                                     OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                     if (it.data.data.user.onboarded) {
                                         startActivity(HomeActivity.getIntent(requireActivity()))
@@ -317,6 +324,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         }
     }
 
+
+
     private fun clearOtpFields() {
         mBinding.opt4.setText("")
         mBinding.opt3.setText("")
@@ -437,6 +446,17 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             // do nothing.
         }
     }
+
+    private fun identifyAndSetUserPropertiesOnMixpanel(userId:String) {
+        AnalyticsApiImpl.setMixpanelUserID(userId)
+        val acquisitionData = Prefs.getString(Constants.ACQUISITION_DATA )
+        if(acquisitionData.isNullOrEmpty().not()){
+           val userProperties = JSONObject(acquisitionData)
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", userProperties))
+       }
+    }
+
     fun gotoPhoneNumberSignupPage(){
         try {
             lifecycleScope.launchWhenResumed {

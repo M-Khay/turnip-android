@@ -13,9 +13,6 @@ interface AnalyticsApi {
 
     fun setAlias(context: Context, newId: String)
 
-    fun setIdentify(context: Context, newId: String)
-
-    fun setIdentify(context: Context, newId: String, traits: List<Trait>)
 
     fun track(context: Context, name: String)
 

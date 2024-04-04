@@ -85,16 +85,6 @@ class GenderSelectionFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        view.findViewById<View>(R.id.login_flow).setOnClickListener {
-            initiateLogin(true)
-        }
-
-        mBinding.loginFlow.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.existing_user_text,
-            R.string.existing_user_underline_text
-        )
-
         onGenderOptionClicked(userOnboardingViewModel.genderSelected == "male",userOnboardingViewModel.genderSelected == "female",userOnboardingViewModel.genderSelected == "non-binary")
         trackPageViewEvent(AnalyticsConstants.TRACK_GENDER_ONBOARDING_PAGE)
 

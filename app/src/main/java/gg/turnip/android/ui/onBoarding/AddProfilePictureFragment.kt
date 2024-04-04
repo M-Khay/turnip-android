@@ -123,10 +123,6 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
 
     }
     private fun wireListener() {
-        mBinding.loginFlow.setOnClickListener {
-            initiateLogin(true)
-        }
-
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
 
             override fun performClick(v: View?) {
@@ -205,23 +201,14 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
 
     private fun setupVieW() {
         try {
-//          val profileImageList =
-//                Gson().fromJson(defaultProfileImageList, DefaultProfileImageList::class.java)
-//            val selectRandomUserImage =
-//                Random.nextInt(0, profileImageList.defaultProfileImages.size)
-
             if (userOnboardingViewModel.userselectedImage.not()) {
                 mBinding.continueButton.isEnabled = false
                 Glide.with(requireContext()).asGif()
                     .load(R.drawable.random_profile_pic_gif)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
-//                userOnboardingViewModel.setRandomProfileImage(profileImageList.defaultProfileImages[selectRandomUserImage])
             } else {
                 mBinding.continueButton.isEnabled = true
-//                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
-//                    .transform(CircleCrop())
-//                    .into(selected_profile_picture)
             }
         } catch (exception: Exception) {
             userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")

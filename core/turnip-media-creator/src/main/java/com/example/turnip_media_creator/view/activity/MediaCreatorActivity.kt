@@ -70,6 +70,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     var mAdapter: MediaSelectTabAdapter? = null
     var imageInputOverlay: CategoryCoverDetails? = null
+    var parentZapBackId: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -134,6 +135,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         }
                         "coverCategoryId" -> {
                             coverCategoryId = keyParms.last()
+                        }
+                        "zapBackParentId" -> {
+                            parentZapBackId = keyParms.last()
                         }
                     }
                 }
@@ -466,7 +470,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                             "",
                             null,
                             null,
-                            texts = textArray.toTypedArray()
+                            texts = textArray.toTypedArray(),
+                            parentZapBackId = parentZapBackId
                         )
                     )
                 })
@@ -583,6 +588,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val COVER_TYPE = "cover_type"
         const val COVER_URL = "cover_url"
         const val COVER_THUMBNAIL_URL = "thumbnail_url"
+        const val PARENT_ZAP_BACK_ID = "parentZapBackId"
     }
 
     override fun onBackPressed() {
@@ -679,6 +685,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             putExtra(COVER_TYPE, coverType)
             putExtra(COVER_URL,coverUrl)
             putExtra(COVER_THUMBNAIL_URL, coverThumbnailUrl)
+            putExtra(PARENT_ZAP_BACK_ID, parentZapBackId)
         }, CREATE_AI_COVER_RESULT)
       /*  startActivityForResult(Intent(this, AICoverCreatorActivity::class.java).apply {
             putExtra("categoryId", categoryId)

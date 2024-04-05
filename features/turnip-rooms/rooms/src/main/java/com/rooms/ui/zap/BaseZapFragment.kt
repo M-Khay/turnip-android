@@ -94,7 +94,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
                     val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
                     val imageInfo = Gson().fromJson(imageAIInfo, AICoverZapInfo::class.java)
                     imageInfo?.let {
-                        homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, selectedZapId)
+                        homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, it.parentZapBackId ?: selectedZapId)
                         CreatingFantasyDialogFragment(it.selectedFacePairs, it.url).show(
                             requireActivity().supportFragmentManager,
                             "CreatingFantasyDialogFragment"

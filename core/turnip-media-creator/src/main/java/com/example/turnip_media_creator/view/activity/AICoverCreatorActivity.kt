@@ -54,6 +54,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     lateinit var coverType : String
     lateinit var coverUrl : String
     lateinit var coverThumbnail : String
+    var parentZapBackId : String? = null
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
     val selectedUsers : MutableList<ContactList> = mutableListOf()
     val selectContactsViewModel: AddPickFriendViewModel by viewModels()
@@ -74,6 +75,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
         coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
         coverThumbnail = intent.extras?.getString(MediaCreatorActivity.COVER_THUMBNAIL_URL)?:""
+        parentZapBackId = intent.extras?.getString(MediaCreatorActivity.PARENT_ZAP_BACK_ID)
         viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
         viewModel.validateCover(this,coverId)
         if(properties!=null) {
@@ -307,7 +309,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         setResult(RESULT_OK, Intent().apply {
             putExtra(
                 MediaCreatorActivity.AI_COVER_INFO,
-                Gson().toJson(AICoverZapInfo(properties!!,selectedFacePairs,coverId, categoryId,coverType,coverUrl))
+                Gson().toJson(AICoverZapInfo(properties!!,selectedFacePairs,coverId, categoryId,coverType,coverUrl, parentZapBackId))
             )
         })
         finish()

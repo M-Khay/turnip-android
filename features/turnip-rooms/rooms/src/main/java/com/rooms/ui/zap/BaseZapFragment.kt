@@ -238,7 +238,6 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     ) {
         val zapBackUSerInfo = ZappingBackUserInfo(userZapping, zappingUserImage)
         launchMediaParams = Pair(zapBackUSerInfo, allowedZapBackCoverTypes)
-        launchMediaParams = null
         if (isAdded) {
             logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)

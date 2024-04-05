@@ -296,7 +296,7 @@ class CoverListForCategoryFragment : DialogFragment() {
                         arguments?.getString(CATEGORY_ID),
                         coverProperty = "image_based_cover",
                         imageInput = "",
-                        null,
+                        adapter.getCoversListShown(),
                         data.anonymous
                     )
                     if (data.imageRequired) {

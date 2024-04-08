@@ -26,7 +26,7 @@ data class ZapListForHomeBody(
 data class ZapFeedChainItem(val zaps: List<ZapDetails>?, var score: Int, val chainId: String, val chainHeader: ChainHeader?,
                             var showUndoRemovingRecommendedZapView: Boolean? = false, val name : String?,
                             val maxClickCount : Int = 0, val maxImpressionCount : Int = 0, val cards : List<BannerCard> = emptyList(),
-                            val widgetType : String?, var metaData : Any?, val width : Double =  0.0, val headerText : String? = null
+                            val widgetType : String?, var metaData : Any?, val width : Double =  0.0, val headerText : String? = null,val aspectRatio:Float = 1f
 
 ) : BaseFeedObject()
 

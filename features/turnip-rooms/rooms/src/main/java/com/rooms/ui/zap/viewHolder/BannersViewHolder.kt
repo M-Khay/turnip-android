@@ -12,6 +12,8 @@ import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FeedBannersListItemBinding
 import com.example.rooms_ui.databinding.ItemSimpleImageBinding
+import com.facebook.shimmer.Shimmer
+import com.facebook.shimmer.ShimmerDrawable
 import com.rooms.network.data.zap.BannerCard
 import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
@@ -30,8 +32,9 @@ class BannersViewHolder(val viewDataBinding: FeedBannersListItemBinding, val fee
         val context = viewDataBinding.root.context
         layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL,false)
         val itemWidth : Int = if (data.width > 0) (gutterSize * data.width).toInt() else gutterSize
+        val itemHeight : Int = (itemWidth/data.aspectRatio).toInt()
         viewDataBinding.carouselRv.layoutManager = layoutManager
-        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth, actionClickListener, feedType, position, data.name ?: "")
+        viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth,itemHeight, actionClickListener, feedType, position, data.name ?: "")
 
         if (data.headerText.isNullOrEmpty()) {
             viewDataBinding.title.visibility = View.GONE
@@ -69,6 +72,7 @@ class BannersAdapter(
     val context: Context,
     val cards: List<BannerCard>,
     val itemWidth: Int,
+    val itemHeight: Int,
     val actionClickListener: OnZapCTAActionClickListener?,
     val feedType: String,
     val position: Int,
@@ -76,7 +80,7 @@ class BannersAdapter(
 ) : RecyclerView.Adapter<CustomWidthViewHolder>() {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CustomWidthViewHolder {
         return CustomWidthViewHolder(DataBindingUtil.inflate(LayoutInflater.from(context), R.layout.item_simple_image,parent,false),
-            context, itemWidth, feedType, position, cards.size)
+            context, itemWidth,itemHeight, feedType, position, cards.size)
     }
 
     override fun getItemCount(): Int {
@@ -93,6 +97,7 @@ class CustomWidthViewHolder(
     val view: ItemSimpleImageBinding,
     val context: Context,
     val itemWidth: Int,
+    val itemHeight: Int,
     val feedType: String,
     val feedPosition: Int,
     val size: Int
@@ -105,15 +110,32 @@ class CustomWidthViewHolder(
     private fun adjustHeight() {
             val layoutParams = view.carouselImage.layoutParams
             layoutParams.width = itemWidth
+            layoutParams.height = itemHeight
             view.carouselImage.layoutParams = layoutParams
     }
 
     fun bind(data: BannerCard, actionClickListener: OnZapCTAActionClickListener?, widgetPosition: Int, widgetName : String) {
-        Glide.with(context).load(data.imageUrl).into(view.carouselImage)
+         val shimmer = Shimmer.AlphaHighlightBuilder()// The attributes for a ShimmerDrawable is set by this builder
+            .setDuration(800) // how long the shimmering animation takes to do one full sweep
+            .setBaseAlpha(0.3f) //the alpha of the underlying children
+            .setHighlightAlpha(0.5f) // the shimmer alpha amount
+            .setDirection(Shimmer.Direction.LEFT_TO_RIGHT)
+            .setAutoStart(true)
+            .build()
+
+// This is the placeholder for the imageView
+        val shimmerDrawable = ShimmerDrawable().apply {
+            setShimmer(shimmer)
+        }
+        Glide.with(context).load(data.imageUrl)
+            .placeholder(shimmerDrawable)
+            .into(view.carouselImage)
         view.root.setOnClickListener {
             actionClickListener?.openOpenStaticLinks(data,feedType, feedPosition, widgetPosition, size , widgetName)
         }
 
     }
+    
+    
 
 }

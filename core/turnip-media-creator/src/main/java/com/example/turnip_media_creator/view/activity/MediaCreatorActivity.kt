@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.view.activity
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.hardware.camera2.*
 import android.media.*
 import android.net.Uri
@@ -11,11 +12,17 @@ import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.camera.core.ImageCapture.*
+import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.viewpager2.adapter.FragmentStateAdapter
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DecodeFormat
+import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
@@ -28,6 +35,7 @@ import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.example.turnip_media_creator.view.getToolsListCustomOverlayZap
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -71,6 +79,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var mAdapter: MediaSelectTabAdapter? = null
     var imageInputOverlay: CategoryCoverDetails? = null
     var parentZapBackId: String? = null
+    var allowedModules : String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -138,6 +147,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         }
                         "zapBackParentId" -> {
                             parentZapBackId = keyParms.last()
+                        }
+                        "allowedModules" -> {
+                            allowedModules = keyParms.last()
                         }
                     }
                 }
@@ -227,7 +239,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }.configure<PhotoEditorSaveSettings> {
                 it.setOutputToGallery(Environment.DIRECTORY_PICTURES)
             }.configure<UiConfigMainMenu> {
-                it.setToolList(getToolsList())
+                if (allowedModules == null) {
+                    it.setToolList(getToolsList())
+
+                } else {
+                    val listOfModules = allowedModules!!.split(",").toTypedArray()
+                    it.setToolList(getToolsListCustomOverlayZap(listOfModules))
+                }
             }.configure<UiConfigAspect> {
                 // This ensures that the transform tool is always presented first
                 // before being able to use other features of the editor.
@@ -504,10 +522,43 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         overlaysToShow: List<CategoryCoverDetails>?,
         isZappingAnonymously: Boolean = false
     ) {
-        // Start imgly photo editor sdk.
-        val settingsList =
-            createPESDKSettingsList(selectedImageUri.toUri(), coverProperty, imageInput, overlaysToShow)
-        launchEditor(settingsList, isZappingAnonymously)
+
+        Glide.with(baseContext)
+            .load(selectedImageUri)
+            .format(DecodeFormat.PREFER_ARGB_8888)
+            .diskCacheStrategy(DiskCacheStrategy.ALL)
+            .into(object : CustomTarget<Drawable>() {
+                override fun onLoadFailed(errorDrawable: Drawable?) {
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) {
+                    TODO("Not yet implemented")
+                }
+
+                override fun onResourceReady(
+                    resource: Drawable,
+                    transition: Transition<in Drawable>?
+                ) {
+                    val tempFile = MediaUtil.bitmapToFileInInternalStorage(
+                        resource.toBitmap(),
+                        baseContext
+                    )
+
+                    tempFile?.toUri()?.let { fileUri ->
+                        onImageSelected(fileUri,coverProperty,imageInput,overlaysToShow,isZappingAnonymously)
+                    }
+
+                    // Start imgly photo editor sdk.
+//                    val settingsList =
+//                        createPESDKSettingsList(
+//                            Uri.parse(),
+//                            coverProperty,
+//                            imageInput,
+//                            overlaysToShow
+//                        )
+//                    launchEditor(settingsList, isZappingAnonymously)
+                }
+            })
     }
 
     fun onImageSelected(

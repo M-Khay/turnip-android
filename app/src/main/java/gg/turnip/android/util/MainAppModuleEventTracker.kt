@@ -21,11 +21,7 @@ class MainAppModuleEventTracker (context: Context?) {
         mContext = context
         mContext?.let { addPropertyValues("device_id", RandomUtils.getUniqueDeviceId(mContext)) }
 
-       /* firebaseTrackerProperties.add(Property("profile_id", AuthPrefsUtil.getPrimaryClubId()))
-        firebaseTrackerProperties.add(Property("user_id", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
-        */
+
     }
 
     private fun addPropertyValues(property: String, value: String) {
@@ -36,11 +32,17 @@ class MainAppModuleEventTracker (context: Context?) {
     fun trackPageViewEvent(
         pageType: String,
         timeStamp: Long,
+        extraProperties: Map<String, String>? = null
+        
     ) {
         val eventName = TRACK_PAGE_VIEW
         addPropertyValues("page_type", pageType)
         addPropertyValues("timestamp", timeStamp.toString())
-
+        extraProperties?.let {
+            it.forEach { entry ->
+                addPropertyValues(entry.key, entry.value)
+            }
+        }
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -82,6 +84,18 @@ class MainAppModuleEventTracker (context: Context?) {
             }
         }
 
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun trackClickEvent(eventName: String,eventProperties: Map<String, String>? = null) {
+        eventProperties?.let {
+            it.forEach { entry ->
+                addPropertyValues(entry.key, entry.value)
+            }
+        }
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }

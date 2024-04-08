@@ -61,11 +61,11 @@ import org.json.JSONObject
 
 
 class TurnipApplication : Application() {
-
-
+    
+    
     override fun onCreate() {
         super.onCreate()
-
+        
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -99,9 +99,9 @@ class TurnipApplication : Application() {
             setUpModuleAPI(AppApi::class.java, AppApiImpl())
             setUpModuleAPI(TurnipZapApi::class.java, TurnipZapApiImpl())
         }
-
+        
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
-
+        
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -109,7 +109,7 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -117,28 +117,28 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         PermissionPrefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
             .setPrefsName("Permission" + BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         LogoutAgnosticPrefs.build(this)
-
+        
         setUpAnalytics()
         configureAppsFlyer()
-
+        
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
         MediaCreatorDatabaseClient.initMediaCreatorDatabase(this)
-
+        
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
     }
-
+    
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
         AppsFlyerLib.getInstance()
@@ -150,37 +150,44 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
-
-
+    
+    
     val appsflyerConversionListener = object : AppsFlyerConversionListener {
         override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
             Log.d(TAG, "onConversionDataSuccess: $p0")
-            if (p0?.get("is_first_launch") == true) {
-                val copyObject = JSONObject()
-                p0.forEach { (key, value) ->
-                    copyObject.put(key, value.toString())
-                }
-                Prefs.putString(Constants.ACQUISITION_DATA, copyObject.toString())
-                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                    ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", copyObject))
+            val copyObject = JSONObject()
+            p0?.forEach { (key, value) ->
+                copyObject.put(key, value.toString())
             }
+            val gcdDataEmpty = p0.isNullOrEmpty()
+            val mixPanelTrackerProperties = JSONObject()
+            if (gcdDataEmpty.not())
+                mixPanelTrackerProperties.put(Constants.APPSFLYER_ACQUISITION_DATA, copyObject)
+            mixPanelTrackerProperties.put(Constants.GCD_DATA_EMPTY, gcdDataEmpty)
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.trackOnMixpanel(
+                    Constants.APPSFLYER_GCD_RESPONSE,
+                    mixPanelTrackerProperties
+                )
+            Prefs.putBoolean(Constants.GCD_CALL_BACK_RECEIVED, true)
+            Prefs.putString(Constants.APPSFLYER_ACQUISITION_DATA, copyObject.toString())
             Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
         }
-
+        
         override fun onConversionDataFail(p0: String?) {
             Log.d(TAG, "onConversionDataFail: $p0")
         }
-
+        
         override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
             Log.d(TAG, "onAppOpenAttribution: $p0")
         }
-
+        
         override fun onAttributionFailure(p0: String?) {
             Log.d(TAG, "onAttributionFailure: $p0")
         }
-
+        
     }
-
+    
     private fun loggedInSessionCount() {
         // check if user is signedIn
         if (AuthUtils.isUserTokenPresent()) {
@@ -189,17 +196,17 @@ class TurnipApplication : Application() {
             Prefs.putInt(Constants.SESSION_COUNT, sessionCount)
         }
     }
-
+    
     private fun setUpAnalytics() {
         AnalyticsApiImpl.register(this)
     }
-
+    
     override fun onLowMemory() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
     }
-
-
+    
+    
     companion object {
         const val TAG = "TurnipApplication"
         const val APPS_FLYER_API = "sZVF57RuvPVuSyjhpY5TmE"

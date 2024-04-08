@@ -1,7 +1,5 @@
 package gg.turnip.android.ui.splashscreen
 
-import android.app.Activity
-import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
@@ -26,7 +24,6 @@ import gg.turnip.android.util.Util
 import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
-import gg.turnip.streamer.utils.Constants.ACTION
 
 
 class SplashScreenActivity : AppCompatActivity() {
@@ -61,7 +58,7 @@ class SplashScreenActivity : AppCompatActivity() {
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
                         if (OnboardingUtils.getHasUserOnboarded()) {
                             goToHome()
-                        }else{ goToUserOnBoarding() }
+                        }else{ goToUserOnBoarding(it.data.data.geo.countryCode) }
                     } else {
                         goToHome()
                     }
@@ -72,7 +69,7 @@ class SplashScreenActivity : AppCompatActivity() {
                 else -> {
                     if (OnboardingUtils.getHasUserOnboarded())
                         goToHome()
-                    else goToUserOnBoarding()
+                    else goToUserOnBoarding(null)
                 }
             }
         }
@@ -116,8 +113,8 @@ class SplashScreenActivity : AppCompatActivity() {
             finish()
     }
 
-    private fun goToUserOnBoarding() {
-        val newIntent = Intent(this, UserOnBoardingActivity.newInstance(false)::class.java)
+    private fun goToUserOnBoarding(countryCode: String?) {
+        val newIntent = Intent(this, UserOnBoardingActivity.newInstance(false,countryCode?:"in")::class.java)
         newIntent.data = intent.data
         startActivity(newIntent)
         finish()

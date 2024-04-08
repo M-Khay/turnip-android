@@ -29,9 +29,12 @@ import gg.turnip.android.databinding.FragmentPhoneNumberSignupBinding
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.AnalyticsConstants.TRACK_CLICK_CONTINUE_BUTTON_PHONE_ONBOARDING_PAGE
+import gg.turnip.android.util.AnalyticsConstants.TRACK_CLICK_EVENT_ENTER_PHONE_NUMBER
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.saveUserCountryNameCode
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -51,6 +54,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
 
+
     private var defaultCountryCode : Boolean  = true
     val mBinding : FragmentPhoneNumberSignupBinding by viewBinding(
         FragmentPhoneNumberSignupBinding::bind)
@@ -66,6 +70,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
+        saveUserCountryNameCode(args?.userCountryCodeName?:"in")
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
         val userCountryPhoneCode =
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
@@ -78,15 +83,17 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
+                    clickDismiss = true
                     requireActivity().finish()
+
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         wireListeners()
         wireObserver()
         setupView()
-        trackPageViewEvent(AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE)
-
+        trackPageViewEvent()
+      
     }
 
 
@@ -98,13 +105,47 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
 
     override fun onStop() {
         super.onStop()
-        val extraProperties = mutableMapOf<String,String>().apply {
-            put("default_country_code",defaultCountryCode.toString())
-        }
-        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
-
+        trackViewPageEventWithDismissReason()
+        
     }
 
+    override fun onPause() {
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+    }
+    
+    fun trackViewPageEventWithDismissReason(){
+        val dismissReason = if(clickDismiss) "click_dismiss" else if (clickContinue) "click_continue" else ""
+        val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
+        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+        
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("default_country_code",defaultCountryCode.toString())
+            put("phone_number","${userCountry?.countryPhoneCode.toString()}${mBinding.userPhoneNumber.text.toString()}")
+            put("dismiss_trigger",dismissReason)
+            put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
+            put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
+        clickDismiss = false
+        clickContinue = false
+    }
+    
+    fun trackPageViewEvent(){
+        val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
+        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+        
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
+            put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
+        }
+        trackPageViewEvent(AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
+        
+    }
+    
     private fun setupView() {
         val isLoggingIn = args?.isLogginIn
         Log.d("IsLoggingIn", "Value : $isLoggingIn")
@@ -194,7 +235,11 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         }
         mBinding.userPhoneNumber.addTextChangedListener(phoneNumberTextWatcher)
         mBinding.continueButton.setOnClickListener {
-
+            clickContinue = true
+            val extraProperties = mutableMapOf<String,String>().apply {
+                put("phone_number","${userCountry?.countryPhoneCode.toString()}${mBinding.userPhoneNumber.text.toString()}")
+            }
+            trackClickViewEvent(TRACK_CLICK_CONTINUE_BUTTON_PHONE_ONBOARDING_PAGE,extraProperties)
             findNavController().navigate(
                 PhoneNumberSignupFragmentDirections.actionPhoneNumberSignupFragmentToEnterOtpFragment(
                     mBinding.userPhoneNumber.text.toString(),
@@ -261,6 +306,13 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         }
 
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            if (s.isNullOrEmpty().not() && (s?.length ?: 0) ==1){
+                val extraProperties = mutableMapOf<String,String>().apply {
+                    put("timestamp",System.currentTimeMillis().toString())
+                }
+                trackClickViewEvent(TRACK_CLICK_EVENT_ENTER_PHONE_NUMBER,extraProperties)
+            }
+
             if (s.isNullOrEmpty().not() && (s?.length ?: 0) > 2)
                 try {
                     mBinding.continueButton.isEnabled =
@@ -292,6 +344,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
 
     companion object {
         val isLogginIn = "isLogginIn"
+        val userCountryCodeName = "userCountryCodeName"
         const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 

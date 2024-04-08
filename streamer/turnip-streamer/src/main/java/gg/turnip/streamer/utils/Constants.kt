@@ -8,8 +8,11 @@ import kotlinx.coroutines.Dispatchers
 
 object Constants {
 
+    const val GCD_CALL_BACK_RECEIVED = "gcd_callback_received"
+    const val GCD_DATA_EMPTY = "gcd_data_empty"
     const val CONVERSION_DATA = "CONVERSION_DATA"
-    const val ACQUISITION_DATA = "acquisition_data"
+    const val APPSFLYER_ACQUISITION_DATA = "appsflyer_acquisition_data"
+    const val APPSFLYER_GCD_RESPONSE = "appsflyer_gcd_response"
     const val TOOLTIP_TEXT = "tooltip_text"
     const val SHOW_ADDITIONAL_PERMISSION_FOR_MI = "show_additional_permission_for_mi"
 

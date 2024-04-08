@@ -70,6 +70,7 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
         })
         mBinding.rvCountryList.adapter = adapter
         mBinding.rvCountryList.scrollToPosition(selectedCountryIndex)
+        mBinding.searchTextView.requestFocus()
         wireListener()
     }
 
@@ -78,12 +79,7 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
             .onEach {searchText ->
                 if (searchText.isNullOrBlank().not()) {
 //                    userOnboardingViewModel.getCountryListForSearchText(it.toString().trim())
-                    val filteredCountryList = emptyList<Country>().toMutableList()
-                    allCountryList.forEach {
-                        if(it.countryName.startsWith(searchText?:"")||it.countryNameCode.startsWith(searchText?:"") ){
-                            filteredCountryList.add(it)
-                        }
-                    }
+                    val filteredCountryList =allCountryList.filter { it.countryName.contains(searchText.toString(),true) || it.countryNameCode.contains(searchText.toString())||it.countryPhoneCode.toString().contains(searchText.toString().replace("+",""),true) }
                     adapter?.setCountryList(filteredCountryList)
                 } else {
                     resetCountrySearchListView()

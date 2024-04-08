@@ -50,14 +50,6 @@ object UserUtil {
         return null
     }
 
-    // return country flag as Unicode
-    fun getCountryFlag(code: String?) = code
-        ?.uppercase()
-        ?.split("")
-        ?.filter { it.isNotBlank() }
-        ?.map { it.codePointAt(0) + 0x1F1A5 }
-        ?.joinToString("") { String(Character.toChars(it)) }
-
     fun hasZapFeatureFlagEnabled() =
         Prefs.getBoolean(Constants.FEATURE_ZAPS, false)
 
@@ -195,6 +187,11 @@ object UserUtil {
             Prefs.putInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
 
         }
+    }
+
+    fun setUserCountryNameCode(context: Context){
+        val userCountryNameCode  = detectNetworkCountry(context)?: detectSIMCountry(context)?: USER_DAFULT_COUNTRY_NAME_CODE
+        saveUserCountryNameCode(userCountryNameCode )
     }
 
     fun saveUserCountryNameCode(userCountryNameCode: String) {

@@ -7,6 +7,7 @@ import android.text.Editable
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
+import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -43,20 +44,22 @@ import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 import org.json.JSONObject
+import kotlin.math.roundToInt
 
 
 class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
-
+    
     val args: EnterOtpFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var countDownTimer: CountDownTimer? = null
     val mySMSBroadcastReceiver = MySMSBroadcastReceiver();
-    private var autoFillOtp : Boolean  = false
-
-
-    val mBinding : FragmentEnterOtpBinding by viewBinding(
-        FragmentEnterOtpBinding::bind)
-
+    private var autoFillOtp: Boolean = false
+    
+    
+    val mBinding: FragmentEnterOtpBinding by viewBinding(
+        FragmentEnterOtpBinding::bind
+    )
+    
     fun wireListener() {
         mBinding.backButton.setOnClickListener {
             gotoPhoneNumberSignupPage()
@@ -73,7 +76,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 //            OTPErrorStateDialogFragment().show(childFragmentManager,"OtpErrorStateDialogFragment")
 //            OTPErrorStateDialog(requireContext()).showDialog("",OTPErrorResponseCode.OTP_EXPIRED)
         }
-
+        
         mBinding.resendOtp.setOnClickListener {
             mBinding.resendOtp.isEnabled = false
             userOnboardingViewModel.resentOptRequest(
@@ -82,15 +85,23 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             )
         }
     }
-
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    gotoPhoneNumberSignupPage()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         mBinding.opt2.setOnKeyListener(GenericKeyEvent(mBinding.opt2, mBinding.opt1))
         mBinding.opt3.setOnKeyListener(GenericKeyEvent(mBinding.opt3, mBinding.opt2))
         mBinding.opt4.setOnKeyListener(GenericKeyEvent(mBinding.opt4, mBinding.opt3))
         wireListener()
         wireObserver()
-
+        trackPageViewEvent()
+        
         configOtpEditText(
             mBinding.opt1,
             mBinding.opt2,
@@ -99,9 +110,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         )
         mBinding.enterOtpNumber.text = "+${args.countryCode}${args.phoneNumber}"
         mBinding.incorrectOtpTv.visibility = View.GONE
-        trackPageViewEvent(AnalyticsConstants.TRACK_OTP_ONBOARDING_PAGE)
     }
-
+    
     override fun onResume() {
         super.onResume()
         mBinding.opt1.requestFocus()
@@ -111,61 +121,68 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             mySMSBroadcastReceiver,
             IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION)
         )
+        
         mySMSBroadcastReceiver.init(object : OTPReceiveListener {
             override fun onOTPReceived(otp: String?) {
+                trackReceivedOtpEvent()
                 if (isAdded) {
                     autoFillOtp = true
                     mBinding.opt1.setText(otp)
                 }
             }
-
-            override fun onOTPTimeOut() {}
+            
+            override fun onOTPTimeOut() {
+            
+            }
         })
         userOnboardingViewModel.requestOtp(
             OtpRequest(args.phoneNumber, args.countryCode),
             requireContext()
         )
     }
-
+    
+    
     override fun onStop() {
         super.onStop()
-        val extraProperties = mutableMapOf<String,String>().apply {
-            put("auto_fill",autoFillOtp.toString())
-            put("otp_error_count",userOnboardingViewModel.otpErrorCount.toString())
-            put("otp_resend_count",userOnboardingViewModel.getOtpResendCountClick().toString())
-        }
-        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_OTP_ONBOARDING_PAGE,extraProperties)
-
+        trackPageViewEventWithDismissReason()
     }
-
+    
+    override fun onPause() {
+        super.onPause()
+    }
+    
     private fun wireObserver() {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
-
+                    
                     mBinding.incorrectOtpTv.visibility = View.GONE
                     if (it.data != null) {
                         when (it.data.data.error) {
                             OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
-                                userOnboardingViewModel.otpErrorCount +=1
+                                userOnboardingViewModel.otpErrorCount += 1
                                 mBinding.incorrectOtpTv.visibility = View.VISIBLE
                                 clearOtpFields()
                             }
+                            
                             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
-                                userOnboardingViewModel.otpErrorCount +=1
-
+                                userOnboardingViewModel.otpErrorCount += 1
+                                
                                 OTPErrorStateDialog(requireContext()).showDialog(
                                     args.countryCode + args.phoneNumber,
                                     OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
                                     object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                         override fun onOkayButtonClicked() {
-                                                        gotoPhoneNumberSignupPage()
+                                            
+                                            gotoPhoneNumberSignupPage()
                                         }
                                     })
                             }
+                            
                             else -> {
                                 if (it.data.data.verified) {
-
+                                    clickContinue = true
+                                    
                                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                                     OnboardingUtils.saveHasVerifiedPhoneNumber()
                                     identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
@@ -174,7 +191,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                         startActivity(HomeActivity.getIntent(requireActivity()))
                                         requireActivity().finish()
                                     } else {
-                                        findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                        if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
+                                            findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
                                     }
                                 }
                             }
@@ -183,17 +201,19 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                     }
                     userOnboardingViewModel.verifyingOtp = false
                 }
+                
                 is Loading -> {
                     userOnboardingViewModel.verifyingOtp = true
                 }
+                
                 is Failed -> {
                     userOnboardingViewModel.verifyingOtp = false
                 }
-
+                
                 else -> {}
             }
         }
-
+        
         userOnboardingViewModel.generateOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<GenerateOtpResponse>> -> {
@@ -215,7 +235,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                         )
                                     }
                                 }
-
+                                
                                 override fun onFinish() {
                                     if (isAdded && isResumed) {
                                         mBinding.resendOtp.isEnabled = true
@@ -230,19 +250,20 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         } else {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
-                                    userOnboardingViewModel.otpErrorCount +=1
-
+                                    userOnboardingViewModel.otpErrorCount += 1
+                                    
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
                                         object :
                                             OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
-                                                            gotoPhoneNumberSignupPage()
+                                                gotoPhoneNumberSignupPage()
                                             }
                                         })
-
+                                    
                                 }
+                                
                                 else -> {
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode + args.phoneNumber,
@@ -250,29 +271,31 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                         object :
                                             OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
                                             override fun onOkayButtonClicked() {
-                                                            gotoPhoneNumberSignupPage()
+                                                gotoPhoneNumberSignupPage()
                                             }
                                         })
                                 }
                             }
                         }
                     }
-
+                    
                 }
+                
                 is Failed -> {
                     OTPErrorStateDialog(requireContext()).showDialog(
-                        args.countryCode+args.phoneNumber,
-                        OTPErrorResponseCode.OTP_NOT_GENERATED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                        override fun onOkayButtonClicked() {
-                                        gotoPhoneNumberSignupPage()
-                        }
-                    })
+                        args.countryCode + args.phoneNumber,
+                        OTPErrorResponseCode.OTP_NOT_GENERATED,
+                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                            override fun onOkayButtonClicked() {
+                                gotoPhoneNumberSignupPage()
+                            }
+                        })
                 }
-
+                
                 else -> {}
             }
         }
-
+        
         userOnboardingViewModel.resendOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<LiveEvent<ResendOtpResponse>> -> {
@@ -293,9 +316,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                             Ssec.toString()
                                         )
                                     }
-
+                                    
                                 }
-
+                                
                                 override fun onFinish() {
                                     if (isAdded && isResumed) {
                                         mBinding.resendOtp.isEnabled = true
@@ -309,23 +332,23 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                             }.start()
                         } else {
                             OTPErrorStateDialog(requireContext()).showDialog(
-                                args.countryCode+args.phoneNumber,
-                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED, object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                                override fun onOkayButtonClicked() {
-                                                gotoPhoneNumberSignupPage()
-                                }
-                            })
+                                args.countryCode + args.phoneNumber,
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
+                                object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                    override fun onOkayButtonClicked() {
+                                        gotoPhoneNumberSignupPage()
+                                    }
+                                })
                         }
                     }
                 }
-
+                
                 else -> {}
             }
         }
     }
-
-
-
+    
+    
     private fun clearOtpFields() {
         mBinding.opt4.setText("")
         mBinding.opt3.setText("")
@@ -336,9 +359,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         mBinding.opt2.isSelected = false
         mBinding.opt1.isSelected = true
         mBinding.opt1.requestFocus()
-
+        
     }
-
+    
     private class GenericKeyEvent(
         private val currentView: EditText,
         private val previousView: EditText?
@@ -355,12 +378,12 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             return false
         }
     }
-
+    
     fun configOtpEditText(vararg etList: EditText) {
         val afterTextChanged = { index: Int, e: Editable? ->
             val text = e.toString()
             val currentView = etList[index]
-
+            
             val nextView = if (index == etList.size - 1) null else etList[index + 1]
             if (nextView != null && text.length == 1) {
                 mBinding.incorrectOtpTv.visibility = View.GONE
@@ -395,7 +418,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                     mBinding.continueButton.isEnabled = true
                 }
             }
-
+            
             if (mBinding.continueButton.isEnabled) {
                 try {
                     userOnboardingViewModel.setEnteredOtpValue(enteredOtpVale.toString())
@@ -406,8 +429,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                             userOnboardingViewModel.enteredOtpValue.toInt()
                         ), requireContext()
                     )
-
-                }catch (exception : Exception ){
+                    
+                } catch (exception: Exception) {
                     clearOtpFields()
                 }
             }
@@ -425,48 +448,99 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             }
         }
     }
-
+    
     private fun startSMSRetrieverClient() {
         val client: SmsRetrieverClient = SmsRetriever.getClient(requireContext())
         val task: Task<Void> = client.startSmsRetriever()
         task.addOnSuccessListener { aVoid ->
             Log.d("OTPReceived", "REceiver started")
-
+            
         }
         task.addOnFailureListener { e -> }
     }
-
+    
     override fun onDestroy() {
         super.onDestroy()
         try {
             if (mySMSBroadcastReceiver != null) requireContext().unregisterReceiver(
                 mySMSBroadcastReceiver
             )
-        }catch (exception:Exception){
+        } catch (exception: Exception) {
             // do nothing.
         }
     }
-
-    private fun identifyAndSetUserPropertiesOnMixpanel(userId:String) {
+    
+    private fun identifyAndSetUserPropertiesOnMixpanel(userId: String) {
         AnalyticsApiImpl.setMixpanelUserID(userId)
-        val acquisitionData = Prefs.getString(Constants.ACQUISITION_DATA )
-        if(acquisitionData.isNullOrEmpty().not()){
-           val userProperties = JSONObject(acquisitionData)
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-            ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", userProperties))
-       }
+        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+        if (acquisitionData.isNullOrEmpty().not()) {
+            val userProperties = JSONObject(acquisitionData)
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", userProperties))
+        }
     }
-
-    fun gotoPhoneNumberSignupPage(){
+    
+    fun gotoPhoneNumberSignupPage() {
+        clickDismiss = true
+        
         try {
             lifecycleScope.launchWhenResumed {
                 findNavController().popBackStack()
             }
-        }catch (exception:Exception){
+        } catch (exception: Exception) {
             // do nothing. let the user use back button to go back.
         }
     }
-
+    
+    fun trackPageViewEventWithDismissReason() {
+        val dismissReason =
+            if (clickDismiss) "click_dismiss" else if (clickContinue) "click_continue" else ""
+        val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
+        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+        
+        val extraProperties = mutableMapOf<String, String>().apply {
+            put("auto_fill", autoFillOtp.toString())
+            put("otp_error_count", userOnboardingViewModel.otpErrorCount.toString())
+            put("otp_resend_count", userOnboardingViewModel.getOtpResendCountClick().toString())
+            put("phone_number", "${args.countryCode}${args.phoneNumber}")
+            put("dismiss_trigger", dismissReason)
+            put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
+            put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+        }
+        trackPageViewEventDuration(
+            AnalyticsConstants.TRACK_VIEW_OTP_ONBOARDING_PAGE,
+            extraProperties
+        )
+        clickDismiss = false
+        clickContinue = false
+    }
+    
+    fun trackPageViewEvent() {
+        val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
+        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+        
+        val extraProperties = mutableMapOf<String, String>().apply {
+            put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
+            put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+        }
+        trackPageViewEvent(AnalyticsConstants.TRACK_OTP_ONBOARDING_PAGE, extraProperties)
+        
+    }
+    
+    fun trackReceivedOtpEvent() {
+        val extraProperties = mutableMapOf<String, String>().apply {
+            put("timestamp", System.currentTimeMillis().toString())
+            pageViewTimeStamp?.let {
+                put(
+                    "received_duration",
+                    (((System.currentTimeMillis() - it)).toDouble() / 1000).roundToInt().toString()
+                )
+            }
+            put("phone_number", "${args.countryCode}${args.phoneNumber}")
+        }
+        trackClickViewEvent(AnalyticsConstants.TRACK_RECEIVE_OTP, extraProperties)
+    }
+    
     companion object {
         @JvmStatic
         fun newInstance() = EnterOtpFragment()

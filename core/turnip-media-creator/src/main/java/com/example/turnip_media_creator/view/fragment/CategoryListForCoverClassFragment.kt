@@ -1,34 +1,27 @@
 package com.example.turnip_media_creator.view.fragment
 
-import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import by.kirich1409.viewbindingdelegate.viewBinding
-import com.bumptech.glide.Glide
-import com.bumptech.glide.load.DecodeFormat
-import com.bumptech.glide.load.engine.DiskCacheStrategy
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.transition.Transition
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CategoryCoverDetails
 import com.example.turnip_media_creator.data.CategoryListForCoverClassResponse
 import com.example.turnip_media_creator.data.CoverListForCategoryBody
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCategoryListForCoverClassBinding
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
-import com.example.turnip_media_creator.util.MediaUtil
+import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.view.OnItemClickListenerWithMultipleData
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.adapter.CategoryListForCoverAdapter
 import com.example.turnip_media_creator.view.adapter.PaginationScrollListener
+import com.example.turnip_media_creator.view.widgets.CoverCategoryView
 import gg.turnip.analytics.AnalyticsConstants.COVER_CLASS_PAGE
 import gg.turnip.analytics.AnalyticsConstants.VIEW_COVER_CLASS_PAGE
 import gg.turnip.analytics.ScreenViewEventsLogger
@@ -91,12 +84,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                     }
 
                     override fun isLastPage(): Boolean {
-                        if (coverSelectionContainerViewModel.getNextTokenForCategoryList()
-                                .isNullOrEmpty()
-                        ) {
-                            return true
-                        }
-                        return false
+                        return coverSelectionContainerViewModel.getNextTokenForCategoryList().isNullOrEmpty()
                     }
 
                     override fun isLoading(): Boolean {
@@ -116,14 +104,37 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                             }
                         }
 
-//                        categoryListAdapter.getCoverInFocus(linearLayoutManager.findFirstCompletelyVisibleItemPosition())?.let {
-//                            Log.d("mukesh", "onListScrolled: ${it.name}")
-//                        }
+
+
+                        val firstItemVisible = linearLayoutManager.findFirstCompletelyVisibleItemPosition()
+                        val lastItemVisible = linearLayoutManager.findLastCompletelyVisibleItemPosition()
+
+                        categoryListAdapter?.let {coverAdapter ->
+                            for (i in firstItemVisible..lastItemVisible) {
+                                val view = linearLayoutManager.findViewByPosition(i)
+                                if (  view is CoverCategoryView) {
+                                    logCoverViewEvent(view.getCoversInFocus())
+                                }
+                            }
+                        }
                     }
                 })
             }
         }
     }
+
+    val loggedViewEventCover = mutableListOf<CategoryCoverDetails>()
+
+    private fun logCoverViewEvent(coversInFocus: List<CategoryCoverDetails>) {
+        coversInFocus.forEach { cover ->
+            if (loggedViewEventCover.lastOrNull { it.coverId == cover.coverId } == null) {
+                loggedViewEventCover.add(cover)
+                MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover.coverId,cover.coverType,getPageType(),cover.aiProperties.faceList.size.toString()  ,cover.aiProperties.minimumCount)
+            }
+        }
+    }
+
+    private fun getPageType() = "cover_class_page"
 
     override fun onPause() {
         super.onPause()
@@ -161,7 +172,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                     Log.d(TAG, state.data.data.categoryList.toString())
                     isLoadingMoreZaps = false
                     coverSelectionContainerViewModel.setNextTokenForCategoryList(state.data.data.nextToken)
-                    categoryListAdapter = CategoryListForCoverAdapter(state.data.data)
+                    categoryListAdapter = CategoryListForCoverAdapter(state.data.data, ::logCoverViewEvent)
                     categoryListAdapter?.setOnSeeAllCoversForCategoryClickListener(
                         seeAllCoversForCategoryClickListener
                     )
@@ -297,56 +308,14 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                     data.thumbnailUrl,)
                 }else {
 //                coverSelectionContainerViewModel.downloadSelectedOverlay(data.url, requireContext())
-                    Glide.with(requireContext())
-                        .load(data.url)
-                        .format(DecodeFormat.PREFER_ARGB_8888)
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .into(object : CustomTarget<Drawable>() {
-                            override fun onLoadFailed(errorDrawable: Drawable?) {
-                            }
-
-                            override fun onResourceReady(
-                                resource: Drawable,
-                                transition: Transition<in Drawable>?
-                            ) {
-                                val tempFile = MediaUtil.bitmapToFileInInternalStorage(
-                                    resource.toBitmap(),
-                                    requireContext()
-                                )
-                                val customZapAsset = CustomZapAsset(
-                                    data.coverId,
-                                    data.url,
-                                    "",
-                                    null,
-                                    data.coverType,
-                                    data.minimumTagCount.toInt(),
-                                    data.textCover,
-                                    data.imageRequired,
-                                    data.minimumImageCount.toInt(),
-                                    null,
-                                    data.pastVerb,
-                                    data.presentVerb,
-                                    data.thumbnailUrl,
-                                    data.aiCover,
-                                    data.aiProperties,
-                                    null,
-                                    null,
-                                    null
-                                )
-                                (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
-                                    Pair(customZapAsset, tempFile!!),
-                                    additionalData?.categoryId,
-                                    coverProperty = "image_based_cover",
-                                    imageInput = "",
-                                    null,
-                                    data.anonymous
-                                )
-
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                            }
-                        })
+                    (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
+                        data,
+                        additionalData?.categoryId,
+                        coverProperty = "image_based_cover",
+                        imageInput = "",
+                        additionalData?.coverList,
+                        data.anonymous
+                    )
                 }
             }
         }

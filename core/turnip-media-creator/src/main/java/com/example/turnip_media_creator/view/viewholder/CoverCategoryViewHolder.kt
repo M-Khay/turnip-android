@@ -9,7 +9,10 @@ import com.example.turnip_media_creator.view.OnItemClickListenerWithMultipleData
 import com.example.turnip_media_creator.view.adapter.CoverClickIdentifier
 import com.example.turnip_media_creator.view.widgets.CoverCategoryView
 
-class CoverCategoryViewHolder(viewDataBinding: ViewDataBinding) : BaseViewHolder(viewDataBinding) {
+class CoverCategoryViewHolder(
+    viewDataBinding: ViewDataBinding,
+    val logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit
+) : BaseViewHolder(viewDataBinding) {
 
     val binding: ViewDataBinding = viewDataBinding
 
@@ -20,12 +23,11 @@ class CoverCategoryViewHolder(viewDataBinding: ViewDataBinding) : BaseViewHolder
     }
     override fun bind(data: CoverListForCategoryBody, position: Int) {
         binding.setVariable(BR.categoryDetails,data)
-
     }
 
     fun setOnCoverSelectedClickListener(onCoverSelectedClickListener: OnItemClickListenerWithMultipleData<CategoryCoverDetails,CoverListForCategoryBody?>?,position: Int){
         rootView.setOnCoverSelectedClickListener(onCoverSelectedClickListener,position)
-
+        rootView.setViewCoverFunction(logViewCoverEvent)
     }
 
 }

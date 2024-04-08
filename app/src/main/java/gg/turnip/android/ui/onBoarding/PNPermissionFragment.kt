@@ -14,6 +14,7 @@ import gg.turnip.android.databinding.FragmentPnPermissionBinding
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.MainAppModuleEventTracker
+
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.utils.PermissionHelper
 
@@ -85,7 +86,7 @@ class PNPermissionFragment : Fragment() {
 
                 }
                 binding?.permissionBackground?.visibility = View.GONE
-                (activity as HomeActivity).showZapIntroductionFragment()
+                (activity as UserOnBoardingActivity).showZapIntroductionFragment()
             }
             else -> {
             }

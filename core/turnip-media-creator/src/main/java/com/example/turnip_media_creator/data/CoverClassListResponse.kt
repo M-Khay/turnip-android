@@ -1,14 +1,13 @@
 package com.example.turnip_media_creator.data
 
 import androidx.annotation.Keep
-import androidx.annotation.NonNull
 import androidx.annotation.Nullable
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 
 @Keep
-data class CoverClassListResponse(val data: List<CoverClassListBody>)
+data class CoverClassListResponse(val data: List<CoverClassListBody>, val imageRequiredClassId : String, val textCoverClassId : String)
 
 
 @Keep

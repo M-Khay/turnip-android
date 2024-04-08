@@ -94,7 +94,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
                     val imageAIInfo = result?.data?.getSerializableExtra(AI_COVER_INFO) as String?
                     val imageInfo = Gson().fromJson(imageAIInfo, AICoverZapInfo::class.java)
                     imageInfo?.let {
-                        homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, selectedZapId)
+                        homeZapSharedViewModel.startAiCoverUpload(imageAIInfo!!, it.parentZapBackId ?: selectedZapId)
                         CreatingFantasyDialogFragment(it.selectedFacePairs, it.url).show(
                             requireActivity().supportFragmentManager,
                             "CreatingFantasyDialogFragment"
@@ -120,7 +120,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     fun fetchStickersOverlays() {
         if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
             homeZapSharedViewModel.getCustomStickers()
-            homeZapSharedViewModel.getCustomOverlays()
+            //homeZapSharedViewModel.getCustomOverlays()
             homeZapSharedViewModel.getCustomReactions()
             homeZapSharedViewModel.fetchedCustomAssets = true
         }
@@ -238,7 +238,6 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     ) {
         val zapBackUSerInfo = ZappingBackUserInfo(userZapping, zappingUserImage)
         launchMediaParams = Pair(zapBackUSerInfo, allowedZapBackCoverTypes)
-        launchMediaParams = null
         if (isAdded) {
             logAddZapClick()
             TurnipPlatformApiImpl.getApp().getAPI(MediaCreatorAPI::class.java)

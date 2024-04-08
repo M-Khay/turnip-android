@@ -54,6 +54,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     lateinit var coverType : String
     lateinit var coverUrl : String
     lateinit var coverThumbnail : String
+    var parentZapBackId : String? = null
     val selectedFacePairs : MutableList<Pair<FaceUploadData,String>> = mutableListOf()
     val selectedUsers : MutableList<ContactList> = mutableListOf()
     val selectContactsViewModel: AddPickFriendViewModel by viewModels()
@@ -74,6 +75,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         coverType = intent.extras?.getString(MediaCreatorActivity.COVER_TYPE) ?: ""
         coverUrl = intent.extras?.getString(MediaCreatorActivity.COVER_URL) ?: ""
         coverThumbnail = intent.extras?.getString(MediaCreatorActivity.COVER_THUMBNAIL_URL)?:""
+        parentZapBackId = intent.extras?.getString(MediaCreatorActivity.PARENT_ZAP_BACK_ID)
         viewModel.getSkuForType(this,SKU_TYPE_AI_COVERS)
         viewModel.validateCover(this,coverId)
         if(properties!=null) {
@@ -195,8 +197,17 @@ class AICoverCreatorActivity : FragmentActivity() {
                     showSelectionForRemoveOption(face)
                 }
             }
-            view.findViewById<ImageView>(R.id.remove_photo).setOnClickListener { v ->
+            val removePhotoIcon = view.findViewById<ImageView>(R.id.remove_photo)
+            removePhotoIcon.setOnClickListener { v ->
                 showSelectionForRemoveOption(face)
+            }
+
+            face.defaultProfile?.let {defaultProfile->
+                selectedFacePairs.add(Pair(FaceUploadData(face.index,defaultProfile.userUploadedImage,defaultProfile._id,defaultProfile.name,defaultProfile.phoneNumber),""))
+                selectedUsers.add(ContactList(defaultProfile._id,defaultProfile.phoneNumber ?: "",defaultProfile.userId,defaultProfile.name,defaultProfile._id,defaultProfile.userUploadedImage,0))
+                Glide.with(this).load(defaultProfile.userUploadedImage).transform(RoundedCorners(32)).into(view.findViewById(R.id.icon_button))
+                removePhotoIcon.visibility = View.VISIBLE
+                validateRequirements()
             }
         }
     }
@@ -259,6 +270,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         validateRequirements()
     }
 
+
     private fun removeSelectedItem(item: FaceItem) : Int {
         val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
         if (index > -1) {
@@ -297,7 +309,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         setResult(RESULT_OK, Intent().apply {
             putExtra(
                 MediaCreatorActivity.AI_COVER_INFO,
-                Gson().toJson(AICoverZapInfo(properties!!,selectedFacePairs,coverId, categoryId,coverType,coverUrl))
+                Gson().toJson(AICoverZapInfo(properties!!,selectedFacePairs,coverId, categoryId,coverType,coverUrl, parentZapBackId))
             )
         })
         finish()

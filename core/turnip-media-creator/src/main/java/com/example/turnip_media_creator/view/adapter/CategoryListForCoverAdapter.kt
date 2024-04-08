@@ -14,7 +14,8 @@ import com.example.turnip_media_creator.view.viewholder.CategoryListViewHolderFa
 import com.example.turnip_media_creator.view.viewholder.CoverCategoryViewHolder
 
 class CategoryListForCoverAdapter(
-    private val categoryList: CategoryListForCoverClassBody
+    private val categoryList: CategoryListForCoverClassBody,
+    private val logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     private var seeAllCoversForCategoryClickListener: OnItemClickListener<CoverListForCategoryBody>? =
@@ -24,7 +25,7 @@ class CategoryListForCoverAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BaseViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         val viewHolder: BaseViewHolder = CategoryListViewHolderFactory.createViewHolder(
-            inflater, parent,viewType
+            inflater, parent,viewType, logViewCoverEvent
         )
         return viewHolder
     }
@@ -85,5 +86,4 @@ class CategoryListForCoverAdapter(
         }
         return CategoryListViewHolderFactory.CategoryListViewType.CATEGORY_LIST_ITEM.viewTypeValue
     }
-
 }

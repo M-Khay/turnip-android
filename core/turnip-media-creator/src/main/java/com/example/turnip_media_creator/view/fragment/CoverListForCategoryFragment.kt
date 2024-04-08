@@ -10,7 +10,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.ColorInt
-import androidx.core.graphics.drawable.toBitmap
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
@@ -24,12 +23,10 @@ import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CategoryCoverDetails
 import com.example.turnip_media_creator.data.CoverListForCategoryBody
 import com.example.turnip_media_creator.data.CoverListForCategoryResponse
-import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCoverListForCategoryBinding
 import com.example.turnip_media_creator.network.Loading
 import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
-import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.adapter.CoverListAdapter
 import com.example.turnip_media_creator.view.adapter.CoverListViewType
@@ -294,55 +291,17 @@ class CoverListForCategoryFragment : DialogFragment() {
                         data.thumbnailUrl
                     )
                 } else {
-                    Glide.with(requireContext())
-                        .load(data.url)
-                        .format(DecodeFormat.PREFER_ARGB_8888)
-                        .diskCacheStrategy(DiskCacheStrategy.ALL)
-                        .into(object : CustomTarget<Drawable>() {
-                            override fun onResourceReady(
-                                resource: Drawable,
-                                transition: Transition<in Drawable>?
-                            ) {
-                                val tempFile = MediaUtil.bitmapToFileInInternalStorage(
-                                    resource.toBitmap(),
-                                    requireContext()
-                                )
-                                val customZapAsset = CustomZapAsset(
-                                    data.coverId,
-                                    data.url,
-                                    "",
-                                    null,
-                                    data.coverType,
-                                    data.minimumTagCount.toInt(),
-                                    data.textCover,
-                                    data.imageRequired,
-                                    data.minimumImageCount.toInt(),
-                                    null,
-                                    data.pastVerb,
-                                    data.presentVerb,
-                                    data.thumbnailUrl,
-                                    data.aiCover,
-                                    data.aiProperties,
-                                    null,
-                                    null,
-                                    null
-                                )
-                                (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
-                                    Pair(customZapAsset, tempFile!!),
-                                    arguments?.getString(CATEGORY_ID),
-                                    coverProperty = "image_based_cover",
-                                    imageInput = "",
-                                    null,
-                                    data.anonymous
-                                )
-                                if (data.imageRequired) {
-                                    dismiss()
-                                }
-                            }
-
-                            override fun onLoadCleared(placeholder: Drawable?) {
-                            }
-                        })
+                    (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
+                        data,
+                        arguments?.getString(CATEGORY_ID),
+                        coverProperty = "image_based_cover",
+                        imageInput = "",
+                        adapter.getCoversListShown(),
+                        data.anonymous
+                    )
+                    if (data.imageRequired) {
+                        dismiss()
+                    }
                 }
             }
         }

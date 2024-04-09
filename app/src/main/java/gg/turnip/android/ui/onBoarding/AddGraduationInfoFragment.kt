@@ -210,7 +210,8 @@ class AddGraduationInfoFragment : Fragment() {
 
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted(it.data.data)
+                    startActivity(HomeActivity.getIntent(requireActivity()))
+                    requireActivity().finish()
                 }
                 is Loading -> {
                     binding.progressBar.visibility= View.VISIBLE

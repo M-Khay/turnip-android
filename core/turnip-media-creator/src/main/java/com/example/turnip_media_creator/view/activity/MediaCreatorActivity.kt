@@ -10,11 +10,13 @@ import android.os.*
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.camera.core.ImageCapture.*
 import androidx.core.net.toUri
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.viewModels
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
@@ -28,6 +30,7 @@ import com.example.turnip_media_creator.view.SmartStickerForTagging
 import com.example.turnip_media_creator.view.fragment.*
 import com.example.turnip_media_creator.view.getFonts
 import com.example.turnip_media_creator.view.getToolsList
+import com.example.turnip_media_creator.view.payments.GetProViewModel
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.gson.Gson
 import com.google.gson.JsonObject
@@ -65,12 +68,11 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var serializedFile: File? = null
 
     lateinit var mBinding: ActivityMediaCreatorBinding
-    var selectedOverlay: CategoryCoverDetails? = null
+    var selectedOverlay: CustomZapAsset? = null
     var selectedOverlayCategoryId: String? = null
 
     var mAdapter: MediaSelectTabAdapter? = null
-    var imageInputOverlay: CategoryCoverDetails? = null
-    var parentZapBackId: String? = null
+    var imageInputOverlay: Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -136,9 +138,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         "coverCategoryId" -> {
                             coverCategoryId = keyParms.last()
                         }
-                        "zapBackParentId" -> {
-                            parentZapBackId = keyParms.last()
-                        }
                     }
                 }
             }
@@ -154,16 +153,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             )
         }
 
-//        coverId?.trim().let { id ->
-//            ImglyConfigManager.overlays?.firstOrNull {
-//                it._id == id
-//            }?.let { asset ->
-//                AssetUtil.getAllOverlaysDownloaded(this)
-//                    ?.firstOrNull { it.path.contains(asset.tag) }?.let { file ->
-//                        cameraFragment?.onCoverSelected(Pair(asset, file))
-//                    }
-//            }
-//        }
+        coverId?.trim().let { id ->
+            ImglyConfigManager.overlays?.firstOrNull {
+                it._id == id
+            }?.let { asset ->
+                AssetUtil.getAllOverlaysDownloaded(this)
+                    ?.firstOrNull { it.path.contains(asset.tag) }?.let { file ->
+                        cameraFragment?.onCoverSelected(Pair(asset, file))
+                    }
+            }
+        }
         coverCategory?.let {
             tabOptions.second.firstOrNull { it is CoverBackgroundFragment }?.let { fragment ->
                 (fragment as CoverBackgroundFragment).setCategorySelected(it)
@@ -218,7 +217,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         selectedImageUri: Uri?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: List<CategoryCoverDetails>?
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
     ): PhotoEditorSettingsList {
 
         val settings = PhotoEditorSettingsList(true)
@@ -253,8 +252,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         if (imageInputOverlay != null) {
             settings.configure<OverlaySettings> {
                 it.overlayAsset = OverlayAsset(
-                    imageInputOverlay!!.name,
-                    ImageSource.create(Uri.parse(imageInputOverlay!!.url)),
+                    imageInputOverlay!!.first.tag,
+                    ImageSource.create(imageInputOverlay!!.second),
                     BlendMode.NORMAL,
                     1f
                 )
@@ -264,14 +263,13 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
         cProperty = coverProperty
         iInput = imageInput
-//        overlaysToShow?.let {
-//            overlaysConfigured = it
-//        }
+        overlaysConfigured = overlaysToShow
         MediaCreatorEventLogger(baseContext).trackOpenEditor(
             coverProperty, imageInput,
-            coverId = imageInputOverlay?.coverId ?: selectedOverlay?.coverId ?: "",
-            coverType = imageInputOverlay?.coverType ?: selectedOverlay?.coverType ?: "",
-            anonymous = imageInputOverlay?.anonymous?.toString() ?: selectedOverlay?.anonymous?.toString() ?:"false"
+            coverId = (imageInputOverlay?.first ?: selectedOverlay)?._id ?: "",
+            coverType = (imageInputOverlay?.first ?: selectedOverlay)?.type ?: "",
+            anonymous = (imageInputOverlay?.first ?: selectedOverlay)?.attributes?.get("anonymous")
+                ?.toString() ?: "false"
         )
 
         if (overlaysToShow == null) {
@@ -287,7 +285,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private fun configureSelectedOverlays(
         settings: PhotoEditorSettingsList,
-        overlaysToShow: List<CategoryCoverDetails>?
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>
     ) {
         AssetUtil.configureSelectedOverlay(settings, overlaysToShow, baseContext)
 
@@ -295,15 +293,20 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
     private var cProperty: String? = null
     private var iInput: String? = null
-    private var overlaysConfigured: List<CategoryCoverDetails>? = null
+    private var overlaysConfigured: MutableList<Pair<CustomZapAsset, File>>? = null
 
     private fun configureZapOverlays(settings: PhotoEditorSettingsList) {
+        ImglyConfigManager.overlays?.let {
             configureOverlay(
                 settings,
-                overlaysConfigured,
+                it,
                 this,
-                onlyImageCovers = ((imageInputOverlay == null && selectedOverlay == null) || imageInputOverlay?.imageRequired == true ||  selectedOverlay?.imageRequired == true)
+                onlyImageCovers = ((imageInputOverlay == null && selectedOverlay == null) || (imageInputOverlay?.first
+                    ?: selectedOverlay)?.imageRequired == true)
             )
+        }
+
+
     }
 
     var stickers: List<CustomZapAsset>? = null
@@ -356,7 +359,15 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         } else if (resultCode == RESULT_OK && requestCode == PESDK_RESULT_IMAGE_PROCESSED_RESULT) {
             val data = EditorSDKResult(intent!!)
             val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
-            val coverAsset = selectedOverlay
+            var coverAsset: CustomZapAsset? = null
+            if (selectedOverlay == null) {
+                ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }
+                    ?.let { asset ->
+                        coverAsset = asset
+                    }
+            } else {
+                coverAsset = selectedOverlay
+            }
             Log.i("PESDK", "Result image is located here ${data.resultUri}")
             val file =
                 File(
@@ -382,8 +393,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
             }
 
-            val minTags = coverAsset?.minimumTagCount?.toInt() ?: 0
-            val minImages = coverAsset?.minimumImageCount?.toInt() ?: 0
+            val minTags = coverAsset?.minimumTagCount ?: 0
+            val minImages = coverAsset?.minimumImageCount ?: 0
             var minTagsDone = minTags == 0
             var minImagesDone = minImages == 0
             val textArray: MutableList<String> = mutableListOf()
@@ -463,15 +474,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         META_INFO,
                         ZapImageInfo(
                             data.resultUri,
-                            coverAsset?.coverId,
+                            coverAsset?._id,
                             selectedOverlayCategoryId,
                             file.path,
-                            coverAsset?.coverType,
-                            "",
+                            coverAsset?.type,
+                            coverAsset?.getAttributesString(),
                             null,
                             null,
-                            texts = textArray.toTypedArray(),
-                            parentZapBackId = parentZapBackId
+                            texts = textArray.toTypedArray()
                         )
                     )
                 })
@@ -491,30 +501,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         selectedImageUri: Uri?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: MutableList<CategoryCoverDetails>?
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
     ) {
         selectedOverlay = null
         onImageSelected(selectedImageUri, coverProperty,imageInput, overlaysToShow)
     }
 
     fun onImageSelected(
-        selectedImageUri: String,
-        coverProperty: String,
-        imageInput: String,
-        overlaysToShow: List<CategoryCoverDetails>?,
-        isZappingAnonymously: Boolean = false
-    ) {
-        // Start imgly photo editor sdk.
-        val settingsList =
-            createPESDKSettingsList(selectedImageUri.toUri(), coverProperty, imageInput, overlaysToShow)
-        launchEditor(settingsList, isZappingAnonymously)
-    }
-
-    fun onImageSelected(
         selectedImageUri: Uri?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: List<CategoryCoverDetails>?,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?,
         isZappingAnonymously: Boolean = false
     ) {
         Log.d(TAG, "onImageSelected: ")
@@ -588,7 +585,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         const val COVER_TYPE = "cover_type"
         const val COVER_URL = "cover_url"
         const val COVER_THUMBNAIL_URL = "thumbnail_url"
-        const val PARENT_ZAP_BACK_ID = "parentZapBackId"
     }
 
     override fun onBackPressed() {
@@ -648,14 +644,14 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onOverlayForTextSelected(
-        asset: CategoryCoverDetails?,
+        asset: Pair<CustomZapAsset, File>?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: MutableList<CategoryCoverDetails>?
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?
     ) {
         imageInputOverlay = null
         asset?.let {
-            if (asset.imageRequired) {
+            if (asset.first.imageRequired == true) {
                 val cameraFragmentIndex: Int = mAdapter!!.getCameraFragmentIndex()
                 mBinding.fragmentViewPager.setCurrentItem(cameraFragmentIndex, false)
                 imageInputOverlay = asset
@@ -665,8 +661,8 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     asset
                 )
             } else {
-                selectedOverlay = it
-                onImageSelected(it.url, coverProperty,imageInput, overlaysToShow)
+                selectedOverlay = it.first
+                onImageSelected(it.second.toUri(), coverProperty,imageInput, overlaysToShow)
             }
         }
     }
@@ -685,7 +681,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             putExtra(COVER_TYPE, coverType)
             putExtra(COVER_URL,coverUrl)
             putExtra(COVER_THUMBNAIL_URL, coverThumbnailUrl)
-            putExtra(PARENT_ZAP_BACK_ID, parentZapBackId)
         }, CREATE_AI_COVER_RESULT)
       /*  startActivityForResult(Intent(this, AICoverCreatorActivity::class.java).apply {
             putExtra("categoryId", categoryId)
@@ -693,17 +688,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
 
     fun onOverlayForZapSelected(
-        asset: CategoryCoverDetails?,
+        asset: Pair<CustomZapAsset, File>?,
         categoryId: String?,
         coverProperty: String,
         imageInput: String,
-        overlaysToShow: List<CategoryCoverDetails>?,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>?,
         isZappingAnonymously: Boolean
     ) {
         imageInputOverlay = null
-        overlaysConfigured = overlaysToShow
         asset?.let {
-            if (asset.aiCover == true) {
+            if (asset.first.aiCover == true) {
                 /*startActivityForResult(Intent(this, AICoverCreatorActivity::class.java).apply {
                     putExtra("data", asset.first.aiProperties)
                     putExtra("coverId", asset.first._id)
@@ -712,16 +706,16 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     putExtra(COVER_URL, asset.first.url)
                     putExtra(COVER_THUMBNAIL_URL, asset.second)
                 }, CREATE_AI_COVER_RESULT) */
-            } else if (asset.imageRequired) {
+            } else if (asset.first.imageRequired == true) {
                 mBinding.fragmentViewPager.currentItem = 1
                 imageInputOverlay = asset
                 selectedOverlayCategoryId = categoryId
                 (mAdapter!!.getFragmentAt(1) as CameraCaptureFragment).onCoverSelected(asset)
             } else {
-                selectedOverlay = it
+                selectedOverlay = it.first
                 selectedOverlayCategoryId = categoryId
                 onImageSelected(
-                    it.url,
+                    it.second.toUri(),
                     coverProperty,
                     imageInput,
                     overlaysToShow,

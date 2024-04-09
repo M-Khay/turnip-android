@@ -2,28 +2,26 @@ package com.example.turnip_media_creator.view.fragment
 
 import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CategoryCoverDetails
-import com.example.turnip_media_creator.data.CoverListForCategoryBody
-import com.example.turnip_media_creator.data.CoverListForCategoryResponse
+import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.databinding.FragmentTextBackgroundBinding
-import com.example.turnip_media_creator.network.Loading
-import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
@@ -31,17 +29,13 @@ import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
-import gg.turnip.streamer.utils.Log
+import java.io.File
+import kotlin.random.Random
 
 class TextBackgroundFragment : Fragment() {
 
     lateinit var mBinding: FragmentTextBackgroundBinding
-    var selectedOverlay: CategoryCoverDetails? = null
-    val coverSelectionContainerViewModel: CoverSelectionContainerViewModel by viewModels()
-    var isLoadingMoreZaps: Boolean = false
-    var adapter : TextBGSelectionAdapter? = null
+    var selectedOverlay: Pair<CustomZapAsset, File>? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -60,57 +54,8 @@ class TextBackgroundFragment : Fragment() {
             requireActivity().finish()
         }
         mBinding.textBgSelectionRv.addOnItemTouchListener(listener)
-        wireObserver()
-        coverSelectionContainerViewModel.getCoverListForCoverCategory(Prefs.getString(Constants.TEXT_COVER_CATEGORY_ID))
+        initOverlaySelection()
 
-    }
-
-    private fun wireObserver() {
-
-        coverSelectionContainerViewModel.coverListForCategoryResponse.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is Success<CoverListForCategoryResponse> -> {
-                    //stopLoadingEffectWithShimmer()
-                    isLoadingMoreZaps = false
-                    coverSelectionContainerViewModel.setNextTokenForCoverList(state.data.data.nextToken)
-                    populateOverlays(state.data.data)
-                }
-
-                is Loading -> {
-                    //showLoadingEffectWithShimmer()
-                }
-
-                else -> {}
-            }
-        }
-        coverSelectionContainerViewModel.coverListForCategoryResponseNextPage.observe(
-            viewLifecycleOwner
-        ) { state ->
-            when (state) {
-                is Success<CoverListForCategoryResponse> -> {
-                    isLoadingMoreZaps = false
-                    Log.d(
-                        CategoryListForCoverClassFragment.TAG,
-                        state.data.data.coverList.toString()
-                    )
-                    coverSelectionContainerViewModel.setNextTokenForCoverList(state.data.data.nextToken)
-                    adapter?.setCoverListNextPage(state.data.data.coverList)
-                }
-
-                else -> {}
-            }
-        }
-
-
-        mBinding.previewImageView.clickWithDebounce {
-            ImglyConfigManager.launchTextByDefault = true
-            (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
-                selectedOverlay,
-                coverProperty = "text_based_cover",
-                imageInput = "",
-                overlaysToShow = adapter?.validOverlays
-            )
-        }
     }
 
     val listener = object : RecyclerView.OnItemTouchListener {
@@ -188,36 +133,62 @@ class TextBackgroundFragment : Fragment() {
         const val page_type = "text_creation_page"
     }
 
+    private fun initOverlaySelection() {
+        val files = AssetUtil.getAllOverlaysDownloaded(requireContext())
+        val validOverlays = mutableListOf<Pair<CustomZapAsset, File>>()
 
-    private fun populateOverlays(data: CoverListForCategoryBody) {
+        ImglyConfigManager.overlays?.forEach { asset ->
+            if (asset.textCover == true) {
+                files?.let { allFiles ->
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        validOverlays.add(Pair(asset, file))
+                    }
+                }
+            }
+        }
+        if (validOverlays.isEmpty()) {
+            Toast.makeText(requireContext(), "Not Available", Toast.LENGTH_SHORT).show()
+        } else {
+            populateOverlays(validOverlays)
+
+            mBinding.previewImageView.clickWithDebounce {
+                ImglyConfigManager.launchTextByDefault = true
+                (requireActivity() as MediaCreatorActivity).onOverlayForTextSelected(
+                    selectedOverlay,
+                    coverProperty = "text_based_cover",
+                    imageInput = "",
+                    overlaysToShow = validOverlays
+                )
+            }
+        }
+    }
+
+    private fun populateOverlays(validOverlays: MutableList<Pair<CustomZapAsset, File>>) {
+        val selectedItem = Random.nextInt(validOverlays.size)
 
         mBinding.textBgSelectionRv.layoutManager =
             LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false)
-
-        adapter = TextBGSelectionAdapter(
-            requireContext(), mutableListOf(),
-            object : OnItemClickListener<CategoryCoverDetails> {
+        mBinding.textBgSelectionRv.adapter = TextBGSelectionAdapter(
+            requireContext(), validOverlays,
+            object : OnItemClickListener<Pair<CustomZapAsset, File>> {
                 override fun onItemClick(
                     view: View?,
                     position: Int,
-                    data: CategoryCoverDetails
+                    data: Pair<CustomZapAsset, File>
                 ) {
                     onTextBackgroundSelected(data)
                 }
-            }, 0
+            }, selectedItem
         )
-        mBinding.textBgSelectionRv.adapter = adapter
-        adapter?.setCoverList(data.coverList)
-        adapter?.setCoverWidth(data.width)
-//        if (validOverlays.size - selectedItem <= validOverlays.size - 4) {
-//            mBinding.textBgSelectionRv.scrollToPosition(selectedItem - 2)
-//        }
-        onTextBackgroundSelected(data.coverList.first())
+        if (validOverlays.size - selectedItem <= validOverlays.size - 4) {
+            mBinding.textBgSelectionRv.scrollToPosition(selectedItem - 2)
+        }
+        onTextBackgroundSelected(validOverlays[selectedItem])
     }
 
-    private fun onTextBackgroundSelected(data: CategoryCoverDetails) {
+    private fun onTextBackgroundSelected(data: Pair<CustomZapAsset, File>) {
         selectedOverlay = data
-        Glide.with(requireContext()).load(data.url)
+        Glide.with(requireContext()).load(data.second)
             .transform(RoundedCorners(UiUtil.dpToPx(16f, requireContext())))
             .into(mBinding.previewImageView)
     }
@@ -225,8 +196,8 @@ class TextBackgroundFragment : Fragment() {
 
 class TextBGSelectionAdapter(
     val context: Context,
-    val validOverlays: MutableList<CategoryCoverDetails>,
-    val onItemClickListener: OnItemClickListener<CategoryCoverDetails>,
+    val validOverlays: MutableList<Pair<CustomZapAsset, File>>,
+    val onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>,
     var selectedItem: Int
 ) : RecyclerView.Adapter<TextButtonViewHolder>() {
 
@@ -258,21 +229,6 @@ class TextBGSelectionAdapter(
         )
     }
 
-    fun setCoverList(coverList: List<CategoryCoverDetails>) {
-        validOverlays.clear()
-        validOverlays.addAll(coverList)
-        notifyDataSetChanged()
-    }
-
-    fun setCoverWidth(width: Double) {
-    }
-
-    fun setCoverListNextPage(coverList: List<CategoryCoverDetails>) {
-        val currentSize = validOverlays.size
-        validOverlays.addAll(coverList)
-        notifyItemInserted(validOverlays.size-1)
-    }
-
 }
 
 class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) :
@@ -280,15 +236,15 @@ class TextButtonViewHolder(val view: View, val onSelected: (Int) -> Unit) :
 
     fun onBind(
         context: Context,
-        asset: CategoryCoverDetails,
-        onItemClickListener: OnItemClickListener<CategoryCoverDetails>,
+        asset: Pair<CustomZapAsset, File>,
+        onItemClickListener: OnItemClickListener<Pair<CustomZapAsset, File>>,
         position: Int,
         isSelected: Boolean
     ) {
 
         val iv = view.findViewById<ImageView>(R.id.image)
         Glide.with(context)
-            .load(asset.url)
+            .load(asset.second)
             .transform(CircleCrop())
             .into(iv)
 

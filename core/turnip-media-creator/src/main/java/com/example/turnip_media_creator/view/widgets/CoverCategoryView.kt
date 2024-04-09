@@ -7,7 +7,6 @@ import android.view.View
 import androidx.databinding.DataBindingUtil
 import androidx.databinding.ViewDataBinding
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.CategoryCoverDetails
 import com.example.turnip_media_creator.data.CoverListForCategoryBody
@@ -27,8 +26,6 @@ class CoverCategoryView  @JvmOverloads constructor(
     var onCoverSelectedListener: OnItemClickListenerWithMultipleData<CategoryCoverDetails,CoverListForCategoryBody?>? = null
     var mCategoryDetails: CoverListForCategoryBody? = null
     var coverCategoryViewPosition = 0
-    var layoutManager : LinearLayoutManager? = null
-    var logViewCoverEventFunction : ((List<CategoryCoverDetails>) -> Unit)? = null
     init {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.cover_category_view,this,true)
     }
@@ -45,39 +42,18 @@ class CoverCategoryView  @JvmOverloads constructor(
         this.mCategoryDetails = categoryDetails
         // draw things on your view here.
         binding.categoryTitle.text = categoryDetails.displayName
-        layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
-        binding.coversList.layoutManager = layoutManager
+        binding.coversList.layoutManager =
+            LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         adapter.setCoverList(categoryDetails.coverList)
         adapter.setCoverWidth(categoryDetails.width)
         adapter.setCoverViewType(CoverListViewType.CAROUSEL_UI)
         binding.coversList.adapter = adapter
-        binding.coversList.addOnScrollListener(scrollListener)
     }
 
     fun setOnCoverSelectedClickListener(onCoverSelectedClickListener: OnItemClickListenerWithMultipleData<CategoryCoverDetails,CoverListForCategoryBody?>?,position:Int) {
         this.onCoverSelectedListener = onCoverSelectedClickListener
         this.coverCategoryViewPosition = position
         adapter.setOnCoverSelectedClickListener(onCoverSelectedClickListenerLocal)
-    }
-
-    fun getCoversInFocus(): List<CategoryCoverDetails> {
-        val coversList = mutableListOf<CategoryCoverDetails>()
-        if (mCategoryDetails != null) {
-            layoutManager?.let {
-                val firstItem = it.findFirstVisibleItemPosition()
-                val lastItem = it.findLastVisibleItemPosition()
-                for (i in firstItem..lastItem) {
-                    if (i < mCategoryDetails!!.coverList.size) {
-                        coversList.add(mCategoryDetails!!.coverList[i])
-                    }
-                }
-            }
-        }
-        return coversList
-    }
-
-    fun setViewCoverFunction(logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit) {
-        logViewCoverEventFunction = logViewCoverEvent
     }
 
     private val onCoverSelectedClickListenerLocal = object :OnItemClickListener<CategoryCoverDetails>{
@@ -87,17 +63,5 @@ class CoverCategoryView  @JvmOverloads constructor(
 
     }
 
-    private val scrollListener = object : RecyclerView.OnScrollListener() {
-        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-            mCategoryDetails?.coverList?.let { list ->
-
-                layoutManager?.findLastCompletelyVisibleItemPosition()?.let {
-                    if (list.size > it) {
-                        logViewCoverEventFunction?.invoke(listOf(list[it]))
-                    }
-                }
-            }
-        }
-    }
 
 }

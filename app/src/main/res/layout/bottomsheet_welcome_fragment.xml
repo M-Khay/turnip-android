@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:padding="@dimen/twenty_four_dp"
+    android:background="@drawable/bottomsheet_background_with_highlighted_header_yellw_blue"
+    android:layout_height="match_parent">
+
+
+    <ImageView
+        android:id="@+id/welcome_iv"
+        android:layout_width="@dimen/ninety_dp"
+        android:layout_height="@dimen/eighty_dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/twenty_eight_dp"
+        android:src="@drawable/ic_welcome_bottomsheet"/>
+
+    <TextView
+        android:id="@+id/welcome_heading_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/welcome_iv"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/sixteen_dp"
+        style="@style/SpaceBold20spWhiteBold"
+        android:text="@string/welcome_text_heading"/>
+
+
+    <TextView
+        android:id="@+id/welcome_sub_heading_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:layout_constraintTop_toBottomOf="@id/welcome_heading_tv"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="@dimen/twelve_dp"
+        android:gravity="center"
+        style="@style/SpaceSemiBold16spGreyMediumNormal"
+        android:text="@string/welcome_text_sub_heading"/>
+
+
+    <ImageView
+        android:id="@+id/onboarding_room_info_iv"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        app:layout_constraintTop_toBottomOf="@id/welcome_sub_heading_tv"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="@dimen/fourteen_dp"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:src="@drawable/ic_room_selected"/>
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toEndOf="@id/onboarding_room_info_iv"
+        style="@style/SpaceSemiBold16spWhiteNormal"
+        android:text="@string/welcome_text_point_1"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/welcome_sub_heading_tv"
+        android:layout_marginTop="@dimen/thirty_two_dp"
+        android:lineHeight="@dimen/twenty_four_sp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/twelve_dp"/>
+
+    <ImageView
+        android:id="@+id/onboarding_stream_info_iv"
+        android:layout_width="@dimen/forty_eight_dp"
+        android:layout_height="@dimen/forty_eight_dp"
+        app:layout_constraintTop_toBottomOf="@id/onboarding_room_info_iv"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginStart="@dimen/fourteen_dp"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:src="@drawable/ic_stream_now_selected"/>
+
+    <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintStart_toEndOf="@id/onboarding_room_info_iv"
+        style="@style/SpaceSemiBold16spWhiteNormal"
+        android:text="@string/welcome_text_point_2"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/onboarding_room_info_iv"
+        android:layout_marginTop="@dimen/twenty_four_dp"
+        android:lineHeight="@dimen/twenty_four_sp"
+        android:layout_marginStart="@dimen/twelve_dp"
+        android:layout_marginEnd="@dimen/twelve_dp"/>
+
+
+
+    <TextView
+        android:id="@+id/done"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/twelve_dp"
+        android:text="@string/get_started"
+        android:background="@drawable/background_rounded_corner_white_16dp"
+        android:paddingTop="@dimen/twenty_four_sp"
+        android:paddingBottom="@dimen/twenty_four_sp"
+        android:paddingStart="@dimen/forty_two_dp"
+        android:paddingEnd="@dimen/forty_two_dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        style="@style/SpaceBold16spGreyDarkest"
+        android:gravity="center"
+        app:layout_constraintTop_toBottomOf="@id/onboarding_stream_info_iv"
+        android:layout_marginTop="@dimen/forty_eight_dp"/>
+</androidx.constraintlayout.widget.ConstraintLayout>

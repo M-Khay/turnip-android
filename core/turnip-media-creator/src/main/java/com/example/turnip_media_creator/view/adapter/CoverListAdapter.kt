@@ -68,8 +68,6 @@ class CoverListAdapter(
         return viewHolder
     }
 
-    fun getCoversListShown() = coverList
-
     private fun setClickListenerForViewItem(
         value: View, viewHolderOriginal: BaseCoverViewHolder, identifier: String, position: Int
     ) {

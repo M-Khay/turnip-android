@@ -85,8 +85,11 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
 
     private val onTabSelectedListener = object : TabLayout.OnTabSelectedListener {
         override fun onTabSelected(tab: TabLayout.Tab?) {
+//            binding.tabs.background = createGradientDrawableForTabBackground(
+//                coverClassList[tab?.position ?: 0].gradient
+//            )
 
-            binding.tabs.background =setGradientTop(  Color.parseColor(coverClassList[tab?.position ?: 0].gradient),resources.getColor(R.color.turnipDarthVaderDark));
+            binding.tabs.background =setGradientTop(  Color.parseColor(coverClassList[tab?.position ?: 0].gradient),resources.getColor(R.color.turnipDarthVaderDark))
 
             /*Glide.with(requireContext()).load(coverClassList[0].backgroundUrl)
                 .into(object : CustomTarget<Drawable>() {
@@ -155,6 +158,29 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
 
     }
 
+    fun createGradientDrawableForTabBackground(color: String): GradientDrawable {
+        val colors = IntArray(3)
+        colors[0] = Color.parseColor(color)
+        colors[2] = resources.getColor(R.color.turnipDarthVaderDark)
+        colors[1] = Color.parseColor(color)
+
+        val gd = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM, colors
+        )
+        gd.gradientType = GradientDrawable.LINEAR_GRADIENT
+
+//        gd.setGradientCenter(0.5f, -1.4f)
+//        val radius = TypedValue.applyDimension(
+//            TypedValue.COMPLEX_UNIT_DIP, 800f,
+//            this.getResources().getDisplayMetrics()
+//        )
+//        gd.gradientRadius = 800f
+//        gd.
+        gd.shape = GradientDrawable.RECTANGLE
+//        gd.setGradientCenter(0.9f,0.9f)
+
+        return gd
+    }
 
 
     fun setGradientTop(@ColorInt startColor: Int,

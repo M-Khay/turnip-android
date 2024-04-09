@@ -330,7 +330,9 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
         val newList : MutableList<ContactList> = mutableListOf()
         val sorted = it.contacts.sortedByDescending { it.priority }
         newList.add(ContactList(AuthPrefsUtil.getPrimaryClubId(),AuthPrefsUtil.getPhoneNumber(),AuthPrefsUtil.getUserId(),System.currentTimeMillis().toString(),
-            AuthPrefsUtil.getPrimaryClubName(),it.userUploadedImage,0,))
+            true,AuthPrefsUtil.getPrimaryClubName(),0,true,
+            "following","following",false,true,
+            AuthPrefsUtil.getPrimaryClubId(),it.userUploadedImage))
         newList.addAll(sorted)
         return newList
     }

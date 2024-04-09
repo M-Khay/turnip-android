@@ -66,14 +66,10 @@ data class AiProperties(
 
 @Keep
 @Parcelize
-data class FaceItem(val index: Int, val name: String, val faceIconUrl: String,val gender: String?, val defaultProfile : DefaultProfileData?) : Parcelable
+data class FaceItem(val index: Int, val name: String, val faceIconUrl: String,val gender: String?) : Parcelable
 
 @Keep
 data class AttributesData(val anonymous: Boolean, val guessable: Boolean)
-
-@Keep
-@Parcelize
-data class DefaultProfileData(val _id : String, val userId : String, val userUploadedImage : String, val name : String, val phoneNumber : String?) : Parcelable
 
 
 @Keep

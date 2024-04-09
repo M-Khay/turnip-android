@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.home
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
@@ -15,6 +16,9 @@ import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.ConfigurationCompat
 import androidx.databinding.DataBindingUtil
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
+import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
 import androidx.work.WorkManager
@@ -49,8 +53,14 @@ import gg.turnip.android.databinding.ActivityMainBinding
 import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
+import gg.turnip.android.ui.onBoarding.GenderSelectionFragment
+import gg.turnip.android.ui.onBoarding.PNPermissionFragment
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.ui.onBoarding.ZapIntroductionFragment
+import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
+import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
+import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
+import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
@@ -68,6 +78,7 @@ import gg.turnip.auth.util.Constants.FEATURE_STREAMER
 import gg.turnip.auth.util.Constants.FEATURE_ZAPS
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.ContactListSharingPreference
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.in_app_notification.InAppNotificationApi
 import gg.turnip.platform.App
@@ -91,7 +102,12 @@ import java.util.*
 import kotlin.collections.set
 
 
-class HomeActivity : BaseLoginActivity(), TurnipActivity {
+class HomeActivity : BaseLoginActivity(), TurnipActivity,
+    SyncContactListFragment.SyncContactFragmentListListener,
+    FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
+    AddBestiesFragment.AddBestieFragmentListener,
+    PNPermissionFragment.PNPermissionFragmentListener,
+    ZapIntroductionFragment.ZapIntroductionFragmentListener {
     private val streamerSharedViewModel: StreamerSharedViewModel by viewModels()
     private var appUpdateType: UpdateType = UpdateType.APP_STORE
     private var firebaseToken: String? = null
@@ -357,13 +373,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         mBinding.bottomNavigationMenu.selectedItemId = previousTab
     }
 
-    override fun startContactSyncWorker() {
-        val workManager = WorkManager.getInstance(this)
-        val workRequest =
-            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
-        workManager.enqueue(workRequest)
-    }
-
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             onMeDataReceived(it)
@@ -451,6 +460,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                             AuthPrefsUtil.getPrimaryClubId()
                         )
                     )
+                    startAdditionalOnboarding(it)
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserIdOnMixpanel()
@@ -500,6 +510,62 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
+
+    private fun syncContactsIfRequired(contactList: ContactListSharingPreference) {
+        if (contactList == ContactListSharingPreference.SYNCED) {
+            // if contacts are already synced
+            // no further action required.
+            showRecommendationsPage()
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
+                    this, listOf(Manifest.permission.READ_CONTACTS)
+                )
+            ) {
+                when (contactList) {
+                    ContactListSharingPreference.OPTIONAL -> {
+                        if (OnboardingUtils.hasShownContactSyncPage().not()) {
+                            showSyncContactListPage(contactList)
+                        }
+                    }
+                    ContactListSharingPreference.MANDATORY -> {
+                        showSyncContactListPage(contactList)
+                    }
+                    else -> {
+                        startContactSyncWorker()
+                        showRecommendationsPage()
+                    }
+                }
+
+            } else {
+                // if you already have contacts sync permission
+                startContactSyncWorker()
+                showRecommendationsPage()
+            }
+        } else {
+            // Android version below M we don't need runtime permission
+            startContactSyncWorker()
+            showRecommendationsPage()
+        }
+    }
+
+    private fun startAdditionalOnboarding(meResponse: MeResponse) {
+        // if app has restarted atleast once then this additional onboarding is never required.
+        if (hasAppRestartedAtleastOnce.not())
+            syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+
+        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
+              // if user does not have zap feature enable,
+              // no further action required.
+              return
+          }
+        val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
+
+        if(currentClub?.gender.isNullOrEmpty() && OnboardingUtils.isGenderUpdated().isEmpty()) {
+            showAddGender()
+        }
+    }
 
     @SuppressLint("MissingSuperCall")
     override fun onNewIntent(intent: Intent?) {
@@ -679,6 +745,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             initiateLogin(false)
         }
 
+        mBinding.syncContactFragmentView.setOnClickListener {
+            // do nothing
+            // this is just implemented to prevent clicks passing
+            // from overlying fragment to underlying zap view.
+        }
 
     }
 
@@ -781,14 +852,134 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
+    private fun showSyncContactListPage(contactList: ContactListSharingPreference) {
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
+        val syncContactListFragment =
+            SyncContactListFragment.newInstance(contactList = contactList)
+        supportFragmentManager.commitNow(true) {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
+    }
+
+    override fun showRequestReadContactMandatoryPage() {
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
+        val syncContactListFragment =
+            SyncContactListFragment.newInstance(contactList = ContactListSharingPreference.MANDATORY)
+        supportFragmentManager.commit {
+            add(
+                R.id.sync_contact_fragment_view,
+                syncContactListFragment,
+                SyncContactListFragment.TAG
+            )
+        }
+    }
+
+    fun showAddGender() {
+        mBinding.syncContactFragmentView.visibility = View.VISIBLE
+        val genderFragment =
+            GenderSelectionFragment.newInstance(true)
+
+        if (supportFragmentManager.findFragmentByTag(GenderSelectionFragment.TAG) == null) {
+            supportFragmentManager.commit {
+                add(
+                    R.id.sync_contact_fragment_view,
+                    genderFragment,
+                    GenderSelectionFragment.TAG
+                )
+            }
+        }
+    }
+
     // TODO
     // make this into navgraph and show screens using better logic there.
     // Don't control the logic through HomeActivity for each screen individually.
+    override fun showSyncContactBlockerPage() {
+        supportFragmentManager.commit {
+            replace(
+                R.id.sync_contact_fragment_view,
+                MandatorySyncContactsFragment(),
+                MandatorySyncContactsFragment.TAG
+            )
+        }
+    }
 
+    // TODO
+    // make this into navgraph and show screens using better logic there.
+    // Don't control the logic through HomeActivity for each screen individually.
+    override fun showRecommendationsPage() {
+        if (UserUtil.shouldShowRecommendation()) {
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(R.id.sync_contact_fragment_view, FollowUserRecommendationFragment())
+            }
+        } else {
+            showAddBestiesPage()
+        }
+    }
+
+    override fun showAddBestiesPage() {
+        if (UserUtil.shouldShowAddBestie()) {
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    AddBestiesFragment(),
+                    AddBestiesFragment.TAG
+                )
+            }
+        } else {
+            showPnPermissionPage()
+        }
+
+    }
 
     fun reloadFeed() {
         fragmentsAdapter = null
         setupViewPager()
+    }
+
+
+    override fun showPnPermissionPage() {
+        if (UserUtil.shouldShowPnPermissionPage(this)) {
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    PNPermissionFragment(),
+                    PNPermissionFragment.TAG
+                )
+            }
+        } else {
+            showZapIntroductionFragment()
+        }
+    }
+
+    override fun showZapIntroductionFragment() {
+        if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
+            mBinding.syncContactFragmentView.visibility = View.VISIBLE
+            supportFragmentManager.commit {
+                replace(
+                    R.id.sync_contact_fragment_view,
+                    ZapIntroductionFragment(),
+                    ZapIntroductionFragment.TAG
+                )
+            }
+        } else {
+            finishAdditionalOnboardingAndRestartApp()
+        }
+    }
+
+    override fun finishAdditionalOnboardingAndRestartApp() {
+        mBinding.syncContactFragmentView.visibility = View.GONE
+        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
+        supportFragmentManager.commit(true) {
+            zapIntroFragment?.let { remove(it) }
+        }
+        restartApp()
     }
 
  /*  fun finishAdditionalOnboardingFlow() {
@@ -815,6 +1006,20 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
+    override fun startContactSyncWorker() {
+        val workManager = WorkManager.getInstance(this)
+        val workRequest =
+            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
+        workManager.enqueue(workRequest)
+    }
 
+    fun onGenderAdded() {
+        mBinding.syncContactFragmentView.visibility = View.GONE
+        val genderFragment: Fragment? = supportFragmentManager.findFragmentByTag( GenderSelectionFragment.TAG)
+        supportFragmentManager.commit(true) {
+            genderFragment?.let { remove(it) }
+        }
+        showRecommendationsPage()
+    }
 
 }

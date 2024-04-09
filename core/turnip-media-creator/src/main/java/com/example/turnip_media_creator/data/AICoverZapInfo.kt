@@ -12,6 +12,5 @@ data class AICoverZapInfo(
     val coverId : String,
     val categoryId : String,
     val coverType : String,
-    val url : String,
-    val parentZapBackId : String?
+    val url : String
 ) : Parcelable

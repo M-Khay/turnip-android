@@ -13,6 +13,7 @@ import androidx.navigation.fragment.findNavController
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
@@ -124,7 +125,7 @@ class GenderSelectionFragment : Fragment() {
         userOnboardingViewModel.genderSelected = selectedOption
         if (syncImmediately) {
             userOnboardingViewModel.updateUserGender()
-            (requireActivity() as? UserOnBoardingActivity)?.onGenderAdded()
+            (requireActivity() as? HomeActivity)?.onGenderAdded()
         } else {
             if (OnboardingUtils.getHasUserOnboarded()) {
                 userOnboardingViewModel.updateUserGender()

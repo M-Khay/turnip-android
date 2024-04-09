@@ -1,9 +1,11 @@
 package com.example.turnip_media_creator.view.adapter
 
+import android.graphics.Color
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.turnip_media_creator.data.CoverClassListBody
 import com.example.turnip_media_creator.view.fragment.CategoryListForCoverClassFragment
+import com.example.turnip_media_creator.view.fragment.CoverListForCategoryFragment
 
 class CoverSelectionContainerAdapter(fragment: Fragment, private val coverClassList:List<CoverClassListBody>) :
     FragmentStateAdapter(fragment) {

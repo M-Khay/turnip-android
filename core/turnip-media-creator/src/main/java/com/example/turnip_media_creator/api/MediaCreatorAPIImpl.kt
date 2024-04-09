@@ -20,11 +20,9 @@ import com.example.turnip_media_creator.view.activity.OVERLAY_FILTERS
 import com.example.turnip_media_creator.view.activity.SOURCE_ZAP_ID
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
-import gg.turnip.auth.util.Constants.CAMERA_FRAME_CATEGORY_ID
-import gg.turnip.auth.util.Constants.TEXT_COVER_CATEGORY_ID
-import gg.turnip.auth.util.Prefs
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import java.io.File
 
 class MediaCreatorAPIImpl : MediaCreatorAPI {
 
@@ -92,8 +90,6 @@ class MediaCreatorAPIImpl : MediaCreatorAPI {
                MediaCreatorDatabaseClient.instance.coverClassListDao().saveAllAvailableCoverClassList(
                    it
                )
-               Prefs.putString(TEXT_COVER_CATEGORY_ID, coverClassListResponse.textCoverClassId ?: "")
-               Prefs.putString(CAMERA_FRAME_CATEGORY_ID, coverClassListResponse.imageRequiredClassId ?: "")
            }
         }
     }

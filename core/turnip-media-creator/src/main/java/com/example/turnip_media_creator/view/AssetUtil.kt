@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CategoryCoverDetails
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.view.customTool.MentionToolPanel
@@ -54,12 +53,12 @@ object AssetUtil {
 
     fun configureSelectedOverlay(
         settings: PhotoEditorSettingsList,
-        overlaysToShow: List<CategoryCoverDetails>?,
+        overlaysToShow: MutableList<Pair<CustomZapAsset, File>>,
         context: Context?
     ) {
         val customOverlaysList = mutableListOf<OverlayItem>();
-        overlaysToShow?.forEach { asset ->
-            customOverlaysList.add(getOverlayItemForFile(settings, asset))
+        overlaysToShow.forEach { asset ->
+            customOverlaysList.add(getOverlayItemForFile(settings, asset.first.tag, asset.second))
         }
 
         val staticOverlays = arrayListOf<OverlayItem>()
@@ -72,15 +71,20 @@ object AssetUtil {
 
     fun configureOverlay(
         settings: PhotoEditorSettingsList,
-        overlays: List<CategoryCoverDetails>?,
+        overlays: List<CustomZapAsset>,
         context: Context,
         includeTextCovers: Boolean? = false,
         onlyImageCovers: Boolean
     ) {
         val customOverlaysList = mutableListOf<OverlayItem>()
-        overlays?.forEach { asset ->
-            if ((includeTextCovers == true || !asset.textCover) && ((onlyImageCovers && asset.imageRequired) || (onlyImageCovers.not() && !asset.imageRequired))) {
-                customOverlaysList.add(getOverlayItemForFile(settings, asset))
+        val files = getAllOverlaysDownloaded(context);
+        overlays.forEach { asset ->
+            if ((includeTextCovers == true || asset.textCover != true) && ((onlyImageCovers && asset.imageRequired == true) || (onlyImageCovers.not() && asset.imageRequired != true))) {
+                files?.let { allFiles ->
+                    allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
+                        customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+                    }
+                }
             }
 
         }
@@ -116,22 +120,27 @@ object AssetUtil {
 
     fun configureOverlayCustomZap(
         settings: PhotoEditorSettingsList,
-        overlays: List<CategoryCoverDetails>,
+        overlays: List<CustomZapAsset>,
         context: Context,
         typeList: Array<String>?
-    ): CategoryCoverDetails? {
+    ): Pair<File, CustomZapAsset>? {
         val customOverlaysList = arrayListOf<OverlayItem>()
-        var firstAssetAsBase: CategoryCoverDetails? = null
-        var firstAsset: CategoryCoverDetails? = null
+        val files = getAllOverlaysDownloaded(context)
+        var firstAssetAsBase: File? = null
+        var firstAsset: CustomZapAsset? = null
         typeList?.forEach { type ->
+            files?.let { allFiles ->
                 overlays.forEach { asset ->
-                    if (type == asset.coverType) {
+                    if (type == asset.type) {
+                        allFiles.firstOrNull { it.name.split(".")[0] == asset.tag }?.let { file ->
                             if (firstAssetAsBase == null) {
-                                firstAssetAsBase = asset
+                                firstAssetAsBase = file
                                 firstAsset = asset
                             }
-                            customOverlaysList.add(getOverlayItemForFile(settings, asset))
+                            customOverlaysList.add(getOverlayItemForFile(settings, asset.tag, file))
+                        }
                     }
+                }
             }
         }
         ImglyConfigManager.openCoverTool = false
@@ -143,7 +152,7 @@ object AssetUtil {
             if (customOverlaysList.size > 1) {
                 ImglyConfigManager.openCoverTool = true
             }
-            return firstAsset
+            return Pair(firstAssetAsBase!!, firstAsset!!)
         }
         return null
     }
@@ -192,11 +201,11 @@ object AssetUtil {
     }
 
     fun getOverlayItemForFile(
-        settings: PhotoEditorSettingsList, cover: CategoryCoverDetails
+        settings: PhotoEditorSettingsList, name: String, file: File
     ): OverlayItem {
-        val imageSource = ImageSource.create(Uri.parse(cover.url))
-        settings.config.addAsset(OverlayAsset(cover.name, imageSource, BlendMode.NORMAL, 1f))
-        return OverlayItem(cover.name, cover.name, imageSource)
+        val imageSource = ImageSource.create(file)
+        settings.config.addAsset(OverlayAsset(name, imageSource, BlendMode.NORMAL, 1f))
+        return OverlayItem(name, name, imageSource)
     }
 }
 

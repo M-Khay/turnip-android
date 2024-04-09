@@ -45,6 +45,8 @@ interface AnalyticsApi {
 
     fun optInMixpanel(optIn: Boolean,context: Context)
     fun setMixPanelUserObjectOnce(value: JSONObject)
+
+    fun getMixpanelUserId() : String
 }
 
 data class Trait(val key: String, val value: String)

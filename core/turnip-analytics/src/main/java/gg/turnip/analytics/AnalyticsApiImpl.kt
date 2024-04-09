@@ -106,6 +106,10 @@ object AnalyticsApiImpl : AnalyticsApi {
         mixpanelLogger.setUserPropertiesObjectOnce(value = value)
     }
 
+    override fun getMixpanelUserId(): String {
+        return mixpanelLogger.getUserId()
+    }
+
 
     override fun trackOnMixpanel(event: String, properties: JSONObject) {
         mixpanelLogger.track(event, properties)

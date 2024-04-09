@@ -2,6 +2,7 @@ package com.example.turnip_media_creator.view.widgets
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
@@ -28,7 +29,7 @@ class CoverCategoryView  @JvmOverloads constructor(
     var mCategoryDetails: CoverListForCategoryBody? = null
     var coverCategoryViewPosition = 0
     var layoutManager : LinearLayoutManager? = null
-    var logViewCoverEventFunction : ((List<CategoryCoverDetails>) -> Unit)? = null
+    var logViewCoverEventFunction : ((List<Pair<CategoryCoverDetails,Int>>, Int, String?) -> Unit)? = null
     init {
         binding = DataBindingUtil.inflate(LayoutInflater.from(getContext()), R.layout.cover_category_view,this,true)
     }
@@ -60,15 +61,15 @@ class CoverCategoryView  @JvmOverloads constructor(
         adapter.setOnCoverSelectedClickListener(onCoverSelectedClickListenerLocal)
     }
 
-    fun getCoversInFocus(): List<CategoryCoverDetails> {
-        val coversList = mutableListOf<CategoryCoverDetails>()
+    fun getCoversInFocus(): List<Pair<CategoryCoverDetails,Int>> {
+        val coversList = mutableListOf<Pair<CategoryCoverDetails,Int>>()
         if (mCategoryDetails != null) {
             layoutManager?.let {
-                val firstItem = it.findFirstVisibleItemPosition()
-                val lastItem = it.findLastVisibleItemPosition()
+                val firstItem = it.findFirstCompletelyVisibleItemPosition()
+                val lastItem = it.findLastCompletelyVisibleItemPosition()
                 for (i in firstItem..lastItem) {
-                    if (i < mCategoryDetails!!.coverList.size) {
-                        coversList.add(mCategoryDetails!!.coverList[i])
+                    if (i != -1 && i < mCategoryDetails!!.coverList.size) {
+                        coversList.add(Pair(mCategoryDetails!!.coverList[i],i))
                     }
                 }
             }
@@ -76,8 +77,18 @@ class CoverCategoryView  @JvmOverloads constructor(
         return coversList
     }
 
-    fun setViewCoverFunction(logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit) {
+    fun setViewCoverFunction(logViewCoverEvent: (List<Pair<CategoryCoverDetails,Int>>, Int, String?) -> Unit) {
         logViewCoverEventFunction = logViewCoverEvent
+    }
+
+    var categoryPosition = 0
+
+    fun setCategoryIndex(position: Int) {
+        categoryPosition = position
+    }
+
+    fun getCoverCategotyName(): String? {
+        return mCategoryDetails?.displayName
     }
 
     private val onCoverSelectedClickListenerLocal = object :OnItemClickListener<CategoryCoverDetails>{
@@ -89,13 +100,17 @@ class CoverCategoryView  @JvmOverloads constructor(
 
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-            mCategoryDetails?.coverList?.let { list ->
-
-                layoutManager?.findLastCompletelyVisibleItemPosition()?.let {
-                    if (list.size > it) {
-                        logViewCoverEventFunction?.invoke(listOf(list[it]))
+            try {
+                mCategoryDetails?.coverList?.let { list ->
+                    layoutManager?.findLastCompletelyVisibleItemPosition()?.let {
+                        if (it > -1 && list.size > it && (layoutManager!!.getChildAt(it) as CoverViewForCarouselUI).isImageLoaded()
+                        ) {
+                            logViewCoverEventFunction?.invoke(listOf(Pair(list[it],it)), categoryPosition, mCategoryDetails?.displayName)
+                        }
                     }
                 }
+            } catch (e : Exception) {
+                Log.e("scrollListener", "onScrolled: ", e)
             }
         }
     }

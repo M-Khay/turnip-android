@@ -157,8 +157,7 @@ class AddBestiesFragment : BaseNavFragment(R.layout.fragment_add_besties) {
 
     private fun setupView() {
         binding?.icContact?.let {
-            val resource = Glide.with(requireContext()).asGif()
-                .load(R.drawable.ic_doggie);
+            val resource = Glide.with(requireContext()).asGif().load(R.drawable.ic_doggie);
                 resource.into(it);
                 resource.into(binding!!.icAvatar);
         }

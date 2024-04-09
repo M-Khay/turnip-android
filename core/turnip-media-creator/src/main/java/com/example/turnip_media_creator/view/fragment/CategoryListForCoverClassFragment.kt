@@ -40,10 +40,13 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
 
     val binding  by viewBinding(  FragmentCategoryListForCoverClassBinding::bind )
 
+    lateinit var coverClassName: String
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         arguments?.let {
             coverSelectionContainerViewModel.selectedCoverClassId = it.getString(COVER_CLASS_ID, "")
+            coverClassName = it.getString(COVER_CLASS_NAME).toString()
         }
         childFragmentManager.registerFragmentLifecycleCallbacks(ChildFragmentCallbacks(), false)
     }
@@ -80,7 +83,6 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                         coverSelectionContainerViewModel.getCoverCategoryListForCoverClassNextPage(
                             coverSelectionContainerViewModel.selectedCoverClassId ?: ""
                         )
-
                     }
 
                     override fun isLastPage(): Boolean {
@@ -104,8 +106,6 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                             }
                         }
 
-
-
                         val firstItemVisible = linearLayoutManager.findFirstCompletelyVisibleItemPosition()
                         val lastItemVisible = linearLayoutManager.findLastCompletelyVisibleItemPosition()
 
@@ -113,7 +113,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                             for (i in firstItemVisible..lastItemVisible) {
                                 val view = linearLayoutManager.findViewByPosition(i)
                                 if (  view is CoverCategoryView) {
-                                    logCoverViewEvent(view.getCoversInFocus())
+                                    logCoverViewEvent(view.getCoversInFocus(), i, view.getCoverCategotyName())
                                 }
                             }
                         }
@@ -125,11 +125,12 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
 
     val loggedViewEventCover = mutableListOf<CategoryCoverDetails>()
 
-    private fun logCoverViewEvent(coversInFocus: List<CategoryCoverDetails>) {
+    private fun logCoverViewEvent(coversInFocus: List<Pair<CategoryCoverDetails, Int>>, feedRank : Int, coverCategoryName : String?) {
         coversInFocus.forEach { cover ->
-            if (loggedViewEventCover.lastOrNull { it.coverId == cover.coverId } == null) {
-                loggedViewEventCover.add(cover)
-                MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover.coverId,cover.coverType,getPageType(),cover.aiProperties.faceList.size.toString()  ,cover.aiProperties.minimumCount)
+            if (loggedViewEventCover.lastOrNull { it.coverId == cover.first.coverId } == null) {
+                loggedViewEventCover.add(cover.first)
+                MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover.first.coverId,coverSelectionContainerViewModel.selectedCoverClassId ?: "",getPageType(),cover.first.aiProperties.faceList.size.toString()  ,cover.first.aiProperties.minimumCount, cover_index = cover.second,
+                    cover_category_feed_rank = feedRank, pro = cover.first.pro, cover_class_name = coverClassName, cover_category_name = coverCategoryName)
             }
         }
     }
@@ -143,8 +144,8 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
         ScreenViewEventsLogger(requireContext()).trackCoverPageViewDuration(
             VIEW_COVER_CLASS_PAGE,
             pageViewTimeStamp,
-            arguments?.getString(COVER_CLASS_NAME) ?: "",
-            arguments?.getString(COVER_CLASS_ID) ?: "",
+            coverClassName ?: "",
+            coverSelectionContainerViewModel.selectedCoverClassId ?: "",
             null,
             null,
             currentScrollPosition,
@@ -255,16 +256,16 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
             override fun onItemClick(view: View?, position: Int, data: CoverListForCategoryBody) {
                 CoverListForCategoryFragment.newInstance(
                     data.categoryId, data.displayName,
-                    arguments?.getString(COVER_CLASS_ID) ?: "",
-                    arguments?.getString(COVER_CLASS_NAME) ?: "", data.score.toString(),
+                    coverSelectionContainerViewModel.selectedCoverClassId ?: "",
+                    coverClassName, data.score.toString(),
                     arguments?.getString(GRADIENT_COLOR)?:""
 
                 )
                     .show(childFragmentManager, "CoverListForCategoryFragment")
 
                 ScreenViewEventsLogger(requireContext()).trackSeeAllCoverEvent(
-                    arguments?.getString(COVER_CLASS_NAME) ?: "",
-                    arguments?.getString(COVER_CLASS_ID) ?: "",
+                    coverClassName,
+                    coverSelectionContainerViewModel.selectedCoverClassId ?: "",
                     data.displayName,
                     data.categoryId,
                     position.toString()
@@ -286,8 +287,8 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
 
                 ScreenViewEventsLogger(requireContext()).trackClickCoverEvent(
                     data.coverId,
-                    arguments?.getString(COVER_CLASS_NAME) ?: "",
-                    arguments?.getString(COVER_CLASS_ID) ?: "",
+                    coverClassName,
+                    coverSelectionContainerViewModel.selectedCoverClassId ?: "",
                     additionalData?.displayName,
                     additionalData?.categoryId,
                     COVER_CLASS_PAGE,
@@ -324,8 +325,8 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
         pageViewTimeStamp = System.currentTimeMillis()
         ScreenViewEventsLogger(requireContext()).trackCoverPageViewEvent(
             pageType = COVER_CLASS_PAGE,
-            arguments?.getString(COVER_CLASS_NAME) ?: "",
-            arguments?.getString(COVER_CLASS_ID) ?: "",
+            coverClassName,
+            coverSelectionContainerViewModel.selectedCoverClassId ?: "",
             null,
             null,
             AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()

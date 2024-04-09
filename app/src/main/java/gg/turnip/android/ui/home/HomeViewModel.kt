@@ -92,7 +92,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         Log.d("mukesh", "startApp: ")
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
-                repository.getMeData(accessToken, UserUtil.getUserCountry(context), scope)
+                ApiClient(app).getMeData(accessToken, UserUtil.getUserCountry(context), scope)
             }.handleResponse(context)
         }
     }

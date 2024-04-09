@@ -126,5 +126,7 @@ class CoverViewForCarouselUI @JvmOverloads constructor(
         return view.layoutParams as ConstraintLayout.LayoutParams
     }
 
+    fun isImageLoaded() = binding.categoryPageShimmer.visibility == View.GONE
+
 
 }

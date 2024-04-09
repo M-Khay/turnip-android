@@ -16,7 +16,7 @@ object CategoryListViewHolderFactory {
         inflater: LayoutInflater,
         parent: ViewGroup,
         categoryListItemViewType: Int,
-        logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit
+        logViewCoverEvent: (List<Pair<CategoryCoverDetails,Int>>, Int, String?) -> Unit
     ): BaseViewHolder {
         val viewholder : BaseViewHolder =
             when(categoryListItemViewType){

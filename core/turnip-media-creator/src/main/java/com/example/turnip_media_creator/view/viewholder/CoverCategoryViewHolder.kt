@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view.viewholder
 
+import android.util.Log
 import androidx.databinding.ViewDataBinding
 import com.example.turnip_media_creator.BR
 import com.example.turnip_media_creator.R
@@ -11,7 +12,7 @@ import com.example.turnip_media_creator.view.widgets.CoverCategoryView
 
 class CoverCategoryViewHolder(
     viewDataBinding: ViewDataBinding,
-    val logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit
+    val logViewCoverEvent: (List<Pair<CategoryCoverDetails,Int>>, Int, String?) -> Unit
 ) : BaseViewHolder(viewDataBinding) {
 
     val binding: ViewDataBinding = viewDataBinding
@@ -22,7 +23,9 @@ class CoverCategoryViewHolder(
         clickableViewMap[CoverClickIdentifier.CategoryName.name]= rootView.findViewById(R.id.categoryTitle)
     }
     override fun bind(data: CoverListForCategoryBody, position: Int) {
+        Log.d("mukesh", "bind: $position")
         binding.setVariable(BR.categoryDetails,data)
+        rootView.setCategoryIndex(position)
     }
 
     fun setOnCoverSelectedClickListener(onCoverSelectedClickListener: OnItemClickListenerWithMultipleData<CategoryCoverDetails,CoverListForCategoryBody?>?,position: Int){

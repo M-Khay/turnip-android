@@ -37,7 +37,7 @@ import gg.turnip.streamer.utils.PermissionHelper.REQUEST_CODE_PERMISSION_READ_CO
 class SyncContactListFragment : BaseNavFragment(R.layout.fragment_sync_contact_list) {
 
     var contactList: UserUtil.ContactListSharingPreference? = null
-    val syncContactListViewModel: SyncContactListViewModel by viewModels({ requireActivity() })
+    val syncContactListViewModel: SyncContactListViewModel by viewModels()
 
 
     private var binding: FragmentSyncContactListBinding? = null

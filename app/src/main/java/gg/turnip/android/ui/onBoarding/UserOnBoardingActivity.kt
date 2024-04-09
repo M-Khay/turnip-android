@@ -17,7 +17,6 @@ import com.rooms.network.remote.data.MeResponse
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.ActivityUserOnboardingBinding
-import gg.turnip.android.network.data.onboarding.OnboardUserResponseBody
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
@@ -80,7 +79,6 @@ class UserOnBoardingActivity :
         }
         navController.setGraph(navGraph, bundle)
         startIntroVideoDownload()
-
     }
 
     private fun wireObserver() {
@@ -221,7 +219,7 @@ class UserOnBoardingActivity :
         }
     }
 
-    private fun goToHome() {
+    fun goToHome() {
         val newIntent = HomeActivity.getIntent(this)
         newIntent.data = intent.data
         newIntent.putExtra(Constants.ACTION, intent.getStringExtra(Constants.ACTION))
@@ -299,11 +297,13 @@ class UserOnBoardingActivity :
     }
 
     override fun finishAdditionalOnboardingAndRestartApp() {
-        mBinding.onboardingNavHostContainer.visibility = View.GONE
-        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
-        supportFragmentManager.commit(true) {
-            zapIntroFragment?.let { remove(it) }
-        }
+        //todo
+//        mBinding.onboardingNavHostContainer.visibility = View.GONE
+//        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
+//        supportFragmentManager.commit(true) {
+//            zapIntroFragment?.let { remove(it) }
+//        }
+        goToHome()
     }
 
     override fun showSyncContactBlockerPage() {
@@ -375,8 +375,8 @@ class UserOnBoardingActivity :
         showRecommendationsPage()
     }
 
-    fun onOnBoardingCompleted(data: OnboardUserResponseBody) {
-        viewModel.getMeData(data.accessToken,this)
+    fun onOnBoardingCompleted() {
+        syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
     }
 
 }

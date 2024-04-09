@@ -15,7 +15,7 @@ import com.example.turnip_media_creator.view.viewholder.CoverCategoryViewHolder
 
 class CategoryListForCoverAdapter(
     private val categoryList: CategoryListForCoverClassBody,
-    private val logViewCoverEvent: (List<CategoryCoverDetails>) -> Unit
+    private val logViewCoverEvent: (List<Pair<CategoryCoverDetails,Int>>, Int, String?) -> Unit
 ) : RecyclerView.Adapter<BaseViewHolder>() {
 
     private var seeAllCoversForCategoryClickListener: OnItemClickListener<CoverListForCategoryBody>? =

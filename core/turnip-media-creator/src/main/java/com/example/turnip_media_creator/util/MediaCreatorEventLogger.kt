@@ -152,17 +152,29 @@ class MediaCreatorEventLogger(context: Context?) {
 
     fun logViewCoverEvent(
         cover_id: String,
-        cover_class_name: String,
+        cover_class_id: String,
         page_type: String,
         max_face_count: String,
-        min_face_count: Int
+        min_face_count: Int,
+        cover_index : Int,
+        cover_category_feed_rank : Int,
+        pro : Boolean,
+        cover_class_name : String,
+        cover_category_name : String?
     ) {
         val event = AnalyticsEvents.TRACK_VIEW_COVER
         addPropertyValues("cover_id", cover_id)
-        addPropertyValues("cover_class_name", cover_class_name)
+        addPropertyValues("cover_class_id", cover_class_id)
         addPropertyValues("page_type", page_type)
         addPropertyValues("max_face_count", max_face_count)
         addPropertyValues("min_face_count", min_face_count.toString())
+        addPropertyValues("cover_index", cover_index.toString())
+        addPropertyValues("cover_category_feed_rank", cover_category_feed_rank.toString())
+        addPropertyValues("pro", pro.toString())
+        addPropertyValues("cover_class_name", cover_class_name)
+        cover_category_name?.let {
+            addPropertyValues("cover_category_name", it)
+        }
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, event, firebaseTrackerProperties)
         }

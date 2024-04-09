@@ -17,6 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.turnipstyle.util.RandomUtils.hideKeyboard
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
@@ -123,12 +124,12 @@ class AddGraduationInfoFragment : Fragment() {
         }
 
         binding.continueButton.setOnClickListener {
+            hideKeyboard(requireContext(),binding.searchTextView)
             onboardUser()
         }
 
         binding.backButton.setOnClickListener {
             resetSelectedInstitute()
-
             findNavController().popBackStack()
         }
     }
@@ -207,19 +208,22 @@ class AddGraduationInfoFragment : Fragment() {
             when (it) {
                 is Success<OnboardUserResponse> -> {
                     binding.progressBar.visibility= View.GONE
-
                     AuthUtils.saveAccessToken(it.data.data.accessToken)
                     OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted(it.data.data)
+                    (requireActivity() as? UserOnBoardingActivity)?.saveShouldShowRecommendation(listOf(it.data.data.club))
+                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
                 }
                 is Loading -> {
                     binding.progressBar.visibility= View.VISIBLE
 
                 }
                 is Failed -> {
-//                    if ((it as Failed).apiErrorMessage?.contains("User already onboarded") == true) {
-//                        OnboardingUtils.saveUserOnboardedState(true)
-//                    }
+                    if ((it as Failed).apiErrorMessage?.contains("User already onboarded") == true) {
+                        OnboardingUtils.saveUserOnboardedState(true)
+                        (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
+
+                        //(requireActivity() as UserOnBoardingActivity).goToHome()
+                    }
                 }
 
                 else -> {}

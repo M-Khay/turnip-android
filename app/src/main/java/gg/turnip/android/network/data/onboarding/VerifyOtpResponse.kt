@@ -1,6 +1,7 @@
 package gg.turnip.android.network.data.onboarding
 
 import androidx.annotation.Keep
+import gg.turnip.auth.network.data.MyClubInfo
 import gg.turnip.streamer.ui.streamSetup.gameSelect.FeatureFlags
 
 @Keep
@@ -14,7 +15,8 @@ data class VerifyOtpResponseBody(
     val newUser: Boolean,
     val accessToken: String,
     val firebaseToken: String,
-)
+    val contactList : String?,
+    )
 
 @Keep
 data class OnboardingUser(

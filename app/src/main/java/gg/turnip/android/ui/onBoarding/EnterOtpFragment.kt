@@ -32,6 +32,7 @@ import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -168,6 +169,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                         requireActivity().finish()
                                     } else {
                                         findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                    }
+                                    it.data.data.contactList?.let {
+                                        UserUtil.saveUserContactListSharingPreference(it)
                                     }
                                 }
                             }

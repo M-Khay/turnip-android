@@ -140,7 +140,7 @@ open class BaseLoginActivity : AppCompatActivity() {
         )
     }
 
-    private fun saveShouldShowRecommendation(userData: List<MyClubInfo>) {
+    fun saveShouldShowRecommendation(userData: List<MyClubInfo>) {
         userData.forEach {
             UserUtil.setShouldShowRecommendations(it.shouldShowRecommendedProfiles ?: false, it._id)
         }

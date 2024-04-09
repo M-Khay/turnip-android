@@ -185,7 +185,7 @@ class CoverListForCategoryFragment : DialogFragment() {
             })
     }
 
-    val coverViewEventSet : MutableSet<CategoryCoverDetails> = mutableSetOf()
+    val coverViewEventSet : MutableSet<Pair<CategoryCoverDetails, Int>> = mutableSetOf()
 
     private fun setupUI() {
         if (arguments?.getString(
@@ -243,9 +243,10 @@ class CoverListForCategoryFragment : DialogFragment() {
                         }
                     }
 
-                    adapter.getCoverInFocus(gridLayoutManager.findFirstCompletelyVisibleItemPosition())?.let {
+                    val firstVisibleIndex = gridLayoutManager.findFirstCompletelyVisibleItemPosition()
+                    adapter.getCoverInFocus(firstVisibleIndex)?.let {
                         Log.d("mukesh", "onListScrolled: ${it.name}")
-                        coverViewEventSet.add(it)
+                        coverViewEventSet.add(Pair(it,firstVisibleIndex))
                         if (coverViewEventSet.size > 10) {
                             logAllViewEvents()
                         }
@@ -256,9 +257,12 @@ class CoverListForCategoryFragment : DialogFragment() {
     }
 
     private fun logAllViewEvents() {
+        val coverClassName = arguments?.getString(COVER_CLASS_NAME) ?: ""
+        val coverCategoryName = arguments?.getString(CATEGORY_NAME)
         coverViewEventSet.forEach {
-            MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover_id = it.coverId,cover_class_name = it.coverType,
-                page_type = getPageType(), max_face_count = it.aiProperties.faceList.size.toString(), min_face_count = it.aiProperties.minimumCount)
+            MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover_id = it.first.coverId,cover_class_id = coverSelectionContainerViewModel.selectedCoverClassId ?:"",
+                page_type = getPageType(), max_face_count = it.first.aiProperties.faceList.size.toString(), min_face_count = it.first.aiProperties.minimumCount,
+                cover_category_feed_rank = 0, cover_index = it.second, pro = it.first.pro, cover_category_name = coverCategoryName, cover_class_name = coverClassName)
         }
         coverViewEventSet.clear()
     }

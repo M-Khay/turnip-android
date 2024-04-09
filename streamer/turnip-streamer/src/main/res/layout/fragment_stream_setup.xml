@@ -816,7 +816,8 @@
                 android:layout_below="@+id/custom_rtmp"
                 android:lineSpacingExtra="4.8sp"
                 style="@style/Rubik14spGreyMediumNormal"
-                android:text="@string/stream_setup_note" />
+                android:text="@string/stream_setup_note"
+                android:visibility="gone"/>
 
         </RelativeLayout>
     </androidx.core.widget.NestedScrollView>

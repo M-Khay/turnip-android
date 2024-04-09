@@ -32,6 +32,7 @@ import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.auth.util.UserUtil.saveUserCountryNameCode
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -66,6 +67,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
+        saveUserCountryNameCode(args?.userCountryCodeName?:"in")
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
         val userCountryPhoneCode =
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
@@ -313,6 +315,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
 
     companion object {
         val isLogginIn = "isLogginIn"
+        val userCountryCodeName = "userCountryCodeName"
         const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
 

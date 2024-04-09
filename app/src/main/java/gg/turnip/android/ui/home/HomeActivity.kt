@@ -477,6 +477,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                         true,
                         null,
                         null,
+                        null,
                         OnboardingUtils.OnboardingStage.ADD_BIRTHDATE
                     )::class.java
                 )
@@ -492,7 +493,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             startActivity(
                 Intent(
                     this,
-                    UserOnBoardingActivity.newInstance(true, profilePicUrl, userName)::class.java
+                    UserOnBoardingActivity.newInstance(true,null, profilePicUrl, userName)::class.java
                 )
             )
             finish()

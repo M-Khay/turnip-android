@@ -63,6 +63,7 @@ class UserOnBoardingActivity :
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
+        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName)
         bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
@@ -233,6 +234,7 @@ class UserOnBoardingActivity :
     companion object {
         val IS_LOGGING_IN = "is_logging_in"
         var isLoggingIn: Boolean = false
+        var userCountryCodeName: String? = "in"
         var profilePicUrl: String? = ""
         var userName: String? = ""
         var onboardingStage: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
@@ -241,6 +243,7 @@ class UserOnBoardingActivity :
         @JvmStatic
         fun newInstance(
             isLoggingInValue: Boolean = false,
+            userCountryCodeNameValue:String? = "in",
             profilePicUrlValue: String? = "",
             userHandleValue: String? = "",
             onboardingStageValue: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
@@ -250,6 +253,7 @@ class UserOnBoardingActivity :
                 profilePicUrl = profilePicUrlValue
                 userName = userHandleValue
                 onboardingStage = onboardingStageValue
+                userCountryCodeName= userCountryCodeNameValue
             }
         }
 

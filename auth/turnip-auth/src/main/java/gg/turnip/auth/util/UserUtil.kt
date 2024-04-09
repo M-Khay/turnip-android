@@ -197,6 +197,11 @@ object UserUtil {
         }
     }
 
+    fun setUserCountryNameCode(context: Context){
+        val userCountryNameCode  = detectNetworkCountry(context)?: detectSIMCountry(context)?: USER_DAFULT_COUNTRY_NAME_CODE
+        saveUserCountryNameCode(userCountryNameCode )
+    }
+
     fun saveUserCountryNameCode(userCountryNameCode: String) {
         Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
 

@@ -29,6 +29,10 @@
             app:argType="string"
             android:defaultValue=""
             app:nullable="true"/>
+        <argument
+            android:name="userCountryCodeName"
+            app:argType="string"
+            android:defaultValue="in" />
 
 
     </fragment>

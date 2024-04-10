@@ -218,12 +218,7 @@ class CoverListForCategoryFragment : DialogFragment() {
                 }
 
                 override fun isLastPage(): Boolean {
-                    if (coverSelectionContainerViewModel.getNextTokenForCoverList()
-                            .isNullOrEmpty()
-                    ) {
-                        return true
-                    }
-                    return false
+                    return coverSelectionContainerViewModel.getNextTokenForCoverList().isNullOrEmpty()
                 }
 
                 override fun isLoading(): Boolean {

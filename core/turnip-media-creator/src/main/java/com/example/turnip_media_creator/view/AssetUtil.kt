@@ -195,7 +195,7 @@ object AssetUtil {
         settings: PhotoEditorSettingsList, cover: CategoryCoverDetails
     ): OverlayItem {
         val imageSource = ImageSource.create(Uri.parse(cover.url))
-        settings.config.addAsset(OverlayAsset(cover.name, imageSource, BlendMode.NORMAL, 1f))
+        settings.config.addAsset(true,OverlayAsset(cover.name, imageSource, BlendMode.NORMAL, 1f))
         return OverlayItem(cover.name, cover.name, imageSource)
     }
 }

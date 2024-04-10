@@ -28,6 +28,7 @@ import com.example.turnip_media_creator.view.OnItemClickListener
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
+import com.example.turnip_media_creator.view.adapter.PaginationScrollListener
 import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -59,10 +60,56 @@ class TextBackgroundFragment : Fragment() {
         mBinding.closeButton.setOnClickListener {
             requireActivity().finish()
         }
-        mBinding.textBgSelectionRv.addOnItemTouchListener(listener)
+        initAdapter()
         wireObserver()
         coverSelectionContainerViewModel.getCoverListForCoverCategory(Prefs.getString(Constants.TEXT_COVER_CATEGORY_ID))
 
+    }
+
+    private fun initAdapter() {
+        mBinding.textBgSelectionRv.addOnItemTouchListener(listener)
+        val layoutManager = LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false)
+
+        mBinding.textBgSelectionRv.layoutManager = layoutManager
+
+        adapter = TextBGSelectionAdapter(
+            requireContext(), mutableListOf(),
+            object : OnItemClickListener<CategoryCoverDetails> {
+                override fun onItemClick(
+                    view: View?,
+                    position: Int,
+                    data: CategoryCoverDetails
+                ) {
+                    onTextBackgroundSelected(data)
+                }
+            }, 0
+        )
+        mBinding.textBgSelectionRv.adapter = adapter
+
+        mBinding.textBgSelectionRv.addOnScrollListener(object :
+            PaginationScrollListener(layoutManager) {
+            override fun loadMoreItems() {
+            }
+
+            override fun isLastPage(): Boolean {
+                return coverSelectionContainerViewModel.getNextTokenForCoverList() == null
+            }
+
+            override fun isLoading(): Boolean {
+                return isLoadingMoreZaps
+            }
+
+            override fun onListScrolled(
+                firstVisibleItemPosition: Int,
+                visibleItemCount: Int,
+                totalItemCount: Int
+            ) {
+                if (isLoadingMoreZaps.not() && firstVisibleItemPosition + visibleItemCount + 4 > totalItemCount) {
+                    coverSelectionContainerViewModel.getCoverListForCoverCategoryNextPage(Prefs.getString(Constants.TEXT_COVER_CATEGORY_ID))
+                }
+            }
+
+        })
     }
 
     private fun wireObserver() {
@@ -77,10 +124,13 @@ class TextBackgroundFragment : Fragment() {
                 }
 
                 is Loading -> {
+                    isLoadingMoreZaps = true
                     //showLoadingEffectWithShimmer()
                 }
 
-                else -> {}
+                else -> {
+                    isLoadingMoreZaps = false
+                }
             }
         }
         coverSelectionContainerViewModel.coverListForCategoryResponseNextPage.observe(
@@ -96,8 +146,13 @@ class TextBackgroundFragment : Fragment() {
                     coverSelectionContainerViewModel.setNextTokenForCoverList(state.data.data.nextToken)
                     adapter?.setCoverListNextPage(state.data.data.coverList)
                 }
+                is Loading -> {
+                    isLoadingMoreZaps = true
 
-                else -> {}
+                }
+                else -> {
+                    isLoadingMoreZaps = false
+                }
             }
         }
 
@@ -190,23 +245,6 @@ class TextBackgroundFragment : Fragment() {
 
 
     private fun populateOverlays(data: CoverListForCategoryBody) {
-
-        mBinding.textBgSelectionRv.layoutManager =
-            LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false)
-
-        adapter = TextBGSelectionAdapter(
-            requireContext(), mutableListOf(),
-            object : OnItemClickListener<CategoryCoverDetails> {
-                override fun onItemClick(
-                    view: View?,
-                    position: Int,
-                    data: CategoryCoverDetails
-                ) {
-                    onTextBackgroundSelected(data)
-                }
-            }, 0
-        )
-        mBinding.textBgSelectionRv.adapter = adapter
         adapter?.setCoverList(data.coverList)
         adapter?.setCoverWidth(data.width)
 //        if (validOverlays.size - selectedItem <= validOverlays.size - 4) {

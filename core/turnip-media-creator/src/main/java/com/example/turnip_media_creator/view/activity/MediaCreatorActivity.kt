@@ -11,6 +11,7 @@ import android.os.*
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.camera.core.ImageCapture.*
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
@@ -27,6 +28,8 @@ import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.data.*
 import com.example.turnip_media_creator.databinding.ActivityMediaCreatorBinding
+import com.example.turnip_media_creator.network.Loading
+import com.example.turnip_media_creator.network.Success
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
 import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
@@ -80,13 +83,35 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     var imageInputOverlay: CategoryCoverDetails? = null
     var parentZapBackId: String? = null
     var allowedModules : String? = null
+    val aiCoverCreatorViewModel: AICoverCreatorViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_media_creator)
         actionBar?.hide()
         logFeedViewEvent()
+        wireObservers()
         initView()
+    }
+
+    private fun wireObservers() {
+        aiCoverCreatorViewModel.coverDetails.observe(this) {
+            when (it) {
+                is Success<CoverDetailsResponse> -> {
+                    onOverlayForTextSelected(
+                        it.data.data,
+                        coverProperty = "text_based_cover",
+                        imageInput = "",
+                        overlaysToShow = null
+                    )
+                }
+
+                is Loading -> {
+                }
+
+                else -> {}
+            }
+        }
     }
 
     private fun initView() {
@@ -166,16 +191,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             )
         }
 
-//        coverId?.trim().let { id ->
-//            ImglyConfigManager.overlays?.firstOrNull {
-//                it._id == id
-//            }?.let { asset ->
-//                AssetUtil.getAllOverlaysDownloaded(this)
-//                    ?.firstOrNull { it.path.contains(asset.tag) }?.let { file ->
-//                        cameraFragment?.onCoverSelected(Pair(asset, file))
-//                    }
-//            }
-//        }
+        coverId?.trim()?.let { id ->
+            aiCoverCreatorViewModel.getCoverDetails(id,baseContext)
+        }
+
         coverCategory?.let {
             tabOptions.second.firstOrNull { it is CoverBackgroundFragment }?.let { fragment ->
                 (fragment as CoverBackgroundFragment).setCategorySelected(it)
@@ -532,7 +551,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 }
 
                 override fun onLoadCleared(placeholder: Drawable?) {
-                    TODO("Not yet implemented")
                 }
 
                 override fun onResourceReady(

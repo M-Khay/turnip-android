@@ -102,10 +102,15 @@ class CoverCategoryView  @JvmOverloads constructor(
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             try {
                 mCategoryDetails?.coverList?.let { list ->
-                    layoutManager?.findLastCompletelyVisibleItemPosition()?.let {
-                        if (it > -1 && list.size > it && (layoutManager!!.getChildAt(it) as CoverViewForCarouselUI).isImageLoaded()
-                        ) {
-                            logViewCoverEventFunction?.invoke(listOf(Pair(list[it],it)), categoryPosition, mCategoryDetails?.displayName)
+                    val lastItem: Int = layoutManager?.findLastCompletelyVisibleItemPosition() ?: -1
+                    val firstItem: Int = layoutManager?.findFirstCompletelyVisibleItemPosition() ?: -1
+                    for (i in firstItem..lastItem) {
+                        if (i > -1 && list.size > i) {
+                            logViewCoverEventFunction?.invoke(
+                                listOf(Pair(list[i], i)),
+                                categoryPosition,
+                                mCategoryDetails?.displayName
+                            )
                         }
                     }
                 }

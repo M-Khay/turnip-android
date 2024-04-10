@@ -147,6 +147,7 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID)
         )
+        AppsFlyerLib.getInstance().setCustomerUserId(AnalyticsApiImpl.getMixpanelUserId())
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
@@ -157,7 +158,9 @@ class TurnipApplication : Application() {
             Log.d(TAG, "onConversionDataSuccess: $p0")
             val copyObject = JSONObject()
             p0?.forEach { (key, value) ->
-                copyObject.put(key, value.toString())
+                if (value != null && key != null) {
+                    copyObject.put(key, value.toString())
+                }
             }
             val gcdDataEmpty = p0.isNullOrEmpty()
             val mixPanelTrackerProperties = JSONObject()

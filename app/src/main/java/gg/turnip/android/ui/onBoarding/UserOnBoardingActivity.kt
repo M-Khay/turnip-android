@@ -1,36 +1,22 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.commit
-import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
-import androidx.work.WorkManager
 import com.rooms.network.remote.data.MeResponse
-import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.ActivityUserOnboardingBinding
-import gg.turnip.android.network.data.onboarding.OnboardUserResponseBody
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.home.HomeActivity
-import gg.turnip.android.ui.onBoarding.add_bestie.AddBestiesFragment
-import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
-import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
-import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_BIRTHDATE
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ENTER_PHONE_NUMBER
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.StatefulResult
@@ -38,15 +24,9 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import gg.turnip.streamer.utils.PermissionHelper
 
 
-class UserOnBoardingActivity :
-    SyncContactListFragment.SyncContactFragmentListListener,
-    FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
-    AddBestiesFragment.AddBestieFragmentListener,
-    PNPermissionFragment.PNPermissionFragmentListener,
-    ZapIntroductionFragment.ZapIntroductionFragmentListener ,BaseLoginActivity() {
+class UserOnBoardingActivity : BaseLoginActivity() {
 
     lateinit var mBinding : ActivityUserOnboardingBinding
 
@@ -92,93 +72,6 @@ class UserOnBoardingActivity :
         })
     }
 
-    private fun startAdditionalOnboarding(meResponse: MeResponse) {
-        // if app has restarted atleast once then this additional onboarding is never required.
-        syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-
-        if (UserUtil.hasZapFeatureFlagEnabled().not()) {
-            // if user does not have zap feature enable,
-            // no further action required.
-            return
-        }
-        val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
-
-        if(currentClub?.gender.isNullOrEmpty() && OnboardingUtils.isGenderUpdated().isEmpty()) {
-            showAddGender()
-        }
-    }
-
-
-    private fun showSyncContactListPage(contactList: UserUtil.ContactListSharingPreference) {
-        mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-        val syncContactListFragment =
-            SyncContactListFragment.newInstance(contactList = contactList)
-        supportFragmentManager.commitNow(true) {
-            add(
-                R.id.onboarding_nav_host_container,
-                syncContactListFragment,
-                SyncContactListFragment.TAG
-            )
-        }
-    }
-
-    fun showAddGender() {
-        mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-        val genderFragment =
-            GenderSelectionFragment.newInstance(true)
-
-        if (supportFragmentManager.findFragmentByTag(GenderSelectionFragment.TAG) == null) {
-            supportFragmentManager.commit {
-                add(
-                    R.id.onboarding_nav_host_container,
-                    genderFragment,
-                    GenderSelectionFragment.TAG
-                )
-            }
-        }
-    }
-
-
-    private fun syncContactsIfRequired(contactList: UserUtil.ContactListSharingPreference) {
-        if (contactList == UserUtil.ContactListSharingPreference.SYNCED) {
-            // if contacts are already synced
-            // no further action required.
-            showRecommendationsPage()
-            return
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                    this, listOf(Manifest.permission.READ_CONTACTS)
-                )
-            ) {
-                when (contactList) {
-                    UserUtil.ContactListSharingPreference.OPTIONAL -> {
-                        if (OnboardingUtils.hasShownContactSyncPage().not()) {
-                            showSyncContactListPage(contactList)
-                        }
-                    }
-                    UserUtil.ContactListSharingPreference.MANDATORY -> {
-                        showSyncContactListPage(contactList)
-                    }
-                    else -> {
-                        startContactSyncWorker()
-                        showRecommendationsPage()
-                    }
-                }
-
-            } else {
-                // if you already have contacts sync permission
-                startContactSyncWorker()
-                showRecommendationsPage()
-            }
-        } else {
-            // Android version below M we don't need runtime permission
-            startContactSyncWorker()
-            showRecommendationsPage()
-        }
-    }
-
-
     override fun onStart() {
         super.onStart()
     }
@@ -196,8 +89,7 @@ class UserOnBoardingActivity :
                 meData?.let {
                     saveMeResponse(meData)
                     OnboardingUtils.saveUserOnboardedState(true)
-                    startAdditionalOnboarding(it)
-                    //goToHome()
+                    goToHome()
                 }
 
                 mBinding.onboardingProgressBar.visibility = View.GONE
@@ -270,117 +162,4 @@ class UserOnBoardingActivity :
             return userOnboardingItent
         }
     }
-
-
-    override fun showPnPermissionPage() {
-        if (UserUtil.shouldShowPnPermissionPage(this)) {
-            mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(
-                    R.id.onboarding_nav_host_container,
-                    PNPermissionFragment(),
-                    PNPermissionFragment.TAG
-                )
-            }
-        } else {
-            showZapIntroductionFragment()
-        }
-    }
-
-    override fun showZapIntroductionFragment() {
-        if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
-            mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(
-                    R.id.onboarding_nav_host_container,
-                    ZapIntroductionFragment(),
-                    ZapIntroductionFragment.TAG
-                )
-            }
-        } else {
-            finishAdditionalOnboardingAndRestartApp()
-        }
-    }
-
-    override fun finishAdditionalOnboardingAndRestartApp() {
-        mBinding.onboardingNavHostContainer.visibility = View.GONE
-        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)
-        supportFragmentManager.commit(true) {
-            zapIntroFragment?.let { remove(it) }
-        }
-    }
-
-    override fun showSyncContactBlockerPage() {
-        supportFragmentManager.commit {
-            replace(
-                R.id.onboarding_nav_host_container,
-                MandatorySyncContactsFragment(),
-                MandatorySyncContactsFragment.TAG
-            )
-        }
-    }
-
-    // TODO
-    // make this into navgraph and show screens using better logic there.
-    // Don't control the logic through HomeActivity for each screen individually.
-    override fun showRecommendationsPage() {
-        if (UserUtil.shouldShowRecommendation()) {
-            mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(R.id.onboarding_nav_host_container, FollowUserRecommendationFragment())
-            }
-        } else {
-            showAddBestiesPage()
-        }
-    }
-
-    override fun showAddBestiesPage() {
-        if (UserUtil.shouldShowAddBestie()) {
-            mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(
-                    R.id.onboarding_nav_host_container,
-                    AddBestiesFragment(),
-                    AddBestiesFragment.TAG
-                )
-            }
-        } else {
-            showPnPermissionPage()
-        }
-
-    }
-
-    override fun showRequestReadContactMandatoryPage() {
-        mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-        val syncContactListFragment =
-            SyncContactListFragment.newInstance(contactList = UserUtil.ContactListSharingPreference.MANDATORY)
-        supportFragmentManager.commit {
-            add(
-                R.id.onboarding_nav_host_container,
-                syncContactListFragment,
-                SyncContactListFragment.TAG
-            )
-        }
-    }
-
-    fun startContactSyncWorker() {
-        val workManager = WorkManager.getInstance(this)
-        val workRequest =
-            ContactSyncWorker.buildRequest(ContactSyncWorker.CONTACT_SYNC_FOR_RECOMMENDATION)
-        workManager.enqueue(workRequest)
-    }
-
-    fun onGenderAdded() {
-        mBinding.onboardingNavHostContainer.visibility = View.GONE
-        val genderFragment: Fragment? = supportFragmentManager.findFragmentByTag( GenderSelectionFragment.TAG)
-        supportFragmentManager.commit(true) {
-            genderFragment?.let { remove(it) }
-        }
-        showRecommendationsPage()
-    }
-
-    fun onOnBoardingCompleted(data: OnboardUserResponseBody) {
-        viewModel.getMeData(data.accessToken,this)
-    }
-
 }

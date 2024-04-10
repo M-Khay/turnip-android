@@ -13,7 +13,6 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CategoryCoverDetails
 import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.data.ZapImageInfo
@@ -108,7 +107,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
         var listOfModules : Array<String>? = intent.getStringArrayExtra(ALLOWED_MODULE)
 
         val selectedOverlayPair =
-            AssetUtil.configureOverlayCustomZap(settings, emptyList(),baseContext,type)
+            AssetUtil.configureOverlayCustomZap(settings,ImglyConfigManager.overlays!!,baseContext,type)
         if (selectedOverlayPair == null) {
             settings.configure<UiConfigMainMenu> {
                 it.setToolList(getToolsListCustomOverlayZap(listOfModules))
@@ -116,20 +115,20 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             return  settings
         } else {
             settings.configure<LoadSettings> {
-                it.source = Uri.parse(selectedOverlayPair.url)
+                it.source = selectedOverlayPair.first.toUri()
             }.configure<UiConfigMainMenu> {
                 it.setToolList(getToolsListCustomOverlayZap(listOfModules))
             }
-            selectedOverlay = selectedOverlayPair
+            selectedOverlay = selectedOverlayPair.second
         }
         settings.configure<LoadSettings> {
             it.source = uri
         }
 
         MediaCreatorEventLogger(baseContext).trackOpenEditor("image_based_cover","",
-            coverId = ( selectedOverlay)?.coverId ?: "",
-            coverType = (selectedOverlay)?.coverType ?: "",
-            anonymous = (selectedOverlay)?.anonymous?.toString() ?: "false"
+            coverId = ( selectedOverlay)?._id ?: "",
+            coverType = (selectedOverlay)?.type ?: "",
+            anonymous = (selectedOverlay)?.attributes?.get("anonymous")?.toString() ?: "false"
         )
 
 
@@ -141,7 +140,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
     var stickers: List<CustomZapAsset>? = null
 
-    var selectedOverlay : CategoryCoverDetails? = null
+    var selectedOverlay : CustomZapAsset? = null
 
     var settingsList : EditorSDKResult? = null
 
@@ -164,14 +163,13 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 
             val overlayData = data.settingsList[OverlaySettings::class.java].overlayAsset
             var coverAsset: CustomZapAsset? = null;
-//            ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }?.let {
-//                    asset -> coverAsset = asset
-//            }
-
-
+            ImglyConfigManager.overlays?.firstOrNull { it.tag == overlayData.id }?.let {
+                    asset -> coverAsset = asset
+            }
 
             if (coverAsset != null) {
-                //selectedOverlay = coverAsset
+                selectedOverlay = coverAsset
+
             }
 
             var imageMetadata: StringBuilder? = null;
@@ -190,8 +188,8 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                     e.printStackTrace()
                 }
             }
-            val minTags = selectedOverlay?.minimumTagCount?.toInt() ?: 0
-            val minImages = selectedOverlay?.minimumImageCount?.toInt() ?: 0
+            val minTags = selectedOverlay?.minimumTagCount ?: 0
+            val minImages = selectedOverlay?.minimumImageCount ?: 0
             var minTagsDone = minTags == 0
             var minImagesDone = minImages == 0
             val textArray : MutableList<String> = mutableListOf()
@@ -250,7 +248,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
                 return
             } else{
                 setResult(RESULT_OK, Intent().apply {
-                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?.coverId,null,file.path,coverType = selectedOverlay?.coverType, "",
+                putExtra(META_INFO, ZapImageInfo(data.resultUri,selectedOverlay?._id,null,file.path,coverType = selectedOverlay?.type, selectedOverlay?.getAttributesString(),
                     sourceZapId =sourceZapId, sourceCtaSubType = ctaSubType, texts = textArray.toTypedArray()))
             })
             finish()
@@ -295,11 +293,10 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
 //        val stream = contentResolver.openInputStream(uri)
         val selectedOverlayPair =
             AssetUtil.getOverlayForCustomType(baseContext, type, ImglyConfigManager.overlays!!)
-        //TODO
-//        selectedOverlay = selectedOverlayPair?
-//        selectedOverlayPair?.first?.let {
-//            onImageSelected(it.toUri(), type)
-//        }
+        selectedOverlay = selectedOverlayPair?.second
+        selectedOverlayPair?.first?.let {
+            onImageSelected(it.toUri(), type)
+        }
     }
 
     private fun onImageSelected(selectedImageUri: Uri?, type: Array<String>?) {

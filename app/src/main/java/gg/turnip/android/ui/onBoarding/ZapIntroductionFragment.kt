@@ -14,6 +14,7 @@ import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import gg.turnip.android.R
+import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.util.OnboardingUtils
 
@@ -41,7 +42,7 @@ class ZapIntroductionFragment : Fragment() {
             OnboardingUtils.setHasShownZapIntroductionFragment(true)
         } else {
             OnboardingUtils.setHasShownZapIntroductionFragment(false)
-            (activity as UserOnBoardingActivity).finishAdditionalOnboardingAndRestartApp()
+            (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
         }
     }
 
@@ -79,7 +80,8 @@ class ZapIntroductionFragment : Fragment() {
              when (playbackState) {
                  Player.STATE_ENDED -> {
                      OnboardingUtils.setHasShownZapIntroductionFragment(true)
-                     (activity as UserOnBoardingActivity).finishAdditionalOnboardingAndRestartApp()
+                     (activity as HomeActivity).finishAdditionalOnboardingAndRestartApp()
+                     (activity as HomeActivity).reloadFeed()
                  }
              }
          }

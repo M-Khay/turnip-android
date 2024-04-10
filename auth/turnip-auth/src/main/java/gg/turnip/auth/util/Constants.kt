@@ -40,7 +40,5 @@ object Constants {
     const val EXPLORE_FEED_VISIT_COUNT = "explore_feed_widget_count"
     const val USER_SELECTED_INTEREST_LIST = "user_selected_interest_list"
     const val CAN_INVITE_PEOPLE = "can_invite_people"
-    const val TEXT_COVER_CATEGORY_ID = "textCoverClassId"
-    const val CAMERA_FRAME_CATEGORY_ID = "cameraFrameClassId"
 
 }

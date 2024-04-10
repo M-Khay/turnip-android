@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view.fragment
 
+import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -30,10 +31,11 @@ import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
-import com.example.turnip_media_creator.data.CategoryCoverDetails
+import com.example.turnip_media_creator.data.CustomZapAsset
 import com.example.turnip_media_creator.databinding.FragmentCameraCaptureBinding
 import com.example.turnip_media_creator.util.AnalyticsEvents
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
+import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.activity.MediaCreatorActivity
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_IMAGE
 import com.example.turnip_media_creator.view.activity.ZAPPING_USER_NAME
@@ -42,26 +44,14 @@ import com.turnipstyle.UiUtil
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.permission.util.PermissionsUtil
+import gg.turnip.streamer.utils.PermissionHelper
 import java.io.*
 import java.lang.Long
 import java.nio.ByteBuffer
 import java.util.*
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
-import kotlin.Array
-import kotlin.Boolean
-import kotlin.ByteArray
 import kotlin.Comparator
-import kotlin.Exception
-import kotlin.IllegalStateException
-import kotlin.Int
-import kotlin.RuntimeException
-import kotlin.String
-import kotlin.Throws
-import kotlin.apply
-import kotlin.arrayOf
-import kotlin.isInitialized
-import kotlin.let
 
 class CameraCaptureFragment : Fragment() {
 
@@ -82,7 +72,7 @@ class CameraCaptureFragment : Fragment() {
     private var mBackgroundThread: HandlerThread? = null
     private var file: File? = null
     private val REQUEST_CAMERA_PERMISSION = 200
-    var overlaySelected: CategoryCoverDetails? = null
+    var overlaySelected: Pair<CustomZapAsset, File>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -189,7 +179,7 @@ class CameraCaptureFragment : Fragment() {
             mBinding.zapperProfileOthers.visibility = View.GONE
             mBinding.zapperProfileOthersName.visibility = View.GONE
             if (overlaySelected != null) {
-                val overlayVerb = overlaySelected?.presentVerb
+                val overlayVerb = overlaySelected?.first?.presentVerb
                 if (overlayVerb.isNullOrEmpty().not()) {
                     UiUtil.setBoldTextToTextView(
                         "You",
@@ -197,7 +187,7 @@ class CameraCaptureFragment : Fragment() {
                         mBinding.zapActionVerb
                     )
                 }
-                if (overlaySelected?.anonymous == true) {
+                if (overlaySelected?.first?.attributes?.get("anonymous").toString() == "true") {
                     mBinding.zappingSecretly.visibility = View.VISIBLE
                 } else {
                     mBinding.zappingSecretly.visibility = View.GONE
@@ -219,7 +209,8 @@ class CameraCaptureFragment : Fragment() {
                 "",
                 mBinding.zapperProfileOthersName
             )
-            if (overlaySelected != null && overlaySelected?.anonymous == true
+            if (overlaySelected != null && overlaySelected?.first?.attributes?.get("anonymous")
+                    .toString() == "true"
             ) {
                 mBinding.zappingSecretly.visibility = View.VISIBLE
             } else {
@@ -260,7 +251,7 @@ class CameraCaptureFragment : Fragment() {
             mBinding.coverSelected.visibility = View.GONE
         } else {
             mBinding.coverSelected.visibility = View.VISIBLE
-            Glide.with(requireContext()).load(overlaySelected!!.url).into(mBinding.coverSelected)
+            Glide.with(requireContext()).load(overlaySelected!!.second).into(mBinding.coverSelected)
         }
         mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.camera_icon)
         setupYouAreZappingView()
@@ -734,7 +725,7 @@ class CameraCaptureFragment : Fragment() {
         }
     }
 
-    fun onCoverSelected(asset: CategoryCoverDetails?) {
+    fun onCoverSelected(asset: Pair<CustomZapAsset, File>?) {
         overlaySelected = asset
         updateSelectedCoverView()
     }

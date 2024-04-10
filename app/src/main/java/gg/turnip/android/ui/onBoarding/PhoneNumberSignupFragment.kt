@@ -60,10 +60,13 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         super.onCreate(savedInstanceState)
 
         if (OnboardingUtils.hasVerifiedPhoneNumber()) {
-            findNavController().navigate(
-                R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
-            )
-            //findNavController().navigate(R.id.enterUserNameFragment)
+            try {
+                findNavController().navigate(
+                    R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
+                )
+            } catch (e : Exception) {
+                findNavController().navigate(R.id.enterUserNameFragment)
+            }
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())

@@ -26,6 +26,8 @@ import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
 
 
+private val DEFAULT_COUNTRY_CODE = "in"
+
 class UserOnBoardingActivity : BaseLoginActivity() {
 
     lateinit var mBinding : ActivityUserOnboardingBinding
@@ -43,7 +45,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
-        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName)
+        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName ?: DEFAULT_COUNTRY_CODE)
         bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
@@ -126,7 +128,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
     companion object {
         val IS_LOGGING_IN = "is_logging_in"
         var isLoggingIn: Boolean = false
-        var userCountryCodeName: String? = "in"
+        var userCountryCodeName: String? = DEFAULT_COUNTRY_CODE
         var profilePicUrl: String? = ""
         var userName: String? = ""
         var onboardingStage: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
@@ -135,7 +137,7 @@ class UserOnBoardingActivity : BaseLoginActivity() {
         @JvmStatic
         fun newInstance(
             isLoggingInValue: Boolean = false,
-            userCountryCodeNameValue:String? = "in",
+            userCountryCodeNameValue:String? = DEFAULT_COUNTRY_CODE,
             profilePicUrlValue: String? = "",
             userHandleValue: String? = "",
             onboardingStageValue: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER

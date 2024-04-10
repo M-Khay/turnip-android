@@ -452,6 +452,7 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 )
             }
             false -> {
+                sharedViewModel.isCustomRtmpSelected.postValue(false)
                 removeRTMPasSelectedAccount()
             }
         }

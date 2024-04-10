@@ -287,14 +287,17 @@ class ProfileSearchFragment : BaseNavFragment(R.layout.fragment_profile_search) 
                 .getRecentlySearedProfileList().reversed()
 
             Dispatchers.Main {
-                when (recentlySearchedProfile.size) {
-                    0 -> {
-                        setupEmptySearchView()
-                        adapter?.setLastSearchedProfileList(recentlySearchedProfile)
-                    }
-                    else -> {
-                        setupSavedSearchResultView()
-                        adapter?.setLastSearchedProfileList(recentlySearchedProfile)
+                if (isAdded && isResumed) {
+                    when (recentlySearchedProfile.size) {
+                        0 -> {
+                            setupEmptySearchView()
+                            adapter?.setLastSearchedProfileList(recentlySearchedProfile)
+                        }
+
+                        else -> {
+                            setupSavedSearchResultView()
+                            adapter?.setLastSearchedProfileList(recentlySearchedProfile)
+                        }
                     }
                 }
             }

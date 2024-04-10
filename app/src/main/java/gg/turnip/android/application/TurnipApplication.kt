@@ -34,6 +34,7 @@ import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -134,7 +135,6 @@ class TurnipApplication : Application() {
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
         MediaCreatorDatabaseClient.initMediaCreatorDatabase(this)
-        
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
     }
@@ -164,6 +164,8 @@ class TurnipApplication : Application() {
             if (gcdDataEmpty.not())
                 mixPanelTrackerProperties.put(Constants.APPSFLYER_ACQUISITION_DATA, copyObject)
             mixPanelTrackerProperties.put(Constants.GCD_DATA_EMPTY, gcdDataEmpty)
+            mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
+            mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                 ?.trackOnMixpanel(
                     Constants.APPSFLYER_GCD_RESPONSE,
@@ -205,7 +207,6 @@ class TurnipApplication : Application() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
     }
-    
     
     companion object {
         const val TAG = "TurnipApplication"

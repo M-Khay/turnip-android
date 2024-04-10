@@ -33,7 +33,6 @@ class MainAppModuleEventTracker (context: Context?) {
         pageType: String,
         timeStamp: Long,
         extraProperties: Map<String, String>? = null
-        
     ) {
         val eventName = TRACK_PAGE_VIEW
         addPropertyValues("page_type", pageType)

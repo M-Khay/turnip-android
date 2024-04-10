@@ -505,7 +505,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
             put("phone_number", "${args.countryCode}${args.phoneNumber}")
             put("dismiss_trigger", dismissReason)
             put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
-            put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+            if (gcdDataReceived)
+                put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
         }
         trackPageViewEventDuration(
             AnalyticsConstants.TRACK_VIEW_OTP_ONBOARDING_PAGE,
@@ -521,7 +522,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         
         val extraProperties = mutableMapOf<String, String>().apply {
             put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
-            put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+            if (gcdDataReceived)
+                put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
         }
         trackPageViewEvent(AnalyticsConstants.TRACK_OTP_ONBOARDING_PAGE, extraProperties)
         

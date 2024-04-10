@@ -126,7 +126,8 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
             put("default_country_code",defaultCountryCode.toString())
             put("phone_number","${userCountry?.countryPhoneCode.toString()}${mBinding.userPhoneNumber.text.toString()}")
             put("dismiss_trigger",dismissReason)
-            put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
+            if (gcdDataReceived)
+                put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
             put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
         }
         trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
@@ -140,7 +141,8 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         
         val extraProperties = mutableMapOf<String,String>().apply {
             put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
-            put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
+            if (gcdDataReceived)
+                put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
         }
         trackPageViewEvent(AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
         

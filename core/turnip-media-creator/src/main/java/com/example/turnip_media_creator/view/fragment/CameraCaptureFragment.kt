@@ -116,7 +116,6 @@ class CameraCaptureFragment : Fragment() {
         }
 
         mBinding.cameraCaptureButton.clickWithDebounce {
-            Log.d(MediaCreatorActivity.TAG, "initView: ")
             mBinding.cameraCaptureButton.setBackgroundResource(R.drawable.imgly_button_shutter_animation_frame_00005)
             takePicture()
         }
@@ -271,7 +270,6 @@ class CameraCaptureFragment : Fragment() {
     }
 
     override fun onPause() {
-        Log.e(MediaCreatorActivity.TAG, "onPause")
         //closeCamera();
         stopBackgroundThread()
         cameraDevice?.close()
@@ -423,7 +421,6 @@ class CameraCaptureFragment : Fragment() {
             e.printStackTrace()
         }
     }
-
 
     val readerListener: ImageReader.OnImageAvailableListener =
         object : ImageReader.OnImageAvailableListener {

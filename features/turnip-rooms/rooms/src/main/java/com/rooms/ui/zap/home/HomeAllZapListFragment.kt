@@ -37,6 +37,7 @@ import com.bumptech.glide.request.transition.Transition
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentHomeAllZapListBinding
 import com.example.tunrip_mqtt.TurnipMqttAPI
+import com.example.turnip_media_creator.data.AICoverZapInfo
 import com.example.turnip_media_creator.data.ProfileSource
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.firebase.dynamiclinks.PendingDynamicLinkData
@@ -1250,6 +1251,37 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                         }
                     }
                     showZapSuccessToast()
+                    data.data.data.let { zapDetails ->
+                        homeZapSharedViewModel.zapImageInfo?.let { zapUploadInfo ->
+                            ZapEventTrackerHelper(requireContext()).trackPostNewZap(
+                                zapDetails._id,
+                                zapUploadInfo.timestamp,
+                                zapDetails.parentZapDetails?._id ?: "",
+                                zapUploadInfo.coverId,
+                                zapUploadInfo.coverType,
+                                zapUploadInfo.attributes,
+                                zapUploadInfo.sourceCtaSubType,
+                                zapDetails.analytics
+                            )
+                            homeZapSharedViewModel.zapImageInfo = null
+                        }
+
+                        homeZapSharedViewModel.aiZapInfo?.let { zapUploadInfo ->
+                            val imageInfo = Gson().fromJson(zapUploadInfo, AICoverZapInfo::class.java)
+
+                            ZapEventTrackerHelper(requireContext()).trackPostNewZap(
+                                zapDetails._id,
+                                imageInfo.timestamp,
+                                zapDetails.parentZapDetails?._id ?: "",
+                                imageInfo.coverId,
+                                imageInfo.coverType,
+                                imageInfo.properties.toString(),
+                                "",
+                                zapDetails.analytics
+                            )
+                            homeZapSharedViewModel.aiZapInfo = null
+                        }
+                    }
                     homeZapSharedViewModel._uploadStateResponse.postValue(null)
                 } else if (state == "processing" || state == "uploading" && getFeedType() == ZapFeedType.HOME) {
                     scheduleStatusUpdate(data.data.data._id)

@@ -212,9 +212,9 @@ class AICoverCreatorActivity : FragmentActivity() {
         }
     }
 
-    private fun launchPickFriendFragment(it: FaceItem, phone: String?) {
+    private fun launchPickFriendFragment(it: FaceItem, name: String?) {
         MediaCreatorEventLogger(this).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","add_new_image")})
-        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.phoneNumber == phone  }?.also { it.userUploadedImage = null }, coverId = coverId).show(supportFragmentManager, "AddPickFriend")
+        AddOrPickFriendFragment(it,selectedUsers.firstOrNull { it.name == name  }?.also { it.userUploadedImage = null }, coverId = coverId).show(supportFragmentManager, "AddPickFriend")
     }
 
     private fun showSelectionForRemoveOption(item: FaceItem) {
@@ -226,13 +226,13 @@ class AICoverCreatorActivity : FragmentActivity() {
             }
 
             override fun onSelectNewImage() {
-                val phone = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.phoneNumber
-                launchPickFriendFragment(item,phone)
+                val name = selectedFacePairs.firstOrNull { it.first.index == item.index }?.first?.profileName
+                launchPickFriendFragment(item,name)
                 MediaCreatorEventLogger(this@AICoverCreatorActivity).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","change_image")})
             }
 
             override fun onChangeUser() {
-                removeSelection(item)
+                //removeSelection(item)
                 launchPickFriendFragment(item,null)
                 MediaCreatorEventLogger(this@AICoverCreatorActivity).trackClickEvent(pageType = getPageType(), eventName = "click_add_image", extraProperties = mutableMapOf<String, String>().apply { put("action","pick_another_friend")})
             }
@@ -257,7 +257,7 @@ class AICoverCreatorActivity : FragmentActivity() {
         croppedBmp: Bitmap,
         data: ContactList
     ) {
-        removeSelectedItem(item)
+        removeSelection(item)
         val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
         selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
         selectedUsers.add(data)
@@ -277,6 +277,7 @@ class AICoverCreatorActivity : FragmentActivity() {
             selectedFacePairs.removeAt(index)
         }
         return index
+
     }
 
     private fun removeSelection(item: FaceItem): Int {
@@ -290,6 +291,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     }
 
     fun onPreExistingMediaExist(data: ContactList, item: FaceItem) {
+        removeSelection(item)
         selectedUsers.add(data)
         selectedFacePairs.add(Pair(FaceUploadData(item.index,data.userUploadedImage!!,data.profileId,data.name,data.phoneNumber),""))
         mBinding.faceSelectionContainer.children.forEach {

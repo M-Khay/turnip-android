@@ -138,7 +138,7 @@ class UploadAiCoverFacesWorker(
                 }
             }
             startTimestamp?.let {
-                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,aiCoverInfo?.coverId,aiCoverInfo?.coverType,null,null, responseData.analytics)
+                //zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,aiCoverInfo?.coverId,aiCoverInfo?.coverType,null,null, responseData.analytics)
             }
             return Result.success()
         } else {

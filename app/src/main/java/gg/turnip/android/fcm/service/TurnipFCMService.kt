@@ -40,6 +40,7 @@ import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.data.InAppAction
 import gg.turnip.streamer.network.remote.ResponseHandler
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.ANALYTICS
 import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
@@ -196,7 +197,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         val intent = PendingIntent.getActivity(
             applicationContext,
             notificationId,
-            getIntentForAction(deeplink, action, title, message.messageId, description),
+            getIntentForAction(deeplink, action, title, message.messageId, description, analytics),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -310,7 +311,8 @@ class TurnipFCMService : FirebaseMessagingService() {
     }
 
     private fun getIntentForAction(
-        deeplink: String?, action: String?, title: String?, messageId: String?, description: String?
+        deeplink: String?, action: String?, title: String?, messageId: String?, description: String?,
+        analytics: String?
     ): Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
         if (action == InAppAction.OPEN_ROOM.action || action == InAppAction.OPEN_ZAP.action || action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
@@ -325,6 +327,7 @@ class TurnipFCMService : FirebaseMessagingService() {
                 putExtra(TITLE, title)
                 putExtra(DESCRIPTION, description)
                 putExtra(MESSAGE_ID, messageId)
+                putExtra(ANALYTICS, analytics)
             }
         }
         return intent

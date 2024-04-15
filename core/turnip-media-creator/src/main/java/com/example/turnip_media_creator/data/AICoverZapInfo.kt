@@ -13,5 +13,6 @@ data class AICoverZapInfo(
     val categoryId : String,
     val coverType : String,
     val url : String,
-    val parentZapBackId : String?
+    val parentZapBackId : String?,
+    val timestamp : Long = System.currentTimeMillis()
 ) : Parcelable

@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view.activity
 
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -7,21 +8,36 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.RelativeLayout
+import androidx.activity.viewModels
 import androidx.annotation.MainThread
+import androidx.core.graphics.drawable.toBitmap
+import androidx.core.net.toUri
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.DecodeFormat
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
+import com.bumptech.glide.request.target.CustomTarget
+import com.bumptech.glide.request.transition.Transition
 import com.esafirm.imagepicker.features.*
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.data.CategoryCoverDetails
+import com.example.turnip_media_creator.data.CoverListForCategoryResponse
 import com.example.turnip_media_creator.data.ImglyConfigManager
 import com.example.turnip_media_creator.databinding.WhosZappingViewBinding
+import com.example.turnip_media_creator.network.Loading
+import com.example.turnip_media_creator.network.Success
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.AssetUtil
 import com.example.turnip_media_creator.view.fragment.AddTextDialog
+import com.example.turnip_media_creator.view.fragment.CoverSelectionContainerViewModel
 import com.turnipstyle.UiUtil
 import gg.turnip.auth.util.AuthPrefsUtil
 import ly.img.android.pesdk.annotations.OnEvent
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.model.config.ImageStickerAsset
+import ly.img.android.pesdk.backend.model.config.OverlayAsset
+import ly.img.android.pesdk.backend.model.constant.BlendMode
 import ly.img.android.pesdk.backend.model.state.*
 import ly.img.android.pesdk.backend.model.state.layer.ImageStickerLayerSettings
 import ly.img.android.pesdk.backend.model.state.layer.SpriteLayerSettings
@@ -30,6 +46,7 @@ import ly.img.android.pesdk.ui.model.state.UiConfigOverlay
 import ly.img.android.pesdk.ui.model.state.UiStateMenu
 import ly.img.android.pesdk.ui.panels.OverlayToolPanel
 import ly.img.android.pesdk.ui.panels.TextToolPanel
+import ly.img.android.pesdk.ui.panels.item.OverlayItem
 import ly.img.android.pesdk.ui.widgets.EditorRootView
 
 class CustomPhotoEditorActivity : PhotoEditorActivity() {
@@ -39,6 +56,8 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
     var showDialog = true
     var fragment: AddTextDialog? = null
     var whosZappingView: WhosZappingViewBinding? = null
+    val coverSelectionContainerViewModel: CoverSelectionContainerViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -49,6 +68,88 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
             }
         }
         setupAdditionalViewItems()
+        wireObservers()
+        intent.getStringExtra(CATEGORY_ID_FETCH)?.let {
+            fetchCoversForCategory(it)
+        }
+    }
+
+    private fun wireObservers() {
+        coverSelectionContainerViewModel.coverListForCategoryResponse.observe(this) { state ->
+            when (state) {
+                is Success<CoverListForCategoryResponse> -> {
+                    //stopLoadingEffectWithShimmer()
+                    addCoversForSelection(state.data.data.coverList)
+                }
+
+                is Loading -> {
+                }
+
+                else -> {
+                }
+            }
+        }
+    }
+
+    private fun addCoversForSelection(coverList: List<CategoryCoverDetails>) {
+        val overlayList = mutableListOf<OverlayItem>()
+        coverList.forEach {
+            Glide.with(baseContext)
+                .load(it.url)
+                .format(DecodeFormat.PREFER_ARGB_8888)
+                .diskCacheStrategy(DiskCacheStrategy.ALL)
+                .into(object : CustomTarget<Drawable>() {
+                    override fun onLoadFailed(errorDrawable: Drawable?) {
+                    }
+
+                    override fun onLoadCleared(placeholder: Drawable?) {
+                    }
+
+                    override fun onResourceReady(
+                        resource: Drawable,
+                        transition: Transition<in Drawable>?
+                    ) {
+                        val tempFile = MediaUtil.bitmapToFileInInternalStorage(
+                            resource.toBitmap(),
+                            baseContext
+                        )
+
+                        tempFile?.toUri()?.let { fileUri ->
+                            val source = ImageSource.create(fileUri)
+                            val asset = OverlayAsset(it.coverId,source, BlendMode.NORMAL,1f)
+                            stateHandler[AssetConfig::class.java].addAsset(asset)
+                            overlayList.add(OverlayItem(it.coverId, it.name, source))
+
+                            if (coverList.size == overlayList.size || overlayList.size == 2) {
+                                Log.d(TAG, "onResourceReady: ")
+                                stateHandler.getSettingsModel(UiConfigOverlay::class.java).setOverlayList(overlayList)
+                            }
+                        }
+                    }
+
+                })
+        }
+    }
+
+    fun attachOverlay(config: OverlayAsset) {
+        val layerSettings =
+            stateHandler.getSettingsModel<LayerListSettings>(LayerListSettings::class.java)
+        val spriteLayerSettings = stateHandler.createLayerSettingsModel(
+            ImageStickerLayerSettings::class.java, *arrayOf<Any>(config)
+        ) as SpriteLayerSettings
+        val selectLayer =
+            stateHandler.getStateModel(CanvasSettings::class.java).autoSelectSprites
+        if (selectLayer) {
+            layerSettings.addAndSelectLayer(spriteLayerSettings)
+        } else {
+            layerSettings.addLayer(spriteLayerSettings)
+            stateHandler.getStateModel(UiStateMenu::class.java).goBackwards(false)
+        }
+    }
+
+
+    private fun fetchCoversForCategory(it: String) {
+        coverSelectionContainerViewModel.getCoverListForCoverCategory(it)
     }
 
     private fun setupAdditionalViewItems() {

@@ -7,4 +7,4 @@ import gg.turnip.auth.network.data.MyClubInfo
 data class OnboardUserResponse(val data: OnboardUserResponseBody)
 
 @Keep
-data class OnboardUserResponseBody(val onboarded: Boolean,val accessToken:String, val club: MyClubInfo)
+data class OnboardUserResponseBody(val onboarded: Boolean,val accessToken:String, val clubs: List<MyClubInfo>)

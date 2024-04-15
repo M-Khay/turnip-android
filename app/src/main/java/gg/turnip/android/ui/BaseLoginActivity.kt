@@ -102,17 +102,10 @@ open class BaseLoginActivity : AppCompatActivity() {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                 ?.setUserId(userId)
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.FIRST_NAME, userData.firstName ?: "")
-                )
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.LAST_NAME, userData.lastName ?: "")
-                )
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKey(
-                    Pair(Constants.EMAIL, userData.email ?: "")
-                )
+                ?.setCustomKeyList(listOf(Pair(Constants.LAST_NAME, userData.lastName ?: ""),
+                    Pair(Constants.FIRST_NAME, userData.firstName ?: ""),
+                    Pair(Constants.EMAIL, userData.email ?: ""),
+                    Pair(Constants.ZAPS, if (userData.featureFlags?.zaps == true) "true" else "false")))
         } else {
             val primaryClub = AuthPrefsUtil.getPrimaryClubId()
             userData.clubs.firstOrNull {it._id == primaryClub}?.let {

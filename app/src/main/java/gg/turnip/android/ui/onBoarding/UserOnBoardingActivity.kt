@@ -191,9 +191,7 @@ class UserOnBoardingActivity :
             is Success<LiveEvent<MeResponse>> -> {
                 val meData = it.data.getContentIfNotHandled()
                 meData?.let {
-                    saveMeResponse(meData)
-                    OnboardingUtils.saveUserOnboardedState(true)
-                    startAdditionalOnboarding(it)
+                    saveMeData(meData, it)
                     //goToHome()
                 }
 
@@ -217,6 +215,15 @@ class UserOnBoardingActivity :
                 mBinding.onboardingProgressBar.visibility = View.GONE
             }
         }
+    }
+
+    private fun saveMeData(
+        meData: MeResponse,
+        it: MeResponse
+    ) {
+        saveMeResponse(meData)
+        OnboardingUtils.saveUserOnboardedState(true)
+        startAdditionalOnboarding(it)
     }
 
     fun goToHome() {

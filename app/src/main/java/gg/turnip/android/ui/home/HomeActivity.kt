@@ -83,6 +83,7 @@ import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.*
 import gg.turnip.streamer.utils.Constants.ACTION
+import gg.turnip.streamer.utils.Constants.ANALYTICS
 import gg.turnip.streamer.utils.Constants.DESCRIPTION
 import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
@@ -592,13 +593,15 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         val title = intent.getStringExtra(TITLE) ?: ""
         val desc = intent.getStringExtra(DESCRIPTION) ?: ""
         val messageId = intent.getStringExtra(MESSAGE_ID) ?: ""
+        val analytics = intent.getStringExtra(ANALYTICS) ?: ""
         val deviceId = getUniqueDeviceId(this)
         ZapEventTrackerHelper(applicationContext).trackPNClick(
             action,
             title,
             messageId,
             deviceId,
-            desc
+            desc,
+            analytics
         )
     }
 

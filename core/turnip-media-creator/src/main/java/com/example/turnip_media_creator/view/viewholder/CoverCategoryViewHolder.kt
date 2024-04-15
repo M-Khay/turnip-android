@@ -23,7 +23,6 @@ class CoverCategoryViewHolder(
         clickableViewMap[CoverClickIdentifier.CategoryName.name]= rootView.findViewById(R.id.categoryTitle)
     }
     override fun bind(data: CoverListForCategoryBody, position: Int) {
-        Log.d("mukesh", "bind: $position")
         binding.setVariable(BR.categoryDetails,data)
         rootView.setCategoryIndex(position)
     }

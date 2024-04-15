@@ -239,11 +239,14 @@ class CoverListForCategoryFragment : DialogFragment() {
                     }
 
                     val firstVisibleIndex = gridLayoutManager.findFirstCompletelyVisibleItemPosition()
-                    adapter.getCoverInFocus(firstVisibleIndex)?.let {
-                        Log.d("mukesh", "onListScrolled: ${it.name}")
-                        coverViewEventSet.add(Pair(it,firstVisibleIndex))
-                        if (coverViewEventSet.size > 10) {
-                            logAllViewEvents()
+                    val lastVisibleIndex = gridLayoutManager.findLastVisibleItemPosition()
+                    for (i in firstVisibleIndex..lastVisibleIndex) {
+                        adapter.getCoverInFocus(i)?.let {
+                            Log.d("mukesh", "onListScrolled: ${it.name}")
+                            coverViewEventSet.add(Pair(it, i))
+                            if (coverViewEventSet.size > 10) {
+                                logAllViewEvents()
+                            }
                         }
                     }
                 }

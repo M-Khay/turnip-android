@@ -41,6 +41,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
     val binding  by viewBinding(  FragmentCategoryListForCoverClassBinding::bind )
 
     lateinit var coverClassName: String
+    lateinit var linearLayoutManager : LinearLayoutManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,7 +69,7 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
 
     private fun setupUI() {
         lifecycleScope.launch {
-            val linearLayoutManager =
+             linearLayoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.VERTICAL, false)
             if (categoryListAdapter == null) {
                 binding.categoryListRV.layoutManager = linearLayoutManager
@@ -106,31 +107,47 @@ class CategoryListForCoverClassFragment : Fragment(R.layout.fragment_category_li
                             }
                         }
 
-                        val firstItemVisible = linearLayoutManager.findFirstCompletelyVisibleItemPosition()
-                        val lastItemVisible = linearLayoutManager.findLastCompletelyVisibleItemPosition()
-
-                        categoryListAdapter?.let {coverAdapter ->
-                            for (i in firstItemVisible..lastItemVisible) {
-                                val view = linearLayoutManager.findViewByPosition(i)
-                                if (  view is CoverCategoryView) {
-                                    logCoverViewEvent(view.getCoversInFocus(), i, view.getCoverCategotyName())
-                                }
-                            }
-                        }
+                        onVerticalScrollDetected(firstVisibleItemPosition)
                     }
                 })
             }
         }
     }
 
+    private fun onVerticalScrollDetected(firstVisibleItemPosition: Int) {
+        val lastItemVisible = linearLayoutManager.findLastCompletelyVisibleItemPosition()
+        categoryListAdapter?.let { coverAdapter ->
+            for (i in firstVisibleItemPosition..lastItemVisible) {
+                val view = linearLayoutManager.findViewByPosition(i)
+                if (view is CoverCategoryView) {
+                    logCoverViewEvent(view.getCoversInFocus(), i, view.getCoverCategotyName())
+                }
+            }
+        }
+    }
+
     val loggedViewEventCover = mutableListOf<CategoryCoverDetails>()
 
+
     private fun logCoverViewEvent(coversInFocus: List<Pair<CategoryCoverDetails, Int>>, feedRank : Int, coverCategoryName : String?) {
-        coversInFocus.forEach { cover ->
-            if (loggedViewEventCover.lastOrNull { it.coverId == cover.first.coverId } == null) {
-                loggedViewEventCover.add(cover.first)
-                MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover.first.coverId,coverSelectionContainerViewModel.selectedCoverClassId ?: "",getPageType(),cover.first.aiProperties.faceList.size.toString()  ,cover.first.aiProperties.minimumCount, cover_index = cover.second,
-                    cover_category_feed_rank = feedRank, pro = cover.first.pro, cover_class_name = coverClassName, cover_category_name = coverCategoryName)
+
+        if (isResumed ) {
+            coversInFocus.forEach { cover ->
+                if (loggedViewEventCover.lastOrNull { it.coverId == cover.first.coverId } == null) {
+                    loggedViewEventCover.add(cover.first)
+                    MediaCreatorEventLogger(requireContext()).logViewCoverEvent(
+                        cover.first.coverId,
+                        coverSelectionContainerViewModel.selectedCoverClassId ?: "",
+                        getPageType(),
+                        cover.first.aiProperties.faceList.size.toString(),
+                        cover.first.aiProperties.minimumCount,
+                        cover_index = cover.second,
+                        cover_category_feed_rank = feedRank,
+                        pro = cover.first.pro,
+                        cover_class_name = coverClassName,
+                        cover_category_name = coverCategoryName
+                    )
+                }
             }
         }
     }

@@ -68,7 +68,7 @@ class CoverCategoryView  @JvmOverloads constructor(
                 val firstItem = it.findFirstCompletelyVisibleItemPosition()
                 val lastItem = it.findLastCompletelyVisibleItemPosition()
                 for (i in firstItem..lastItem) {
-                    if (i != -1 && i < mCategoryDetails!!.coverList.size) {
+                    if (i != -1 && i < mCategoryDetails!!.coverList.size /*&& (layoutManager.getChildAt(i) as CoverViewForCarouselUI).isImageLoaded()*/) {
                         coversList.add(Pair(mCategoryDetails!!.coverList[i],i))
                     }
                 }
@@ -101,17 +101,29 @@ class CoverCategoryView  @JvmOverloads constructor(
     private val scrollListener = object : RecyclerView.OnScrollListener() {
         override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
             try {
-                mCategoryDetails?.coverList?.let { list ->
-                    val lastItem: Int = layoutManager?.findLastCompletelyVisibleItemPosition() ?: -1
-                    val firstItem: Int = layoutManager?.findFirstCompletelyVisibleItemPosition() ?: -1
-                    for (i in firstItem..lastItem) {
-                        if (i > -1 && list.size > i) {
-                            logViewCoverEventFunction?.invoke(
-                                listOf(Pair(list[i], i)),
-                                categoryPosition,
-                                mCategoryDetails?.displayName
-                            )
+                if (dx > 0) {
+                    mCategoryDetails?.coverList?.let { list ->
+                        val lastItem: Int =
+                            layoutManager?.findLastCompletelyVisibleItemPosition() ?: -1
+                        val firstItem: Int =
+                            layoutManager?.findFirstCompletelyVisibleItemPosition() ?: -1
+                        for (i in firstItem..lastItem) {
+                            if (i > -1 && list.size > i) {
+                                logViewCoverEventFunction?.invoke(
+                                    listOf(Pair(list[i], i)),
+                                    categoryPosition,
+                                    mCategoryDetails?.displayName
+                                )
+                            }
                         }
+                    }
+                } else if (categoryPosition == 0) {
+                    mCategoryDetails?.coverList?.let { list ->
+                        logViewCoverEventFunction?.invoke(
+                            listOf(Pair(list[0], 0)),
+                            categoryPosition,
+                            mCategoryDetails?.displayName
+                        )
                     }
                 }
             } catch (e : Exception) {

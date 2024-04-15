@@ -429,9 +429,9 @@ class UploadZapWorker(
         if (zapBackResponse is PostZapBackResponse) {
             val zapBackDetails = zapBackResponse.data
             zapId = zapBackDetails._id
-            startTimestamp?.let {
-                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)
-            }
+//            startTimestamp?.let {
+//                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, zapBackDetails.analytics)
+//            }
             postUploadStatus(FETCH_URL_WEIGHTAGE)
             return Result.success()
         } else {
@@ -458,9 +458,9 @@ class UploadZapWorker(
         if (postZapResponse is PostNewZapResponse) {
 
             zapId = postZapResponse.data._id
-            startTimestamp?.let {
-                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, postZapResponse.data.analytics)
-            }
+//            startTimestamp?.let {
+//                zapEventTrackerHelper?.trackPostNewZap(zapId ?: "", it, parentZapId,coverId,coverType,attributes,sourceCtaSubType, postZapResponse.data.analytics)
+//            }
             return Result.success()
         } else {
             return if (retryAttempts > 0) {

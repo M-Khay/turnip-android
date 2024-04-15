@@ -7,12 +7,25 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
-import androidx.work.*
+import androidx.work.Constraints
+import androidx.work.Data
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import com.example.turnip_media_creator.data.CustomZapAssetsResponse
 import com.example.turnip_media_creator.data.ZapImageInfo
 import com.rooms.network.data.clubdetail.FollowProfileResponse
 import com.rooms.network.data.clubdetail.FollowState
-import com.rooms.network.data.zap.*
+import com.rooms.network.data.zap.AllReactionsOnZapResponse
+import com.rooms.network.data.zap.Profile
+import com.rooms.network.data.zap.RecommendLessRequest
+import com.rooms.network.data.zap.RecommendedProfileListResponse
+import com.rooms.network.data.zap.SetUserInterestRequest
+import com.rooms.network.data.zap.UserInterestFeedObject
+import com.rooms.network.data.zap.ZapBackUploadUrlRequest
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.network.data.zap.reaction.CustomZapReactionsResponse
 import com.rooms.network.data.zap.reaction.PostZapReactionRequest
 import com.rooms.network.data.zap.reaction.ZapReactionRequest
@@ -31,10 +44,19 @@ import gg.turnip.auth.util.UserUtil
 import gg.turnip.auth.util.UserUtil.getUserSelectedInterestList
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.network.remote.*
+import gg.turnip.streamer.network.remote.ApiConstant
+import gg.turnip.streamer.network.remote.ResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandler
+import gg.turnip.streamer.network.remote.StatefulResponseHandlerWithLiveEvent
+import gg.turnip.streamer.network.remote.StatefulResult
 import gg.turnip.streamer.utils.LiveEvent
 import gg.turnip.streamer.utils.Log
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.ResponseBody
@@ -499,7 +521,7 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         }
     }
 
-    private val aiZapWorkerObserver: Observer<WorkInfo> = Observer<WorkInfo> { workInfo ->
+    private val aiZapWorkerObserver: Observer<WorkInfo> = Observer { workInfo ->
         Log.d(BaseZapFragment.TAG, "uploadZap $workInfo ")
         if (workInfo?.state == WorkInfo.State.SUCCEEDED) {
             val progress = workInfo.outputData

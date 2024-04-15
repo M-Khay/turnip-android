@@ -44,6 +44,9 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import gg.turnip.analytics.ScreenViewEventsLogger
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.Constants.CAMERA_FRAME_CATEGORY_ID
+import gg.turnip.auth.util.Constants.TEXT_COVER_CATEGORY_ID
+import gg.turnip.auth.util.Prefs
 import ly.img.android.pesdk.PhotoEditorSettingsList
 import ly.img.android.pesdk.backend.decoder.ImageSource
 import ly.img.android.pesdk.backend.layer.TextGlLayer
@@ -69,6 +72,7 @@ const val IS_ZAPPING_ANONYMOUSLY = "is_zapping_anonymously"
 const val OVERLAY_FILTERS = "overlay_filers"
 const val DEFAULT_TAB = "default_tab"
 const val ADDITIONAL_PARAMS = "additionalParams"
+const val CATEGORY_ID_FETCH = "fetch_category_id"
 
 class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
 
@@ -500,10 +504,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         META_INFO,
                         ZapImageInfo(
                             data.resultUri,
-                            coverAsset?.coverId,
+                            selectedOverlay?.coverId,
                             selectedOverlayCategoryId,
                             file.path,
-                            coverAsset?.coverType,
+                            selectedOverlay?.coverType,
                             "",
                             null,
                             null,
@@ -531,6 +535,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         overlaysToShow: MutableList<CategoryCoverDetails>?
     ) {
         selectedOverlay = null
+        overlaysConfigured = null
         onImageSelected(selectedImageUri, coverProperty,imageInput, overlaysToShow)
     }
 
@@ -587,6 +592,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         isZappingAnonymously: Boolean = false
     ) {
         Log.d(TAG, "onImageSelected: ")
+        overlaysConfigured = overlaysToShow
         if (selectedImageUri == null) {
             Toast.makeText(this, getString(R.string.error), Toast.LENGTH_SHORT).show()
             return
@@ -619,6 +625,9 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         photoEditorIntent.putExtra(ZAPPING_USER_NAME, zappingUserName)
         photoEditorIntent.putExtra(ZAPPING_USER_IMAGE, zappingUserImage)
         photoEditorIntent.putExtra(IS_ZAPPING_ANONYMOUSLY, isZappingAnonymously)
+        if (overlaysConfigured.isNullOrEmpty()) {
+            photoEditorIntent.putExtra(CATEGORY_ID_FETCH, Prefs.getString(if (selectedOverlay?.textCover == true) TEXT_COVER_CATEGORY_ID else CAMERA_FRAME_CATEGORY_ID ))
+        }
         PhotoEditorBuilder(photoEditorIntent)
             .setSettingsList(settingsList)
             .startActivityForResult(this, PESDK_RESULT_IMAGE_PROCESSED_RESULT)
@@ -723,6 +732,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         overlaysToShow: MutableList<CategoryCoverDetails>?
     ) {
         imageInputOverlay = null
+        overlaysConfigured = overlaysToShow
         asset?.let {
             if (asset.imageRequired) {
                 val cameraFragmentIndex: Int = mAdapter!!.getCameraFragmentIndex()

@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
@@ -279,7 +280,11 @@ class ZapEventTrackerHelper(context: Context?) {
     }
 
     private fun addPropertyValuesJson(key: String, json: JsonElement) {
-        mixPanelTrackerProperties.put(key, json)
+        try {
+            mixPanelTrackerProperties.put(key, json.asString)
+        } catch (e : Exception) {
+
+        }
         firebaseTrackerProperties.add(Property(key, json.toString()))
     }
 
@@ -516,13 +521,17 @@ class ZapEventTrackerHelper(context: Context?) {
         title: String,
         messageId: String,
         deviceId: String,
-        desc: String
+        desc: String,
+        analytics: String?
     ) {
         addPropertyValues("title", title)
         addPropertyValues("action", action ?: "")
         addPropertyValues("messageId", messageId)
         addPropertyValues("deviceId", deviceId)
         addPropertyValues("description", desc)
+        getStringAsObject(analytics)?.let {
+            addAnalyticsProperties(it)
+        }
         if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
         }
@@ -549,7 +558,9 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("messageId", messageId)
         addPropertyValues("deviceId", deviceId)
         addPropertyValues("description", description ?: "")
-        addPropertyValues("analytics", analytics ?: "")
+        getStringAsObject(analytics)?.let {
+            addAnalyticsProperties(it)
+        }
         if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_RECEIVE_PN, mixPanelTrackerProperties)
         }
@@ -559,6 +570,14 @@ class ZapEventTrackerHelper(context: Context?) {
                 Analytics.TRACK_RECEIVE_PN,
                 firebaseTrackerProperties
             )
+        }
+    }
+
+    private fun getStringAsObject(analytics: String?) : JsonObject?{
+        try {
+            return Gson().fromJson(analytics,JsonObject::class.java)
+        } catch (e :Exception) {
+            return null
         }
     }
 

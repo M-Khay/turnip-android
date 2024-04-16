@@ -110,9 +110,9 @@
     <dimen name="two_hundred_fifty_two">252dp</dimen>
 
     <!--
-    If you defined a size in h740dp dimens.xml file, and then you define proportional size in dp of that same key in this file,
-    or vice versa, then this file will be referred by all devices whose height is less then h760dp. And dimensh740dp will be
-    referred by phones whose actual screen height is greater then 740dp
+    If you defined a size key in h720dp dimens.xml file, and then you same size key in this file,
+    or vice versa, then this file will be referred by all devices whose actual height is less then h720dp. And dimens(h720dp) will be
+    referred by phones whose actual screen height is greater then 720dp
 
     Otherwise all screen size takes size from here.
     -->

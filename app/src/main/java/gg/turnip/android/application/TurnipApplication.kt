@@ -34,6 +34,7 @@ import gg.turnip.android.recorder_api.ScreenRecorderApi
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.AppUpdateApiImpl
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
@@ -61,11 +62,11 @@ import org.json.JSONObject
 
 
 class TurnipApplication : Application() {
-
-
+    
+    
     override fun onCreate() {
         super.onCreate()
-
+        
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -94,14 +95,14 @@ class TurnipApplication : Application() {
             setUpModuleAPI(TurnipPaymentsApi::class.java, TurnipPaymentsImpl())
             setUpModuleAPI(InAppNotificationApi::class.java, InAppNotificationApiImpl())
             setUpModuleAPI(ScreenRecorderApi::class.java, ScreenRecorderApiImpl(applicationContext))
-            setUpModuleAPI(TurnipMqttAPI::class.java,TurnipMQTTApiImpl(applicationContext))
-            setUpModuleAPI(MediaCreatorAPI::class.java,MediaCreatorAPIImpl())
-            setUpModuleAPI(AppApi::class.java,AppApiImpl())
-            setUpModuleAPI(TurnipZapApi::class.java,TurnipZapApiImpl())
+            setUpModuleAPI(TurnipMqttAPI::class.java, TurnipMQTTApiImpl(applicationContext))
+            setUpModuleAPI(MediaCreatorAPI::class.java, MediaCreatorAPIImpl())
+            setUpModuleAPI(AppApi::class.java, AppApiImpl())
+            setUpModuleAPI(TurnipZapApi::class.java, TurnipZapApiImpl())
         }
-
+        
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
-
+        
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -109,7 +110,7 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -117,28 +118,27 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         PermissionPrefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
-            .setPrefsName("Permission"+ BuildConfig.APPLICATION_ID)
+            .setPrefsName("Permission" + BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-
+        
         LogoutAgnosticPrefs.build(this)
-
+        
         setUpAnalytics()
         configureAppsFlyer()
-
+        
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
         MediaCreatorDatabaseClient.initMediaCreatorDatabase(this)
-
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
     }
-
+    
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
         AppsFlyerLib.getInstance()
@@ -147,62 +147,70 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID)
         )
-
-
+        AppsFlyerLib.getInstance().setCustomerUserId(AnalyticsApiImpl.getMixpanelUserId())
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }
-
-
+    
+    
     val appsflyerConversionListener = object : AppsFlyerConversionListener {
-            override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
-                Log.d(TAG, "onConversionDataSuccess: $p0")
-                    if (p0?.get("is_first_launch") == true) {
-                        val copyObject = JSONObject()
-                        p0.forEach { (key, value) ->
-                            copyObject.put(key,value.toString())
-                        }
-                        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                            ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data",copyObject))
-                    }
-                Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
+        override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
+            Log.d(TAG, "onConversionDataSuccess: $p0")
+            val copyObject = JSONObject()
+            p0?.forEach { (key, value) ->
+                if (value != null && key != null) {
+                    copyObject.put(key, value.toString())
+                }
             }
-
-            override fun onConversionDataFail(p0: String?) {
-                Log.d(TAG, "onConversionDataFail: $p0")
-            }
-
-            override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
-                Log.d(TAG, "onAppOpenAttribution: $p0")
-            }
-
-            override fun onAttributionFailure(p0: String?) {
-                Log.d(TAG, "onAttributionFailure: $p0")
-            }
-
+            val gcdDataEmpty = p0.isNullOrEmpty()
+            val mixPanelTrackerProperties = JSONObject()
+            if (gcdDataEmpty.not())
+                mixPanelTrackerProperties.put(Constants.APPSFLYER_ACQUISITION_DATA, copyObject)
+            mixPanelTrackerProperties.put(Constants.GCD_DATA_EMPTY, gcdDataEmpty)
+            mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
+            mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.trackOnMixpanel(
+                    Constants.APPSFLYER_GCD_RESPONSE,
+                    mixPanelTrackerProperties
+                )
+            Prefs.putBoolean(Constants.GCD_CALL_BACK_RECEIVED, true)
+            Prefs.putString(Constants.APPSFLYER_ACQUISITION_DATA, copyObject.toString())
+            Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
         }
-
+        
+        override fun onConversionDataFail(p0: String?) {
+            Log.d(TAG, "onConversionDataFail: $p0")
+        }
+        
+        override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
+            Log.d(TAG, "onAppOpenAttribution: $p0")
+        }
+        
+        override fun onAttributionFailure(p0: String?) {
+            Log.d(TAG, "onAttributionFailure: $p0")
+        }
+        
+    }
+    
     private fun loggedInSessionCount() {
         // check if user is signedIn
-        if(AuthUtils.isUserTokenPresent()) {
+        if (AuthUtils.isUserTokenPresent()) {
             var sessionCount = Prefs.getInt(Constants.SESSION_COUNT, 0)
             sessionCount++
             Prefs.putInt(Constants.SESSION_COUNT, sessionCount)
         }
     }
-
+    
     private fun setUpAnalytics() {
-        if (true || Prefs.getBoolean(Constants.OPT_IN_ZAP,false)){
-            AnalyticsApiImpl.register(this)
-        }
+        AnalyticsApiImpl.register(this)
     }
-
+    
     override fun onLowMemory() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
     }
-
-
+    
     companion object {
         const val TAG = "TurnipApplication"
         const val APPS_FLYER_API = "sZVF57RuvPVuSyjhpY5TmE"

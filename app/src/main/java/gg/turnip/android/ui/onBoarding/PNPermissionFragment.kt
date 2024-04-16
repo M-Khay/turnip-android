@@ -11,12 +11,16 @@ import androidx.fragment.app.Fragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Analytics
 import gg.turnip.android.databinding.FragmentPnPermissionBinding
+import gg.turnip.android.ui.home.HomeActivity
+import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.utils.PermissionHelper
 
 class PNPermissionFragment : Fragment() {
 
     private var binding: FragmentPnPermissionBinding? = null
+    var pageViewTimeStamp: Long? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -35,8 +39,16 @@ class PNPermissionFragment : Fragment() {
             UserUtil.setHasShownPNPermissionPage(true)
             getPNPermission()
         }
+
+        trackPageViewEvent(AnalyticsConstants.TRACK_PUSH_NOTIFICATION_PERMISSION_PAGE)
+
     }
 
+    override fun onPause() {
+        super.onPause()
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PUSH_NOTIFICATION_PERMISSION_PAGE)
+
+    }
     private fun getPNPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
@@ -81,6 +93,22 @@ class PNPermissionFragment : Fragment() {
 
     }
 
+
+    fun trackPageViewEvent(pageType: String) {
+        pageViewTimeStamp = System.currentTimeMillis()
+        MainAppModuleEventTracker(requireContext()).trackPageViewEvent(
+            pageType,
+            System.currentTimeMillis()
+        )
+    }
+
+    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, String>? = null) {
+        MainAppModuleEventTracker(requireContext()).trackPageViewDuration(
+            pageType,
+            pageViewTimeStamp,
+            extraProperties
+        )
+    }
     companion object {
         val TAG = PNPermissionFragment::class.java.name
     }

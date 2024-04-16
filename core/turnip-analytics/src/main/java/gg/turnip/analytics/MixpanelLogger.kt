@@ -46,6 +46,10 @@ class MixpanelLogger {
         mMixpanel?.track(event,properties)
     }
 
+    fun getUserId(): String {
+        return mMixpanel?.distinctId ?: ""
+    }
+
     companion object {
         const val MIXPANEL_API_TOKEN = "0a612681e09e484697bf9c26ed9d884f"
     }

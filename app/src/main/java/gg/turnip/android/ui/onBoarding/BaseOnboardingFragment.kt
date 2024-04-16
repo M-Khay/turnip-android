@@ -5,12 +5,14 @@ import gg.turnip.android.util.MainAppModuleEventTracker
 
 open class BaseOnboardingFragment(layout: Int) : Fragment(layout) {
     var pageViewTimeStamp: Long? = null
-
-    fun trackPageViewEvent(pageType: String) {
+    var clickDismiss:Boolean = false
+    var clickContinue:Boolean = false
+    fun trackPageViewEvent(pageType: String ,extraProperties: Map<String, String>? = null) {
         pageViewTimeStamp = System.currentTimeMillis()
         MainAppModuleEventTracker(requireContext()).trackPageViewEvent(
             pageType,
-            System.currentTimeMillis()
+            System.currentTimeMillis(),
+            extraProperties
         )
     }
 
@@ -19,6 +21,14 @@ open class BaseOnboardingFragment(layout: Int) : Fragment(layout) {
             pageType,
             pageViewTimeStamp,
             extraProperties
+        )
+    }
+
+
+    fun trackClickViewEvent(eventName: String, eventProperties: Map<String, String>? = null) {
+        MainAppModuleEventTracker(requireContext()).trackClickEvent(
+            eventName,
+            eventProperties
         )
     }
 }

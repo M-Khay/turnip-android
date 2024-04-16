@@ -111,7 +111,6 @@
         layout="@layout/default_zap_share_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toTopOf="@id/shareOptionsContainer"
@@ -123,11 +122,10 @@
         layout="@layout/profile_share_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:visibility="gone"
         android:layout_marginStart="@dimen/flexible_64_dp_half_onh740dp"
         android:layout_marginEnd="@dimen/flexible_64_dp_half_onh740dp"
         android:layout_marginTop="@dimen/twenty_four_dp"
-        app:layout_constraintDimensionRatio="3:4.5"
+        app:layout_constraintDimensionRatio="3:4.3"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/shareSheetSubTitle" />
@@ -137,9 +135,8 @@
         android:id="@+id/shareOptionsContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/flexible_30_twice_onh740dp"
-        android:layout_marginBottom="@dimen/sixteen_dp"
-        android:paddingBottom="@dimen/twenty_four_dp"
+        android:paddingBottom="@dimen/sixteen_dp"
+        app:layout_constraintVertical_bias="1"
         android:scrollbars="none"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -154,12 +151,13 @@
                 android:id="@+id/instagramContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/twenty_dp"
+                android:layout_marginStart="@dimen/eight_dp"
+                app:layout_constraintStart_toEndOf="@id/shareToContainer"
                 android:layout_marginTop="@dimen/twelve_dp"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/four_dp"
+
                 android:paddingEnd="@dimen/four_dp"
-                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -197,7 +195,7 @@
                 android:orientation="vertical"
                 android:paddingStart="@dimen/four_dp"
                 android:paddingEnd="@dimen/four_dp"
-                app:layout_constraintStart_toEndOf="@id/instagramContainer"
+                app:layout_constraintStart_toEndOf="@id/saveToDeviceContainer"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -228,12 +226,12 @@
                 android:id="@+id/whatsappContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginStart="@dimen/twenty_dp"
+                app:layout_constraintStart_toStartOf="parent"
                 android:layout_marginTop="@dimen/twelve_dp"
                 android:orientation="vertical"
                 android:paddingStart="@dimen/four_dp"
                 android:paddingEnd="@dimen/four_dp"
-                app:layout_constraintStart_toEndOf="@id/snapchatContainer"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -269,7 +267,7 @@
                 android:orientation="vertical"
                 android:paddingStart="@dimen/four_dp"
                 android:paddingEnd="@dimen/four_dp"
-                app:layout_constraintStart_toEndOf="@id/whatsappContainer"
+                app:layout_constraintStart_toEndOf="@id/instagramContainer"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -301,13 +299,13 @@
                 android:id="@+id/shareToContainer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/eight_dp"
+                android:layout_marginStart="@dimen/four_dp"
                 android:layout_marginTop="@dimen/twelve_dp"
                 android:orientation="vertical"
+
                 android:paddingStart="@dimen/four_dp"
                 android:paddingEnd="@dimen/four_dp"
-
-                app:layout_constraintStart_toEndOf="@id/copyContainer"
+                app:layout_constraintStart_toEndOf="@id/setAsWhastappDpContainer"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -327,7 +325,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/four_dp"
                     android:gravity="center"
-                    android:text="Share to"
+                    android:text="Share with"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="@id/copyIV"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -344,8 +342,7 @@
                 android:orientation="vertical"
                 android:paddingStart="@dimen/four_dp"
                 android:paddingEnd="@dimen/four_dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/shareToContainer"
+                app:layout_constraintStart_toEndOf="@id/copyContainer"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
@@ -367,6 +364,45 @@
                     android:layout_marginTop="@dimen/four_dp"
                     android:gravity="center"
                     android:text="Save\n Image"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/copyIV"
+
+                    app:layout_constraintTop_toTopOf="parent" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/setAsWhastappDpContainer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/twenty_dp"
+                android:layout_marginTop="@dimen/twelve_dp"
+                android:layout_marginStart="@dimen/four_dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:paddingStart="@dimen/four_dp"
+                android:paddingEnd="@dimen/four_dp"
+                app:layout_constraintStart_toEndOf="@id/whatsappContainer"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/setAsWhastappDpIV"
+                    android:layout_width="@dimen/forty_eight_dp"
+                    android:layout_height="@dimen/forty_eight_dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_set_as_dp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/setAsWhastappDpTV"
+                    style="@style/Rubik12spWhiteNormal"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="@dimen/four_dp"
+                    android:gravity="center"
+                    android:text="Set as\nWhatsapp DP"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toStartOf="@id/copyIV"
 

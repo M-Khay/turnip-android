@@ -13,9 +13,6 @@ interface AnalyticsApi {
 
     fun setAlias(context: Context, newId: String)
 
-    fun setIdentify(context: Context, newId: String)
-
-    fun setIdentify(context: Context, newId: String, traits: List<Trait>)
 
     fun track(context: Context, name: String)
 
@@ -48,6 +45,8 @@ interface AnalyticsApi {
 
     fun optInMixpanel(optIn: Boolean,context: Context)
     fun setMixPanelUserObjectOnce(value: JSONObject)
+
+    fun getMixpanelUserId() : String
 }
 
 data class Trait(val key: String, val value: String)

@@ -109,10 +109,6 @@ class AddBirthdayFragment : Fragment() {
             if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
                 findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)
         }
-
-        binding.loginFlow.setOnClickListener {
-            initiateLogin(true)
-        }
     }
 
     private fun setupView() {
@@ -136,14 +132,7 @@ class AddBirthdayFragment : Fragment() {
         binding.dateTimePicker.maxDate = userOnboardingViewModel.getMaximumYearDate().time
         if (OnboardingUtils.getHasUserOnboarded()) {
             binding.backButton.visibility = View.GONE
-            binding.loginFlow.visibility = View.GONE
         }
-        binding.loginFlow.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.existing_user_text,
-            R.string.existing_user_underline_text
-        )
-
     }
 
     private fun initiateLogin(isLoggingIn: Boolean) {

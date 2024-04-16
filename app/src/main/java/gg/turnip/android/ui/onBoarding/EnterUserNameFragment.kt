@@ -52,11 +52,6 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
         OnboardingUtils.getUserOnboardedName()?.let {
             mBinding.enterUsernameEt.setText(it)
         }
-        mBinding.loginFlow.text = TextUtil.getUnderLinedText(
-            requireContext(),
-            R.string.existing_user_text,
-            R.string.existing_user_underline_text
-        )
         trackPageViewEvent(AnalyticsConstants.TRACK_PROFILE_NAME_ONBOARDING_PAGE)
     }
 
@@ -82,9 +77,6 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
     }
 
     private fun wireListener() {
-        mBinding.loginFlow.setOnClickListener {
-            initiateLogin(true)
-        }
         mBinding.backButton.setOnClickListener {
             OnboardingUtils.clearOnboardingUtils()
             findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
@@ -102,7 +94,6 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
                 OnboardingUtils.saveUserOnboardedName(mBinding.enterUsernameEt.text.toString())
                 findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
         }
-//
         mBinding.enterUsernameEt.addTextChangedListener(textWatcher)
 
     }

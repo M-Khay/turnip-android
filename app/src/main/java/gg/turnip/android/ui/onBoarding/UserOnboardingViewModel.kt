@@ -12,13 +12,13 @@ import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateClubRequestBody
 import com.rooms.network.data.clubsettings.UpdateGenderRequest
 import com.rooms.network.data.clubsettings.UpdateGenderRequestBody
+import com.rooms.network.remote.data.MeResponse
 import com.rooms.util.Constants
 import gg.turnip.android.network.ApiClient
 import gg.turnip.android.network.data.onboarding.CheckUserHandleResponse
 import gg.turnip.android.network.data.onboarding.GenerateOtpResponse
 import gg.turnip.android.network.data.onboarding.InstitutionListResponse
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
-import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.ResendOtpResponse
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
@@ -73,9 +73,9 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     val verifyOtpResponse: LiveData<StatefulResult<VerifyOtpResponse>> get() = _verifyOtpResponse
 
-    private val _onboardUserResponse: MutableLiveData<StatefulResult<OnboardUserResponse>> =
+    private val _onboardUserResponse: MutableLiveData<StatefulResult<MeResponse>> =
         MutableLiveData()
-    val onboardUserResponse: LiveData<StatefulResult<OnboardUserResponse>> get() = _onboardUserResponse
+    val onboardUserResponse: LiveData<StatefulResult<MeResponse>> get() = _onboardUserResponse
 
     private val _userNameAvailabilityResponse: MutableLiveData<StatefulResult<CheckUserHandleResponse>> =
         MutableLiveData()

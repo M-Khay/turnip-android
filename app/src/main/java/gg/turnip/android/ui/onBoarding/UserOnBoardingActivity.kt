@@ -191,7 +191,7 @@ class UserOnBoardingActivity :
             is Success<LiveEvent<MeResponse>> -> {
                 val meData = it.data.getContentIfNotHandled()
                 meData?.let {
-                    saveMeData(meData, it)
+                    saveMeData(meData)
                     //goToHome()
                 }
 
@@ -217,13 +217,12 @@ class UserOnBoardingActivity :
         }
     }
 
-    private fun saveMeData(
-        meData: MeResponse,
-        it: MeResponse
+    fun saveMeData(
+        meData: MeResponse
     ) {
         saveMeResponse(meData)
         OnboardingUtils.saveUserOnboardedState(true)
-        startAdditionalOnboarding(it)
+        startAdditionalOnboarding(meData)
     }
 
     fun goToHome() {

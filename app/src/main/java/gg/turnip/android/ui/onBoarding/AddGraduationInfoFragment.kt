@@ -17,12 +17,12 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
+import com.rooms.network.remote.data.MeResponse
 import com.turnipstyle.util.RandomUtils.hideKeyboard
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.network.data.onboarding.InstitutionListResponse
-import gg.turnip.android.network.data.onboarding.OnboardUserResponse
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.bottomsheet.AddNewInstituteBottomsheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter
@@ -32,7 +32,6 @@ import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.AuthUtils
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -206,12 +205,13 @@ class AddGraduationInfoFragment : Fragment() {
 
         userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Success<OnboardUserResponse> -> {
+                is Success<MeResponse> -> {
                     binding.progressBar.visibility= View.GONE
-                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-                    (requireActivity() as? UserOnBoardingActivity)?.saveShouldShowRecommendation(it.data.data.clubs)
-                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
+//                    AuthUtils.saveAccessToken(it.data.data.accessToken)
+//                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
+//                    (requireActivity() as? UserOnBoardingActivity)?.saveShouldShowRecommendation(it.data.data.clubs)
+//                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
+                    (requireActivity() as? UserOnBoardingActivity)?.saveMeData(it.data)
                 }
                 is Loading -> {
                     binding.progressBar.visibility= View.VISIBLE

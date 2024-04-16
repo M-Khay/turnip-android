@@ -183,9 +183,10 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             if (dlStatus == DeepLinkResult.Status.FOUND) {
                 getDeepLinkValue(deepLinkResult)?.let { link ->
                     if (deepLinkResult.deepLink.getStringValue("is_deferred") == "false") {
-                        Handler(Looper.getMainLooper()).postDelayed({
+                                Handler(Looper.getMainLooper()).postDelayed({
                             openAppLinks(link)
-                        },500)                    }
+                        },if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) 500 else 3000)
+                    }
                 }
             } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
                 android.util.Log.d(TurnipApplication.TAG, "Deep link not found")
@@ -580,7 +581,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             mBinding.bottomNavigationMenu.selectedItemId = R.id.explore_zap
             true
         } else {
-            if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) {
+            if (isZapEnabled) {
                 fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
             } else {
                 fragmentsAdapter?.roomContainerFragment?.value?.launchDeepLink(deeplink)

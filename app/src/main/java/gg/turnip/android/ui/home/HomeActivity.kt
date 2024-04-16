@@ -172,8 +172,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
         syncFirebaseToken()
-        startIntroVideoDownload()
-
         initAppsFlyerListener()
     }
 

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
@@ -14,12 +13,12 @@ import com.google.android.exoplayer2.source.ProgressiveMediaSource
 import com.google.android.exoplayer2.ui.PlayerView
 import com.google.android.exoplayer2.upstream.DefaultDataSourceFactory
 import gg.turnip.android.R
-import gg.turnip.android.ui.home.HomeViewModel
+import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.util.OnboardingUtils
+import java.io.File
 
 class ZapIntroductionFragment : Fragment() {
     private var videoPlayer: SimpleExoPlayer? = null
-    val viewModel: HomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,10 +32,14 @@ class ZapIntroductionFragment : Fragment() {
         return inflater.inflate(R.layout.fragment_zap_introduction, container, false)
     }
 
+    private fun getDownloadedFile(): File {
+        return (requireActivity() as BaseLoginActivity).viewModel.getDownloadedFile()
+    }
+
     override fun onResume() {
         super.onResume()
         initializePlayer()
-        if (viewModel.getDownloadedFile().exists()) {
+        if (getDownloadedFile().exists()) {
             videoPlayer?.playWhenReady = true
             OnboardingUtils.setHasShownZapIntroductionFragment(true)
         } else {
@@ -60,7 +63,7 @@ class ZapIntroductionFragment : Fragment() {
     private fun buildMediaSource(): MediaSource? {
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
         return ProgressiveMediaSource.Factory(dataSourceFactory)
-            .createMediaSource(viewModel.getDownloadedFile().toUri())
+            .createMediaSource(getDownloadedFile().toUri())
     }
 
     override fun onStop() {

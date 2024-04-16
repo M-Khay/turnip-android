@@ -30,14 +30,13 @@ import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.ResendOtpResponse
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
-import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
-import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.auth.util.UserUtil
+import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
@@ -190,51 +189,51 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                 is Success<VerifyOtpResponse> -> {
 
                     mBinding.incorrectOtpTv.visibility = View.GONE
-                    if (it.data != null) {
-                        when (it.data.data.error) {
-                            OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
-                                userOnboardingViewModel.otpErrorCount += 1
-                                mBinding.incorrectOtpTv.visibility = View.VISIBLE
-                                clearOtpFields()
-                            }
+                    when (it.data.data.error) {
+                        OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
+                            userOnboardingViewModel.otpErrorCount += 1
+                            mBinding.incorrectOtpTv.visibility = View.VISIBLE
+                            clearOtpFields()
+                        }
 
-                            OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
-                                userOnboardingViewModel.otpErrorCount += 1
+                        OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.errorCode -> {
+                            userOnboardingViewModel.otpErrorCount += 1
 
-                                OTPErrorStateDialog(requireContext()).showDialog(
-                                    args.countryCode + args.phoneNumber,
-                                    OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
-                                    object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                                        override fun onOkayButtonClicked() {
+                            OTPErrorStateDialog(requireContext()).showDialog(
+                                args.countryCode + args.phoneNumber,
+                                OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED,
+                                object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                    override fun onOkayButtonClicked() {
 
-                                            gotoPhoneNumberSignupPage()
-                                        }
-                                    })
-                            }
-
-                            else -> {
-                                if (it.data.data.verified) {
-                                    clickContinue = true
-
-                                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-                                    OnboardingUtils.saveHasVerifiedPhoneNumber()
-                                    identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
-                                    OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
-                                    if (it.data.data.user.onboarded) {
-                                        startActivity(HomeActivity.getIntent(requireActivity()))
-                                        requireActivity().finish()
-                                    } else {
-                                        if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
-                                            findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                        gotoPhoneNumberSignupPage()
                                     }
-                                    it.data.data.contactList?.let {
-                                        UserUtil.saveUserContactListSharingPreference(it)
-                                    }
+                                })
+                        }
+
+                        else -> {
+                            if (it.data.data.verified) {
+                                clickContinue = true
+
+                                AuthUtils.saveAccessToken(it.data.data.accessToken)
+                                (requireActivity() as UserOnBoardingActivity).saveFeatureFlags(it.data.data.user.featureFlags)
+                                OnboardingUtils.saveHasVerifiedPhoneNumber()
+                                identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
+                                OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
+                                if (it.data.data.user.onboarded) {
+//                                    startActivity(HomeActivity.getIntent(requireActivity()))
+//                                    requireActivity().finish()
+                                    (requireActivity() as UserOnBoardingActivity).showPnPermissionPage()
+                                } else {
+                                    if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
+                                        findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                }
+                                it.data.data.contactList?.let {
+                                    UserUtil.saveUserContactListSharingPreference(it)
                                 }
                             }
                         }
-                        userOnboardingViewModel._verifyOtpResponse.value = null
                     }
+                    userOnboardingViewModel._verifyOtpResponse.value = null
                     userOnboardingViewModel.verifyingOtp = false
                 }
 

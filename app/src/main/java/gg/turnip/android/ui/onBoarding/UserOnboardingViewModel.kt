@@ -123,6 +123,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
 
     private var otpResendCount : Int  = 0
+    private var otpResendRequestStartTimeStamp : Long  = 0
      var otpErrorCount : Int  = 0
      var profilePictureUploadErrorCount : Int  = 0
      var defaultBirthdateUsed : Boolean  = true
@@ -131,6 +132,9 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     fun getOtpResendCountClick():Int {
         return otpResendCount
     }
+    
+    fun getOtpResendRequestStartTimeStamp() = otpResendRequestStartTimeStamp
+//    fun getProfilePictureUploadErrorCount() = profilePictureUploadErrorCount
 
 
     fun requestOtp(generateOtpRequest: OtpRequest, context: Context) {
@@ -143,6 +147,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
 
     fun resentOptRequest(generateOtpRequest: OtpRequest, context: Context) {
         otpResendCount += 1
+        otpResendRequestStartTimeStamp = System.currentTimeMillis()
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_resendOtpResponse) {
                 repository.resendOtpRequest(generateOtpRequest)

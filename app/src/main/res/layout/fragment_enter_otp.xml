@@ -187,6 +187,7 @@
         <androidx.appcompat.widget.AppCompatTextView
             style="@style/Sans12spGrayBlack"
             android:layout_width="0dp"
+            android:padding="@dimen/four_dp"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/thirty_two_dp"
             android:gravity="center"

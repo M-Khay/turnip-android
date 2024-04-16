@@ -10,6 +10,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
+import gg.turnip.android.util.AnalyticsConstants.TRACK_VIEW_ERROR_MESSAGE_TOAST
+import gg.turnip.android.util.MainAppModuleEventTracker
 
 class FaceDetectionErrorStateDialog(val activity: Activity) {
 
@@ -33,5 +35,17 @@ class FaceDetectionErrorStateDialog(val activity: Activity) {
         })
         dialog.show()
     }
-
+    
+    
+    fun trackViewErrorMessage() {
+        val eventName = TRACK_VIEW_ERROR_MESSAGE_TOAST
+        val extraProperties = mutableMapOf<String, String>().apply {
+//            put("error_count", userOnboardingViewModel.profilePictureUploadErrorCount.toString())
+        }
+        MainAppModuleEventTracker(activity).trackViewEvent(
+            eventName,
+            extraProperties
+        )
+    }
+    
 }

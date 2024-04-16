@@ -40,6 +40,9 @@ import gg.turnip.streamer.utils.Log
 import gg.turnip.streamer.utils.PermissionHelper
 
 
+private val DEFAULT_COUNTRY_CODE = "in"
+
+
 class UserOnBoardingActivity :
     SyncContactListFragment.SyncContactFragmentListListener,
     FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
@@ -62,7 +65,7 @@ class UserOnBoardingActivity :
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
-        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName)
+        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName ?: DEFAULT_COUNTRY_CODE)
         bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
@@ -247,7 +250,7 @@ class UserOnBoardingActivity :
         @JvmStatic
         fun newInstance(
             isLoggingInValue: Boolean = false,
-            userCountryCodeNameValue:String? = "in",
+            userCountryCodeNameValue:String? = DEFAULT_COUNTRY_CODE,
             profilePicUrlValue: String? = "",
             userHandleValue: String? = "",
             onboardingStageValue: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER

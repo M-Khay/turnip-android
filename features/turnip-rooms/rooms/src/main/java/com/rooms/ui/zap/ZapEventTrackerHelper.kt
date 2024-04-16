@@ -873,7 +873,7 @@ class ZapEventTrackerHelper(context: Context?) {
             addPropertyValues("max_widget_scroll_position", it.toString())
         }
         addPropertyValues("total_widget_cards", size.toString())
-        trackViewWidget("banner", yPosition, feed, duration, widgetName)
+        trackViewWidget("banner_widget", yPosition, feed, duration, widgetName)
     }
 
     fun logDeleteZap(

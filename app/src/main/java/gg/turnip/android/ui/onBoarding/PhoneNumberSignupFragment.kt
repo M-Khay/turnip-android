@@ -63,19 +63,17 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         super.onCreate(savedInstanceState)
 
         if (OnboardingUtils.hasVerifiedPhoneNumber()) {
-            findNavController().navigate(
-                R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
-            )
-            //findNavController().navigate(R.id.enterUserNameFragment)
+            try {
+                findNavController().navigate(
+                    R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
+                )
+            } catch (e : Exception) {
+                findNavController().navigate(R.id.enterUserNameFragment)
+            }
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
-        saveUserCountryNameCode(args?.userCountryCodeName?:"in")
-        val userCountryNameCode = UserUtil.getUserCountry(requireContext())
-        val userCountryPhoneCode =
-            phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
-        val userCountryName = Locale("", userCountryNameCode).displayCountry
-        userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
+
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -91,7 +89,6 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         wireListeners()
         wireObserver()
-        setupView()
         trackPageViewEvent()
       
     }
@@ -100,6 +97,12 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
 
     override fun onResume() {
         super.onResume()
+        val userCountryNameCode = UserUtil.getUserCountry(requireContext())
+        val userCountryPhoneCode =
+            phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
+        val userCountryName = Locale("", userCountryNameCode).displayCountry
+        userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
+        setupView()
         mBinding.userPhoneNumber.requestFocus()
     }
 

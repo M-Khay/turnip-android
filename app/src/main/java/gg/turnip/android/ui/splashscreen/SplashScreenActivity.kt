@@ -22,6 +22,7 @@ import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.auth.util.Prefs
+import gg.turnip.auth.util.UserUtil
 import gg.turnip.streamer.network.remote.Loading
 import gg.turnip.streamer.network.remote.Success
 
@@ -55,6 +56,8 @@ class SplashScreenActivity : AppCompatActivity() {
         viewModel.onboardingVersionResponse.observe(this) {
             when (it) {
                 is Success<OnboardingVersionResponse> -> {
+                    UserUtil.saveUserCountryNameCode(it.data.data.geo.countryCode)
+                    
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
                         if (OnboardingUtils.getHasUserOnboarded()) {
                             goToHome()

@@ -1,5 +1,6 @@
 package com.example.turnip_media_creator.view.fragment
 
+import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -39,17 +40,17 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.streamer.utils.Log
 
 class CoverListForCategoryFragment : DialogFragment() {
-
+    
     lateinit var binding: FragmentCoverListForCategoryBinding
     val coverSelectionContainerViewModel: CoverSelectionContainerViewModel by viewModels()
     var isLoadingMoreZaps: Boolean = false
     val adapter = CoverListAdapter()
     var pageViewTimeStamp: Long? = null
-
+    var coverListForCategoryFragmentListener: CoverListForCategoryFragmentListener? = null
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
     }
-
+    
     override fun onStart() {
         super.onStart()
         dialog?.window?.setLayout(
@@ -58,7 +59,7 @@ class CoverListForCategoryFragment : DialogFragment() {
         )
         dialog?.window?.setBackgroundDrawable(ColorDrawable(resources.getColor(R.color.turnipGreyDarkest)))
     }
-
+    
     override fun onPause() {
         super.onPause()
         val currentScrollPosition =
@@ -74,7 +75,7 @@ class CoverListForCategoryFragment : DialogFragment() {
             AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
         )
     }
-
+    
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -87,19 +88,19 @@ class CoverListForCategoryFragment : DialogFragment() {
         )
         return binding.root
     }
-
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupUI()
         wireObserver()
         wireListener()
-
+        
         val categoryId = arguments?.getString(CATEGORY_ID) ?: ""
         coverSelectionContainerViewModel.selectedCoverClassId = categoryId
         coverSelectionContainerViewModel.getCoverListForCoverCategory(
             coverSelectionContainerViewModel.selectedCoverClassId ?: ""
         )
-
+        
         ScreenViewEventsLogger(requireContext()).trackCoverPageViewEvent(
             pageType = AnalyticsConstants.COVER_CATEGORY_PAGE,
             arguments?.getString(CategoryListForCoverClassFragment.COVER_CLASS_NAME) ?: "",
@@ -108,21 +109,27 @@ class CoverListForCategoryFragment : DialogFragment() {
             arguments?.getString(CATEGORY_ID) ?: "",
             AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
         )
+        coverListForCategoryFragmentListener?.onCoverListForCategoryDialogFragmentOpened()
     }
-
+    
     private fun wireListener() {
         binding.backIcon.setOnClickListener {
             dismiss()
         }
     }
-
+    
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+        coverListForCategoryFragmentListener?.onCoverListForCategoryDialogFragmentClosed()
+        
+    }
     private fun wireObserver() {
         coverSelectionContainerViewModel.coverListForCategoryResponse.observe(viewLifecycleOwner) { state ->
             when (state) {
                 is Success<CoverListForCategoryResponse> -> {
                     stopLoadingEffectWithShimmer()
                     isLoadingMoreZaps = false
-
+                    
                     Log.d(
                         CategoryListForCoverClassFragment.TAG,
                         state.data.data.coverList.toString()
@@ -136,11 +143,11 @@ class CoverListForCategoryFragment : DialogFragment() {
                     binding.title.text = state.data.data.displayName
                     setupHeaderBackground(state.data.data)
                 }
-
+                
                 is Loading -> {
                     showLoadingEffectWithShimmer()
                 }
-
+                
                 else -> {}
             }
         }
@@ -157,14 +164,14 @@ class CoverListForCategoryFragment : DialogFragment() {
                     coverSelectionContainerViewModel.setNextTokenForCoverList(state.data.data.nextToken)
                     adapter.setCoverListNextPage(state.data.data.coverList)
                 }
-
+                
                 else -> {}
             }
         }
     }
-
+    
     private fun setupHeaderBackground(data: CoverListForCategoryBody) {
-
+        
         Glide.with(requireContext())
             .load(data.backgroundUrl)
             .format(DecodeFormat.PREFER_ARGB_8888)
@@ -172,18 +179,19 @@ class CoverListForCategoryFragment : DialogFragment() {
             .into(object : CustomTarget<Drawable>() {
                 override fun onLoadFailed(errorDrawable: Drawable?) {
                 }
-
+                
                 override fun onResourceReady(
                     resource: Drawable,
                     transition: Transition<in Drawable>?
                 ) {
                     binding.categoryHeaderBackground.background = resource
                 }
-
+                
                 override fun onLoadCleared(placeholder: Drawable?) {
                 }
             })
     }
+
 
     val coverViewEventSet : MutableSet<Pair<CategoryCoverDetails, Int>> = mutableSetOf()
 
@@ -199,32 +207,32 @@ class CoverListForCategoryFragment : DialogFragment() {
                     )
                 ), resources.getColor(R.color.turnipDarthVaderDark)
             )
-        }else{
+        } else {
             binding.categoryHeaderBackground.visibility = View.GONE
         }
-
+        
         val gridLayoutManager = GridLayoutManager(requireContext(), 2)
         binding.coverListRV.layoutManager = gridLayoutManager
-
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             binding.coverListRV.addOnScrollListener(object :
                 PaginationScrollListener(gridLayoutManager) {
-
+                
                 override fun loadMoreItems() {
                     isLoadingMoreZaps = true
                     coverSelectionContainerViewModel.getCoverListForCoverCategoryNextPage(
                         coverSelectionContainerViewModel.selectedCoverClassId ?: ""
                     )
                 }
-
+                
                 override fun isLastPage(): Boolean {
                     return coverSelectionContainerViewModel.getNextTokenForCoverList().isNullOrEmpty()
                 }
-
+                
                 override fun isLoading(): Boolean {
                     return isLoadingMoreZaps
                 }
-
+                
                 override fun onListScrolled(
                     firstVisibleItemPosition: Int,
                     visibleItemCount: Int,
@@ -237,8 +245,9 @@ class CoverListForCategoryFragment : DialogFragment() {
                             loadMoreItems()
                         }
                     }
-
-                    val firstVisibleIndex = gridLayoutManager.findFirstCompletelyVisibleItemPosition()
+                    
+                    val firstVisibleIndex =
+                        gridLayoutManager.findFirstCompletelyVisibleItemPosition()
                     val lastVisibleIndex = gridLayoutManager.findLastVisibleItemPosition()
                     for (i in firstVisibleIndex..lastVisibleIndex) {
                         adapter.getCoverInFocus(i)?.let {
@@ -253,24 +262,25 @@ class CoverListForCategoryFragment : DialogFragment() {
             })
         }
     }
-
+    
     private fun logAllViewEvents() {
         val coverClassName = arguments?.getString(COVER_CLASS_NAME) ?: ""
         val coverCategoryName = arguments?.getString(CATEGORY_NAME)
         coverViewEventSet.forEach {
+
             MediaCreatorEventLogger(requireContext()).logViewCoverEvent(cover_id = it.first.coverId,cover_class_id = coverSelectionContainerViewModel.selectedCoverClassId ?:"",
                 page_type = getPageType(), max_face_count = it.first.aiProperties.faceList.size.toString(), min_face_count = it.first.aiProperties.minimumCount,
                 cover_category_feed_rank = 0, cover_index = it.second, pro = it.first.pro, cover_category_name = coverCategoryName, cover_class_name = coverClassName)
         }
         coverViewEventSet.clear()
     }
-
+    
     fun getPageType() = "cover_category_page"
-
+    
     val onCoverSelectedClickListener =
         object : com.example.turnip_media_creator.view.OnItemClickListener<CategoryCoverDetails> {
             override fun onItemClick(view: View?, position: Int, data: CategoryCoverDetails) {
-
+                
                 ScreenViewEventsLogger(requireContext()).trackClickCoverEvent(
                     data.coverId,
                     arguments?.getString(COVER_CLASS_NAME) ?: "",
@@ -279,9 +289,11 @@ class CoverListForCategoryFragment : DialogFragment() {
                     arguments?.getString(CATEGORY_ID) ?: "",
                     AnalyticsConstants.COVER_CATEGORY_PAGE,
                     position.toString(),
-                    null,
+                    arguments?.getString(CATEGORY_RANK) ?: "",
                     data.aiProperties.faceList.size,
-                    data.aiProperties.minimumCount
+                    data.aiProperties.minimumCount,
+                    AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
+                    
                 )
                 if (data.aiCover) {
                     (requireActivity() as MediaCreatorActivity).onoverlayForAiZapCreated(
@@ -293,6 +305,7 @@ class CoverListForCategoryFragment : DialogFragment() {
                         data.thumbnailUrl
                     )
                 } else {
+
                     (requireActivity() as MediaCreatorActivity).onOverlayForZapSelected(
                         data,
                         arguments?.getString(CATEGORY_ID),
@@ -307,17 +320,17 @@ class CoverListForCategoryFragment : DialogFragment() {
                 }
             }
         }
-
+    
     private fun showLoadingEffectWithShimmer() {
         binding.coverPageShimmer.visibility = View.VISIBLE
         binding.coverPageShimmer.startShimmer()
     }
-
+    
     private fun stopLoadingEffectWithShimmer() {
         binding.coverPageShimmer.stopShimmer()
         binding.coverPageShimmer.visibility = View.GONE
     }
-
+    
     fun setGradientTop(
         @ColorInt startColor: Int,
         @ColorInt endColor: Int
@@ -328,18 +341,24 @@ class CoverListForCategoryFragment : DialogFragment() {
         shapeDrawable.colors = intArrayOf(startColor, endColor)
         return shapeDrawable
     }
-
+    
     override fun onDestroyView() {
         super.onDestroyView()
         logAllViewEvents()
     }
-
+    
+    interface CoverListForCategoryFragmentListener {
+        fun onCoverListForCategoryDialogFragmentClosed()
+        fun onCoverListForCategoryDialogFragmentOpened()
+    }
+    
     companion object {
         val CATEGORY_ID = "category_id"
         val CATEGORY_NAME = "category_name"
         val CATEGORY_RANK = "category_rank"
         val GRADIENT_COLOR = "gradient_cover"
-
+        
+        
         @JvmStatic
         fun newInstance(
             categoryId: String,
@@ -347,10 +366,12 @@ class CoverListForCategoryFragment : DialogFragment() {
             coverClassId: String,
             coverClassName: String,
             categoryRank: String,
-            gradientColor: String
-
+            gradientColor: String,
+            coverListForCategoryFragmentListener: CoverListForCategoryFragmentListener
+        
         ) =
             CoverListForCategoryFragment().apply {
+                this.coverListForCategoryFragmentListener = coverListForCategoryFragmentListener
                 arguments = Bundle().apply {
                     putString(CATEGORY_ID, categoryId)
                     putString(CATEGORY_NAME, categoryName)

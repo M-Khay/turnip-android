@@ -5,9 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.util.Log
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
@@ -17,10 +15,10 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
+import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
 import com.facebook.AccessToken
 import com.facebook.GraphResponse
-import by.kirich1409.viewbindingdelegate.viewBinding
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.helper.FbConnectHelper
@@ -34,7 +32,6 @@ import gg.turnip.streamer.BaseNavFragment
 import gg.turnip.streamer.R
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.data.CustomRTMP
-import gg.turnip.streamer.databinding.FragmentGameStartStreamBinding
 import gg.turnip.streamer.databinding.FragmentStreamSetupBinding
 import gg.turnip.streamer.screenCapture.PermissionConfirmationDialog
 import gg.turnip.streamer.ui.login.SignUpDialogFragment
@@ -390,6 +387,12 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 } else {
                     loginWithYoutube(null)
                 }
+                unSelectOtherOptions(
+                    enableTwitch = false,
+                    enableFB = false,
+                    enableYT = true,
+                    enableCustom = false
+                )
             }
             false -> {
                 sharedViewModel.isYtSelected.postValue(false)
@@ -412,6 +415,12 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 } else {
                     loginWithFacebook(null)
                 }
+                unSelectOtherOptions(
+                    enableTwitch = false,
+                    enableFB = true,
+                    enableYT = false,
+                    enableCustom = false
+                )
             }
             false -> {
                 sharedViewModel.isFbSelected.postValue(false)
@@ -434,8 +443,16 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 } else {
                     addRTMPtoSelectedAccount()
                 }
+                sharedViewModel.isCustomRtmpSelected.postValue(true)
+                unSelectOtherOptions(
+                    enableTwitch = false,
+                    enableFB = false,
+                    enableYT = false,
+                    enableCustom = true
+                )
             }
             false -> {
+                sharedViewModel.isCustomRtmpSelected.postValue(false)
                 removeRTMPasSelectedAccount()
             }
         }
@@ -474,12 +491,38 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 } else {
                     loginWithTwitch(null)
                 }
+
+                unSelectOtherOptions(
+                    enableTwitch = true,
+                    enableFB = false,
+                    enableYT = false,
+                    enableCustom = false
+                )
             }
             false -> {
                 sharedViewModel.istwitchSelected.postValue(false)
                 enableTwitchView(false)
                 sharedViewModel.selectedStreamingPlatform.remove(StreamerSharedViewModel.StreamingPlatform.TWITCH)
             }
+        }
+    }
+
+    private fun unSelectOtherOptions(enableTwitch : Boolean, enableFB : Boolean, enableYT : Boolean, enableCustom : Boolean) {
+        if (!enableCustom && sharedViewModel.isCustomRtmpSelected.value == true) {
+            mBinding.switchRTMP.isChecked = false
+            onClickSwitchRTMP(false)
+        }
+        if (!enableTwitch && sharedViewModel.istwitchSelected.value == true) {
+            mBinding.switchTwitch.isChecked = false
+            onClickSwitchTwitch(false)
+        }
+        if (!enableFB && sharedViewModel.isFbSelected.value == true) {
+            mBinding.switchFb.isChecked = false
+            onClickSwitchFb(false)
+        }
+        if (!enableYT && sharedViewModel.isYtSelected.value == true) {
+            mBinding.registrationSwitch.isChecked = false
+            onClickSwitchYt(false)
         }
     }
 

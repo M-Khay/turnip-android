@@ -701,6 +701,9 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
                 when (it.zap) {
+                    is RecommendedProfileList->{
+                        logFollowProfileWidgetViewEvent(it.yPosition, it.timestamp)
+                    }
                     is ExploreWidgetObject -> {
                         logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                     }
@@ -752,12 +755,11 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         yPosition: Int,
         maxScroll: Int?,
     ) {
-        val duration = System.currentTimeMillis() - timestamp
         val feed = getFeedType().feedType
         ZapEventTrackerHelper(context).trackBannerViewWidget(
             yPosition,
             feed,
-            duration,
+            timestamp,
             widgetName = zapFeedChainItem.name,
             maxScroll,
             zapFeedChainItem.cards.size
@@ -819,8 +821,20 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             "explore_widget"
         )
     }
-
-
+    
+    private fun logFollowProfileWidgetViewEvent(
+        currentPosition: Int, time: Long,
+    ) {
+        ZapEventTrackerHelper(context).trackViewWidget(
+            ZapType.SUGGESTED_PROFILE.type,
+            currentPosition,
+            getFeedType().feedType,
+            time,
+            "explore_widget"
+        )
+    }
+    
+    
     private fun logInterestWidgetViewEvent(
         currentPosition: Int, time: Long,
     ) {

@@ -9,6 +9,7 @@ data class CoverListForCategoryResponse(val data:CoverListForCategoryBody)
 
 @Keep
 data class CoverListForCategoryBody( val categoryId: String,
+                                     val classId: String,
                                      val backgroundUrl:String ="",
                                      val name: String,
                                      val displayName: String,

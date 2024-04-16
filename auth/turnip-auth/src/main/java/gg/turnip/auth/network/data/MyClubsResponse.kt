@@ -22,7 +22,7 @@ data class MyClubInfo(
     val profileShareLink: String,
     val inviteDynamicLink:String,
     val inviteCode: String,
-    val clubToken: String,
+    val clubToken: String?,
     val agoraUid: Int,
     val shouldShowRecommendedProfiles : Boolean?,
     val birthDate:String?,

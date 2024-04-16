@@ -74,7 +74,7 @@ object AuthPrefsUtil {
         Prefs.putString(PRIMARY_CLUB_NAME, info.name)
         Prefs.putString(PRIMARY_CLUB_HANDLE, info.username)
         Prefs.putString(PRIMARY_CLUB_THUMBNAIL, info.thumbnailUrl)
-        Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken)
+        Prefs.putString(PRIMARY_CLUB_TOKEN, info.clubToken ?: "")
         Prefs.putInt(Constants.ROOM_AGORA_UID, info.agoraUid)
         setIsPrimaryClubAiSubscribed(info.aiSubscribed?: false)
         setSubscriptionTier(info.aiPlanDetails)

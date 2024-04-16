@@ -11,6 +11,8 @@ import android.widget.TextView
 import com.rooms.ui.views.listeners.TurnipSingleClickListener
 import gg.turnip.android.R
 import gg.turnip.android.network.data.onboarding.OTPErrorResponseCode
+import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.MainAppModuleEventTracker
 
 class OTPErrorStateDialog(val context: Context) {
 
@@ -20,6 +22,7 @@ class OTPErrorStateDialog(val context: Context) {
     }
 
     fun showDialog(phoneNumber:String, otpErrorResponseCode: OTPErrorResponseCode,otpErrorBoxPositiveButtonListener: OTPErrorBoxPositiveButtonListener? = null) {
+        trackViewErrorMessage()
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -76,5 +79,16 @@ class OTPErrorStateDialog(val context: Context) {
         }
         return R.drawable.otp_trouble_sending_sms_background_image
 
+    }
+    
+    fun trackViewErrorMessage() {
+        val eventName = AnalyticsConstants.TRACK_VIEW_ERROR_MESSAGE_TOAST
+        val extraProperties = mutableMapOf<String, String>().apply {
+//            put("error_count", userOnboardingViewModel.profilePictureUploadErrorCount.toString())
+        }
+        MainAppModuleEventTracker(context).trackViewEvent(
+            eventName,
+            extraProperties
+        )
     }
 }

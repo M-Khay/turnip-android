@@ -23,7 +23,13 @@ object UserUtil {
     val USER_DAFULT_COUNTRY_NAME_CODE = "IN"
     val USER_DAFULT_COUNTRY_PHONE_CODE = 91
     fun getUserCountry(context: Context): String {
-        return getUserCountryNameCode()
+        return getUserCountryNameCode(context)
+    }
+    
+    fun detectUserCountry(context: Context):String{
+        return detectSIMCountry(context)
+            ?: detectNetworkCountry(context)
+            ?: USER_DAFULT_COUNTRY_NAME_CODE
     }
 
     private fun detectSIMCountry(context: Context): String? {
@@ -203,9 +209,9 @@ object UserUtil {
         return Prefs.getInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
     }
 
-    fun getUserCountryNameCode(): String {
+    fun getUserCountryNameCode(context: Context): String {
         return Prefs.getString(Constants.USER_COUNTRY_NAME_CODE, USER_DAFULT_COUNTRY_NAME_CODE)
-            ?: USER_DAFULT_COUNTRY_NAME_CODE
+            ?: detectNetworkCountry(context)?: USER_DAFULT_COUNTRY_NAME_CODE
     }
 
 

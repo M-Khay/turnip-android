@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -44,28 +43,30 @@ import java.io.File
 
 class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_profile_picture) {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
-
+    
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var imagePickerLauncher: ImagePickerLauncher? = null
     var selectedImage: Image? = null
     private var newProfilePicUrl: String? = null
-
-    val mBinding : FragmentAddProfilePictureBinding by viewBinding(
-        FragmentAddProfilePictureBinding::bind)
-
+    var isSelectingProfilePicture = false
+    val mBinding: FragmentAddProfilePictureBinding by viewBinding(
+        FragmentAddProfilePictureBinding::bind
+    )
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
+            isSelectingProfilePicture = false
             val firstImage = it.firstOrNull() ?: return@registerImagePicker
             onImageSelectedForUpload(firstImage)
         }
     }
-
+    
     private fun onImageSelectedForUpload(firstImage: Image) {
         selectedImage = firstImage
         onCameraImageSelected(selectedImage!!.uri)
     }
-
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val callback: OnBackPressedCallback =
@@ -75,7 +76,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-
+        
         OnboardingUtils.getUserAddedProfilePicOnlyOnce()?.let {
             if (it.isNotEmpty()) {
                 userOnboardingViewModel.setSelectedProfileImage(it)
@@ -84,73 +85,83 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                     .into(mBinding.selectedProfilePicture)
                 userOnboardingViewModel.userselectedImage = true
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
-            }else{
+            } else {
                 Glide.with(requireContext()).asGif()
                     .load(R.drawable.random_profile_pic_gif)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
             }
         }
-
+        
         if (OnboardingUtils.getUserAddedProfilePic().isNullOrEmpty().not()) {
             Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
                 .transform(CircleCrop())
                 .into(mBinding.selectedProfilePicture)
-        }else{
+        } else {
             Glide.with(requireContext()).asGif()
                 .load(R.drawable.random_profile_pic_gif)
                 .transform(CircleCrop())
                 .into(mBinding.selectedProfilePicture)
         }
-
+        
         setupVieW()
         wireObservers()
         wireListener()
         trackPageViewEvent(AnalyticsConstants.TRACK_PROFILE_PICTURE_ONBOARDING_PAGE)
-
-
+        
+        
     }
-
+    
     private fun onBackPressed() {
         findNavController().popBackStack()
     }
-
+    
     override fun onStop() {
         super.onStop()
-        val extraProperties = mutableMapOf<String,String>().apply {
+        if (isSelectingProfilePicture.not()) {
+            val extraProperties = mutableMapOf<String, String>().apply {
+                put(
+                    "error_count",
+                    userOnboardingViewModel.profilePictureUploadErrorCount.toString()
+                )
+            }
+            trackPageViewEventDuration(
+                AnalyticsConstants.TRACK_VIEW_PROFILE_PICTURE_ONBOARDING_PAGE,
+                extraProperties
+            )
         }
-        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PROFILE_PICTURE_ONBOARDING_PAGE,extraProperties)
-
+        
     }
+    
     private fun wireListener() {
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
-
+            
             override fun performClick(v: View?) {
-
+                
                 mBinding.continueButton.isEnabled = false
                 OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         })
-
+        
         mBinding.selectPictureContainer.setOnClickListener {
             onGalleryIconClicked()
         }
         mBinding.selectedProfilePicture.setOnClickListener {
             onGalleryIconClicked()
         }
-
+        
         mBinding.progressBarContiner.setOnClickListener {
             // do Nothing.
         }
-
+        
         mBinding.backButton.setOnClickListener {
             onBackPressed()
         }
     }
-
+    
     private fun wireObservers() {
-
+        
         userOnboardingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<GetOverlayUrlResponse> -> {
@@ -163,19 +174,21 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                             selectedProfilePic
                         )
                     }
-
+                    
                 }
+                
                 is Loading -> {
                 }
+                
                 is Failed -> {
                     hideImageUploadingView()
                 }
-
+                
                 else -> {}
             }
-
+            
         }
-
+        
         editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
                 newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
@@ -198,7 +211,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             }
         }
     }
-
+    
     private fun setupVieW() {
         try {
             if (userOnboardingViewModel.userselectedImage.not()) {
@@ -213,7 +226,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         } catch (exception: Exception) {
             userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")
         }
-
+        
         if (userOnboardingViewModel.userselectedImage) {
             mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
             mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
@@ -224,12 +237,14 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         } else {
             mBinding.addProfilePictureBackground.setImageResource(R.drawable.add_profile_picture_background_image)
             mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.add_profile_picture_background_image_2)
-            mBinding.addProfilePictureTitle.text = resources.getString(R.string.add_profile_picture_title)
+            mBinding.addProfilePictureTitle.text =
+                resources.getString(R.string.add_profile_picture_title)
         }
-
+        
     }
-
+    
     private fun onGalleryIconClicked() {
+        
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(),
                 PermissionsUtil.getStoragePermissionsNeededList()
@@ -251,6 +266,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 }
             }
         } else {
+            isSelectingProfilePicture = true
             imagePickerLauncher?.launch(
                 ImagePickerConfig {
                     theme = gg.turnip.streamer.R.style.ImageSelectorTheme
@@ -268,59 +284,70 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             )
         }
     }
-
+    
     fun showImageUploadingView() {
         mBinding.progressBar.visibility = View.VISIBLE
         mBinding.progressBarContiner.visibility = View.VISIBLE
     }
-
+    
     fun hideImageUploadingView() {
         mBinding.progressBar.visibility = View.GONE
         mBinding.progressBarContiner.visibility = View.GONE
     }
-
+    
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
     }
-
+    
     private fun onCameraImageSelected(uri: Uri) {
         Log.d(AddOrPickFriendFragment.TAG, "onCameraImageSelected: $uri")
-        val bitmap = getBitmapFromUri(requireContext(),uri)
-        if (bitmap != null) selectedImageAnalyser(bitmap, 0,uri)
+        val bitmap = getBitmapFromUri(requireContext(), uri)
+        if (bitmap != null) selectedImageAnalyser(bitmap, 0, uri)
     }
-
+    
     private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int, uri: Uri) {
         val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
         val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
         val rotation = inputImage.rotationDegrees
-
-
+        
+        
         val highAccuracyOpts = FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
             .setLandmarkMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
             .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_NONE)
             .build()
-
+        
         val faceDetector = FaceDetection.getClient(highAccuracyOpts)
-
+        
         faceDetector.process(inputImage)
             .addOnSuccessListener { faces ->
                 if (faces.size == 1) {
                     initializeUpload()
                 } else if (faces.size == 0) {
                     userOnboardingViewModel.profilePictureUploadErrorCount += 1
-                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(false,::onGalleryIconClicked)
+                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(
+                        false,
+                        ::onGalleryIconClicked
+                    )
                 } else {
                     userOnboardingViewModel.profilePictureUploadErrorCount += 1
-                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(true,::onGalleryIconClicked)
+                    FaceDetectionErrorStateDialog(requireActivity()).showDialog(
+                        true,
+                        ::onGalleryIconClicked
+                    )
                 }
             }
-            .addOnFailureListener { Log.d(AddOrPickFriendFragment.TAG, "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}") }
+            .addOnFailureListener {
+                Log.d(
+                    AddOrPickFriendFragment.TAG,
+                    "selectedImageAnalyser: \n\t Cause: ${it.cause} \n\t Message: ${it.message}"
+                )
+            }
             .addOnCompleteListener {
                 //mBinding.loadingView.visibility = View.GONE
             }
     }
-
+    
     private fun initializeUpload() {
         ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
             ?.let {
@@ -328,14 +355,14 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 showImageUploadingView()
             }
     }
-
+    
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
         grantResults: IntArray
     ) {
         when (requestCode) {
-            PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE-> {
+            PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE -> {
                 var allPermissionGranted: Boolean = true
                 for (result in grantResults) {
                     if (result != PackageManager.PERMISSION_GRANTED) {
@@ -347,13 +374,14 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                     onGalleryIconClicked()
                 }
             }
+            
             else -> {
                 super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             }
         }
-
+        
     }
-
+    
     companion object {
         @JvmStatic
         fun newInstance() =

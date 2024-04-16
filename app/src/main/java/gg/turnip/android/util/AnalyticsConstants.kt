@@ -33,4 +33,6 @@ object AnalyticsConstants {
     const val TRACK_VIEW_ERROR_MESSAGE_TOAST = "view_error_message_toast"
 
     const val TRACK_VIEW_EXISTING_USER_LOGING_TOAST = "view_existing_user_login_toast"
+    const val TRACK_CLICK_RESEND_OTP = "click_resend_otp"
+    const val TRACK_CLICK_CONTINUE_OTP_NUMBER_SCREEN = "click_continue_otpnumber_screen"
 }

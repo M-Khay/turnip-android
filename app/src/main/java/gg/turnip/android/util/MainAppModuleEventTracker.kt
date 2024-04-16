@@ -5,11 +5,7 @@ import com.turnipstyle.util.RandomUtils
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.android.util.AnalyticsConstants.TRACK_PAGE_VIEW
-import gg.turnip.auth.util.AuthPrefsUtil
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
 import org.json.JSONObject
-import java.sql.Timestamp
 import kotlin.math.roundToInt
 
 class MainAppModuleEventTracker (context: Context?) {
@@ -76,7 +72,7 @@ class MainAppModuleEventTracker (context: Context?) {
         }
     }
 
-    fun trackViewToast(eventName: String,extraProperties: Map<String, String>? = null) {
+    fun trackViewEvent(eventName: String, extraProperties: Map<String, String>? = null) {
         extraProperties?.let {
             it.forEach { entry ->
                 addPropertyValues(entry.key, entry.value)

@@ -74,8 +74,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                 ), requireContext()
             )
 
-//            OTPErrorStateDialogFragment().show(childFragmentManager,"OtpErrorStateDialogFragment")
-//            OTPErrorStateDialog(requireContext()).showDialog("",OTPErrorResponseCode.OTP_EXPIRED)
         }
 
         mBinding.resendOtp.setOnClickListener {
@@ -84,6 +82,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                 OtpRequest(args.phoneNumber, args.countryCode),
                 requireContext()
             )
+            trackClickResendOtp()
+            startCountDowntimer()
+            
         }
     }
 
@@ -111,6 +112,37 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         )
         mBinding.enterOtpNumber.text = "+${args.countryCode}${args.phoneNumber}"
         mBinding.incorrectOtpTv.visibility = View.GONE
+      startCountDowntimer()
+    }
+    
+    private fun startCountDowntimer() {
+        countDownTimer = object :
+            CountDownTimer(
+                30000,
+                1000
+            ) {
+            override fun onTick(duration: Long) {
+                if (isAdded && isResumed) {
+                    mBinding.resendOtp.isEnabled = false
+                    val Ssec = duration / 1000 % 60
+                    mBinding.resendOtp.text = requireContext().getString(
+                        R.string.didnt_receive_otp_timer,
+                        Ssec.toString()
+                    )
+                }
+            }
+            
+            override fun onFinish() {
+                if (isAdded && isResumed) {
+                    mBinding.resendOtp.isEnabled = true
+                    mBinding.resendOtp.text = TextUtil.getUnderLinedText(
+                        requireContext(),
+                        R.string.didnt_receive_otp,
+                        R.string.didnt_receive_otp_send_again
+                    )
+                }
+            }
+        }.start()
     }
 
     override fun onResume() {
@@ -224,33 +256,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                     val data = it.data.getContentIfNotHandled()
                     data?.let {
                         if (it.data.generated) {
-                            countDownTimer = object :
-                                CountDownTimer(
-                                    30000,
-                                    1000
-                                ) {
-                                override fun onTick(duration: Long) {
-                                    if (isAdded && isResumed) {
-                                        mBinding.resendOtp.isEnabled = false
-                                        val Ssec = duration / 1000 % 60
-                                        mBinding.resendOtp.text = requireContext().getString(
-                                            R.string.didnt_receive_otp_timer,
-                                            Ssec.toString()
-                                        )
-                                    }
-                                }
 
-                                override fun onFinish() {
-                                    if (isAdded && isResumed) {
-                                        mBinding.resendOtp.isEnabled = true
-                                        mBinding.resendOtp.text = TextUtil.getUnderLinedText(
-                                            requireContext(),
-                                            R.string.didnt_receive_otp,
-                                            R.string.didnt_receive_otp_send_again
-                                        )
-                                    }
-                                }
-                            }.start()
                         } else {
                             when (it.data.error) {
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
@@ -306,34 +312,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                     val data = it.data.getContentIfNotHandled()
                     data?.let {
                         if (it.data.sent) {
-                            countDownTimer = object :
-                                CountDownTimer(
-                                    30000,
-                                    1000
-                                ) {
-                                override fun onTick(duration: Long) {
-                                    if (isAdded && isResumed) {
-                                        mBinding.resendOtp.isEnabled = false
-                                        val Ssec = duration / 1000 % 60
-                                        mBinding.resendOtp.text = requireContext().getString(
-                                            R.string.didnt_receive_otp_timer,
-                                            Ssec.toString()
-                                        )
-                                    }
 
-                                }
-
-                                override fun onFinish() {
-                                    if (isAdded && isResumed) {
-                                        mBinding.resendOtp.isEnabled = true
-                                        mBinding.resendOtp.text = TextUtil.getUnderLinedText(
-                                            requireContext(),
-                                            R.string.didnt_receive_otp,
-                                            R.string.didnt_receive_otp_send_again
-                                        )
-                                    }
-                                }
-                            }.start()
                         } else {
                             OTPErrorStateDialog(requireContext()).showDialog(
                                 args.countryCode + args.phoneNumber,
@@ -519,6 +498,18 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         clickDismiss = false
         clickContinue = false
     }
+    
+    fun trackClickContinue(){
+        if(clickContinue) {
+            val extraProperties = mutableMapOf<String, String>().apply {
+                put("auto_fill", autoFillOtp.toString())
+                put("timestamp", System.currentTimeMillis().toString())
+                put("phone_number", "${args.countryCode}${args.phoneNumber}")
+            }
+            trackClickViewEvent(AnalyticsConstants.TRACK_CLICK_CONTINUE_OTP_NUMBER_SCREEN, extraProperties)
+            
+        }
+    }
 
     fun trackPageViewEvent() {
         val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
@@ -546,6 +537,23 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         }
         trackClickViewEvent(AnalyticsConstants.TRACK_RECEIVE_OTP, extraProperties)
     }
+    
+    private fun trackClickResendOtp(){
+        val extraProperties = mutableMapOf<String, String>().apply {
+            put("timestamp", (System.currentTimeMillis()/1000).toString())
+            pageViewTimeStamp?.let {
+                put(
+                    "resend_request_time",
+                    (((System.currentTimeMillis() - it)).toDouble() / 1000).roundToInt().toString()
+                )
+            }
+            put("phone_number", "${args.countryCode}${args.phoneNumber}")
+            put("otp_resend_count", userOnboardingViewModel.getOtpResendCountClick().toString())
+            
+        }
+        trackClickViewEvent(AnalyticsConstants.TRACK_CLICK_RESEND_OTP, extraProperties)
+    }
+    
 
     companion object {
         @JvmStatic

@@ -7,7 +7,6 @@ import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import gg.turnip.permission.handler.TurnipPermissionApi
 import gg.turnip.platform.TurnipPlatformApiImpl
-import gg.turnip.streamer.BuildConfig
 
 object PermissionHelper {
 
@@ -22,13 +21,7 @@ object PermissionHelper {
     const val REQUEST_CODE_SCREEN_CAPTURE_FOR_RECORDING = 64
 
     val PERMISSIONS: List<String>
-        get() = if (BuildConfig.DEBUG) {
-            listOf(
-                Manifest.permission.WRITE_EXTERNAL_STORAGE,
-                Manifest.permission.CAMERA,
-                Manifest.permission.RECORD_AUDIO
-            )
-        } else {
+        get() =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 listOf(
                     Manifest.permission.CAMERA,
@@ -43,7 +36,6 @@ object PermissionHelper {
                     Manifest.permission.RECORD_AUDIO
                 )
             }
-        }
 
     val RECORDER_PERMISSIONS: List<String>
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

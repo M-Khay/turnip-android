@@ -10,6 +10,7 @@ class ScreenViewEventsLogger(val context: Context?) {
     val firebaseTrackerProperties = mutableListOf<Property>()
     val mixPanelTrackerProperties = JSONObject()
 
+   
     private fun addPropertyValues(property: String, value: String) {
         mixPanelTrackerProperties.put(property, value)
         firebaseTrackerProperties.add(Property(property, value))
@@ -70,7 +71,9 @@ class ScreenViewEventsLogger(val context: Context?) {
         coverClassId: String,
         coverCategoryName: String?,
         coverCategoryId: String?,
-        position: String
+        position: String,
+        profile: String,
+        user: String
     ) {
         val eventName = CLICK_SEE_ALL
         addPropertyValues("cover_class_name", coverClassName)
@@ -78,6 +81,8 @@ class ScreenViewEventsLogger(val context: Context?) {
         addPropertyValues("cover_category_feed_rank", position)
         coverCategoryName?.let { addPropertyValues("cover_category_name", it) }
         coverCategoryId?.let { addPropertyValues("cover_category_id", it) }
+        addUserProperties(profile, user)
+        
         context?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
         }
@@ -96,6 +101,8 @@ class ScreenViewEventsLogger(val context: Context?) {
         coverCategoryFeedIndex: String?,
         max_face_count: Int,
         min_face_count: Int,
+        profile: String,
+        user: String
     ) {
         val eventName = CLICK_COVER
         addPropertyValues("cover_id", coverId)
@@ -110,6 +117,8 @@ class ScreenViewEventsLogger(val context: Context?) {
         coverCategoryId?.let { addPropertyValues("cover_category_id", it) }
         addPropertyValues("max_face_count",max_face_count.toString())
         addPropertyValues("min_face_count",min_face_count.toString())
+        addUserProperties(profile, user)
+        
         context?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
         }

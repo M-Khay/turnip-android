@@ -68,7 +68,8 @@ interface ApiService {
      @GET(ApiConstant.COVER_LIST_FOR_CATEGORY)
     suspend fun getCoverListForCoverCategory(
          @Path("categoryId") categoryId: String?,
-         @Query("startToken") startToken: String?
+         @Query("startToken") startToken: String?,
+         @Query("limit") limit: Int
     ): Response<CoverListForCategoryResponse>
 
     @GET(ApiConstant.COVER_DETAILS)

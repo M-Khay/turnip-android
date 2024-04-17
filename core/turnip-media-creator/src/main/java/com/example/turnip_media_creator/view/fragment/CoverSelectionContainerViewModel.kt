@@ -26,6 +26,7 @@ import kotlin.ByteArray
 import kotlin.Exception
 import kotlin.Int
 import kotlin.String
+import kotlin.also
 import kotlin.coroutines.CoroutineContext
 import kotlin.let
 
@@ -100,10 +101,10 @@ class CoverSelectionContainerViewModel(private val context: Application) :
         }
     }
 
-    fun getCoverListForCoverCategory(categoryId: String) {
+    fun getCoverListForCoverCategory(categoryId: String, pageSize : Int = 10) {
         scope.launch {
             StatefulResponseHandler(_coverListForCategoryResponse) {
-                repository.getCoverListForCoverCategory(categoryId, _nextTokenForCoverList ?: "")
+                repository.getCoverListForCoverCategory(categoryId, _nextTokenForCoverList ?: "", pageSize)
             }.handleResponse(
                 context
             )
@@ -113,7 +114,7 @@ class CoverSelectionContainerViewModel(private val context: Application) :
     fun getCoverListForCoverCategoryNextPage(categoryId: String) {
         scope.launch {
             StatefulResponseHandler(_coverListForCategoryResponseNextPage) {
-                repository.getCoverListForCoverCategory(categoryId, _nextTokenForCoverList ?: "")
+                repository.getCoverListForCoverCategory(categoryId, _nextTokenForCoverList ?: "", 10)
             }.handleResponse(
                 context
             )

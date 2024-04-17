@@ -220,23 +220,22 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()
                                 identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
                                 OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
-                                it.data.data.clubs?.let {clubList ->
-                                    if (clubList.isNotEmpty()) {
-                                        AuthPrefsUtil.savePrimaryClub(clubList[0])
-                                        AuthPrefsUtil.saveClubsList(clubList)
-                                }
-                                }
-                                if (it.data.data.user.onboarded) {
-//                                    startActivity(HomeActivity.getIntent(requireActivity()))
-//                                    requireActivity().finish()
-                                    (requireActivity() as UserOnBoardingActivity).showPnPermissionPage()
-                                } else {
-                                    if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
-                                        findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                it.data.data.clubs?.firstOrNull()?.let { primaryClub ->
+                                        AuthPrefsUtil.savePrimaryClub(primaryClub)
+                                        AuthPrefsUtil.saveClubsList(it.data.data.clubs!!)
                                 }
                                 it.data.data.contactList?.let {
                                     UserUtil.saveUserContactListSharingPreference(it)
                                 }
+                                if (it.data.data.user.onboarded) {
+//                                    startActivity(HomeActivity.getIntent(requireActivity()))
+//                                    requireActivity().finish()
+                                    (requireActivity() as UserOnBoardingActivity).syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+                                } else {
+                                    if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
+                                        findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+                                }
+
                             }
                         }
                     }

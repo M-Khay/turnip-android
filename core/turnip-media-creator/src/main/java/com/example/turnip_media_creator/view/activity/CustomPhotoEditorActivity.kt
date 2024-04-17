@@ -149,7 +149,7 @@ class CustomPhotoEditorActivity : PhotoEditorActivity() {
 
 
     private fun fetchCoversForCategory(it: String) {
-        coverSelectionContainerViewModel.getCoverListForCoverCategory(it)
+        coverSelectionContainerViewModel.getCoverListForCoverCategory(it, pageSize = 30)
     }
 
     private fun setupAdditionalViewItems() {

@@ -451,7 +451,7 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             mRoomManager?.leaveChannel()
             //leaveChatChannel()
             AnalyticsApiImpl.trackOnFirebase(baseContext, Analytics.FA_LEAVE_ROOM, null)
-            AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_LEAVE_ROOM)
+            //AnalyticsApiImpl.trackOnFacebook(baseContext, Analytics.FA_LEAVE_ROOM)
         }
     }
 

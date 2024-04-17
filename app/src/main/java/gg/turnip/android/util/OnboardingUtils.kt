@@ -1,10 +1,11 @@
 package gg.turnip.android.util
 
+import android.app.Activity
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
+import gg.turnip.android.ui.onBoarding.AddBirthdayFragment
 import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
-import gg.turnip.android.ui.onBoarding.AddBirthdayFragment
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_PROFILE_PICTURE
 import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.util.AuthUtils
@@ -26,8 +27,10 @@ object OnboardingUtils {
     fun saveUserOnboardedState(userOnboarded: Boolean) =
         Prefs.putBoolean(Constants.USER_ONBOARDED, userOnboarded)
 
-    fun getHasUserOnboarded() =
-        AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED, true)
+    fun getHasUserOnboarded() = AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED, true)
+
+    fun isOnboardingStepPending(activity : Activity) : Boolean = shouldShowZapIntroductionFragment()
+            || UserUtil.shouldShowPnPermissionPage(activity) || UserUtil.shouldShowRecommendation()
 
     fun saveUserPhoneNumber(phoneNumber: String) =
         Prefs.putString(Constants.USER_PHONE_NUMER, phoneNumber)

@@ -25,7 +25,6 @@ import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
 import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.OnboardingUtils
-import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ADD_BIRTHDATE
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ENTER_PHONE_NUMBER
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
@@ -48,9 +47,9 @@ class UserOnBoardingActivity :
     FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
     AddBestiesFragment.AddBestieFragmentListener,
     PNPermissionFragment.PNPermissionFragmentListener,
-    ZapIntroductionFragment.ZapIntroductionFragmentListener ,BaseLoginActivity() {
+    ZapIntroductionFragment.ZapIntroductionFragmentListener, BaseLoginActivity() {
 
-    lateinit var mBinding : ActivityUserOnboardingBinding
+    lateinit var mBinding: ActivityUserOnboardingBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,24 +64,34 @@ class UserOnBoardingActivity :
         val bundle = Bundle()
         bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, isLoggingIn)
         bundle.putString(PhoneNumberSignupFragment.profilePictureUrl, profilePicUrl)
-        bundle.putString(PhoneNumberSignupFragment.userCountryCodeName, userCountryCodeName ?: DEFAULT_COUNTRY_CODE)
+        bundle.putString(
+            PhoneNumberSignupFragment.userCountryCodeName,
+            userCountryCodeName ?: DEFAULT_COUNTRY_CODE
+        )
         bundle.putString(PhoneNumberSignupFragment.userName, userName)
         if (AuthUtils.isUserTokenPresent()) {
             bundle.putBoolean(PhoneNumberSignupFragment.isLogginIn, true)
         }
-        val navGraph = navInflater.inflate(R.navigation.onboarding_container_nav_graph)
 
+            val navGraph = navInflater.inflate(R.navigation.onboarding_container_nav_graph)
+            when (onboardingStage) {
+                OnboardingUtils.OnboardingStage.ADD_BIRTHDATE -> {
+                    navGraph.setStartDestination(R.id.addBirthdayFragment)
+                }
+                else -> {
+                    navGraph.setStartDestination(R.id.phoneNumberSignupFragment)
+                }
+            }
+            navController.setGraph(navGraph, bundle)
 
-        when (onboardingStage) {
-            ADD_BIRTHDATE -> {
-                navGraph.setStartDestination(R.id.addBirthdayFragment)
-            }
-            else -> {
-                navGraph.setStartDestination(R.id.phoneNumberSignupFragment)
-            }
-        }
-        navController.setGraph(navGraph, bundle)
         startIntroVideoDownload()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (OnboardingUtils.getHasUserOnboarded()) {
+            syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+        }
     }
 
     private fun wireObserver() {
@@ -102,9 +111,10 @@ class UserOnBoardingActivity :
             // no further action required.
             return
         }
-        val currentClub = meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
+        val currentClub =
+            meResponse.data.clubs.firstOrNull { it._id == AuthPrefsUtil.getPrimaryClubId() }
 
-        if(currentClub?.gender.isNullOrEmpty() && OnboardingUtils.isGenderUpdated().isEmpty()) {
+        if (currentClub?.gender.isNullOrEmpty() && OnboardingUtils.isGenderUpdated().isEmpty()) {
             showAddGender()
         }
     }
@@ -140,7 +150,7 @@ class UserOnBoardingActivity :
     }
 
 
-    private fun syncContactsIfRequired(contactList: UserUtil.ContactListSharingPreference) {
+    fun syncContactsIfRequired(contactList: UserUtil.ContactListSharingPreference) {
         if (contactList == UserUtil.ContactListSharingPreference.SYNCED) {
             // if contacts are already synced
             // no further action required.
@@ -158,9 +168,11 @@ class UserOnBoardingActivity :
                             showSyncContactListPage(contactList)
                         }
                     }
+
                     UserUtil.ContactListSharingPreference.MANDATORY -> {
                         showSyncContactListPage(contactList)
                     }
+
                     else -> {
                         startContactSyncWorker()
                         showRecommendationsPage()
@@ -180,10 +192,6 @@ class UserOnBoardingActivity :
     }
 
 
-    override fun onStart() {
-        super.onStart()
-    }
-
     override fun onResume() {
         super.onResume()
         wireObserver()
@@ -202,9 +210,11 @@ class UserOnBoardingActivity :
                 mBinding.onboardingProgressBar.visibility = View.GONE
 
             }
+
             is Loading -> {
                 mBinding.onboardingProgressBar.visibility = View.VISIBLE
             }
+
             is Failed -> {
                 viewModel._meResponse.value = null
                 mBinding.onboardingProgressBar.visibility = View.GONE
@@ -215,6 +225,7 @@ class UserOnBoardingActivity :
                     })
                 Log.d("loginfailed", it.apiErrorMessage.toString())
             }
+
             else -> {
                 mBinding.onboardingProgressBar.visibility = View.GONE
             }
@@ -250,7 +261,7 @@ class UserOnBoardingActivity :
         @JvmStatic
         fun newInstance(
             isLoggingInValue: Boolean = false,
-            userCountryCodeNameValue:String? = DEFAULT_COUNTRY_CODE,
+            userCountryCodeNameValue: String? = DEFAULT_COUNTRY_CODE,
             profilePicUrlValue: String? = "",
             userHandleValue: String? = "",
             onboardingStageValue: OnboardingUtils.OnboardingStage = ENTER_PHONE_NUMBER
@@ -260,7 +271,7 @@ class UserOnBoardingActivity :
                 profilePicUrl = profilePicUrlValue
                 userName = userHandleValue
                 onboardingStage = onboardingStageValue
-                userCountryCodeName= userCountryCodeNameValue
+                userCountryCodeName = userCountryCodeNameValue
             }
         }
 
@@ -345,7 +356,7 @@ class UserOnBoardingActivity :
     }
 
     override fun showAddBestiesPage() {
-        if (UserUtil.shouldShowAddBestie()) {
+        if (false && UserUtil.shouldShowAddBestie()) {
             mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(
@@ -382,7 +393,8 @@ class UserOnBoardingActivity :
 
     fun onGenderAdded() {
         mBinding.onboardingNavHostContainer.visibility = View.GONE
-        val genderFragment: Fragment? = supportFragmentManager.findFragmentByTag( GenderSelectionFragment.TAG)
+        val genderFragment: Fragment? =
+            supportFragmentManager.findFragmentByTag(GenderSelectionFragment.TAG)
         supportFragmentManager.commit(true) {
             genderFragment?.let { remove(it) }
         }

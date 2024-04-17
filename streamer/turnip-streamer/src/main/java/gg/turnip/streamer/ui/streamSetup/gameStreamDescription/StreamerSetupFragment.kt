@@ -254,7 +254,7 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
             requireContext(), Constants.STREAM_SETUP, Constants.PROP_STREAM_SETTINGS
         )
         AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_SETTINGS,null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_SETTINGS)
+        //AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_SETTINGS)
     }
 
     private fun wireListeners() {

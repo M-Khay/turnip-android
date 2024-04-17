@@ -454,7 +454,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
 
     private fun logCreateRoom() {
         AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_START_ROOM, null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_START_ROOM)
+        //AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_START_ROOM)
     }
 
     fun leaveClubCTA() {

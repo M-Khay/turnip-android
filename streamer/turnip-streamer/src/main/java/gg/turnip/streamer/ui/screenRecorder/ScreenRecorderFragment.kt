@@ -195,7 +195,7 @@ class ScreenRecorderFragment : BaseNavFragment(R.layout.fragment_screen_recorder
             }
             startScreenCapture()
 
-            AnalyticsApiImpl.trackOnFacebook(requireContext(), AppEventsConstants.EVENT_NAME_START_TRIAL)
+            //AnalyticsApiImpl.trackOnFacebook(requireContext(), AppEventsConstants.EVENT_NAME_START_TRIAL)
         }
     }
 

@@ -23,6 +23,8 @@ import gg.turnip.android.network.data.onboarding.RecommendedProfileResponse
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.FollowUserRecommendationAdapter
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.FollowUserData
 import gg.turnip.android.ui.onBoarding.followrecommendation.adapter.data.RecommendedUserBaseData
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.UserUtil.setShouldShowRecommendations
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Success
 import kotlinx.coroutines.launch
@@ -143,6 +145,7 @@ class FollowUserRecommendationFragment : BaseNavFragment(R.layout.fragment_follo
                 is Success<ResponseBody> -> {
                     // close this page and move ahead in life
                     (activity as? FollowUserRecommendationFragmentListener)?.let {
+                        setShouldShowRecommendations(false,AuthPrefsUtil.getPrimaryClubId())
                         it.showAddBestiesPage()
                     }
 

@@ -1303,7 +1303,7 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 Property(Constants.initiatedFrom, Constants.notification)
             )
             AnalyticsApiImpl.trackOnFirebase(applicationContext, Constants.FA_START_STREAM, null)
-            AnalyticsApiImpl.trackOnFacebook(applicationContext,AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
+            //AnalyticsApiImpl.trackOnFacebook(applicationContext,AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
             mStreamLive = true
         }
     }

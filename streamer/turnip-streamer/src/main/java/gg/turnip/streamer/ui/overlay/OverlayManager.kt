@@ -35,7 +35,6 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.turnip_audio.AudioSpeakerListener
 import com.example.turnip_audio.TurnipAudioApi
 import com.example.turnip_audio.data.SpeakerData
-import com.facebook.appevents.AppEventsConstants
 import com.squareup.moshi.Moshi
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.analytics.AnalyticsApiImpl
@@ -1180,7 +1179,7 @@ TurnipCameraManager.TurnipCameraManagerStateListener{
             Property(Constants.initiatedFrom, Constants.bubble)
         )
         AnalyticsApiImpl.trackOnFirebase(context, Constants.FA_START_STREAM, null)
-        AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
+        //AnalyticsApiImpl.trackOnFacebook(context, AppEventsConstants.EVENT_NAME_INITIATED_CHECKOUT)
         listener?.startStream()
         connectingStream()
         streamControl?.background = context.getDrawable(R.drawable.stop_stream)

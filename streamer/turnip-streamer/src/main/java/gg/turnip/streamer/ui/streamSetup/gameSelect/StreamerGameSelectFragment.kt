@@ -81,7 +81,7 @@ class StreamerGameSelectFragment() : BaseNavFragment(R.layout.fragment_stream_ga
             Constants.PROP_GAME_SELECTION
         )
         AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_SETUP_STREAM,null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_SETUP_STREAM)
+        //AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_SETUP_STREAM)
     }
 
     private fun wireListeners() {

@@ -920,7 +920,7 @@ class RoomsListFragment : BaseNavFragment(R.layout.fragment_rooms_list), RoomLis
             findNavController().navigate(action)
 
             AnalyticsApiImpl.trackOnFirebase(requireContext(), Analytics.FA_ENTER_ROOM, null)
-            AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
+            //AnalyticsApiImpl.trackOnFacebook(requireContext(), Analytics.FA_ENTER_ROOM)
         }
     }
 

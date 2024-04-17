@@ -117,7 +117,7 @@ class ApiClient(val context: Context) {
 
     suspend fun getInviteContactList() = apiService.getFriendContactList()
     suspend fun getCoverCategoryListForCoverClass(coverClassId: String,nextToken:String) = apiService.getCoverCategoryListForCoverClass(coverClassId,nextToken)
-    suspend fun getCoverListForCoverCategory(categoryId: String,nextToken:String) = apiService.getCoverListForCoverCategory(categoryId,nextToken)
+    suspend fun getCoverListForCoverCategory(categoryId: String,nextToken:String, pageSize : Int) = apiService.getCoverListForCoverCategory(categoryId,nextToken, pageSize)
     suspend fun getCoverDetailsFor(coverId: String) = apiService.getCoverDetails(coverId)
 
 

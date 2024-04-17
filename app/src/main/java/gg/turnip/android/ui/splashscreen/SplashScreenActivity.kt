@@ -44,12 +44,23 @@ class SplashScreenActivity : AppCompatActivity() {
         initAppsFlyerListener()
         wireObserver()
 
-        if(OnboardingUtils.getHasUserOnboarded()){
+        val isOnboardingDone = OnboardingUtils.getHasUserOnboarded()
+        val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this).not()
+        if( isOnboardingDone && isAdditionalOnboardingCompleted){
             goToHome()
-        }else {
+        } else if (isOnboardingDone) {
+            goToAdditionalOnboarding()
+        } else {
             viewModel.getOnboardingVersionForUser(this)
         }
 
+    }
+
+    private fun goToAdditionalOnboarding() {
+        val newIntent = Intent(this, UserOnBoardingActivity.newInstance(false,null, onboardingStageValue = OnboardingUtils.OnboardingStage.ADD_INSTITUTION)::class.java)
+        newIntent.data = intent.data
+        startActivity(newIntent)
+        finish()
     }
 
     private fun wireObserver() {
@@ -57,11 +68,17 @@ class SplashScreenActivity : AppCompatActivity() {
             when (it) {
                 is Success<OnboardingVersionResponse> -> {
                     UserUtil.saveUserCountryNameCode(it.data.data.geo.countryCode)
+                    val isOnboardingDone = OnboardingUtils.getHasUserOnboarded()
+                    val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this).not()
                     
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
-                        if (OnboardingUtils.getHasUserOnboarded()) {
+                        if (isOnboardingDone && isAdditionalOnboardingCompleted) {
                             goToHome()
-                        }else{ goToUserOnBoarding(it.data.data.geo.countryCode) }
+                        } else if ( isOnboardingDone) {
+                            goToAdditionalOnboarding()
+                        }else{
+                            goToUserOnBoarding(it.data.data.geo.countryCode)
+                        }
                     } else {
                         goToHome()
                     }

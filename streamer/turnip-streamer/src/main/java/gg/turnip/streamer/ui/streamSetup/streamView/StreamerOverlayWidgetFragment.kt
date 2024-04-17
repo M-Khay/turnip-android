@@ -97,7 +97,7 @@ class StreamerOverlayWidgetFragment : BaseNavFragment(R.layout.fragment_streamer
             Constants.PROP_STREAM_PREVIEW
         )
         AnalyticsApiImpl.trackOnFirebase(requireContext(),Constants.FA_STREAM_PREVIEW,null)
-        AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_PREVIEW)
+        //AnalyticsApiImpl.trackOnFacebook(requireContext(),Constants.FA_STREAM_PREVIEW)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

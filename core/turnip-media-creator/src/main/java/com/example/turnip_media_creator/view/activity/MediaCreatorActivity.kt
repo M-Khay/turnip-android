@@ -569,9 +569,10 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         imageInput: String,
         overlaysToShow: MutableList<CategoryCoverDetails>?
     ) {
+        if (imageInputOverlay == null) {
+            overlaysConfigured  = null
+        }
         selectedOverlay = null
-
-        overlaysConfigured = null
         onImageSelected(selectedImageUri, coverProperty,imageInput, overlaysToShow)
     }
     
@@ -662,7 +663,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         photoEditorIntent.putExtra(ZAPPING_USER_IMAGE, zappingUserImage)
         photoEditorIntent.putExtra(IS_ZAPPING_ANONYMOUSLY, isZappingAnonymously)
         if (overlaysConfigured.isNullOrEmpty()) {
-            photoEditorIntent.putExtra(CATEGORY_ID_FETCH, Prefs.getString(if (selectedOverlay?.textCover == true) TEXT_COVER_CATEGORY_ID else CAMERA_FRAME_CATEGORY_ID ))
+            photoEditorIntent.putExtra(CATEGORY_ID_FETCH, if (selectedOverlay?.textCover == true) Prefs.getString( TEXT_COVER_CATEGORY_ID) else selectedOverlayCategoryId ?: Prefs.getString(CAMERA_FRAME_CATEGORY_ID ))
         }
         PhotoEditorBuilder(photoEditorIntent)
             .setSettingsList(settingsList)
@@ -820,7 +821,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         imageInputOverlay = null
         overlaysConfigured = overlaysToShow
         asset?.let {
-            if (asset.aiCover == true) {
+            if (asset.aiCover) {
                 /*startActivityForResult(Intent(this, AICoverCreatorActivity::class.java).apply {
                     putExtra("data", asset.first.aiProperties)
                     putExtra("coverId", asset.first._id)

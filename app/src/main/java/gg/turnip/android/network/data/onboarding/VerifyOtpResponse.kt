@@ -16,6 +16,7 @@ data class VerifyOtpResponseBody(
     val accessToken: String,
     val firebaseToken: String,
     val contactList : String?,
+    val clubs: List<MyClubInfo>?,
     )
 
 @Keep

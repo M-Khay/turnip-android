@@ -115,7 +115,7 @@ class UserOnBoardingActivity :
         val syncContactListFragment =
             SyncContactListFragment.newInstance(contactList = contactList)
         supportFragmentManager.commitNow(true) {
-            add(
+            replace(
                 R.id.onboarding_nav_host_container,
                 syncContactListFragment,
                 SyncContactListFragment.TAG
@@ -130,7 +130,7 @@ class UserOnBoardingActivity :
 
         if (supportFragmentManager.findFragmentByTag(GenderSelectionFragment.TAG) == null) {
             supportFragmentManager.commit {
-                add(
+                replace(
                     R.id.onboarding_nav_host_container,
                     genderFragment,
                     GenderSelectionFragment.TAG
@@ -288,6 +288,7 @@ class UserOnBoardingActivity :
                     PNPermissionFragment(),
                     PNPermissionFragment.TAG
                 )
+
             }
         } else {
             showZapIntroductionFragment()
@@ -364,7 +365,7 @@ class UserOnBoardingActivity :
         val syncContactListFragment =
             SyncContactListFragment.newInstance(contactList = UserUtil.ContactListSharingPreference.MANDATORY)
         supportFragmentManager.commit {
-            add(
+            replace(
                 R.id.onboarding_nav_host_container,
                 syncContactListFragment,
                 SyncContactListFragment.TAG

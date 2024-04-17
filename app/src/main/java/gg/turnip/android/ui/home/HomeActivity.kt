@@ -171,6 +171,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
                 ?.logExceptionWithMessage(ise, "HomeActivity OnCreate()")
         }
+        updateTabsVisibility()
         syncFirebaseToken()
         initAppsFlyerListener()
     }
@@ -413,13 +414,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
 
-    private fun updateViewsAfterMeDataReceived() {
-        if (AuthUtils.isUserLoggedIn()) {
+    private fun updateViewsWithTabsFeatureFlag() {
+        if (AuthUtils.isUserTokenPresent()) {
             mBinding.loginZapsFeedView.root.visibility = View.GONE
-        } else {
+        } else if (Prefs.getBoolean(FEATURE_ZAPS)){
             mBinding.loginZapsFeedView.root.visibility = View.VISIBLE
         }
-        updateTabsVisibility()
         // if contact list is not synced yet.
         checkForPendingDeepLinks()
     }
@@ -454,7 +454,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserProfileOnMixPanel()
-                    updateViewsAfterMeDataReceived()
                     getAllCoverClassListAvailableForUser()
                 }
             }
@@ -663,8 +662,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         if (AuthUtils.isUserTokenPresent() ) {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         } else {
-            setupDefaultTabsView()
+            //setupDefaultTabsView()
         }
+        updateViewsWithTabsFeatureFlag()
     }
 
     private fun restartApp() {

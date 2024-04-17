@@ -33,6 +33,7 @@ import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
@@ -219,6 +220,12 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()
                                 identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
                                 OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
+                                it.data.data.clubs?.let {clubList ->
+                                    if (clubList.isNotEmpty()) {
+                                        AuthPrefsUtil.savePrimaryClub(clubList[0])
+                                        AuthPrefsUtil.saveClubsList(clubList)
+                                }
+                                }
                                 if (it.data.data.user.onboarded) {
 //                                    startActivity(HomeActivity.getIntent(requireActivity()))
 //                                    requireActivity().finish()

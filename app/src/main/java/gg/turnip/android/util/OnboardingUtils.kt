@@ -29,8 +29,9 @@ object OnboardingUtils {
 
     fun getHasUserOnboarded() = AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED, true)
 
-    fun isOnboardingStepPending(activity : Activity) : Boolean = shouldShowZapIntroductionFragment()
-            || UserUtil.shouldShowPnPermissionPage(activity) || UserUtil.shouldShowRecommendation()
+    fun isOnboardingStepPending(activity : Activity) : Boolean = /*Prefs.getBoolean(Constants.FEATURE_ZAPS) &&*/ (shouldShowZapIntroductionFragment()
+            || UserUtil.shouldShowPnPermissionPage(activity) || UserUtil.shouldShowRecommendation()) ||
+            (Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, UserUtil.ContactListSharingPreference.SYNCED.value) != UserUtil.ContactListSharingPreference.SYNCED.value && hasShownContactSyncPage().not())
 
     fun saveUserPhoneNumber(phoneNumber: String) =
         Prefs.putString(Constants.USER_PHONE_NUMER, phoneNumber)

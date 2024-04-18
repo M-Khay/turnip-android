@@ -18,6 +18,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.MeResponse
+import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.hideKeyboard
 import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
@@ -118,8 +119,8 @@ class AddGraduationInfoFragment : Fragment() {
             AddNewInstitueDialogBox()
         }
 
-        binding.continueButton.setOnClickListener {
-            hideKeyboard(requireContext(),binding.searchTextView)
+        binding.continueButton.clickWithDebounce(4000) {
+            hideKeyboard(requireContext(), binding.searchTextView)
             onboardUser()
         }
 
@@ -136,8 +137,7 @@ class AddGraduationInfoFragment : Fragment() {
                 requireContext(),
                 AuthPrefsUtil.getPrimaryClubId()
             )
-        } else// onboard a new user
-        {
+        } else {
             userOnboardingViewModel.onboardUser(requireActivity())
         }
 

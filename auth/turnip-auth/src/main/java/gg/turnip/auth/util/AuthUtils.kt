@@ -16,7 +16,7 @@ object AuthUtils {
 
     fun saveAccessToken(accessToken: String) {
         Log.d(TAG, "saveAccessToken: $accessToken")
-        Prefs.putString(Constants.ACCESS_TOKEN,accessToken)
+        Prefs.putStringSynchronously(Constants.ACCESS_TOKEN,accessToken)
     }
 
 

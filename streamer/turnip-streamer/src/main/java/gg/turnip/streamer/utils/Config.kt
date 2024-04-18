@@ -1,13 +1,16 @@
 package gg.turnip.streamer.utils
 
-import android.R.layout
-import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.graphics.*
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
@@ -23,6 +26,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -31,14 +35,19 @@ import gg.turnip.streamer.ui.user.EmailParam
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import java.util.*
+import org.json.JSONObject
 
 
 object Config {
 
-    fun showToast(message: String, context: Context) {
+    fun showToast(message: String, context: Context, api : String? = null) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            val data = JSONObject().put("error_message", message)
+            api?.let {
+                data.put("api_name",it)
+            }
+            AnalyticsApiImpl.mixpanelLogger.track("backend_error", data)
         }
     }
 

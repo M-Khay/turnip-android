@@ -223,6 +223,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 it.data.data.clubs?.firstOrNull()?.let { primaryClub ->
                                         AuthPrefsUtil.savePrimaryClub(primaryClub)
                                         AuthPrefsUtil.saveClubsList(it.data.data.clubs!!)
+                                    (requireActivity() as UserOnBoardingActivity).saveShouldShowRecommendation(it.data.data.clubs!!)
                                 }
                                 it.data.data.contactList?.let {
                                     UserUtil.saveUserContactListSharingPreference(it)

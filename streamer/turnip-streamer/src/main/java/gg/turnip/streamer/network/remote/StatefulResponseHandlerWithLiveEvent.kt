@@ -42,7 +42,7 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                          setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                             context
+                             context, api = response.raw().request().url().toString()
                          )
                          Util.launchOnboarding(context)
                      } catch (e: Exception) {
@@ -59,7 +59,7 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                          setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                             context
+                             context, api = response.raw().request().url().toString()
                          )
                      } catch (e: Exception) {
                          e.printStackTrace()
@@ -84,7 +84,7 @@ class StatefulResponseHandlerWithLiveEvent<out T >(private val taskStatefulResul
                          setAppropriateFailedState(cachedData,null, errorResponse.toString(),false,hasCachedData)
                          Config.showToast(
                              errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                             context
+                             context, api = response.raw().request().url().toString()
                          )
                      } catch (e: Exception) {
                          setAppropriateFailedState(cachedData,e, e.message.toString(),false,hasCachedData)

@@ -34,7 +34,6 @@ import gg.turnip.android.util.AnalyticsConstants.TRACK_CLICK_EVENT_ENTER_PHONE_N
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.util.Prefs
 import gg.turnip.auth.util.UserUtil
-import gg.turnip.auth.util.UserUtil.saveUserCountryNameCode
 import gg.turnip.platform.App
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.network.remote.Failed
@@ -68,7 +67,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                     R.id.action_phoneNumberSignupFragment_to_enterUserNameFragment
                 )
             } catch (e : Exception) {
-                findNavController().navigate(R.id.enterUserNameFragment)
+                //findNavController().navigate(R.id.enterUserNameFragment)
             }
         }
         World.init(activity?.applicationContext)

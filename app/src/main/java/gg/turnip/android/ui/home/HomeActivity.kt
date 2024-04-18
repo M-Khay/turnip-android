@@ -441,16 +441,16 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                 meData?.let {
                     hideShowLoader(false)
                     saveMeResponse(meData)
-                    showEnterPhoneNumberScreenIfRequired(
-                        meData.data.phoneNumberRequired,
-                        meData.data.profilePicUrl,
-                        meData.data.name
-                    )
-                    showEnterBirthdateFragmentIfRequired(
-                        UserUtil.shouldShowEnterBirthdayPage(
-                            AuthPrefsUtil.getPrimaryClubId()
-                        )
-                    )
+//                    showEnterPhoneNumberScreenIfRequired(
+//                        meData.data.phoneNumberRequired,
+//                        meData.data.profilePicUrl,
+//                        meData.data.name
+//                    )
+//                    showEnterBirthdateFragmentIfRequired(
+//                        UserUtil.shouldShowEnterBirthdayPage(
+//                            AuthPrefsUtil.getPrimaryClubId()
+//                        )
+//                    )
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserProfileOnMixPanel()

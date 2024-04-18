@@ -27,6 +27,8 @@ import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.auth.util.Constants
+import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -43,11 +45,13 @@ object Config {
     fun showToast(message: String, context: Context, api : String? = null) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            val data = JSONObject().put("error_message", message)
-            api?.let {
-                data.put("api_name",it)
+            if (Prefs.getBoolean(Constants.FEATURE_ZAPS)) {
+                val data = JSONObject().put("error_message", message)
+                api?.let {
+                    data.put("api_name", it)
+                }
+                AnalyticsApiImpl.mixpanelLogger.track("backend_error", data)
             }
-            AnalyticsApiImpl.mixpanelLogger.track("backend_error", data)
         }
     }
 

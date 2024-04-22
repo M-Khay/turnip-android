@@ -36,11 +36,6 @@ class MandatorySyncContactsFragment : BaseZapFragment(R.layout.fragment_mandator
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels()
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-    }
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -82,38 +77,40 @@ class MandatorySyncContactsFragment : BaseZapFragment(R.layout.fragment_mandator
 
     private fun wireObserver() {
         userOnboardingViewModel.logoutResponse.observe(
-            viewLifecycleOwner,
-            {
-                when (it) {
-                    is Success<ResponseBody> -> {
-                        binding?.onboardingProgressBar?.visibility = View.GONE
-                        // clear everything from prefs except. IS_FIRST_TIME_USER
-                        Prefs.clear()
-                        Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
-                        // sharedViewModel.clearSelectedStreamAccount()
-                        sharedViewModel.clearStreamerDatabase()
-                        sharedViewModel.clearStreamingAccounts()
-                        sharedViewModel.fbAuthResponse.postValue(null)
-                        sharedViewModel.googleAuthResponse.postValue(null)
-                        App.getAPI(AppApi::class.java)?.onUserLogoutSuccess(requireActivity())
+            viewLifecycleOwner
+        ) {
+            when (it) {
+                is Success<ResponseBody> -> {
+                    binding?.onboardingProgressBar?.visibility = View.GONE
+                    // clear everything from prefs except. IS_FIRST_TIME_USER
+                    Prefs.clear()
+                    Prefs.putBoolean(Constants.NEW_FEATURE_NUMBER, false)
+                    // sharedViewModel.clearSelectedStreamAccount()
+                    sharedViewModel.clearStreamerDatabase()
+                    sharedViewModel.clearStreamingAccounts()
+                    sharedViewModel.fbAuthResponse.postValue(null)
+                    sharedViewModel.googleAuthResponse.postValue(null)
+                    App.getAPI(AppApi::class.java)?.onUserLogoutSuccess(requireActivity())
 //                    findNavController().popBackStack()
-                    }
-                    is Loading -> {
-                        binding?.onboardingProgressBar?.visibility = View.VISIBLE
-
-                    }
-                    is Failed -> {
-                        binding?.onboardingProgressBar?.visibility = View.GONE
-                        Toast.makeText(
-                            requireContext(),
-                            "Something went wrong, please try again",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-
-                    else -> {}
                 }
-            })
+
+                is Loading -> {
+                    binding?.onboardingProgressBar?.visibility = View.VISIBLE
+
+                }
+
+                is Failed -> {
+                    binding?.onboardingProgressBar?.visibility = View.GONE
+                    Toast.makeText(
+                        requireContext(),
+                        "Something went wrong, please try again",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+
+                else -> {}
+            }
+        }
     }
 
     private fun wireListener() {

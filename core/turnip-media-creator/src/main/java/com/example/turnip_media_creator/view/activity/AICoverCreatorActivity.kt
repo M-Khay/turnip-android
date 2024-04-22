@@ -202,7 +202,7 @@ class AICoverCreatorActivity : FragmentActivity() {
                         put("max_face_count", it.faceList.size.toString())
                         put("min_face_count", it.minimumCount.toString())
                     }
-                    put("added_face_count", selectedUsers.size.toString())
+                    put("added_face_count", selectedFacePairs.size.toString())
                 })
             startFantasyCreation()
         }
@@ -510,7 +510,7 @@ class AICoverCreatorActivity : FragmentActivity() {
                         put("max_face_count", it.faceList.size.toString())
                         put("min_face_count", it.minimumCount.toString())
                     }
-                    put("added_face_count", selectedUsers.size.toString())
+                    put("added_face_count", selectedFacePairs.size.toString())
                 }
             )
         }

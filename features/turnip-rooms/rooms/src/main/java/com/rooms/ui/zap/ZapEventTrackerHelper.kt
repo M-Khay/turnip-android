@@ -448,7 +448,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addPropertyValues("format", "image")
         addPropertyValues("page_type", feedType)
         if (feedType != ZapContainerFragment.Companion.ZapFeedType.ZAP_DETAILS.feedType) {
-            addPropertyValues("feed_rank", ((currentPosition ?: 0) + 1).toString())
+            addPropertyValues("feed_rank", (currentPosition ?: 0).toString())
         }
         addPropertyValues("reaction_count", zapDetails.reactions?.count?.toString() ?: "")
         addPropertyValues("zapback_count", zapDetails.zapBackCount?.toString() ?: "")

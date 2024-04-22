@@ -9,7 +9,6 @@ import android.view.View
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
-import androidx.fragment.app.commitNow
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkManager
@@ -124,7 +123,7 @@ class UserOnBoardingActivity :
         mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
         val syncContactListFragment =
             SyncContactListFragment.newInstance(contactList = contactList)
-        supportFragmentManager.commitNow(true) {
+        supportFragmentManager.commit {
             replace(
                 R.id.onboarding_nav_host_container,
                 syncContactListFragment,

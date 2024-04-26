@@ -19,6 +19,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.view.children
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.FragmentActivity
+import com.appsflyer.AppsFlyerLib
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CircleCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
@@ -204,6 +205,7 @@ class AICoverCreatorActivity : FragmentActivity() {
                     }
                     put("added_face_count", selectedFacePairs.size.toString())
                 })
+            AppsFlyerLib.getInstance().logEvent(baseContext, "af_click_ai_generate", null);
             startFantasyCreation()
         }
     }

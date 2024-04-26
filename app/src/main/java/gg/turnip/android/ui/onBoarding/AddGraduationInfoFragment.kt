@@ -16,6 +16,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.appsflyer.AppsFlyerLib
 import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.MeResponse
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
@@ -207,6 +208,8 @@ class AddGraduationInfoFragment : Fragment() {
 //                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
 //                    (requireActivity() as? UserOnBoardingActivity)?.saveShouldShowRecommendation(it.data.data.clubs)
 //                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
+                    AppsFlyerLib.getInstance().logEvent(requireContext(), "af_profile_creation", null);
+
                     (requireActivity() as? UserOnBoardingActivity)?.saveMeData(it.data)
                 }
                 is Loading -> {

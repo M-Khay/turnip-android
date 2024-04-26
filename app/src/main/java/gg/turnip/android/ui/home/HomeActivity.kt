@@ -813,6 +813,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         }
     }
 
-
+    override fun onPause() {
+        super.onPause()
+        AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
+    }
 
 }

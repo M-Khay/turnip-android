@@ -202,7 +202,6 @@ object UserUtil {
 
     fun saveUserCountryNameCode(userCountryNameCode: String) {
         Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
-
     }
 
     fun getUserCountryPhoneCode(): Int {

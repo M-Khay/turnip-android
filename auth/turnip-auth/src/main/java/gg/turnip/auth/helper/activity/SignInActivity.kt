@@ -124,4 +124,9 @@ class SignInActivity : Activity(), FbConnectHelper.OnFbSignInListener {
         finish()
     }
 
+    override fun onPause() {
+        super.onPause()
+        AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
+    }
+
 }

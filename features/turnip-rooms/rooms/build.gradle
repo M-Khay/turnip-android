@@ -166,6 +166,6 @@ dependencies {
     implementation "com.github.kirich1409:viewbindingpropertydelegate-full:$fragmentviewbindingdelegate"
     annotationProcessor 'com.android.databinding:compiler:3.5.1'
 
-
+    implementation "com.appsflyer:af-android-sdk:$appsflyer"
 
 }

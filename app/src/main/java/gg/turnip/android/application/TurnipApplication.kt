@@ -210,7 +210,8 @@ class TurnipApplication : Application() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)
     }
-    
+
+
     companion object {
         const val TAG = "TurnipApplication"
         const val APPS_FLYER_API = "sZVF57RuvPVuSyjhpY5TmE"

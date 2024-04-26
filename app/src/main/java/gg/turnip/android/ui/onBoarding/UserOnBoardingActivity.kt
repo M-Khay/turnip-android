@@ -12,7 +12,10 @@ import androidx.fragment.app.commit
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkManager
+import com.appsflyer.AFInAppEventType
+import com.appsflyer.AppsFlyerLib
 import com.rooms.network.remote.data.MeResponse
+import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.databinding.ActivityUserOnboardingBinding
@@ -246,6 +249,8 @@ class UserOnBoardingActivity :
         newIntent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
         startActivity(newIntent)
         finish()
+
+        AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
     }
 
     companion object {
@@ -402,6 +407,11 @@ class UserOnBoardingActivity :
 
     fun onOnBoardingCompleted() {
         syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+    }
+
+    override fun onPause() {
+        super.onPause()
+        AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
     }
 
 }

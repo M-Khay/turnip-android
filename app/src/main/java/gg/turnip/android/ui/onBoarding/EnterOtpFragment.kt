@@ -14,6 +14,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import by.kirich1409.viewbindingdelegate.viewBinding
+import com.appsflyer.AFInAppEventType
+import com.appsflyer.AppsFlyerLib
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient
 import com.google.android.gms.tasks.Task
@@ -228,6 +230,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 it.data.data.contactList?.let {
                                     UserUtil.saveUserContactListSharingPreference(it)
                                 }
+
+                                AppsFlyerLib.getInstance().logEvent(requireContext(), AFInAppEventType.LOGIN, null);
+
                                 if (it.data.data.user.onboarded) {
 //                                    startActivity(HomeActivity.getIntent(requireActivity()))
 //                                    requireActivity().finish()

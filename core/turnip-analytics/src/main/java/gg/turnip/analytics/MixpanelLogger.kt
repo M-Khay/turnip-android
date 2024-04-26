@@ -50,6 +50,10 @@ class MixpanelLogger {
         return mMixpanel?.distinctId ?: ""
     }
 
+    fun flushAllEvents() {
+        mMixpanel?.flush()
+    }
+
     companion object {
         const val MIXPANEL_API_TOKEN = "0a612681e09e484697bf9c26ed9d884f"
     }

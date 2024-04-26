@@ -28,6 +28,9 @@ import com.android.billingclient.api.BillingResult
 import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.appsflyer.AFInAppEventParameterName
+import com.appsflyer.AFInAppEventType
+import com.appsflyer.AppsFlyerLib
 import com.bumptech.glide.Glide
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.DialogGetProBinding
@@ -47,6 +50,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.UserUtil.getUserCountryNameCode
 import gg.turnip.streamer.utils.RandomUtils
 import ly.img.android.pesdk.utils.runOnMainThread
 import java.util.Currency
@@ -176,6 +180,19 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                         putAll(selectedProps)
                     }
                 })
+
+                /*
+  * Event parameters for af_initiated_checkout event
+  */
+
+                /*
+  * Event parameters for af_initiated_checkout event
+  */
+                AppsFlyerLib.getInstance().logEvent(
+                    requireContext(),
+                    AFInAppEventType.INITIATED_CHECKOUT,
+                    getAppsFlyerEventsParameter()
+                )
             }
         }
 
@@ -199,6 +216,16 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
                 mBinding.progress.visibility = View.GONE
             }
         }
+    }
+
+    private fun getAppsFlyerEventsParameter(): MutableMap<String, Any> {
+        val eventParameters: MutableMap<String, Any> = HashMap()
+        val skuItemPriceCode = products.firstOrNull { it.productType == ProductType.SUBS }?.subscriptionOfferDetails?.first()?.pricingPhases?.pricingPhaseList?.first()?.priceCurrencyCode ?: ""
+        eventParameters[AFInAppEventParameterName.REVENUE] = analyticsProperties?.get("selected_subscription_sku_price") ?: ""
+        eventParameters[AFInAppEventParameterName.CURRENCY] = skuItemPriceCode
+        eventParameters[AFInAppEventParameterName.COUNTRY] = getUserCountryNameCode(requireContext()) // Country Code of the user
+        eventParameters[AFInAppEventParameterName.CONTENT_TYPE] = analyticsProperties?.get("list_sku_id") ?: "" // Type of plan chosen
+        return eventParameters
     }
 
 
@@ -487,7 +514,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
         dismissDialogFragment()
         (requireActivity() as? AICoverCreatorActivity)?.showProPurchaseStatus(isCancelled)
         (parentFragment as? ProSubscriptionDetailsFragment)?.showProPurchaseStatus(isCancelled)
-        MediaCreatorEventLogger(requireContext()).trackViewStatusToast(mutableMapOf<String, String>().apply {
+        val analyticsProperties = mutableMapOf<String, String>().apply {
             put("list_sku_id",uniqueProducts.toString())
             put("list_base_plan_id", getSkuList())
             put("status_type", if (isCancelled) "cancelled" else "success")
@@ -498,8 +525,11 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
             analyticsProperties?.let { properties ->
                 this.putAll(properties)
             }
-            addAdditionalSelectedSKUProperties(checkedProPlan,this)
-        })
+        }
+        addAdditionalSelectedSKUProperties(checkedProPlan,analyticsProperties)
+        MediaCreatorEventLogger(requireContext()).trackViewStatusToast(analyticsProperties)
+        AppsFlyerLib.getInstance().logEvent(requireContext(), AFInAppEventType.SUBSCRIBE, getAppsFlyerEventsParameter());
+
     }
 
     private fun addAdditionalSelectedSKUProperties(
@@ -524,6 +554,7 @@ class GetProDialogFragment(val referrerPage : String?, val analyticsProperties :
 
     private fun logPageView() {
         MediaCreatorEventLogger(requireContext()).trackPageViewEvent(getPageType(), referrerPage = referrerPage)
+        AppsFlyerLib.getInstance().logEvent(requireContext(), AFInAppEventType.ADD_TO_WISH_LIST, null);
     }
 
     override fun onDestroyView() {

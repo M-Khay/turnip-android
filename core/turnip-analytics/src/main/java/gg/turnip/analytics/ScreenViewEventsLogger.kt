@@ -1,6 +1,7 @@
 package gg.turnip.analytics
 
 import android.content.Context
+import com.appsflyer.AppsFlyerLib
 import gg.turnip.analytics.AnalyticsConstants.CLICK_COVER
 import gg.turnip.analytics.AnalyticsConstants.CLICK_SEE_ALL
 import org.json.JSONObject
@@ -121,8 +122,10 @@ class ScreenViewEventsLogger(val context: Context?) {
         
         context?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
+            AppsFlyerLib.getInstance().logEvent(context, "af_click_cover", null);
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
 

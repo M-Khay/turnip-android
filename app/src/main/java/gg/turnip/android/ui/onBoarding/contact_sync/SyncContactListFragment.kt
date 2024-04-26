@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.fragment.app.viewModels
 import androidx.work.WorkManager
+import com.appsflyer.AppsFlyerLib
 import com.bumptech.glide.Glide
 import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
@@ -181,6 +182,7 @@ class SyncContactListFragment : BaseNavFragment(R.layout.fragment_sync_contact_l
                     }
                 }
                 if (allPermissionGranted) {
+                    AppsFlyerLib.getInstance().logEvent(requireContext(), "af_contacts_permission_given", null);
                     syncContactsAndShowRecommendation()
                 } else {
                     when (contactList) {

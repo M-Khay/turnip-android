@@ -58,7 +58,7 @@ class CustomBannerViewHolder(
             widgetImage.setImageDrawable(
                 (ImageUtil.scaleKeepingAspect(
                     itemView.resources,
-                    bitmap,
+                    bitmap!!,
                     screenWidth
                 ))
             )

@@ -117,10 +117,10 @@ class MandatorySyncContactsFragment : BaseZapFragment(R.layout.fragment_mandator
     }
 
     private fun wireListener() {
-        binding?.loginAsDifferentUser?.setOnClickListener {
-            userOnboardingViewModel.logoutUser(requireContext())
-
-        }
+//        binding?.loginAsDifferentUser?.setOnClickListener {
+//            userOnboardingViewModel.logoutUser(requireContext())
+//
+//        }
         binding?.gotoSettings?.setOnClickListener {
             val i = Intent(
                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,

@@ -39,6 +39,7 @@ class CoverSelectionContainerViewModel(private val context: Application) :
     private val scope = CoroutineScope(coroutineContext)
 
     var selectedCoverClassId: String? = null
+    var selectedCoverCategoryId: String = ""
     var _categoryListForCoverClassResponse: MutableLiveData<StatefulResult<CategoryListForCoverClassResponse>> =
         MutableLiveData()
     val categoryListForCoverClassResponse: LiveData<StatefulResult<CategoryListForCoverClassResponse>> get() = _categoryListForCoverClassResponse
@@ -50,6 +51,9 @@ class CoverSelectionContainerViewModel(private val context: Application) :
     var _coverListForCategoryResponse: MutableLiveData<StatefulResult<CoverListForCategoryResponse>> =
         MutableLiveData()
     val coverListForCategoryResponse: LiveData<StatefulResult<CoverListForCategoryResponse>> get() = _coverListForCategoryResponse
+   
+    var _coverClassInfo: MutableLiveData<CoverClassListBody?> = MutableLiveData()
+    val coverClassInfo: LiveData<CoverClassListBody?> get() = _coverClassInfo
 
     var _coverListForCategoryResponseNextPage: MutableLiveData<StatefulResult<CoverListForCategoryResponse>> =
         MutableLiveData()
@@ -108,6 +112,16 @@ class CoverSelectionContainerViewModel(private val context: Application) :
             }.handleResponse(
                 context
             )
+        }
+    }
+    
+    
+    fun getCoverClassInfoFor(coverId:String) {
+        scope.launch {
+           val coverClassList =  MediaCreatorDatabaseClient.instance.coverClassListDao()
+                .getAllAvailableCoverClassList()
+            val coverClassForSelectedId = coverClassList.firstOrNull { it.id == coverId }
+            _coverClassInfo.postValue(coverClassForSelectedId)
         }
     }
 

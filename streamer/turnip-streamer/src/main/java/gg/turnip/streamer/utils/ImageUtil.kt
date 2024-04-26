@@ -96,7 +96,7 @@ object ImageUtil {
         val fos: FileOutputStream
         try {
             fos = FileOutputStream(myCustomOverlayFile)
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
+            bitmap?.compress(Bitmap.CompressFormat.PNG, 100, fos)
             fos.close()
         } catch (e: java.lang.Exception) {
             Log.e("SAVE_IMAGE", e.message!!, e)
@@ -106,18 +106,19 @@ object ImageUtil {
 
     fun getBitmapFromUri(
         context: Context,
-        uri: Uri
+        uri: Uri?
     ) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         try {
+           uri?.let {
             ImageDecoder.decodeBitmap(
                 ImageDecoder.createSource(
                     context.contentResolver,
                     uri
                 )
             )
+           }
         } catch (e: Exception) {
             Log.e("ImageUtil", "saveCustomOverlayBitmapFromUri: ", e)
-            // https://console.firebase.google.com/u/0/project/turnip-android/crashlytics/app/android:gg.turnip.android/issues/6ee5448996ee50e1b2496235261a632c?time=last-twenty-four-hours&versions=3.5.1%20(3051100);3.4.1%20(3041100)&sessionEventKey=60E6A27502C3000164A99C5CBA73D5E7_1560894609377491650
             MediaStore.Images.Media.getBitmap(
                 context.contentResolver,
                 uri

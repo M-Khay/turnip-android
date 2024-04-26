@@ -233,7 +233,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
     }
     
     private fun openCoverListForCategoryId(categoryId: String) {
-        CoverListForCategoryFragment.newInstance(categoryId, "", "", "", "", "",
+        CoverListForCategoryFragment.newInstance(categoryId,  "", "",
             object : CoverListForCategoryFragmentListener{
                 override fun onCoverListForCategoryDialogFragmentClosed() {
                     finish()

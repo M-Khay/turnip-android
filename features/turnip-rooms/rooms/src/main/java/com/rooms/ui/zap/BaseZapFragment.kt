@@ -40,6 +40,7 @@ import com.rooms.ui.BaseNavFragment
 import com.rooms.ui.main.RoomSharedViewModel
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.adapter.OnZapCTAActionClickListener
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.ui.zap.data.AppDeepLinks
 import com.rooms.ui.zap.home.HomeAllZapListFragmentDirections
 import com.rooms.ui.zap.home.HomeZapSharedViewModel
@@ -436,7 +437,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
             widgetName: String
         ) {
             ZapEventTrackerHelper(requireContext()).trackZapFeedWidgetClick(
-                "banner",
+                ZapType.BANNER.type,
                 feedType,
                 feedPosition,
                 widgetPosition,

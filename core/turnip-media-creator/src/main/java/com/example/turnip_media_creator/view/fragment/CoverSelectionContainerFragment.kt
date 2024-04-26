@@ -7,7 +7,9 @@ import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.ColorInt
+import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -30,6 +32,14 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
     
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(binding.viewpager.currentItem) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         wireListener()
         wireObserver()
         coverSelectionContainerViewModel.getAllAvailableCoverClassList()
@@ -51,6 +61,7 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
     
     private fun wireListener() {
         binding.backIcon.setOnClickListener {
+            (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(binding.viewpager.currentItem) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
             requireActivity().finish()
         }
     }
@@ -99,12 +110,14 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 }
                 
                 1 -> {
+                    
                     Glide.with(requireContext()).load(coverClassList[1].activeIconUrl).into(
                         tab.view.findViewById<ImageView>(R.id.tab_icon)
                     )
                 }
                 
                 2 -> {
+                    
                     Glide.with(requireContext()).load(coverClassList[2].activeIconUrl).into(
                         tab.view.findViewById<ImageView>(R.id.tab_icon)
                     )
@@ -117,13 +130,19 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 ?.setTextColor(resources.getColor(R.color.turnip_white_opactiy_50))
             when (tab?.position) {
                 0 -> {
+                   
+                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(0) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    
                     Glide.with(requireContext()).load(coverClassList[0].inActiveIconUrl)
                         .into(
                             tab.view.findViewById<ImageView>(R.id.tab_icon)
                         )
+                    
                 }
                 
                 1 -> {
+                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(1) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    
                     Glide.with(requireContext()).load(coverClassList[1].inActiveIconUrl)
                         .into(
                             tab.view.findViewById<ImageView>(R.id.tab_icon)
@@ -131,6 +150,8 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 }
                 
                 2 -> {
+                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(2) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    
                     Glide.with(requireContext()).load(coverClassList[2].inActiveIconUrl)
                         .into(
                             tab.view.findViewById<ImageView>(R.id.tab_icon)

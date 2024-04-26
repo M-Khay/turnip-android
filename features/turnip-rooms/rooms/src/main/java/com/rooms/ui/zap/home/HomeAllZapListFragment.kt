@@ -586,7 +586,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         binding.newZapsNotification.setOnClickListener {
             onShowNewZapsClicked()
         }
-
+        
     }
 
     private fun addScrollListenerToRV() {
@@ -626,7 +626,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                     visibleItemCount: Int,
                     totalItemCount: Int
                 ) {
-
                     //fetch items
                     //TODO
                     // we can add a new condition here if the current feed type is cached
@@ -701,9 +700,6 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         if (zap._id != zapInFocus?.zap?._id) {
             zapInFocus?.let {
                 when (it.zap) {
-                    is RecommendedProfileList->{
-                        logFollowProfileWidgetViewEvent(it.yPosition, it.timestamp)
-                    }
                     is ExploreWidgetObject -> {
                         logExploreWidgetViewEvent(it.yPosition, it.timestamp)
                     }
@@ -727,10 +723,27 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                         }
                     }
                     else -> {
-                        if (it.zap is ZapFeedChainItem && it.zap.cards.isNotEmpty()) {
-                            logWidgetViewEvent(it.zap, it.timestamp, it.yPosition, it.maxScroll)
+                        if (it.zap is ZapFeedChainItem) {
+                            when(it.zap.widgetType){
+                                 WidgetType.FOLLOW_RECOMMENDATION.type->{
+                                    logFollowProfileWidgetViewEvent(it.yPosition, it.timestamp)
+                                 }
+                                WidgetType.USER_INTEREST_TOPIC.type->{
+                                    logInterestWidgetViewEvent(it.yPosition, it.timestamp)
+                                }
+                                WidgetType.USER_TOPIC.type->{
+                                    logInterestWidgetViewEvent(it.yPosition, it.timestamp)
+                                }
+                                WidgetType.BANNER.type->{
+                                    logBannerWidgetViewEvent(it.zap, it.timestamp, it.yPosition, it.maxScroll)
+                                }
+                                else->{
+                                    // do nothing.
+                                }
+                            }
+                        }else{
+                            // do nothing.
                         }
-                        Log.d(TAG, "onZapInFocusUpdated: ${it.zap}")
                     }
                 }
             }
@@ -749,7 +762,8 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
         }
     }
 
-    private fun logWidgetViewEvent(
+ 
+    private fun logBannerWidgetViewEvent(
         zapFeedChainItem: ZapFeedChainItem,
         timestamp: Long,
         yPosition: Int,
@@ -830,7 +844,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             currentPosition,
             getFeedType().feedType,
             time,
-            "explore_widget"
+            "follow_widget"
         )
     }
     
@@ -853,6 +867,14 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             currentPosition,
             getFeedType().feedType,
             clickShowAll
+        )
+    }
+    private fun logFollowWidgetClickEvent(currentPosition: Int) {
+        ZapEventTrackerHelper(context).trackClickWidget(
+            ZapType.SUGGESTED_PROFILE.type,
+            currentPosition,
+            getFeedType().feedType,
+            null
         )
     }
 
@@ -1516,6 +1538,27 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
                     )
                 }
                 else -> {
+                    if (it.zap is ZapFeedChainItem) {
+                        when(it.zap.widgetType){
+                            WidgetType.FOLLOW_RECOMMENDATION.type->{
+                                logFollowProfileWidgetViewEvent(it.yPosition, it.timestamp)
+                            }
+                            WidgetType.USER_INTEREST_TOPIC.type->{
+                                logInterestWidgetViewEvent(it.yPosition, it.timestamp)
+                            }
+                            WidgetType.USER_TOPIC.type->{
+                                logInterestWidgetViewEvent(it.yPosition, it.timestamp)
+                            }
+                            WidgetType.BANNER.type->{
+                                logBannerWidgetViewEvent(it.zap, it.timestamp, it.yPosition, it.maxScroll)
+                            }
+                            else->{
+                                // do nothing.
+                            }
+                        }
+                    }else{
+                        // do nothing.
+                    }
                 }
             }
             zapInFocus = null
@@ -1872,6 +1915,7 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
 
     private val onRecommendationCTAClickListener = object : OnFeedItemClickListener<Profile> {
         override fun onItemClick(view: View?, position: Int, feedPosition: Int, data: Profile) {
+            logFollowWidgetClickEvent(position)
             ZapEventTrackerHelper(context).trackClickFollow(
                 page_type = getFeedType().feedType,
                 referrer_page_type = "",

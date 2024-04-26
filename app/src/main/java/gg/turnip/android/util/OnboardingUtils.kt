@@ -83,20 +83,28 @@ object OnboardingUtils {
     }
 
 
-    fun saveUserAddedProfilePic(profilePic: String) =
-        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC, profilePic)
-
+  
     fun getUserAddedProfilePicOnlyOnce(): String? {
         if (hasRetrievedUserProfileImage.not()) {
             hasRetrievedUserProfileImage = true
-            return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC, "")
+            return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, "")
         }
         return null
     }
-
-    fun getUserAddedProfilePic(): String? {
-        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC, "")
+    
+    fun getUserAddedProfilePicLocalUri(): String? {
+        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, "")
     }
+    fun saveUserAddedProfilePicLocalUri(profilePic: String) =
+        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, profilePic)
+    
+     fun getUserAddedProfilePicUrl(): String? {
+        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, "")
+    }
+    fun saveUserAddedProfilePicUrl(profilePic: String) =
+        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, profilePic)
+    
+  
 
 
     fun saveUserAddedGraduationInfo(graduationInfo: GraduationInfo?) {
@@ -220,7 +228,7 @@ object OnboardingUtils {
         AuthUtils.clearAccessToken()
         Prefs.remove(Constants.ENTERED_NAME)
         Prefs.remove(Constants.ENTERED_HANDLE)
-        Prefs.remove(Constants.ADDED_ONBOARDING_PROFILE_PIC)
+        Prefs.remove(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI)
         Prefs.remove(Constants.ONBOARDING_STAGE)
         Prefs.remove(Constants.HAS_VERIFIED_PHONE_NUMBER)
         Prefs.remove(Constants.ADDED_BIRTHDAY_INFO)

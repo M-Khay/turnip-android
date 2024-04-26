@@ -3,6 +3,7 @@ package com.example.turnip_media_creator.view.fragment
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
@@ -35,6 +36,7 @@ class CategoryListForCoverClassFragment :
     val coverSelectionContainerViewModel: CoverSelectionContainerViewModel by viewModels()
     var isLoadingMoreZaps: Boolean = false
     var pageViewTimeStamp: Long? = null
+    var maxScrolledPosition : Int = 0
     
     var selectedCoverDetails: CategoryCoverDetails? = null
 
@@ -57,6 +59,7 @@ class CategoryListForCoverClassFragment :
     
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+      
         coverSelectionContainerViewModel.getCoverCategoryListForCoverClass(
             coverSelectionContainerViewModel.selectedCoverClassId ?: ""
         )
@@ -75,11 +78,7 @@ class CategoryListForCoverClassFragment :
             categoryId,
             "",
             "",
-            "",
-            "",
-            "",
-            coverListForCategoryFragmentListener
-        )
+            coverListForCategoryFragmentListener)
             .show(childFragmentManager, "CoverListForCategoryFragment")
         null
     }
@@ -115,6 +114,11 @@ class CategoryListForCoverClassFragment :
                         visibleItemCount: Int,
                         totalItemCount: Int
                     ) {
+                        val lastMaxScrolledPosition = linearLayoutManager.findLastVisibleItemPosition()+1
+                        if( maxScrolledPosition < lastMaxScrolledPosition && visibleItemCount!= totalItemCount){
+                            maxScrolledPosition = lastMaxScrolledPosition
+                        }
+                        
                         if (!isLoading() && !isLastPage()) {
                             if (visibleItemCount + firstVisibleItemPosition >= totalItemCount - 3
                                 && firstVisibleItemPosition >= 0
@@ -147,7 +151,6 @@ class CategoryListForCoverClassFragment :
 
 
     private fun logCoverViewEvent(coversInFocus: List<Pair<CategoryCoverDetails, Int>>, feedRank : Int, coverCategoryName : String?) {
-
         if (isResumed ) {
             coversInFocus.forEach { cover ->
                 if (loggedViewEventCover.lastOrNull { it.coverId == cover.first.coverId } == null) {
@@ -173,18 +176,7 @@ class CategoryListForCoverClassFragment :
 
     override fun onPause() {
         super.onPause()
-        val currentScrollPosition =
-            (binding.categoryListRV.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
-        ScreenViewEventsLogger(requireContext()).trackCoverPageViewDuration(
-            VIEW_COVER_CLASS_PAGE,
-            pageViewTimeStamp,
-            coverClassName ?: "",
-            coverSelectionContainerViewModel.selectedCoverClassId ?: "",
-            null,
-            null,
-            currentScrollPosition,
-            AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
-        )
+       
     }
     
     private fun showLoadingEffectWithShimmer() {
@@ -293,12 +285,8 @@ class CategoryListForCoverClassFragment :
             com.example.turnip_media_creator.view.OnItemClickListener<CoverListForCategoryBody> {
             override fun onItemClick(view: View?, position: Int, data: CoverListForCategoryBody) {
                 CoverListForCategoryFragment.newInstance(
-                    data.categoryId, data.displayName,
-                    coverSelectionContainerViewModel.selectedCoverClassId ?: "",
-                    coverClassName, position.toString(),
-                    arguments?.getString(GRADIENT_COLOR)?:"",
-                coverListForCategoryFragmentListener
-                )
+                    data.categoryId, position.toString(),
+                    arguments?.getString(GRADIENT_COLOR)?:"", coverListForCategoryFragmentListener)
                     .show(childFragmentManager, "CoverListForCategoryFragment")
                 
                 ScreenViewEventsLogger(requireContext()).trackSeeAllCoverEvent(
@@ -339,6 +327,7 @@ class CategoryListForCoverClassFragment :
                     AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
                 
                 )
+                logViewCoverPagerEvent()
                 
                 selectedCoverDetails = data
                 if (data.aiCover) {
@@ -377,6 +366,23 @@ class CategoryListForCoverClassFragment :
         )
     }
     
+    private fun logViewCoverPagerEvent(){
+        val currentScrollPosition =
+            (binding.categoryListRV.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
+        ScreenViewEventsLogger(requireContext()).trackCoverPageViewDuration(
+            VIEW_COVER_CLASS_PAGE,
+            pageViewTimeStamp,
+            coverClassName ?: "",
+            coverSelectionContainerViewModel.selectedCoverClassId ?: "",
+            null,
+            null,
+            maxScrolledPosition,
+            AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
+        )
+    }
+    
+    
+    
     
     private val coverListForCategoryFragmentListener =
         object : CoverListForCategoryFragment.CoverListForCategoryFragmentListener {
@@ -385,22 +391,14 @@ class CategoryListForCoverClassFragment :
             }
             
             override fun onCoverListForCategoryDialogFragmentOpened() {
-                val currentScrollPosition =
-                    (binding.categoryListRV.layoutManager as LinearLayoutManager).findLastVisibleItemPosition()
-                ScreenViewEventsLogger(requireContext()).trackCoverPageViewDuration(
-                    VIEW_COVER_CLASS_PAGE,
-                    pageViewTimeStamp,
-                    arguments?.getString(COVER_CLASS_NAME) ?: "",
-                    arguments?.getString(COVER_CLASS_ID) ?: "",
-                    null,
-                    null,
-                    currentScrollPosition,
-                    AuthPrefsUtil.getPrimaryClubId(), AuthPrefsUtil.getUserId()
-                )
+                logViewCoverPagerEvent()
             }
             
         }
     
+    fun onThisCoverPagerUnselected(){
+        logViewCoverPagerEvent()
+    }
     companion object {
         val COVER_CLASS_ID = "cover_class_id"
         val COVER_CLASS_NAME = "cover_class_name"

@@ -86,6 +86,7 @@
         app:layout_constraintTop_toBottomOf="@id/tnc_contact_sync"
         app:layout_constraintVertical_bias="1" />
 
+<!--
     <androidx.appcompat.widget.AppCompatTextView
         android:id="@+id/login_as_different_user"
         style="@style/RubikSemiBold14spTurnipGreyDarkest"
@@ -98,6 +99,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/goto_settings"
         app:layout_constraintVertical_bias="1" />
+-->
 
 
     <include

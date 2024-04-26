@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
@@ -8,6 +9,8 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.FileProvider
+import androidx.core.net.toUri
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -19,6 +22,7 @@ import com.esafirm.imagepicker.features.ImagePickerMode
 import com.esafirm.imagepicker.features.ReturnMode
 import com.esafirm.imagepicker.features.registerImagePicker
 import com.esafirm.imagepicker.model.Image
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.FaceDetection
@@ -28,7 +32,10 @@ import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentAddProfilePictureBinding
 import gg.turnip.android.ui.onBoarding.dialogbox.FaceDetectionErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
+import gg.turnip.android.util.AnalyticsConstants.TRACK_VIEW_ERROR_MESSAGE_TOAST
+import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.permission.util.PermissionsUtil
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlResponse
 import gg.turnip.streamer.network.remote.Failed
@@ -39,16 +46,16 @@ import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 
 class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_profile_picture) {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
-    
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private var imagePickerLauncher: ImagePickerLauncher? = null
-    var selectedImage: Image? = null
-    private var newProfilePicUrl: String? = null
-    var isSelectingProfilePicture = false
+    private var isSelectingProfilePicture =
+        false  // used in onStop so that view_page event does not gets fired for this page when you are selecting picture
     val mBinding: FragmentAddProfilePictureBinding by viewBinding(
         FragmentAddProfilePictureBinding::bind
     )
@@ -63,8 +70,20 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     }
     
     private fun onImageSelectedForUpload(firstImage: Image) {
-        selectedImage = firstImage
-        onCameraImageSelected(selectedImage!!.uri)
+        
+        
+        val bitmap = getBitmapFromUri(requireContext(), firstImage.uri)
+        val selectedProfilePicFile =MediaUtil.bitmapToFile(bitmap!!, requireContext(),40)
+        
+        
+        userOnboardingViewModel.selectedImageObject = UserOnboardingViewModel.MyImageObject(
+            selectedProfilePicFile!!.path,
+            FileProvider.getUriForFile(requireContext(), "gg.turnip.android.fileprovider", selectedProfilePicFile!!)
+        )
+        
+        userOnboardingViewModel.selectedImageObject?.let {
+            onCameraImageSelected(it.uri)
+        }
     }
     
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -79,37 +98,19 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         
         OnboardingUtils.getUserAddedProfilePicOnlyOnce()?.let {
             if (it.isNotEmpty()) {
-                userOnboardingViewModel.setSelectedProfileImage(it)
-                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
+                OnboardingUtils.getUserAddedProfilePicUrl()?.let {
+                    userOnboardingViewModel.uploadedImageUrl = it
+                }
+                Glide.with(requireContext()).load(it)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
-                userOnboardingViewModel.userselectedImage = true
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
-            } else {
-                Glide.with(requireContext()).asGif()
-                    .load(R.drawable.random_profile_pic_gif)
-                    .transform(CircleCrop())
-                    .into(mBinding.selectedProfilePicture)
             }
         }
-        
-        if (OnboardingUtils.getUserAddedProfilePic().isNullOrEmpty().not()) {
-            Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
-                .transform(CircleCrop())
-                .into(mBinding.selectedProfilePicture)
-        } else {
-            Glide.with(requireContext()).asGif()
-                .load(R.drawable.random_profile_pic_gif)
-                .transform(CircleCrop())
-                .into(mBinding.selectedProfilePicture)
-        }
-        
         setupVieW()
         wireObservers()
         wireListener()
         trackPageViewEvent(AnalyticsConstants.TRACK_PROFILE_PICTURE_ONBOARDING_PAGE)
-        
-        
     }
     
     private fun onBackPressed() {
@@ -135,11 +136,10 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     
     private fun wireListener() {
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
-            
             override fun performClick(v: View?) {
-                
                 mBinding.continueButton.isEnabled = false
-                OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.getUserSelectedProfileImage())
+              
+//                OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.selectedImageObject?.uri.toString())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         })
@@ -165,47 +165,46 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         userOnboardingViewModel.uploadImageUrl.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<GetOverlayUrlResponse> -> {
-                    selectedImage?.let { selectedImage ->
-                        val selectedProfilePic = File(selectedImage?.path)
+                    mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
+                    mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
+                    mBinding.addProfilePictureTitle.text = resources.getString(
+                        R.string.added_profile_picture_title,
+                        userOnboardingViewModel.enteredProfileName
+                    )
+                    userOnboardingViewModel.selectedImageObject?.let { selectedImage ->
+                        val selectedProfilePic = File(selectedImage.path)
                         userOnboardingViewModel.uploadedImageUrl =
-                            it.data?.data?.uploadUrl?.split("?")?.get(0)
+                            it.data.data?.uploadUrl?.split("?")?.get(0).toString()
                         editUserDetailsViewModel.uploadProfileImage(
-                            it.data?.data?.uploadUrl,
+                            it.data.data?.uploadUrl,
                             selectedProfilePic
                         )
                     }
+                    userOnboardingViewModel.selectedImageObject?.let { OnboardingUtils.saveUserAddedProfilePicLocalUri(it.uri.toString()) }
+                    userOnboardingViewModel.uploadedImageUrl.let { OnboardingUtils.saveUserAddedProfilePicUrl(it) }
+                    enableContinue()
+                    hideImageUploadingView()
                     
                 }
                 
                 is Loading -> {
+                    showImageUploadingView()
                 }
                 
                 is Failed -> {
                     hideImageUploadingView()
                 }
                 
-                else -> {}
+                else -> {
+                
+                }
             }
-            
         }
         
         editUserDetailsViewModel.imageUploadResult.observe(viewLifecycleOwner) {
             if (it) {
-                newProfilePicUrl = userOnboardingViewModel.uploadedImageUrl
-                newProfilePicUrl?.let { OnboardingUtils.saveUserAddedProfilePic(it) }
-                newProfilePicUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
-                Glide.with(requireContext()).load(userOnboardingViewModel.selectedProfileImage)
-                    .transform(CircleCrop())
-                    .into(mBinding.selectedProfilePicture)
-                userOnboardingViewModel.userselectedImage = true
-                mBinding.continueButton.isEnabled = true
-                hideImageUploadingView()
-                mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
-                mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
-                mBinding.addProfilePictureTitle.text = resources.getString(
-                    R.string.added_profile_picture_title,
-                    userOnboardingViewModel.enteredProfileName
-                )
+//                userOnboardingViewModel.uploadedImageUrl?.let { OnboardingUtils.saveUserAddedProfilePic(it) }
+//                userOnboardingViewModel.uploadedImageUrl?.let { userOnboardingViewModel.setSelectedProfileImage(it) }
             } else {
                 hideImageUploadingView()
             }
@@ -213,38 +212,36 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     }
     
     private fun setupVieW() {
-        try {
-            if (userOnboardingViewModel.userselectedImage.not()) {
-                mBinding.continueButton.isEnabled = false
-                Glide.with(requireContext()).asGif()
-                    .load(R.drawable.random_profile_pic_gif)
-                    .transform(CircleCrop())
-                    .into(mBinding.selectedProfilePicture)
-            } else {
-                mBinding.continueButton.isEnabled = true
-            }
-        } catch (exception: Exception) {
-            userOnboardingViewModel.setSelectedProfileImage("https://user-profile-prod.s3.ap-south-1.amazonaws.com/default/1.jpg")
+        if (userOnboardingViewModel.selectedImageObject != null) {
+            mBinding.continueButton.isEnabled = true
+            Glide.with(requireContext()).load(userOnboardingViewModel.selectedImageObject?.uri)
+                .transform(CircleCrop())
+                .into(mBinding.selectedProfilePicture)
+        } else if (OnboardingUtils.getUserAddedProfilePicLocalUri().isNullOrEmpty().not()) {
+            mBinding.continueButton.isEnabled = true
+            Glide.with(requireContext()).load(OnboardingUtils.getUserAddedProfilePicLocalUri())
+                .transform(CircleCrop())
+                .into(mBinding.selectedProfilePicture)
+        } else {
+            mBinding.continueButton.isEnabled = false
+            Glide.with(requireContext()).asGif()
+                .load(R.drawable.random_profile_pic_gif)
+                .transform(CircleCrop())
+                .into(mBinding.selectedProfilePicture)
         }
         
-        if (userOnboardingViewModel.userselectedImage) {
+        if (OnboardingUtils.getUserAddedProfilePicLocalUri()?.isEmpty()?.not() == true) {
             mBinding.addProfilePictureBackground.setImageResource(R.drawable.added_profile_picture_background_image)
             mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.added_profile_picture_background_image_2)
             mBinding.addProfilePictureTitle.text = resources.getString(
                 R.string.added_profile_picture_title,
                 userOnboardingViewModel.enteredProfileName
             )
-        } else {
-            mBinding.addProfilePictureBackground.setImageResource(R.drawable.add_profile_picture_background_image)
-            mBinding.addProfilePictureBackgorund2.setImageResource(R.drawable.add_profile_picture_background_image_2)
-            mBinding.addProfilePictureTitle.text =
-                resources.getString(R.string.add_profile_picture_title)
         }
         
     }
     
     private fun onGalleryIconClicked() {
-        
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(),
                 PermissionsUtil.getStoragePermissionsNeededList()
@@ -256,6 +253,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                     PermissionsUtil.getStoragePermissionsNeededList(),
                     PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                 ) {
+                    trackViewErrorMessage("external_storage_permission_denied")
                     PermissionConfirmationDialog.getInstance(
                         "Require Read External Storage permission to let you select thumbnail image from your phone",
                         it
@@ -295,22 +293,16 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         mBinding.progressBarContiner.visibility = View.GONE
     }
     
-    private fun initiateLogin(isLoggingIn: Boolean) {
-        gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(false)
-    }
-    
-    private fun onCameraImageSelected(uri: Uri) {
+    private fun onCameraImageSelected(uri: Uri?) {
         Log.d(AddOrPickFriendFragment.TAG, "onCameraImageSelected: $uri")
         val bitmap = getBitmapFromUri(requireContext(), uri)
         if (bitmap != null) selectedImageAnalyser(bitmap, 0, uri)
     }
     
-    private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int, uri: Uri) {
-        val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+    private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int, uri: Uri?) {
+       val mBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
         val inputImage = InputImage.fromBitmap(mBitmap, rotationDegree)
         val rotation = inputImage.rotationDegrees
-        
-        
         val highAccuracyOpts = FaceDetectorOptions.Builder()
             .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_FAST)
             .setLandmarkMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
@@ -346,13 +338,24 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             .addOnCompleteListener {
                 //mBinding.loadingView.visibility = View.GONE
             }
+       
+    }
+    
+    private fun enableContinue() {
+        mBinding.continueButton.isEnabled = true
+        hideImageUploadingView()
     }
     
     private fun initializeUpload() {
-        ImageUtil.getRequestBodyForUpload(requireContext(), selectedImage?.uri, "profilePic")
-            ?.let {
+        Glide.with(requireContext()).load(userOnboardingViewModel.selectedImageObject?.uri)
+            .transform(CircleCrop())
+            .into(mBinding.selectedProfilePicture)
+        ImageUtil.getRequestBodyForUpload(
+            requireContext(),
+            userOnboardingViewModel.selectedImageObject?.uri,
+            "profilePic"
+        )?.let {
                 userOnboardingViewModel.getProfileImageUploadUrl(requireActivity(), it)
-                showImageUploadingView()
             }
     }
     
@@ -380,6 +383,19 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             }
         }
         
+    }
+    
+    fun trackViewErrorMessage(errorType:String) {
+        val eventName = TRACK_VIEW_ERROR_MESSAGE_TOAST
+        val extraProperties = mutableMapOf<String, String>().apply {
+            put("error_type",errorType)
+            put("timestamp",(System.currentTimeMillis()/1000).toString())
+            put("userid", AuthPrefsUtil.getUserId())
+        }
+        MainAppModuleEventTracker(activity).trackViewEvent(
+            eventName,
+            extraProperties
+        )
     }
     
     companion object {

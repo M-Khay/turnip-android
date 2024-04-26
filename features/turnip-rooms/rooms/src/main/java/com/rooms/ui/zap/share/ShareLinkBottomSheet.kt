@@ -231,6 +231,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
     private fun wireListener() {
         binding.setAsWhastappDpContainer.setOnClickListener {
             setAsWhatsAppDp()
+            logClickSharePlatform("whatsapp_dp")
         }
         binding.cross.setOnClickListener {
             dismiss()

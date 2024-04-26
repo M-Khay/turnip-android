@@ -22,7 +22,6 @@ class OTPErrorStateDialog(val context: Context) {
     }
 
     fun showDialog(phoneNumber:String, otpErrorResponseCode: OTPErrorResponseCode,otpErrorBoxPositiveButtonListener: OTPErrorBoxPositiveButtonListener? = null) {
-        trackViewErrorMessage()
         val dialog = Dialog(context)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -48,12 +47,16 @@ class OTPErrorStateDialog(val context: Context) {
     private fun getErrorTitle(phoneNumber:String,otpErrorResponseCode: OTPErrorResponseCode): String {
         when (otpErrorResponseCode) {
             OTPErrorResponseCode.OTP_NOT_GENERATED -> {
+                trackViewErrorMessage( OTPErrorResponseCode.OTP_NOT_GENERATED.name,context.getString(R.string.otp_trouble_sending_sms, phoneNumber))
+                
                 return context.getString(R.string.otp_trouble_sending_sms, phoneNumber)
             }
             OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED -> {
+                trackViewErrorMessage( OTPErrorResponseCode.OTP_VERIFICATION_LIMIT_REACHED.name,context.getString(R.string.otp_maxium_attempt_reached))
                 return context.getString(R.string.otp_maxium_attempt_reached)
             }
             OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED -> {
+                trackViewErrorMessage( OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.name,context.getString(R.string.otp_maximum_request_reached))
                 return context.getString(R.string.otp_maximum_request_reached)
             }
 
@@ -81,10 +84,11 @@ class OTPErrorStateDialog(val context: Context) {
 
     }
     
-    fun trackViewErrorMessage() {
+    fun trackViewErrorMessage(errorType:String, errorMessage:String) {
         val eventName = AnalyticsConstants.TRACK_VIEW_ERROR_MESSAGE_TOAST
         val extraProperties = mutableMapOf<String, String>().apply {
-//            put("error_count", userOnboardingViewModel.profilePictureUploadErrorCount.toString())
+            put("error_type", errorType)
+            put("error_message", errorMessage)
         }
         MainAppModuleEventTracker(context).trackViewEvent(
             eventName,

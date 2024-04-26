@@ -185,27 +185,8 @@ object UserUtil {
     }
 
 
-    fun saveUserCountryPhoneCode(userCountryCode: Int) {
-        try {
-            Prefs.putInt(Constants.USER_COUNTRY_PHONE_CODE, userCountryCode)
-        } catch (npe: java.lang.NumberFormatException) {
-            // in case of any exception save default country as India.
-            Prefs.putInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
-
-        }
-    }
-
-    fun setUserCountryNameCode(context: Context){
-        val userCountryNameCode  = detectNetworkCountry(context)?: detectSIMCountry(context)?: USER_DAFULT_COUNTRY_NAME_CODE
-        saveUserCountryNameCode(userCountryNameCode )
-    }
-
     fun saveUserCountryNameCode(userCountryNameCode: String) {
         Prefs.putString(Constants.USER_COUNTRY_NAME_CODE, userCountryNameCode)
-    }
-
-    fun getUserCountryPhoneCode(): Int {
-        return Prefs.getInt(Constants.USER_COUNTRY_PHONE_CODE, 91)
     }
 
     fun getUserCountryNameCode(context: Context): String {

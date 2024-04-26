@@ -197,5 +197,11 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <include
+            android:layout_width="match_parent"
+            android:visibility="gone"
+            android:layout_height="match_parent"
+            layout="@layout/progress_bar_with_black_70_opactiy_background"
+            android:id="@+id/progressBar"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

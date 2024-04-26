@@ -64,6 +64,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
     )
 
     fun wireListener() {
+        mBinding.progressBar.setOnClickListener {
+            // do nothing.
+        }
         mBinding.backButton.setOnClickListener {
             gotoPhoneNumberSignupPage()
         }
@@ -104,7 +107,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         mBinding.opt4.setOnKeyListener(GenericKeyEvent(mBinding.opt4, mBinding.opt3))
         wireListener()
         wireObserver()
-        trackPageViewEvent()
 
         configOtpEditText(
             mBinding.opt1,
@@ -149,6 +151,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
     override fun onResume() {
         super.onResume()
+        trackPageViewEvent()
         mBinding.opt1.requestFocus()
         mBinding.opt1.isSelected = true
         startSMSRetrieverClient() // Already implemented above.
@@ -190,10 +193,11 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         userOnboardingViewModel.verifyOtpResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<VerifyOtpResponse> -> {
-
+                    mBinding.progressBar.visibility = View.GONE
                     mBinding.incorrectOtpTv.visibility = View.GONE
                     when (it.data.data.error) {
                         OTPErrorResponseCode.INCORRECT_OTP.errorCode -> {
+                            userOnboardingViewModel.trackViewErrorMessage(requireContext(),"incorrect_otp",it.data.data.error!!)
                             userOnboardingViewModel.otpErrorCount += 1
                             mBinding.incorrectOtpTv.visibility = View.VISIBLE
                             clearOtpFields()
@@ -216,10 +220,10 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         else -> {
                             if (it.data.data.verified) {
                                 clickContinue = true
-
                                 AuthUtils.saveAccessToken(it.data.data.accessToken)
                                 (requireActivity() as UserOnBoardingActivity).saveFeatureFlags(it.data.data.user.featureFlags)
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()
+                                AuthPrefsUtil.setUserId(it.data.data.user.id)
                                 identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
                                 OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                 it.data.data.clubs?.firstOrNull()?.let { primaryClub ->
@@ -245,19 +249,23 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                             }
                         }
                     }
-                    userOnboardingViewModel._verifyOtpResponse.value = null
                     userOnboardingViewModel.verifyingOtp = false
+                    userOnboardingViewModel._verifyOtpResponse.value = null
                 }
 
                 is Loading -> {
+                    mBinding.progressBar.visibility = View.VISIBLE
                     userOnboardingViewModel.verifyingOtp = true
                 }
 
                 is Failed -> {
+                    mBinding.progressBar.visibility = View.GONE
                     userOnboardingViewModel.verifyingOtp = false
                 }
 
-                else -> {}
+                else -> {
+                    userOnboardingViewModel.verifyingOtp = false
+                }
             }
         }
 
@@ -286,6 +294,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 }
 
                                 else -> {
+                                    userOnboardingViewModel.otpErrorCount += 1
+                                    
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_NOT_GENERATED,
@@ -325,6 +335,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         if (it.data.sent) {
 
                         } else {
+                            userOnboardingViewModel.otpErrorCount += 1
                             OTPErrorStateDialog(requireContext()).showDialog(
                                 args.countryCode + args.phoneNumber,
                                 OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
@@ -492,15 +503,20 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
         val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
 
-        val extraProperties = mutableMapOf<String, String>().apply {
+        val extraProperties = mutableMapOf<String, Any>().apply {
             put("auto_fill", autoFillOtp.toString())
             put("otp_error_count", userOnboardingViewModel.otpErrorCount.toString())
             put("otp_resend_count", userOnboardingViewModel.getOtpResendCountClick().toString())
             put("phone_number", "${args.countryCode}${args.phoneNumber}")
             put("dismiss_trigger", dismissReason)
             put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
-            if (gcdDataReceived)
-                put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+            if (gcdDataReceived) {
+                try {
+                    val acquisitionDataObject = JSONObject(acquisitionData)
+                    put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionDataObject)
+                } catch (_: Exception) {
+                }
+            }
         }
         trackPageViewEventDuration(
             AnalyticsConstants.TRACK_VIEW_OTP_ONBOARDING_PAGE,
@@ -508,6 +524,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         )
         clickDismiss = false
         clickContinue = false
+        userOnboardingViewModel.resetOtpErrorCountParams()
     }
     
     fun trackClickContinue(){
@@ -525,11 +542,16 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
     fun trackPageViewEvent() {
         val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
         val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
-
-        val extraProperties = mutableMapOf<String, String>().apply {
+        val extraProperties = mutableMapOf<String, Any>().apply {
             put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
-            if (gcdDataReceived)
-                put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionData.toString())
+            if (gcdDataReceived) {
+                try {
+                    val acquisitionDataObject = JSONObject(acquisitionData)
+                    put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionDataObject)
+                } catch (_: Exception) {
+                }
+            }
+            
         }
         trackPageViewEvent(AnalyticsConstants.TRACK_OTP_ONBOARDING_PAGE, extraProperties)
 
@@ -564,6 +586,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         }
         trackClickViewEvent(AnalyticsConstants.TRACK_CLICK_RESEND_OTP, extraProperties)
     }
+    
+    
     
 
     companion object {

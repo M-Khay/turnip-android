@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.DatePicker
 import android.widget.DatePicker.OnDateChangedListener
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -41,6 +42,14 @@ class AddBirthdayFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val callback: OnBackPressedCallback =
+            object : OnBackPressedCallback(true /* enabled by default */) {
+                override fun handleOnBackPressed() {
+                    findNavController().popBackStack()
+                }
+            }
+        requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
+        
         setupView()
         wireListener()
         wireObserver()
@@ -104,7 +113,6 @@ class AddBirthdayFragment : Fragment() {
         }
 
         binding.continueButton.setOnClickListener {
-
             OnboardingUtils.saveUserAddedBirthdayInfo(userOnboardingViewModel.getBirthdateInEpochFormat())
             if (findNavController().currentDestination?.id == R.id.addBirthdayFragment)
                 findNavController().navigate(R.id.action_addBirthdayFragment_to_addGraduationInfoFragment)

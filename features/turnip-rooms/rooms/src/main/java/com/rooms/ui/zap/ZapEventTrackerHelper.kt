@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.google.android.material.motion.MaterialBackHandler
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -9,6 +10,7 @@ import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.zap.CTADetails
 import com.rooms.network.data.zap.ZapDetails
 import com.rooms.ui.navcontainer.ZapContainerFragment
+import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.Analytics
 import com.rooms.util.Analytics.VIEW_CACHED_EXPLORE_FEED
 import com.rooms.util.Analytics.VIEW_CACHED_FRIENDS_FEED
@@ -168,14 +170,14 @@ class ZapEventTrackerHelper(context: Context?) {
         pageType: String,
         time: Long?,
         widgetName: String?
-    ) {
+    ){
         val eventName = Analytics.TRACK_VIEW_WIDGET
         val currentClickCount = Prefs.getInt(USER_INTEREST_WIDGET_CLICK_COUNT, 0)
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
         addTimeElapsedProperty(time)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
-        addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
+        addPropertyValues("widget_feed_rank", (feedRank ).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
         addPropertyValues("widget_name", widgetName.toString())
@@ -196,7 +198,7 @@ class ZapEventTrackerHelper(context: Context?) {
         val currentImpressionCount = Prefs.getInt(USER_INTEREST_WIDGET_IMPRESSION_COUNT, 0)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
-        addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
+        addPropertyValues("widget_feed_rank", (feedRank).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
         clickShowAll?.let {
@@ -227,7 +229,7 @@ class ZapEventTrackerHelper(context: Context?) {
         addTimeElapsedProperty(time)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
-        addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
+        addPropertyValues("widget_feed_rank", (feedRank ).toString())
         addPropertyValues("impression_count", currentImpressionCount.toString())
         addPropertyValues("click_count", currentClickCount.toString())
         putJsonArray("interest_selected", allSelectedInterestName)
@@ -240,6 +242,7 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
+    
     private fun putJsonArray(tag: String, listOfStrings: JSONArray) {
         mixPanelTrackerProperties.put(tag, listOfStrings)
     }
@@ -265,7 +268,7 @@ class ZapEventTrackerHelper(context: Context?) {
         putJsonArray("interest_selected", allSelectedInterestName)
         addPropertyValues("widget_type", widgetType)
         addPropertyValues("page_type", pageType)
-        addPropertyValues("widget_feed_rank", (feedRank + 1).toString())
+        addPropertyValues("widget_feed_rank", (feedRank ).toString())
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -639,12 +642,12 @@ class ZapEventTrackerHelper(context: Context?) {
                 firebaseTrackerProperties
             )
         }
-        if (isZapsEnabled()) {
+//        if (isZapsEnabled()) {
             AnalyticsApiImpl.trackOnMixpanel(
                 if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW,
                 mixPanelTrackerProperties
             )
-        }
+//        }
     }
 
     fun trackFollowAPI(
@@ -873,8 +876,10 @@ class ZapEventTrackerHelper(context: Context?) {
             addPropertyValues("max_widget_scroll_position", it.toString())
         }
         addPropertyValues("total_widget_cards", size.toString())
-        trackViewWidget("banner_widget", yPosition, feed, duration, widgetName)
+        trackViewWidget(ZapType.BANNER.type, yPosition, feed, duration, widgetName)
     }
+    
+    
 
     fun logDeleteZap(
         zap_id: String?,

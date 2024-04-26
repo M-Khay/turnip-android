@@ -7,13 +7,16 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
 import android.view.View
+import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.CheckResult
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -42,25 +45,33 @@ import gg.turnip.streamer.network.remote.Success
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Log
 import io.michaelrocks.libphonenumber.android.PhoneNumberUtil
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import okhttp3.ResponseBody
+import org.json.JSONObject
 import java.util.Locale
 
 class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone_number_signup) {
-
+    
     var phoneNumberUtil: PhoneNumberUtil? = null
     var userCountry: Country? = null
     val args: PhoneNumberSignupFragmentArgs by navArgs()
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
     private val sharedViewModel: StreamerSharedViewModel by activityViewModels()
-
-
+    
     private var defaultCountryCode : Boolean  = true
     val mBinding : FragmentPhoneNumberSignupBinding by viewBinding(
         FragmentPhoneNumberSignupBinding::bind)
-
+    
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        
         if (OnboardingUtils.hasVerifiedPhoneNumber()) {
             try {
                 findNavController().navigate(
@@ -72,9 +83,9 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
-
+        
     }
-
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val callback: OnBackPressedCallback =
@@ -82,20 +93,20 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                 override fun handleOnBackPressed() {
                     clickDismiss = true
                     requireActivity().finish()
-
+                    
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
         wireListeners()
         wireObserver()
-        trackPageViewEvent()
-      
+        
     }
-
-
-
+    
+    
+    
     override fun onResume() {
         super.onResume()
+        trackPageViewEvent()
         val userCountryNameCode = UserUtil.getUserCountry(requireContext())
         val userCountryPhoneCode =
             phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
@@ -104,17 +115,16 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         setupView()
         mBinding.userPhoneNumber.requestFocus()
     }
-
+    
     override fun onStop() {
         super.onStop()
         trackViewPageEventWithDismissReason()
-        
     }
-
+    
     override fun onPause() {
         super.onPause()
     }
-
+    
     override fun onDestroy() {
         super.onDestroy()
     }
@@ -124,13 +134,20 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
         val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
         
-        val extraProperties = mutableMapOf<String,String>().apply {
+        
+        val extraProperties = mutableMapOf<String,Any>().apply {
             put("default_country_code",defaultCountryCode.toString())
             put("phone_number","${userCountry?.countryPhoneCode.toString()}${mBinding.userPhoneNumber.text.toString()}")
             put("dismiss_trigger",dismissReason)
-            if (gcdDataReceived)
-                put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
-            put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
+            put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
+            if (gcdDataReceived) {
+                try {
+                    val acquisitionDataObject = JSONObject(acquisitionData)
+                    put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionDataObject)
+                }catch (_:Exception){
+                
+                }
+            }
         }
         trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
         clickDismiss = false
@@ -141,10 +158,16 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         val gcdDataReceived = Prefs.getBoolean(Constants.GCD_CALL_BACK_RECEIVED, false)
         val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
         
-        val extraProperties = mutableMapOf<String,String>().apply {
+        val extraProperties = mutableMapOf<String,Any>().apply {
             put(Constants.GCD_CALL_BACK_RECEIVED,gcdDataReceived.toString())
-            if (gcdDataReceived)
-                put(Constants.APPSFLYER_ACQUISITION_DATA,acquisitionData.toString())
+            if (gcdDataReceived) {
+                try {
+                    val acquisitionDataObject = JSONObject(acquisitionData)
+                    put(Constants.APPSFLYER_ACQUISITION_DATA, acquisitionDataObject)
+                }catch (_:Exception){
+                
+                }
+            }
         }
         trackPageViewEvent(AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE,extraProperties)
         
@@ -168,10 +191,9 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
             .transform(CenterCrop(), RoundedCorners(40))
             .into(mBinding.countryFlagIv)
-
         mBinding.userPhoneNumber.setText(OnboardingUtils.getUserPhoneNumber())
     }
-
+    
     private fun showSignUpView() {
         mBinding.phoneNumberSignupHeading.visibility = View.VISIBLE
         mBinding.phoneNumberLoginHeading.visibility = View.GONE
@@ -184,7 +206,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         mBinding.continueButton.text = resources.getString(R.string.continue_text)
         mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
-
+    
     private fun showLoginView() {
         mBinding.phoneNumberSignupHeading.visibility = View.GONE
         mBinding.tnc.visibility = View.GONE
@@ -195,11 +217,11 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
         mBinding.phoneNumberSignupTitle.text = resources.getString(R.string.phone_number_login_title)
         changeMargins(96, mBinding.phoneNumberSignupTitle)
         changeMargins(80, mBinding.countryCodeContainer)
-
+        
         mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
         mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
-
+    
     private fun showAddPhoneNumberView() {
         mBinding.phoneNumberSignupHeading.visibility = View.INVISIBLE
         mBinding.tnc.visibility = View.GONE
@@ -215,7 +237,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
             mBinding.phoneNumberLoginHeading.visibility = View.VISIBLE
             mBinding.userName.text = "@${args?.userName}"
         }
-
+        
         try {
             mBinding.loginAsDifferentUserTv.text = TextUtil.getUnderLinedText(
                 requireContext(),
@@ -223,17 +245,30 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                 R.string.login_as_different_user_underline_text,
             )
         }catch (exception: Exception){
-
+        
         }
     }
-
+    
     private fun changeMargins(marginTop: Int, view: View) {
         val currentLayoutParams: ConstraintLayout.LayoutParams = view.layoutParams as LayoutParams
         currentLayoutParams.topMargin = AudioRoomCommonUtils.dpToPixel(96, requireContext())
         view.layoutParams = currentLayoutParams
     }
-
+    
     private fun wireListeners() {
+        mBinding.userPhoneNumber.textChanges().debounce(500)
+            .onEach { searchText ->
+                if (searchText.isNullOrBlank().not()) {
+                    val extraProperties = mutableMapOf<String,String>().apply {
+                        put("timestamp",System.currentTimeMillis().toString())
+                        put("entered_phone_number","${userCountry?.countryPhoneCode}${searchText.toString()}")
+                        put("continue_button_state",if (mBinding.continueButton.isEnabled) "active" else "inactive")
+                    }
+                    trackClickViewEvent(TRACK_CLICK_EVENT_ENTER_PHONE_NUMBER,extraProperties)
+                }
+            }
+            .launchIn(lifecycleScope)
+        
         mBinding.loginAsDifferentUserTv.setOnClickListener {
             userOnboardingViewModel.logoutUser(requireContext())
         }
@@ -256,6 +291,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
             AllCountryListBottomSheet(selectedCountry = userCountry, object :
                 AllCountryListBottomSheet.AllCountryListItemSelector {
                 override fun onCountrySelected(country: Country) {
+                    UserUtil.saveUserCountryNameCode(country.countryNameCode)
                     defaultCountryCode = false
                     mBinding.countryCodeTv.text =
                         "+ ${phoneNumberUtil?.getCountryCodeForRegion(country.countryNameCode)}"
@@ -263,13 +299,35 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                         .transform(CenterCrop(), RoundedCorners(40))
                         .into(mBinding.countryFlagIv)
                     userCountry = country
-
+                    
                 }
-
+                
             }).show(childFragmentManager, AllCountryListBottomSheet.TAG)
         }
     }
-
+    
+    @ExperimentalCoroutinesApi
+    @CheckResult
+    fun EditText.textChanges(): Flow<CharSequence?> {
+        return callbackFlow<CharSequence?> {
+            val listener = object : TextWatcher {
+                override fun afterTextChanged(s: Editable?) = Unit
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) = Unit
+                
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    trySend(s)
+                }
+            }
+            addTextChangedListener(listener)
+            awaitClose { removeTextChangedListener(listener) }
+        }.onStart { }
+    }
+    
     private fun wireObserver() {
         userOnboardingViewModel.logoutResponse.observe(
             viewLifecycleOwner,
@@ -286,7 +344,6 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                         sharedViewModel.fbAuthResponse.postValue(null)
                         sharedViewModel.googleAuthResponse.postValue(null)
                         App.getAPI(AppApi::class.java)?.onUserLogoutSuccess(requireActivity())
-//                    findNavController().popBackStack()
                     }
                     is Loading -> {
                         mBinding.loadingView.visibility = View.VISIBLE
@@ -299,24 +356,19 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                             Toast.LENGTH_LONG
                         ).show()
                     }
-
+                    
                     else -> {}
                 }
             })
     }
-
+    
     private val phoneNumberTextWatcher = object : TextWatcher {
         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
         }
-
+        
         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-            if (s.isNullOrEmpty().not() && (s?.length ?: 0) ==1){
-                val extraProperties = mutableMapOf<String,String>().apply {
-                    put("timestamp",System.currentTimeMillis().toString())
-                }
-                trackClickViewEvent(TRACK_CLICK_EVENT_ENTER_PHONE_NUMBER,extraProperties)
-            }
-
+            
+            
             if (s.isNullOrEmpty().not() && (s?.length ?: 0) > 2)
                 try {
                     mBinding.continueButton.isEnabled =
@@ -330,27 +382,27 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                     Log.d("NumberParseException", "${exception.message}")
                 }
         }
-
+        
         override fun afterTextChanged(s: Editable?) {
         }
-
+        
     }
-
+    
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(true)
     }
-
+    
     private fun goToUrl(url: String) {
         val uriUrl = Uri.parse(url)
         val launchBrowser = Intent(Intent.ACTION_VIEW, uriUrl)
         startActivity(launchBrowser)
     }
-
+    
     companion object {
         val isLogginIn = "isLogginIn"
         val userCountryCodeName = "userCountryCodeName"
         const val userName = "userName"
         val profilePictureUrl = "profilePicUrl"
-
+        
     }
 }

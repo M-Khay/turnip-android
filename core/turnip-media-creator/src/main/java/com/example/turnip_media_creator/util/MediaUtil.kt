@@ -157,6 +157,40 @@ object MediaUtil {
             file // it will return null
         }
     }
+    
+    fun bitmapToFile(
+        bitmap: Bitmap,
+        context: Context,
+        compressPercent:Int
+    ): File? {
+        val filePath =
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM + File.separator + "turnip_zaps")
+                .toString()
+        
+        val file = File(
+            filePath, "Turnip-zap-" +
+                    Long.toHexString(System.currentTimeMillis()) + ".jpeg"
+        )
+        
+        if (!file.parentFile.exists()) {
+            file.parentFile.mkdirs()
+        }
+        return try {
+            //Convert bitmap to byte array
+            val bos = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, compressPercent, bos) // YOU can also save it in JPEG
+            val bitmapdata = bos.toByteArray()
+            //write the bytes in file
+            val fos = FileOutputStream(file)
+            fos.write(bitmapdata)
+            fos.flush()
+            fos.close()
+            file
+        } catch (e: Exception) {
+            e.printStackTrace()
+            file // it will return null
+        }
+    }
       fun bitmapToFileInInternalStorage(
         bitmap: Bitmap,
         context: Context

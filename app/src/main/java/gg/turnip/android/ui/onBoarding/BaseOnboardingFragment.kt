@@ -7,7 +7,7 @@ open class BaseOnboardingFragment(layout: Int) : Fragment(layout) {
     var pageViewTimeStamp: Long? = null
     var clickDismiss:Boolean = false
     var clickContinue:Boolean = false
-    fun trackPageViewEvent(pageType: String ,extraProperties: Map<String, String>? = null) {
+    fun trackPageViewEvent(pageType: String ,extraProperties: Map<String, Any>? = null) {
         pageViewTimeStamp = System.currentTimeMillis()
         MainAppModuleEventTracker(requireContext()).trackPageViewEvent(
             pageType,
@@ -16,7 +16,7 @@ open class BaseOnboardingFragment(layout: Int) : Fragment(layout) {
         )
     }
 
-    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, String>? = null) {
+    fun trackPageViewEventDuration(pageType: String, extraProperties: Map<String, Any>? = null) {
         MainAppModuleEventTracker(requireContext()).trackPageViewDuration(
             pageType,
             pageViewTimeStamp,

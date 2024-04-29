@@ -131,7 +131,9 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
             when (tab?.position) {
                 0 -> {
                    
-                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(0) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    ((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(0)?.let {
+                        (it as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    }
                     
                     Glide.with(requireContext()).load(coverClassList[0].inActiveIconUrl)
                         .into(
@@ -141,7 +143,9 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 }
                 
                 1 -> {
-                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(1) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    ((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(1)?.let {
+                        (it as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    }
                     
                     Glide.with(requireContext()).load(coverClassList[1].inActiveIconUrl)
                         .into(
@@ -150,7 +154,9 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
                 }
                 
                 2 -> {
-                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(2) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    ((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(2)?.let {
+                        (it as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+                    }
                     
                     Glide.with(requireContext()).load(coverClassList[2].inActiveIconUrl)
                         .into(

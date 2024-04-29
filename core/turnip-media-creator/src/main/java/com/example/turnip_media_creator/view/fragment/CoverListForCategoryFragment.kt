@@ -69,8 +69,6 @@ class CoverListForCategoryFragment : DialogFragment() {
     
     override fun onPause() {
         super.onPause()
-        val currentScrollPosition =
-            (binding.coverListRV.layoutManager as GridLayoutManager).findLastVisibleItemPosition()
         ScreenViewEventsLogger(requireContext()).trackCoverPageViewDuration(
             AnalyticsConstants.VIEW_COVER_CATEGORY_PAGE,
             pageViewTimeStamp,

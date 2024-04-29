@@ -35,6 +35,7 @@ import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.ui.onBoarding.dialogbox.OTPErrorStateDialog
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.OnboardingUtils
+import gg.turnip.android.util.Util
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.Prefs
@@ -236,10 +237,10 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 }
 
                                 AppsFlyerLib.getInstance().logEvent(requireContext(), AFInAppEventType.LOGIN, null);
-
                                 if (it.data.data.user.onboarded) {
 //                                    startActivity(HomeActivity.getIntent(requireActivity()))
 //                                    requireActivity().finish()
+                                    Util.updateUserProfileOnMixPanel(requireActivity())
                                     (requireActivity() as UserOnBoardingActivity).syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                                 } else {
                                     if (findNavController().currentDestination?.id == R.id.enterOtpFragment)

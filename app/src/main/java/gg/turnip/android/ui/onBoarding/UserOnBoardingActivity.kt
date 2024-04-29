@@ -28,6 +28,7 @@ import gg.turnip.android.ui.onBoarding.dialogbox.NoAccountFoundDialogBox
 import gg.turnip.android.ui.onBoarding.followrecommendation.FollowUserRecommendationFragment
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.OnboardingUtils.OnboardingStage.ENTER_PHONE_NUMBER
+import gg.turnip.android.util.Util
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import gg.turnip.auth.util.UserUtil
@@ -243,6 +244,7 @@ class UserOnBoardingActivity :
     ) {
         saveMeResponse(meData)
         OnboardingUtils.saveUserOnboardedState(true)
+        Util.updateUserProfileOnMixPanel(this)
         startAdditionalOnboarding(meData)
     }
 

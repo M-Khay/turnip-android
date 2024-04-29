@@ -56,6 +56,7 @@ import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.android.util.Util.getDeepLinkValue
+import gg.turnip.android.util.Util.updateUserProfileOnMixPanel
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -453,7 +454,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 //                    )
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
-                    updateUserProfileOnMixPanel()
+                    updateUserProfileOnMixPanel(this)
                     getAllCoverClassListAvailableForUser()
                 }
             }
@@ -758,25 +759,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             //
         }
 
-    }
-
-
-    private fun updateUserProfileOnMixPanel() {
-        val currentLocale: Locale? =
-            ConfigurationCompat.getLocales(resources.configuration).get(0)
-        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
-        val userId = Prefs.getString(Constants.USER_ID)
-        val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.NAME] = userName
-        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
-        userProperties[Constants.USER_ID] = userId
-        userProperties[Constants.LANGUAGE] = currentLocale?.language
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            userProperties[Constants.USER_IP_ADDRESS] = Util.getDeviceIpAddress(
-                getSystemService(ConnectivityManager::class.java)
-            )
-        }
-        AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
     }
 
     // TODO

@@ -262,7 +262,10 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
                     val extraProperties = mutableMapOf<String,String>().apply {
                         put("timestamp",System.currentTimeMillis().toString())
                         put("entered_phone_number","${userCountry?.countryPhoneCode}${searchText.toString()}")
-                        put("continue_button_state",if (mBinding.continueButton.isEnabled) "active" else "inactive")
+                        if(isVisible)
+                            put("continue_button_state",if (mBinding.continueButton.isEnabled) "active" else "inactive")
+                        else
+                            put("continue_button_state", "active")
                     }
                     trackClickViewEvent(TRACK_CLICK_EVENT_ENTER_PHONE_NUMBER,extraProperties)
                 }

@@ -3,13 +3,14 @@ package com.example.turnip_media_creator.view.fragment
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.ColorInt
-import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -90,7 +91,9 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
         }.attach()
         binding.tabs.selectTab(binding.tabs.getTabAt(0))
 //        categoryIdPreSelected?.let { openCoverListForCategoryId(it) }
-        coverClassIdPreSelected?.let { openCoverClassForId(it) }
+        Handler(Looper.getMainLooper()).postDelayed({
+            coverClassIdPreSelected?.let { openCoverClassForId(it) }
+        }, 100)
     }
     
     

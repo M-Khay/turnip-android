@@ -131,9 +131,9 @@ class SyncContactListFragment : BaseNavFragment(R.layout.fragment_sync_contact_l
     }
 
     private fun getContactReadPermissionAndSync() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && isAdded) {
             if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
-                    requireContext(), listOf(Manifest.permission.READ_CONTACTS)
+                    requireActivity(), listOf(Manifest.permission.READ_CONTACTS)
                 )
             ) {
                 PermissionHelper.requestPermissions(

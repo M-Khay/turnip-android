@@ -89,10 +89,14 @@ class UserOnBoardingActivity :
         startIntroVideoDownload()
     }
 
+    var logRegistrationEvent = false
+
     override fun onStart() {
         super.onStart()
         if (OnboardingUtils.getHasUserOnboarded()) {
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
+        } else {
+            logRegistrationEvent = true
         }
     }
 
@@ -250,7 +254,6 @@ class UserOnBoardingActivity :
         startActivity(newIntent)
         finish()
 
-        AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
     }
 
     companion object {
@@ -311,6 +314,9 @@ class UserOnBoardingActivity :
     }
 
     override fun showZapIntroductionFragment() {
+        if (logRegistrationEvent) {
+            AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
+        }
         if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
             mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
             supportFragmentManager.commit {

@@ -28,6 +28,7 @@ import gg.turnip.android.network.data.onboarding.VerifyOtpResponse
 import gg.turnip.android.util.AnalyticsConstants
 import gg.turnip.android.util.ApiConstant
 import gg.turnip.android.util.MainAppModuleEventTracker
+import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.network.data.GraduationStatus
 import gg.turnip.auth.network.data.Institute
 import gg.turnip.auth.util.AuthPrefsUtil
@@ -94,7 +95,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         MutableLiveData()
     
     var selectedImageObject: MyImageObject? = null
-    var uploadedImageUrl: String = ""
     val imageUploadResult: LiveData<StatefulResult<Boolean>> get() = _imageUploadResult
     private val _imageUploadResult: MutableLiveData<StatefulResult<Boolean>> = MutableLiveData()
     
@@ -204,7 +204,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         }
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
-            uploadedImageUrl,
+            OnboardingUtils.getUserAddedProfilePicUrl(),
             graduationStatus.value,
             selectedInstitute,
             birthdate,

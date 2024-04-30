@@ -98,11 +98,11 @@ object OnboardingUtils {
     fun saveUserAddedProfilePicLocalUri(profilePic: String) =
         Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, profilePic)
     
-     fun getUserAddedProfilePicUrl(): String? {
-        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, "")
+     fun getUserAddedProfilePicUrl(): String {
+        return Prefs.getString(Constants.ADDED_ONBOARDING_PROFILE_PIC_URL, "")?:"error: unable to get profile pic url"
     }
     fun saveUserAddedProfilePicUrl(profilePic: String) =
-        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC_LOCAL_URI, profilePic)
+        Prefs.putString(Constants.ADDED_ONBOARDING_PROFILE_PIC_URL, profilePic)
     
   
 

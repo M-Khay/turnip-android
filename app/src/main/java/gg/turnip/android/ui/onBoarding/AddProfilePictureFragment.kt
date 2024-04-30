@@ -1,6 +1,5 @@
 package gg.turnip.android.ui.onBoarding
 
-import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
@@ -8,9 +7,11 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
@@ -46,9 +47,7 @@ import gg.turnip.streamer.ui.user.EditUserDetailsViewModel
 import gg.turnip.streamer.utils.ImageUtil
 import gg.turnip.streamer.utils.ImageUtil.getBitmapFromUri
 import gg.turnip.streamer.utils.PermissionHelper
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileOutputStream
 
 class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_profile_picture) {
     val editUserDetailsViewModel: EditUserDetailsViewModel by viewModels()
@@ -70,19 +69,25 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     }
     
     private fun onImageSelectedForUpload(firstImage: Image) {
-        
-        
-        val bitmap = getBitmapFromUri(requireContext(), firstImage.uri)
-        val selectedProfilePicFile =MediaUtil.bitmapToFile(bitmap!!, requireContext(),40)
-        
-        
-        userOnboardingViewModel.selectedImageObject = UserOnboardingViewModel.MyImageObject(
-            selectedProfilePicFile!!.path,
-            FileProvider.getUriForFile(requireContext(), "gg.turnip.android.fileprovider", selectedProfilePicFile!!)
-        )
-        
-        userOnboardingViewModel.selectedImageObject?.let {
-            onCameraImageSelected(it.uri)
+        var selectedImageAsBitmap = getBitmapFromUri(requireContext(), firstImage.uri)
+        if(selectedImageAsBitmap== null ) {
+            selectedImageAsBitmap = ResourcesCompat.getDrawable(resources,R.drawable.ic_turnip_profile,null)?.toBitmap()
+        }
+        val selectedBitmapAsFile = selectedImageAsBitmap?.let { MediaUtil.bitmapToFile(it, requireContext(),40) }
+        userOnboardingViewModel.selectedImageObject =
+            selectedBitmapAsFile?.let {
+                UserOnboardingViewModel.MyImageObject(
+                    it.path,
+                    FileProvider.getUriForFile(requireContext(), "gg.turnip.android.fileprovider", selectedBitmapAsFile)
+                )
+            }
+        if(userOnboardingViewModel.selectedImageObject!=null){
+            onCameraImageSelected(userOnboardingViewModel.selectedImageObject?.uri)
+        }else{
+            FaceDetectionErrorStateDialog(requireActivity()).showDialog(
+                false,
+                ::onGalleryIconClicked
+            )
         }
     }
     

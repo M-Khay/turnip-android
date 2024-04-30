@@ -171,14 +171,13 @@ object MediaUtil {
             filePath, "Turnip-zap-" +
                     Long.toHexString(System.currentTimeMillis()) + ".jpeg"
         )
-        
-        if (!file.parentFile.exists()) {
-            file.parentFile.mkdirs()
+        if (file.parentFile?.exists()?.not() == true) {
+            file.parentFile?.mkdirs()
         }
         return try {
             //Convert bitmap to byte array
             val bos = ByteArrayOutputStream()
-            bitmap.compress(Bitmap.CompressFormat.JPEG, compressPercent, bos) // YOU can also save it in JPEG
+            bitmap.compress(Bitmap.CompressFormat.JPEG, compressPercent, bos)
             val bitmapdata = bos.toByteArray()
             //write the bytes in file
             val fos = FileOutputStream(file)
@@ -191,6 +190,7 @@ object MediaUtil {
             file // it will return null
         }
     }
+
       fun bitmapToFileInInternalStorage(
         bitmap: Bitmap,
         context: Context

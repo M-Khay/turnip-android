@@ -163,11 +163,11 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
         mySMSBroadcastReceiver.init(object : OTPReceiveListener {
             override fun onOTPReceived(otp: String?) {
-                trackReceivedOtpEvent()
                 if (isAdded) {
                     autoFillOtp = true
                     mBinding.opt1.setText(otp)
                 }
+                trackReceivedOtpEvent()
             }
 
             override fun onOTPTimeOut() {
@@ -221,6 +221,9 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         else -> {
                             if (it.data.data.verified) {
                                 clickContinue = true
+                                if(autoFillOtp.not()){
+                                    trackReceivedOtpEvent()
+                                }
                                 AuthUtils.saveAccessToken(it.data.data.accessToken)
                                 (requireActivity() as UserOnBoardingActivity).saveFeatureFlags(it.data.data.user.featureFlags)
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()

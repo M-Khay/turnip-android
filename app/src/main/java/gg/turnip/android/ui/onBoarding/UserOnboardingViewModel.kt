@@ -55,7 +55,9 @@ import java.util.Locale
 import kotlin.coroutines.CoroutineContext
 
 class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
-    
+
+    data class  MyImageObject(var path:String,var uri:Uri)
+
     var verifyingOtp: Boolean = false
     
     private val repository = ApiClient(app)
@@ -93,7 +95,6 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     
     var selectedImageObject: MyImageObject? = null
     var uploadedImageUrl: String = ""
-    data class  MyImageObject(var path:String,var uri:Uri)
     val imageUploadResult: LiveData<StatefulResult<Boolean>> get() = _imageUploadResult
     private val _imageUploadResult: MutableLiveData<StatefulResult<Boolean>> = MutableLiveData()
     

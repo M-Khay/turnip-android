@@ -45,10 +45,6 @@ class ApiClient(context: Context) {
     }
 
     // when uploading images to s3 this method returns false.
-    private fun isAuthenticatedRequest(url : String) : Boolean = when {
-        url.contains(".turnip.gg/")  -> true
-        else -> false
-    }
 
     private fun initRetrofit(context: Context): Retrofit {
         val interceptor = HttpLoggingInterceptor().apply {

@@ -315,7 +315,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         analytics: String?
     ): Intent {
         val intent = Intent(applicationContext, HomeActivity::class.java)
-        if (action == InAppAction.OPEN_ROOM.action || action == InAppAction.OPEN_ZAP.action || action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
+        if (true || action == InAppAction.OPEN_ROOM.action || action == InAppAction.OPEN_ZAP.action || action == InAppAction.OPEN_PROFILE.action || action == InAppAction.FOLLOW_REQUEST.action) {
             intent.apply {
                 deeplink?.let {
                     data = Uri.parse(it)
@@ -323,7 +323,7 @@ class TurnipFCMService : FirebaseMessagingService() {
                 setAction(Intent.ACTION_MAIN)
                 addCategory(Intent.CATEGORY_LAUNCHER)
                 putExtra(INITIATED_AT, "PN")
-                putExtra(ACTION, action)
+                putExtra(ACTION, action ?: deeplink)
                 putExtra(TITLE, title)
                 putExtra(DESCRIPTION, description)
                 putExtra(MESSAGE_ID, messageId)

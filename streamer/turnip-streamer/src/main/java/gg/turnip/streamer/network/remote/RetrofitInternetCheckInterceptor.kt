@@ -22,15 +22,15 @@ class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
             throw NetworkException()
         } else {
             val request = chain.request().newBuilder()
-
-            if (AuthUtils.isUserTokenPresent()) {
+            val shouldAddHeaders = isAuthenticatedRequest(chain.request().url().toString())
+            if (shouldAddHeaders && AuthUtils.isUserTokenPresent()) {
                 request.addHeader(
                     "Authorization", "Bearer ${AuthPrefsUtil.getUserToken()}"
                 )
             }
 
             val clubToken = AuthPrefsUtil.getPrimaryClubToken()
-            if (clubToken.isNotEmpty()) {
+            if (shouldAddHeaders && clubToken.isNotEmpty()) {
                 request.addHeader(
                     "x-profile", clubToken
                 )
@@ -39,6 +39,10 @@ class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
         }
     }
 
+    fun isAuthenticatedRequest(url : String) : Boolean = when {
+        url.contains(".turnip.gg/")  -> true
+        else -> false
+    }
 
     class NetworkException: java.io.IOException() {
         override fun getLocalizedMessage(): String {

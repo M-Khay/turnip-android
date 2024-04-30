@@ -1,7 +1,6 @@
 package com.rooms.ui.zap
 
 import android.content.Context
-import com.google.android.material.motion.MaterialBackHandler
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -284,9 +283,14 @@ class ZapEventTrackerHelper(context: Context?) {
 
     private fun addPropertyValuesJson(key: String, json: JsonElement) {
         try {
-            mixPanelTrackerProperties.put(key, json.asString)
+            if (json.isJsonPrimitive) {
+                mixPanelTrackerProperties.put(key, json.asString)
+            } else if (json.isJsonArray) {
+                mixPanelTrackerProperties.put(key, json.asJsonArray)
+            } else if (json.isJsonObject) {
+                mixPanelTrackerProperties.put(key, json.asJsonObject)
+            }
         } catch (e : Exception) {
-
         }
         firebaseTrackerProperties.add(Property(key, json.toString()))
     }

@@ -45,13 +45,11 @@ object Config {
     fun showToast(message: String, context: Context, api : String? = null) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-            if (Prefs.getBoolean(Constants.FEATURE_ZAPS)) {
                 val data = JSONObject().put("error_message", message)
                 api?.let {
                     data.put("api_name", it)
                 }
                 AnalyticsApiImpl.mixpanelLogger.track("backend_error", data)
-            }
         }
     }
 

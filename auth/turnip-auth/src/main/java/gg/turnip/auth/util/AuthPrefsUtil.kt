@@ -24,7 +24,7 @@ object AuthPrefsUtil {
     fun getUserId(): String = Prefs.getString(Constants.USER_ID, "") ?: ""
     fun setUserId(userId:String) = Prefs.putString(Constants.USER_ID, userId)
     @Deprecated("Use V2 method getPrimaryClubId")
-    fun getProfileId(): String = Prefs.getString(Constants.PRIMARY_CLUB_TOKEN, "") ?: ""
+    fun getProfileId(): String = Prefs.getString(PRIMARY_CLUB_TOKEN, "") ?: ""
     fun getUserToken(): String = getAccessToken()
 
     //profile v2
@@ -119,5 +119,6 @@ object AuthPrefsUtil {
     }
 
     fun getSubscriptionTier() : String = Prefs.getString(AI_SUBSCRIBED_TIER)
+    fun getPrimaryClubToken(): String = Prefs.getString(PRIMARY_CLUB_TOKEN)
 
 }

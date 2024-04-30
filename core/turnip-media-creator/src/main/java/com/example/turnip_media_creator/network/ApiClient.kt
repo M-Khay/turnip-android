@@ -10,10 +10,8 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
-import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
 import gg.turnip.platform.TurnipPlatformApiImpl
+import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -73,19 +71,6 @@ class ApiClient(val context: Context) {
                                 getUniqueDeviceId(context)
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
-                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                            requestBuilder.addHeader(
-                                "x-profile",
-                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
-                            )
-                        }
-
-                        if (AuthUtils.isUserTokenPresent()) {
-                            requestBuilder.addHeader(
-                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
-                            )
-
-                        }
                         val request = requestBuilder.build()
                         chain.proceed(request)
                     })
@@ -93,7 +78,7 @@ class ApiClient(val context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                //addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

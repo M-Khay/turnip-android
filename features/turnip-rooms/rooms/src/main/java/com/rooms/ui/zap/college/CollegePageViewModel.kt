@@ -51,7 +51,7 @@ class CollegePageViewModel(private val context: Application) : AndroidViewModel(
     fun getTagFeedDetails(tagId: String, context: Context) {
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_tagFeedDetails) {
-                ApiClient(context).getTagFeedDetails(tagId)
+                repository.getTagFeedDetails(tagId)
             }.handleResponse(context)
         }
     }
@@ -60,7 +60,7 @@ class CollegePageViewModel(private val context: Application) : AndroidViewModel(
     fun getTagFeed(tagId: String,context: Context){
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_tagFeed) {
-                ApiClient(context).getTagFeed(tagId,"0")
+                repository.getTagFeed(tagId,"0")
             }.handleResponse(context)
         }
     }
@@ -68,7 +68,7 @@ class CollegePageViewModel(private val context: Application) : AndroidViewModel(
     fun getTagFeedNextPage( tagId: String,nextToken :String,context: Context){
         scope.launch {
             StatefulResponseHandlerWithLiveEvent(_tagFeedNextPage) {
-                ApiClient(context).getTagFeed(tagId,nextToken)
+                repository.getTagFeed(tagId,nextToken)
             }.handleResponse(context)
         }
     }

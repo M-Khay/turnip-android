@@ -7,7 +7,6 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.rooms.network.data.clubsettings.UpdateClubInfoRequest
 import com.rooms.network.data.clubsettings.UpdateGenderRequest
 import com.rooms.network.data.zap.EditFeatureRequest
-import com.rooms.util.Constants
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
@@ -18,8 +17,6 @@ import gg.turnip.android.network.data.onboarding.AllSelectedProfilesFollowReques
 import gg.turnip.android.network.data.onboarding.OnboardUserRequest
 import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.network.data.onboarding.VerifyOtpRequest
-import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import gg.turnip.streamer.utils.StreamerRemoteConfig
@@ -82,19 +79,6 @@ class ApiClient(context: Context) {
                             )
                             .addHeader("Accept-Language", getDeviceLocale())
                             .addHeader("x-api-key", StreamerRemoteConfig.getString("android_x_api_secret_key") ?: "")
-
-                        if (Prefs.getString(Constants.PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                            requestBuilder.addHeader(
-                                "x-profile",
-                                Prefs.getString(Constants.PRIMARY_CLUB_TOKEN)
-                            )
-                        }
-
-                        if (AuthUtils.isUserTokenPresent()) {
-                            requestBuilder.addHeader(
-                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
-                            )
-                        }
                         val request = requestBuilder.build()
                         chain.proceed(request)
                     })
@@ -102,7 +86,7 @@ class ApiClient(context: Context) {
                     addNetworkInterceptor(StethoInterceptor())
                     addInterceptor(interceptor)
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context ))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

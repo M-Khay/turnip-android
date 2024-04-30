@@ -6,6 +6,8 @@ import android.os.Handler
 import android.os.Looper
 import android.widget.Toast
 import androidx.annotation.RequiresApi
+import gg.turnip.auth.util.AuthPrefsUtil
+import gg.turnip.auth.util.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.Response
 
@@ -19,7 +21,21 @@ class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
             }
             throw NetworkException()
         } else {
-            return chain.proceed(chain.request())
+            val request = chain.request().newBuilder()
+
+            if (AuthUtils.isUserTokenPresent()) {
+                request.addHeader(
+                    "Authorization", "Bearer ${AuthPrefsUtil.getUserToken()}"
+                )
+            }
+
+            val clubToken = AuthPrefsUtil.getPrimaryClubToken()
+            if (clubToken.isNotEmpty()) {
+                request.addHeader(
+                    "x-profile", clubToken
+                )
+            }
+            return chain.proceed(request.build())
         }
     }
 

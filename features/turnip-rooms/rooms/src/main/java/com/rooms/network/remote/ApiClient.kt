@@ -54,13 +54,11 @@ import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.network.reportUser.ReportUserRequest
-import com.rooms.util.Constants.PRIMARY_CLUB_TOKEN
 import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.auth.util.AuthUtils
-import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.remote.Cached
 import gg.turnip.streamer.network.remote.Loading
@@ -130,22 +128,6 @@ class ApiClient(context: Context) {
                                 "x-api-key",
                                 RoomRemoteConfigHelper.getString("android_x_api_secret_key") ?: ""
                             )
-
-
-                    if (Prefs.getString(PRIMARY_CLUB_TOKEN).isNotEmpty()) {
-                        requestBuilder.addHeader(
-                            "x-profile", Prefs.getString(PRIMARY_CLUB_TOKEN)
-                        )
-                    }
-
-                    if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(
-                            original.url().toString()
-                        )
-                    ) {
-                        requestBuilder.addHeader(
-                            "Authorization", "Bearer $token"
-                        )
-                    }
                     val request = requestBuilder.build()
                     chain.proceed(request)
                 })

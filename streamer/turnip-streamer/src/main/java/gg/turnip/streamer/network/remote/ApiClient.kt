@@ -6,19 +6,27 @@ import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
 import gg.turnip.streamer.BuildConfig
-import gg.turnip.streamer.network.data.*
-import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
+import gg.turnip.streamer.network.data.ClientRTMPPublish
+import gg.turnip.streamer.network.data.ClientRTMPPublishDone
+import gg.turnip.streamer.network.data.ClientRTMPUpdate
+import gg.turnip.streamer.network.data.CreateStreamRequest
+import gg.turnip.streamer.network.data.CustomRTMPRequestBody
+import gg.turnip.streamer.network.data.UpdateUserRequest
 import gg.turnip.streamer.network.data.kyc.KYCMetaData
 import gg.turnip.streamer.network.data.overlay.GetOverlayUrlRequestBody
 import gg.turnip.streamer.network.data.recording.CreateRecordingRequest
+import gg.turnip.streamer.ui.overlay.expanded.panel.chatOverlay.ChatReplyOverlayModel
 import gg.turnip.streamer.ui.streamSetup.gameSelect.StreamDescParam
-import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerFBAuthParam
 import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerGoogleAuthParam
-import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.ui.streamSetup.gameStreamDescription.StreamerTwitchAuthParam
 import gg.turnip.streamer.utils.Config
 import gg.turnip.streamer.utils.StreamerRemoteConfig
-import okhttp3.*
+import okhttp3.Interceptor
+import okhttp3.MediaType
+import okhttp3.OkHttpClient
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -64,11 +72,11 @@ class ApiClient(context: Context) {
                             .addHeader("Accept-Language",getDeviceLocale())
                             .addHeader("Unique-Device-Id", getUniqueDeviceId(context))
                             .addHeader("x-api-key",StreamerRemoteConfig.getString("android_x_api_secret_key") ?: "")
-                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
-                            requestBuilder.addHeader(
-                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
-                            )
-                        }
+//                        if (AuthUtils.isUserTokenPresent() && isAuthenticatedRequest(original.url().toString())) {
+//                            requestBuilder.addHeader(
+//                                "Authorization", "Bearer ${AuthUtils.getAccessToken()}"
+//                            )
+//                        }
                         val request = requestBuilder.build()
                         chain.proceed(request)
                     })
@@ -78,6 +86,7 @@ class ApiClient(context: Context) {
                     addNetworkInterceptor(StethoInterceptor())
                 }
 //                addInterceptor(ConnectivityAwareClient(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())

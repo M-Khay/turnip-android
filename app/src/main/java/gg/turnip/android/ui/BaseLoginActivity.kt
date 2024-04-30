@@ -99,19 +99,19 @@ open class BaseLoginActivity : AppCompatActivity() {
         // by default use first club in list as primary club.
         if (AuthPrefsUtil.getPrimaryClubId().isEmpty()) {
             AuthPrefsUtil.savePrimaryClub(userData.clubs[0])
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setUserId(userId)
-            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
-                ?.setCustomKeyList(listOf(Pair(Constants.LAST_NAME, userData.lastName ?: ""),
-                    Pair(Constants.FIRST_NAME, userData.firstName ?: ""),
-                    Pair(Constants.EMAIL, userData.email ?: ""),
-                    Pair(Constants.ZAPS, if (userData.featureFlags?.zaps == true) "true" else "false")))
         } else {
             val primaryClub = AuthPrefsUtil.getPrimaryClubId()
             userData.clubs.firstOrNull {it._id == primaryClub}?.let {
                 AuthPrefsUtil.savePrimaryClub(it)
             }
         }
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            ?.setUserId(userId)
+        TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+            ?.setCustomKeyList(listOf(Pair(Constants.LAST_NAME, userData.lastName ?: ""),
+                Pair(Constants.FIRST_NAME, userData.firstName ?: ""),
+                Pair(Constants.EMAIL, userData.email ?: ""),
+                Pair(Constants.ZAPS, if (userData.featureFlags?.zaps == true) "true" else "false")))
     }
 
     private fun setHaveMarkedBestie(userData: List<MyClubInfo>) {

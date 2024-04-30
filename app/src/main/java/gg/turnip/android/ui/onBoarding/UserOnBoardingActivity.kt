@@ -319,7 +319,7 @@ class UserOnBoardingActivity :
         if (logRegistrationEvent) {
             AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
         }
-        if (OnboardingUtils.shouldShowZapIntroductionFragment()) {
+        if (OnboardingUtils.shouldShowZapIntroductionFragment(viewModel)) {
             mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
             supportFragmentManager.commit {
                 replace(

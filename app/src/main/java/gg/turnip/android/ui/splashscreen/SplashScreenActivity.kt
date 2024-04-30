@@ -45,7 +45,7 @@ class SplashScreenActivity : AppCompatActivity() {
         wireObserver()
 
         val isOnboardingDone = OnboardingUtils.getHasUserOnboarded()
-        val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this).not()
+        val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this, homeViewModel).not()
         if( isOnboardingDone && isAdditionalOnboardingCompleted){
             goToHome()
         } else if (isOnboardingDone) {
@@ -69,7 +69,10 @@ class SplashScreenActivity : AppCompatActivity() {
                 is Success<OnboardingVersionResponse> -> {
                     UserUtil.saveUserCountryNameCode(it.data.data.geo.countryCode)
                     val isOnboardingDone = OnboardingUtils.getHasUserOnboarded()
-                    val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this).not()
+                    val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(
+                        this,
+                        homeViewModel
+                    ).not()
                     
                     if (it.data.data.features.onBoardingVersion == OnboardingVersions.V1.value) {
                         if (isOnboardingDone && isAdditionalOnboardingCompleted) {

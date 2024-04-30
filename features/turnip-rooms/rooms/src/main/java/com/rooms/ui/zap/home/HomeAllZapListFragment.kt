@@ -1564,10 +1564,12 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             zapInFocus = null
         }
         pageViewTimeStamp?.let {
-            ZapEventTrackerHelper(requireContext()).trackPageViewDuration(
+            val extraProps  = mutableListOf<Pair<String, String?>>();
+            extraProps.add(Pair("feed_response_count",(adapter?.zapList?.size ?: 0).toString()))
+            ZapEventTrackerHelper(requireContext()).trackPageViewDurationWithCount(
                 eventName = if (getFeedType() == ZapFeedType.HOME) TRACK_VIEW_FRIENDS_FEED else TRACK_VIEW_EXPLORE_FEED,
                 startTime = pageViewTimeStamp,
-                null, null
+                pairList = extraProps
             )
             pageViewTimeStamp = System.currentTimeMillis()
         }

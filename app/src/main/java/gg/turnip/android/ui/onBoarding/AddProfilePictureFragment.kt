@@ -7,7 +7,6 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
@@ -300,8 +299,9 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     
     private fun onCameraImageSelected(uri: Uri?) {
         Log.d(AddOrPickFriendFragment.TAG, "onCameraImageSelected: $uri")
-        val bitmap = getBitmapFromUri(requireContext(), uri)
-        if (bitmap != null) selectedImageAnalyser(bitmap, 0, uri)
+        //val bitmap = getBitmapFromUri(requireContext(), uri)
+        //if (bitmap != null) selectedImageAnalyser(bitmap, 0, uri)
+        initializeUpload()
     }
     
     private fun selectedImageAnalyser(bitmap: Bitmap, rotationDegree: Int, uri: Uri?) {

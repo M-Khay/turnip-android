@@ -3,6 +3,7 @@ package gg.turnip.android.util
 import android.app.Activity
 import androidx.fragment.app.FragmentManager
 import com.google.gson.Gson
+import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.ui.onBoarding.AddBirthdayFragment
 import gg.turnip.android.ui.onBoarding.contact_sync.SyncContactListFragment
 import gg.turnip.android.ui.onBoarding.dialogbox.MandatorySyncContactsFragment
@@ -29,7 +30,7 @@ object OnboardingUtils {
 
     fun getHasUserOnboarded() = AuthUtils.isUserTokenPresent() && Prefs.getBoolean(Constants.USER_ONBOARDED, true)
 
-    fun isOnboardingStepPending(activity : Activity) : Boolean = /*Prefs.getBoolean(Constants.FEATURE_ZAPS) &&*/ (shouldShowZapIntroductionFragment()
+    fun isOnboardingStepPending(activity: Activity, homeViewModel: HomeViewModel) : Boolean = /*Prefs.getBoolean(Constants.FEATURE_ZAPS) &&*/ (shouldShowZapIntroductionFragment(homeViewModel)
             || UserUtil.shouldShowPnPermissionPage(activity) || UserUtil.shouldShowRecommendation()) ||
             (Prefs.getString(Constants.HAS_SYNCED_CONTACT_LIST, UserUtil.ContactListSharingPreference.SYNCED.value) != UserUtil.ContactListSharingPreference.SYNCED.value && hasShownContactSyncPage().not())
 
@@ -163,9 +164,9 @@ object OnboardingUtils {
 
 
 
-    fun shouldShowZapIntroductionFragment(): Boolean {
+    fun shouldShowZapIntroductionFragment(homeViewModel: HomeViewModel): Boolean {
         return (hasShowZapIntroductionFragment().not()
-                && UserUtil.hasZapFeatureFlagEnabled()
+                && UserUtil.hasZapFeatureFlagEnabled() && homeViewModel.outputFile.exists()
                 )
     }
 

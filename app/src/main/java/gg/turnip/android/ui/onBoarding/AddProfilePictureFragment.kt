@@ -99,12 +99,11 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
-        
         OnboardingUtils.getUserAddedProfilePicOnlyOnce()?.let {
             if (it.isNotEmpty()) {
-                OnboardingUtils.getUserAddedProfilePicUrl()?.let {
-                    userOnboardingViewModel.uploadedImageUrl = it
-                }
+//                OnboardingUtils.getUserAddedProfilePicUrl()?.let {
+//                    userOnboardingViewModel.uploadedImageUrl = it
+//                }
                 Glide.with(requireContext()).load(it)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
@@ -142,8 +141,6 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 mBinding.continueButton.isEnabled = false
-              
-//                OnboardingUtils.saveUserAddedProfilePic(userOnboardingViewModel.selectedImageObject?.uri.toString())
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         })
@@ -176,19 +173,15 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                         userOnboardingViewModel.enteredProfileName
                     )
                     userOnboardingViewModel.selectedImageObject?.let { selectedImage ->
+                        OnboardingUtils.saveUserAddedProfilePicUrl( it.data.data?.uploadUrl?.split("?")?.get(0).toString())
+                        OnboardingUtils.saveUserAddedProfilePicLocalUri(selectedImage.uri.toString())
                         val selectedProfilePic = File(selectedImage.path)
-                        userOnboardingViewModel.uploadedImageUrl =
-                            it.data.data?.uploadUrl?.split("?")?.get(0).toString()
                         editUserDetailsViewModel.uploadProfileImage(
                             it.data.data?.uploadUrl,
                             selectedProfilePic
                         )
+                        enableContinue()
                     }
-                    userOnboardingViewModel.selectedImageObject?.let { OnboardingUtils.saveUserAddedProfilePicLocalUri(it.uri.toString()) }
-                    userOnboardingViewModel.uploadedImageUrl.let { OnboardingUtils.saveUserAddedProfilePicUrl(it) }
-                    enableContinue()
-                    hideImageUploadingView()
-                    
                 }
                 
                 is Loading -> {

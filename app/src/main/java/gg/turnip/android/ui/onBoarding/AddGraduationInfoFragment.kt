@@ -121,6 +121,7 @@ class AddGraduationInfoFragment : Fragment() {
         }
 
         binding.continueButton.clickWithDebounce(4000) {
+            binding.continueButton.isEnabled = false
             hideKeyboard(requireContext(), binding.searchTextView)
             onboardUser()
         }
@@ -204,12 +205,7 @@ class AddGraduationInfoFragment : Fragment() {
             when (it) {
                 is Success<MeResponse> -> {
                     binding.progressBar.visibility= View.GONE
-//                    AuthUtils.saveAccessToken(it.data.data.accessToken)
-//                    OnboardingUtils.saveUserOnboardedState(it.data.data.onboarded)
-//                    (requireActivity() as? UserOnBoardingActivity)?.saveShouldShowRecommendation(it.data.data.clubs)
-//                    (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
                     AppsFlyerLib.getInstance().logEvent(requireContext(), "af_profile_creation", null);
-
                     (requireActivity() as? UserOnBoardingActivity)?.saveMeData(it.data)
                 }
                 is Loading -> {
@@ -217,6 +213,7 @@ class AddGraduationInfoFragment : Fragment() {
 
                 }
                 is Failed -> {
+                    binding.continueButton.isEnabled = true
                     if ((it as Failed).apiErrorMessage?.contains("User already onboarded") == true) {
                         OnboardingUtils.saveUserOnboardedState(true)
                         (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
@@ -225,7 +222,9 @@ class AddGraduationInfoFragment : Fragment() {
                     }
                 }
 
-                else -> {}
+                else -> {
+
+                }
             }
         }
 

@@ -206,20 +206,16 @@ class AddGraduationInfoFragment : Fragment() {
                 is Success<MeResponse> -> {
                     binding.progressBar.visibility= View.GONE
                     AppsFlyerLib.getInstance().logEvent(requireContext(), "af_profile_creation", null);
-                    (requireActivity() as? UserOnBoardingActivity)?.saveMeData(it.data)
+                    (requireActivity() as? UserOnBoardingActivity)?.let { onboardingActivity ->
+                        onboardingActivity.saveMeData(it.data)
+                        onboardingActivity.logRegistrationEvent = true
+                    }
                 }
                 is Loading -> {
                     binding.progressBar.visibility= View.VISIBLE
-
                 }
                 is Failed -> {
                     binding.continueButton.isEnabled = true
-                    if ((it as Failed).apiErrorMessage?.contains("User already onboarded") == true) {
-                        OnboardingUtils.saveUserOnboardedState(true)
-                        (requireActivity() as? UserOnBoardingActivity)?.onOnBoardingCompleted()
-
-                        //(requireActivity() as UserOnBoardingActivity).goToHome()
-                    }
                 }
 
                 else -> {

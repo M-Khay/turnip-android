@@ -225,6 +225,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                     trackReceivedOtpEvent()
                                 }
                                 AuthUtils.saveAccessToken(it.data.data.accessToken)
+                                AppsFlyerLib.getInstance().setCustomerUserId(it.data.data.user.id)
                                 (requireActivity() as UserOnBoardingActivity).saveFeatureFlags(it.data.data.user.featureFlags)
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()
                                 AuthPrefsUtil.setUserId(it.data.data.user.id)
@@ -248,6 +249,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 } else {
                                     if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
                                         findNavController().navigate(R.id.action_enterOtpFragment_to_enterUserNameFragment)
+
                                 }
 
                             }

@@ -54,6 +54,8 @@ class UserOnBoardingActivity :
 
     lateinit var mBinding: ActivityUserOnboardingBinding
 
+    var logRegistrationEvent = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("Mukesh", "onCreate: UserOnBoardingActivity")
@@ -90,14 +92,11 @@ class UserOnBoardingActivity :
         startIntroVideoDownload()
     }
 
-    var logRegistrationEvent = false
 
     override fun onStart() {
         super.onStart()
         if (OnboardingUtils.getHasUserOnboarded()) {
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
-        } else {
-            logRegistrationEvent = true
         }
     }
 
@@ -316,9 +315,6 @@ class UserOnBoardingActivity :
     }
 
     override fun showZapIntroductionFragment() {
-        if (logRegistrationEvent) {
-            AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
-        }
         if (OnboardingUtils.shouldShowZapIntroductionFragment(viewModel)) {
             mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
             supportFragmentManager.commit {
@@ -420,6 +416,13 @@ class UserOnBoardingActivity :
     override fun onPause() {
         super.onPause()
         AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        if (logRegistrationEvent) {
+            AppsFlyerLib.getInstance().logEvent(baseContext, AFInAppEventType.COMPLETE_REGISTRATION, null);
+        }
     }
 
 }

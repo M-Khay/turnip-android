@@ -147,7 +147,7 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID)
         )
-        AppsFlyerLib.getInstance().setCustomerUserId(AnalyticsApiImpl.getMixpanelUserId())
+        AppsFlyerLib.getInstance().setCustomerUserId(AuthPrefsUtil.getUserId().ifEmpty { AnalyticsApiImpl.getMixpanelUserId() })
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
     }

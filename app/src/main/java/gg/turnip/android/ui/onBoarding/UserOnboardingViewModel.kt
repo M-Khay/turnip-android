@@ -202,6 +202,10 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
         map?.map { (key, value) ->
             (conversionDataMap as HashMap).put(key, "$value")
         }
+        if( OnboardingUtils.getUserAddedProfilePicUrl().isEmpty()){
+            TurnipPlatformApiImpl.getApp().getAPI(TurnipCrashReportingApi::class.java)
+                ?.logExceptionWithMessage(java.lang.Exception("user profile pic url not found"), "Onboarding API : profile pic url not found")
+        }
         val onboardUserRequest = OnboardUserRequest(
             enteredProfileName,
             OnboardingUtils.getUserAddedProfilePicUrl(),

@@ -4,8 +4,6 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.net.ConnectivityManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +11,6 @@ import android.provider.Settings
 import android.view.View
 import androidx.activity.viewModels
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.os.ConfigurationCompat
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Observer
 import androidx.viewpager2.widget.ViewPager2
@@ -90,7 +87,6 @@ import gg.turnip.streamer.utils.Constants.MESSAGE_ID
 import gg.turnip.streamer.utils.Constants.TITLE
 import okhttp3.ResponseBody
 import java.util.*
-import kotlin.collections.set
 
 
 class HomeActivity : BaseLoginActivity(), TurnipActivity {
@@ -175,6 +171,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         updateTabsVisibility()
         syncFirebaseToken()
         initAppsFlyerListener()
+
     }
 
     private fun initAppsFlyerListener() {
@@ -455,7 +452,9 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserProfileOnMixPanel(this)
-                    getAllCoverClassListAvailableForUser()
+                    if (Prefs.getBoolean(FEATURE_ZAPS)) {
+                        getAllCoverClassListAvailableForUser()
+                    }
                 }
             }
 

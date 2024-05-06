@@ -70,8 +70,12 @@ class SelectFriendAdapter (
         holder.bind(inviteContactList[position])
     }
 
+    fun isContactsLoaded(): Boolean {
+        return inviteContactList.isNotEmpty()
+    }
 
-class SelfContactViewHolder(
+
+    class SelfContactViewHolder(
     val view: SelectContactListRowItemSelfBinding,
     val context: Context,
     private val onContactSelected: OnItemClickListener<ContactList>

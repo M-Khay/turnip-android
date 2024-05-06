@@ -27,8 +27,6 @@ import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.fragment.app.FragmentActivity
 import gg.turnip.analytics.AnalyticsApiImpl
-import gg.turnip.auth.util.Constants
-import gg.turnip.auth.util.Prefs
 import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.R
 import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
@@ -38,19 +36,57 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import org.json.JSONObject
+import retrofit2.Response
 
 
 object Config {
 
-    fun showToast(message: String, context: Context, api : String? = null) {
+    fun showToast(
+        message: String,
+        context: Context
+    ) {
         GlobalScope.launch(Dispatchers.Main) {
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                val data = JSONObject().put("error_message", message)
-                api?.let {
-                    data.put("api_name", it)
-                }
-                AnalyticsApiImpl.mixpanelLogger.track("backend_error", data)
         }
+    }
+
+    fun <T : Any> logResponse(response: Response<T>) {
+        if (response.code() == 200) {
+            logApiResponseStatusSuccess(response.raw().request().url().toString(),response.raw().sentRequestAtMillis(),response.raw().receivedResponseAtMillis(), response.code())
+        } else {
+            logApiResponseStatusError(response.message(),response.raw().request().url().toString(),response.raw().sentRequestAtMillis(),response.raw().receivedResponseAtMillis(), response.code())
+        }
+    }
+
+    private fun logApiResponseStatusError(
+        message: String,
+        api: String? = null,
+        startTime: Long,
+        endTime: Long,
+        responseCode : Int) {
+        val data = JSONObject().put("error_message", message)
+            .put("request_time", startTime)
+            .put("duration" , (endTime-startTime))
+            .put("response_code" , responseCode)
+        api?.let {
+            data.put("url", it)
+        }
+        AnalyticsApiImpl.mixpanelLogger.track("api_call", data)
+    }
+
+    private fun logApiResponseStatusSuccess(
+        api: String? = null,
+        startTime: Long,
+        endTime: Long,
+        responseCode : Int) {
+        val data = JSONObject()
+            .put("request_time", startTime)
+            .put("duration" , (endTime-startTime))
+            .put("response_code" , responseCode)
+        api?.let {
+            data.put("url", it)
+        }
+        AnalyticsApiImpl.mixpanelLogger.track("api_call", data)
     }
 
     fun changeDPtoPixels(dp: Float, context: Context) = TypedValue.applyDimension(

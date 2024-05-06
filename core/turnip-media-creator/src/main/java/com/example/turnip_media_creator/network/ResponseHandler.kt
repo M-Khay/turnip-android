@@ -2,12 +2,13 @@ package com.example.turnip_media_creator.network
 
 import android.content.Context
 import android.util.Log
-import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.utils.Config
 import retrofit2.Response
 
-open class ResponseHandler<out T>(private val response: Response<T>) {
+open class ResponseHandler<out T : Any>(private val response: Response<T>) {
 
     fun handleResponse(context: Context): T? {
+        Config.logResponse(response)
         when (response.code()) {
             200 -> {
                 return response.body()

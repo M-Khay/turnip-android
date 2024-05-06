@@ -13,7 +13,7 @@ import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.streamer.utils.Config
 import retrofit2.Response
 
-class StatefulResponseHandler <out T>(
+class StatefulResponseHandler <out T : Any>(
     private val taskStatefulResult: MutableLiveData<StatefulResult<T>>,
     private val task: suspend () -> Response<T>
 ) {
@@ -21,6 +21,7 @@ class StatefulResponseHandler <out T>(
         taskStatefulResult.postValue(Loading(true))
         try {
             val response = task.invoke()
+
             when (response.code()) {
                 200 -> {
                     response.body()?.let {
@@ -43,7 +44,7 @@ class StatefulResponseHandler <out T>(
 
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context
                         )
                         launchOnboarding(context)
                     } catch (e: Exception) {
@@ -60,7 +61,7 @@ class StatefulResponseHandler <out T>(
 
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context
                         )
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -85,7 +86,7 @@ class StatefulResponseHandler <out T>(
                         taskStatefulResult.postValue(Failed(null, errorResponse.toString(), false))
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context
                         )
                     } catch (e: Exception) {
                         taskStatefulResult.postValue(Failed(e, null, false))
@@ -93,6 +94,7 @@ class StatefulResponseHandler <out T>(
                     }
                 }
             }
+            Config.logResponse(response)
         } catch (networkException: Exception) {
             // In case of any network failure, like no internet connection, Failed state result will posted back to the respective observer
             taskStatefulResult.postValue(
@@ -198,5 +200,6 @@ class StatefulResponseHandler <out T>(
                 }
             }
         }
+        Config.logResponse(response)
     }
 }

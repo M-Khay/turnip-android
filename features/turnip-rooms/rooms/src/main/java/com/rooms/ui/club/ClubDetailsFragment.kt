@@ -4,7 +4,6 @@ import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.util.Log
 import android.view.View
@@ -146,12 +145,12 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
 
     override fun onStart() {
         super.onStart()
-        if (linkYoutubeInitiated) {
-            mBinding.linkingProgressBar.visibility = View.VISIBLE
-            Handler(Looper.getMainLooper()).postDelayed({
-                checkYoutubeLinking()
-            }, 6000)
-        }
+//        if (linkYoutubeInitiated) {
+//            mBinding.linkingProgressBar.visibility = View.VISIBLE
+//            Handler(Looper.getMainLooper()).postDelayed({
+//                checkYoutubeLinking()
+//            }, 6000)
+//        }
     }
 
     private fun initListeners() {
@@ -686,7 +685,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
                         initClubDetailsView()
                         updatedRoomList = clubDetails?.rooms as MutableList<Room>?
                         trackOpebClubEvent()
-                        checkYoutubeLinking()
+                        //checkYoutubeLinking()
                         updateNotificationIconVisibility(it)
                         if (it._id == AuthPrefsUtil.getPrimaryClubId()) {
                             AuthPrefsUtil.updateClubInfo(it.name, it.thumbnailUrl, it.clubToken)

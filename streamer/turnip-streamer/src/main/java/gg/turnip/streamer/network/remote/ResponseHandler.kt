@@ -1,25 +1,26 @@
 package gg.turnip.streamer.network.remote
 
-import gg.turnip.streamer.utils.Config
 import android.content.Context
 import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import gg.turnip.auth.helper.Util
-import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
 import gg.turnip.auth.util.AuthUtils
+import gg.turnip.streamer.ui.streamSetup.bottomSheet.streamerError.ErrorParam
+import gg.turnip.streamer.utils.Config
 import retrofit2.Response
 
 @Deprecated("API calls done using this class methods can crash the application " +
         "when there is no internet unless you wrap your API call withing try n catch block ," +
         "as the retorfit throws 'NetworkException'" +
         " Use new class 'StatefulResponseHandler'")
-open class ResponseHandler<out T>(private val response: Response<T>) {
+open class ResponseHandler<out T : Any>(private val response: Response<T>) {
 
     @Throws(RetrofitInternetCheckInterceptor.NetworkException::class)
     fun handleResponse(context: Context): T? {
         try {
+            Config.logResponse(response)
             when (response.code()) {
                 200 -> {
                     return response.body()
@@ -92,6 +93,7 @@ open class ResponseHandler<out T>(private val response: Response<T>) {
 
     fun handleResponse(activity: FragmentActivity): T? {
         try {
+            Config.logResponse(response)
             when (response.code()) {
                 200 -> {
                     return response.body()

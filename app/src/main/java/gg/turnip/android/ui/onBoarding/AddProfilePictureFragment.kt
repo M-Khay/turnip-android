@@ -12,6 +12,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
@@ -57,7 +58,9 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     val mBinding: FragmentAddProfilePictureBinding by viewBinding(
         FragmentAddProfilePictureBinding::bind
     )
-    
+    var continueClicked = false
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
@@ -128,6 +131,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                     "error_count",
                     userOnboardingViewModel.profilePictureUploadErrorCount.toString()
                 )
+                put("dismiss_trigger",getDismissTrigger())
             }
             trackPageViewEventDuration(
                 AnalyticsConstants.TRACK_VIEW_PROFILE_PICTURE_ONBOARDING_PAGE,
@@ -136,11 +140,17 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         }
         
     }
+
+    private fun getDismissTrigger(): String {
+        return if (continueClicked) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+    }
     
     private fun wireListener() {
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 mBinding.continueButton.isEnabled = false
+                continueClicked = true
                 findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
             }
         })
@@ -157,6 +167,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         }
         
         mBinding.backButton.setOnClickListener {
+            continueClicked = false
             onBackPressed()
         }
     }

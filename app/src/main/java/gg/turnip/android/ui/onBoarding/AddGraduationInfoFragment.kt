@@ -13,6 +13,7 @@ import android.widget.EditText
 import androidx.annotation.CheckResult
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -83,14 +84,18 @@ class AddGraduationInfoFragment : Fragment() {
         super.onStop()
         val extraProperties = mutableMapOf<String,String>().apply {
             put("custom_institute",userOnboardingViewModel.addCustomInstitute.toString())
+            put("dismiss_trigger",getDismissTrigger())
         }
         trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_INSTITUTE_ONBOARDING_PAGE,extraProperties)
     }
 
+    private fun getDismissTrigger(): String {
+        return if (graduationInfoAdded) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+    }
+
     fun trackPageViewEvent(pageType:String){
-
         pageViewTimeStamp = System.currentTimeMillis()
-
         MainAppModuleEventTracker(requireContext()).trackPageViewEvent(pageType,System.currentTimeMillis())
     }
 
@@ -151,6 +156,8 @@ class AddGraduationInfoFragment : Fragment() {
         )
     }
 
+    var graduationInfoAdded = false
+
     private fun enableContinueButtonIfApt() {
         binding.continueButtonContainer.visibility =
             if (userOnboardingViewModel.getSelectedGraduationStatus()?.value?.isEmpty()
@@ -189,6 +196,7 @@ class AddGraduationInfoFragment : Fragment() {
         userOnboardingViewModel.clubDetailsUpdateResponse.observe(viewLifecycleOwner) {
             when (it) {
                 is Success<ClubDetailsResponse> -> {
+                    graduationInfoAdded = true
                     startActivity(HomeActivity.getIntent(requireActivity()))
                     requireActivity().finish()
                 }
@@ -206,9 +214,11 @@ class AddGraduationInfoFragment : Fragment() {
                 is Success<MeResponse> -> {
                     binding.progressBar.visibility= View.GONE
                     AppsFlyerLib.getInstance().logEvent(requireContext(), "af_profile_creation", null);
+                    graduationInfoAdded = true
                     (requireActivity() as? UserOnBoardingActivity)?.let { onboardingActivity ->
                         onboardingActivity.saveMeData(it.data)
                         onboardingActivity.logRegistrationEvent = true
+
                     }
                 }
                 is Loading -> {

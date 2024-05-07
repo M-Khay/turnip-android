@@ -8,11 +8,10 @@ import android.util.TypedValue
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.doAfterTextChanged
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
-import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentEnterUserNameBinding
 import gg.turnip.android.util.AnalyticsConstants
@@ -64,9 +63,16 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
 
     override fun onStop() {
         super.onStop()
+        val extraProperties = mutableMapOf<String,String>().apply {
+            put("dismiss_trigger",getDismissTrigger())
+        }
+        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PROFILE_NAME_ONBOARDING_PAGE, extraProperties = extraProperties)
 
-        trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_PROFILE_NAME_ONBOARDING_PAGE)
+    }
 
+    private fun getDismissTrigger(): String {
+        return if (continueClicked) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
     }
 
     private fun updateEditTextViewSize() {
@@ -76,8 +82,11 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
         mBinding.enterUsernameEt.textSize = size
     }
 
+    var continueClicked = false
+
     private fun wireListener() {
         mBinding.backButton.setOnClickListener {
+            continueClicked = false
             OnboardingUtils.clearOnboardingUtils()
             findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
         }
@@ -91,8 +100,9 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
             }
         }
         mBinding.continueButton.setOnClickListener {
-                OnboardingUtils.saveUserOnboardedName(mBinding.enterUsernameEt.text.toString())
-                findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
+            continueClicked = true;
+            OnboardingUtils.saveUserOnboardedName(mBinding.enterUsernameEt.text.toString())
+            findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
         }
         mBinding.enterUsernameEt.addTextChangedListener(textWatcher)
 

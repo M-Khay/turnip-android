@@ -76,7 +76,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                 VerifyOtpRequest(
                     args.countryCode,
                     args.phoneNumber,
-                    userOnboardingViewModel.enteredOtpValue.toInt()
+                    userOnboardingViewModel.enteredOtpValue.toInt(),
+                    AppsFlyerLib.getInstance().getAppsFlyerUID(requireContext()) ?: ""
                 ), requireContext()
             )
 
@@ -437,7 +438,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         VerifyOtpRequest(
                             args.countryCode,
                             args.phoneNumber,
-                            userOnboardingViewModel.enteredOtpValue.toInt()
+                            userOnboardingViewModel.enteredOtpValue.toInt(),
+                            AppsFlyerLib.getInstance().getAppsFlyerUID(requireContext()) ?: ""
                         ), requireContext()
                     )
 

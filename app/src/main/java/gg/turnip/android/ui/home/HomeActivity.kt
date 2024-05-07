@@ -172,6 +172,11 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         syncFirebaseToken()
         initAppsFlyerListener()
 
+        if (intent?.data != null) {
+            Handler(Looper.getMainLooper()).postDelayed({
+                onNewIntent(intent)
+            }, 2000)
+        }
     }
 
     private fun initAppsFlyerListener() {

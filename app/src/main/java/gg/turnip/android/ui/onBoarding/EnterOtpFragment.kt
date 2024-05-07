@@ -7,6 +7,7 @@ import android.text.Editable
 import android.view.KeyEvent
 import android.view.View
 import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.viewModels
@@ -216,6 +217,10 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                         gotoPhoneNumberSignupPage()
                                     }
                                 })
+                        }
+                        
+                        OTPErrorResponseCode.OTP_EXPIRED.errorCode->{
+                            Toast.makeText(requireContext(),"OTP Expired, please click resend to generate new OTP",Toast.LENGTH_LONG).show()
                         }
 
                         else -> {

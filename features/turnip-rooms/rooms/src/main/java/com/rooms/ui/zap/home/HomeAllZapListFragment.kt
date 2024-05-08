@@ -1252,18 +1252,19 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
 
                 val state = data.data.data.state
                 if (state == "processed") { // zap posting successful
-                    Log.d("UploadState", "ZapUploadStatus $state, feedType : ${getFeedType()}")
-                    if (getFeedType() == ZapFeedType.HOME) {
+                    Log.d("" +
+                            "UploadState", "ZapUploadStatus $state, feedType : ${getFeedType()}")
+                    // need to check if fragment is visible , because same fragment is used in home page ,
+                    // explore page and if its not in paused state it can received this callback
+                    if (isVisible) {
                         //onZapUploaded(data.data.data)
                         val receivedZapDetailsData = data.data.data
                         if (receivedZapDetailsData.forceShareSheet == true) {
-                            if (getFeedType() == ZapFeedType.HOME) {
                                 forceRefresh = true
                                 fetchZapForFeed()
-                            }
                             openShareLinkBottomSheet(receivedZapDetailsData,false)
                         }
-                        if (data.data.data.forceSaveZap == true) {
+                        if (data.data.data.forceSaveZap == true ) {
                             Glide.with(this)
                                 .asBitmap()
                                 .load(receivedZapDetailsData.fileUrl)

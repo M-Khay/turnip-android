@@ -98,12 +98,12 @@
         android:layout_marginTop="@dimen/thirty_two_dp"
         android:layout_marginStart="@dimen/flexible_64_dp_half_onh740dp"
         android:layout_marginEnd="@dimen/flexible_64_dp_half_onh740dp"
-        app:layout_constraintDimensionRatio="3:4.2"
+        app:layout_constraintDimensionRatio="3:4.3"
         app:layout_constraintEnd_toEndOf="parent"
         android:layout_marginBottom="@dimen/forty_dp"
+        app:layout_constraintBottom_toTopOf="@id/shareOptionsContainer"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/shareSheetSubTitle"
-         />
+        app:layout_constraintTop_toBottomOf="@id/shareSheetSubTitle" />
 
 
     <include
@@ -111,11 +111,12 @@
         layout="@layout/default_zap_share_layout"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:visibility="gone"
+
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintBottom_toTopOf="@id/shareOptionsContainer"
         app:layout_constraintTop_toBottomOf="@id/shareSheetSubTitle" />
-
 
     <include
         android:id="@+id/profileShareView"
@@ -124,6 +125,7 @@
         android:layout_height="0dp"
         android:layout_marginStart="@dimen/flexible_64_dp_half_onh740dp"
         android:layout_marginEnd="@dimen/flexible_64_dp_half_onh740dp"
+        android:visibility="gone"
         android:layout_marginTop="@dimen/twenty_four_dp"
         app:layout_constraintDimensionRatio="3:4.3"
         app:layout_constraintEnd_toEndOf="parent"

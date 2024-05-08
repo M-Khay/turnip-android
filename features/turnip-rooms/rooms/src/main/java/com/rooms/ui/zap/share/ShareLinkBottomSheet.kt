@@ -19,6 +19,7 @@ import by.kirich1409.viewbindingdelegate.viewBinding
 import com.appsflyer.AFInAppEventType
 import com.appsflyer.AppsFlyerLib
 import com.bumptech.glide.Glide
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.bumptech.glide.request.target.CustomTarget
@@ -40,6 +41,7 @@ import com.rooms.util.Analytics
 import com.rooms.util.ImageUtil
 import com.turnipstyle.UiUtil.parseColorNonEmpty
 import gg.turnip.streamer.utils.Log
+import jp.wasabeef.glide.transformations.BlurTransformation
 import net.rbague.screenshotcallback.ScreenshotObserver
 import java.io.File
 
@@ -49,9 +51,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
     private var feedType: String = ""
     private var zapId: String = ""
     private var pageViewTimeStamp: kotlin.Long? = 0L
-    var selectedZapAsBitmap: Bitmap? = null
     var selectedZapBlurredAsBitmap: Bitmap? = null
-
+    var sharedZapImageUrl : String? = null
     var sharedZapViewAsBitmap: Bitmap? = null
 
     var shareLinkBottomSheetData: ShareLinkBottomSheetData? = null
@@ -71,7 +72,6 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
         wireListener()
         setupUI()
         logPageViewEvent()
-
         Log.d("ShareLinkBottomSheet",resources.getDimension(R.dimen.flexible_16_dp_twice_on_h740dp).toString())
     }
 
@@ -107,7 +107,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
     private fun setupUI() {
         binding.sharedImageDummy.visibility = View.VISIBLE
 
-        val sharedZapImage = arguments?.getString(SHARED_ZAP_IMAGE_URL)
+         sharedZapImageUrl = arguments?.getString(SHARED_ZAP_IMAGE_URL)
         feedType = arguments?.getString(FEED_TYPE) ?: ""
         zapId = arguments?.getString(ZAP_ID) ?: ""
         shareLinkBottomSheetData = arguments?.getParcelable(SHARE_LINK_BOTTOMSHEET_DATA)
@@ -115,9 +115,14 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
 
         binding.shareSheetTitle.text = shareLinkBottomSheetData?.shareHeader
         binding.shareSheetSubTitle.text = shareLinkBottomSheetData?.shareSubHeader
+        loadImageIntoShareView()
+        Glide.with(requireContext()).load(sharedZapImageUrl)
+            .transform(CenterCrop(), RoundedCorners(40),
+                BlurTransformation(25,5))
+            .into(binding.background)
         Glide.with(this)
             .asBitmap()
-            .load(sharedZapImage)
+            .load(sharedZapImageUrl)
             .transform(CenterCrop(), RoundedCorners(40))
             .into(object : CustomTarget<Bitmap>() {
                 override fun onResourceReady(
@@ -125,19 +130,12 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                     transition: Transition<in Bitmap>?
                 ) {
                     val blurBitmap = ImageUtil.blur(requireContext(), resource)
-                    Glide.with(requireContext()).load(blurBitmap)
-                        .into(binding.background)
-                    selectedZapAsBitmap = resource
                     selectedZapBlurredAsBitmap = blurBitmap
-
-                    loadImageIntoShareView()
                 }
 
                 override fun onLoadCleared(placeholder: Drawable?) {
                 }
             })
-
-
     }
 
     private fun loadImageIntoShareView() {
@@ -147,7 +145,10 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                 binding.aiZapShareView.root.visibility = View.GONE
                 binding.profileShareView.root.visibility = View.GONE
                 binding.defaultZapShareView.root.visibility = View.VISIBLE
-                binding.defaultZapShareView.imageOriginalZap.setImageBitmap(selectedZapAsBitmap)
+                Glide.with(this).load(sharedZapImageUrl)
+                    .transform(CenterCrop(), RoundedCorners(40))
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .into(binding.defaultZapShareView.imageOriginalZap)
                 sharedZapMetaData?.let {
                     Glide.with(requireContext()).load(it.userImage).circleCrop()
                         .into(binding.defaultZapShareView.userImage)
@@ -201,16 +202,16 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                 binding.profileShareView.root.visibility = View.GONE
                 binding.defaultZapShareView.root.visibility = View.GONE
                 binding.setAsWhastappDpContainer.visibility = View.VISIBLE
-                binding.aiZapShareView.sharedImageAI.setImageBitmap(selectedZapAsBitmap)
-                binding.aiZapShareView.sharedImageAIBackground.setImageBitmap(
-                    selectedZapBlurredAsBitmap?.let {
-                        ImageUtil.roundCornerOfBitmap(
-                            it, 5
-                        )
-                    })
+                Glide.with(requireContext()).load(sharedZapImageUrl)
+                    .transform(CenterCrop(), RoundedCorners(40),
+                        BlurTransformation(25,5))
+                    .into(binding.aiZapShareView.sharedImageAIBackground)
+                Glide.with(this).load(sharedZapImageUrl)
+                    .transform(CenterCrop(), RoundedCorners(40))
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .into(binding.aiZapShareView.sharedImageAI)
                 binding.aiZapShareView.footerCaption.text = shareLinkBottomSheetData?.footerCaption
                 binding.aiZapShareView.baseCaption.text = shareLinkBottomSheetData?.baseCaption
-
 
             }
 
@@ -219,7 +220,10 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
                 binding.aiZapShareView.root.visibility = View.GONE
                 binding.profileShareView.root.visibility = View.VISIBLE
                 binding.defaultZapShareView.root.visibility = View.GONE
-                binding.profileShareView.sharedImage.setImageBitmap(selectedZapAsBitmap)
+                Glide.with(this).load(sharedZapImageUrl)
+                    .transform(CenterCrop(), RoundedCorners(40))
+                    .diskCacheStrategy(DiskCacheStrategy.ALL)
+                    .into(binding.profileShareView.sharedImage)
             }
 
 

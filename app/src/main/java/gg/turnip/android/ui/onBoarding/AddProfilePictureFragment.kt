@@ -1,13 +1,17 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
@@ -258,21 +262,21 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             )
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                PermissionHelper.requestPermissions(
-                    this,
-                    PermissionsUtil.getStoragePermissionsNeededList(),
-                    PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
-                ) {
-                    trackViewErrorMessage("external_storage_permission_denied")
-                    PermissionConfirmationDialog.getInstance(
-                        "Require Read External Storage permission to let you select thumbnail image from your phone",
-                        it
-                    ).show(
-                        this.childFragmentManager,
-                        "Permission Dialog"
-                    )
+                    PermissionHelper.requestPermissions(
+                        this,
+                        PermissionsUtil.getStoragePermissionsNeededList(),
+                        PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
+                    ) {
+                        trackViewErrorMessage("external_storage_permission_denied")
+                        PermissionConfirmationDialog.getInstance(
+                            "Require Read External Storage permission to let you select thumbnail image from your phone",
+                            it,
+                        ).show(
+                            this.childFragmentManager,
+                            "Permission Dialog"
+                        )
+                    }
                 }
-            }
         } else {
             isSelectingProfilePicture = true
             imagePickerLauncher?.launch(
@@ -370,6 +374,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
             }
     }
     
+    @RequiresApi(Build.VERSION_CODES.M)
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
@@ -384,8 +389,30 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                         break
                     }
                 }
+                if(grantResults.isEmpty()){
+                    allPermissionGranted = false
+                }
                 if (allPermissionGranted) {
                     onGalleryIconClicked()
+                }else {
+                    if (PermissionHelper.isPermissionPermanentlyDenied(this,Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                        trackViewErrorMessage("external_storage_permission_denied")
+                        PermissionConfirmationDialog.getInstance(
+                            "Require Read External Storage permission to let you select thumbnail image from your phone",
+                            PermissionsUtil.getStoragePermissionsNeededList(),
+                            true
+                        ) {
+                            val i = Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:" + requireContext().packageName)
+                            )
+                            i.addCategory(Intent.CATEGORY_DEFAULT);
+                            startActivity(i)
+                        }.show(
+                            this.childFragmentManager,
+                            "Permission Dialog"
+                        )                    }
+                    
                 }
             }
             

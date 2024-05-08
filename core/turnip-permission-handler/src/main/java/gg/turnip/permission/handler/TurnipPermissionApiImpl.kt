@@ -19,7 +19,7 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
         REQUEST_CODE_PERMISSION: Int,
         rationaleDialog: (permissions: List<String>) -> Unit
     ) {
-        // this function needs to be called with every permission request,
+        // this function (isPermissionPermanentlyDenied()) needs to be called with every permission request,
         // so we can later determine if required  that weather a user has permanently denied a
         // particular permission
          permissions.forEach {
@@ -59,6 +59,7 @@ class TurnipPermissionApiImpl : TurnipPermissionApi {
             ) != PackageManager.PERMISSION_GRANTED
         }
 
+    
     override fun isPermissionPermanentlyDenied(fragment: Fragment, permissions: String): Boolean {
         var prevShouldShowStatus: Boolean =
             getPermissionRequestedState(fragment.requireContext(), permissions)

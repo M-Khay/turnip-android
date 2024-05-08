@@ -376,6 +376,9 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                         break
                     }
                 }
+                if(grantResults.isEmpty()){
+                    allPermissionGranted = false
+                }
                 if (allPermissionGranted) {
                     onGalleryIconClicked()
                 }else {

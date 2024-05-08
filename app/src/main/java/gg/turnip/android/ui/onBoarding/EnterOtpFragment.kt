@@ -118,7 +118,8 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         )
         mBinding.enterOtpNumber.text = "+${args.countryCode}${args.phoneNumber}"
         mBinding.incorrectOtpTv.visibility = View.GONE
-      startCountDowntimer()
+
+        startCountDowntimer()
     }
     
     private fun startCountDowntimer() {
@@ -175,10 +176,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
             }
         })
-        userOnboardingViewModel.requestOtp(
-            OtpRequest(args.phoneNumber, args.countryCode),
-            requireContext()
-        )
+
     }
 
 
@@ -306,7 +304,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
 
                                 else -> {
                                     userOnboardingViewModel.otpErrorCount += 1
-                                    
                                     OTPErrorStateDialog(requireContext()).showDialog(
                                         args.countryCode + args.phoneNumber,
                                         OTPErrorResponseCode.OTP_NOT_GENERATED,
@@ -324,14 +321,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                 }
 
                 is Failed -> {
-                    OTPErrorStateDialog(requireContext()).showDialog(
-                        args.countryCode + args.phoneNumber,
-                        OTPErrorResponseCode.OTP_NOT_GENERATED,
-                        object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                            override fun onOkayButtonClicked() {
-                                gotoPhoneNumberSignupPage()
-                            }
-                        })
                 }
 
                 else -> {}
@@ -346,15 +335,36 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                         if (it.data.sent) {
 
                         } else {
-                            userOnboardingViewModel.otpErrorCount += 1
-                            OTPErrorStateDialog(requireContext()).showDialog(
-                                args.countryCode + args.phoneNumber,
-                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
-                                object : OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
-                                    override fun onOkayButtonClicked() {
-                                        gotoPhoneNumberSignupPage()
-                                    }
-                                })
+                            when (it.data.error) {
+                                OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED.errorCode -> {
+                                    userOnboardingViewModel.otpErrorCount += 1
+
+                                    OTPErrorStateDialog(requireContext()).showDialog(
+                                        args.countryCode + args.phoneNumber,
+                                        OTPErrorResponseCode.OTP_GENERATION_LIMIT_REACHED,
+                                        object :
+                                            OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                            override fun onOkayButtonClicked() {
+                                                gotoPhoneNumberSignupPage()
+                                            }
+                                        })
+
+                                }
+
+                                else -> {
+                                    userOnboardingViewModel.otpErrorCount += 1
+                                    OTPErrorStateDialog(requireContext()).showDialog(
+                                        args.countryCode + args.phoneNumber,
+                                        OTPErrorResponseCode.OTP_NOT_GENERATED,
+                                        object :
+                                            OTPErrorStateDialog.OTPErrorBoxPositiveButtonListener {
+                                            override fun onOkayButtonClicked() {
+                                                gotoPhoneNumberSignupPage()
+                                            }
+                                        })
+                                }
+                            }
+
                         }
                     }
                 }

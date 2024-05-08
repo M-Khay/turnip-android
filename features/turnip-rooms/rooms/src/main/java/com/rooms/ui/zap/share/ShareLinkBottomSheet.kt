@@ -372,6 +372,7 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
         startActivity(shareIntent)
     }
 
+
     fun shareOnWhatsapp() {
         sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
 

@@ -203,7 +203,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "", description, analytics)
+        logPNReceived(title ?: "_", action, message.messageId ?: "", description, analytics)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })

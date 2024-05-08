@@ -58,7 +58,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     val mBinding: FragmentAddProfilePictureBinding by viewBinding(
         FragmentAddProfilePictureBinding::bind
     )
-    var continueClicked = false
+    var dismissReason : String? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,7 +110,8 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 Glide.with(requireContext()).load(it)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                //findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
             }
         }
         setupVieW()
@@ -142,16 +143,17 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     }
 
     private fun getDismissTrigger(): String {
-        return if (continueClicked) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
-                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
     }
     
     private fun wireListener() {
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 mBinding.continueButton.isEnabled = false
-                continueClicked = true
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                dismissReason = "click_continue"
+                //findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
             }
         })
         
@@ -167,7 +169,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         }
         
         mBinding.backButton.setOnClickListener {
-            continueClicked = false
+            dismissReason = "dismiss_page"
             onBackPressed()
         }
     }

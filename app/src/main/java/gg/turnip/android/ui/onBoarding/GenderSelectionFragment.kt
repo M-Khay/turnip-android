@@ -27,7 +27,7 @@ class GenderSelectionFragment : Fragment() {
     private var syncImmediately : Boolean = false
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
-    var continueClicked = false
+    var dismissReason : String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -82,7 +82,7 @@ class GenderSelectionFragment : Fragment() {
 
         }
         mBinding.backButton.setOnClickListener {
-            continueClicked = false
+            dismissReason = "dismiss_page"
             findNavController().popBackStack()
         }
 
@@ -102,8 +102,8 @@ class GenderSelectionFragment : Fragment() {
     }
 
     private fun getDismissTrigger(): String {
-        return if (continueClicked) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
-                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
     }
 
     fun trackPageViewEvent(pageType:String){
@@ -130,7 +130,7 @@ class GenderSelectionFragment : Fragment() {
             }
             findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
         }
-        continueClicked = true
+        dismissReason = "click_continue"
     }
 
 

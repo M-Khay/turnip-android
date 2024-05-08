@@ -179,6 +179,9 @@
                 <action android:name="com.android.vending.INSTALL_REFERRER" />
             </intent-filter>
         </receiver> <!-- Branch -->
+        <receiver android:name="com.rooms.ui.zap.invite.MyBroadCastReveicer"
+            android:exported="true">
+        </receiver>
         <meta-data
             android:name="io.branch.sdk.BranchKey"
             android:value="key_live_peP7Lb26pIg99pSGHdtbrgdjzyeJpKDB" />

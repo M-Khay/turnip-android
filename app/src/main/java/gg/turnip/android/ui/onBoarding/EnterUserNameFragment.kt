@@ -71,8 +71,8 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
     }
 
     private fun getDismissTrigger(): String {
-        return if (continueClicked) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
-                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
     }
 
     private fun updateEditTextViewSize() {
@@ -82,11 +82,11 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
         mBinding.enterUsernameEt.textSize = size
     }
 
-    var continueClicked = false
+    var dismissReason : String? =  null
 
     private fun wireListener() {
         mBinding.backButton.setOnClickListener {
-            continueClicked = false
+            dismissReason = "dismiss_page"
             OnboardingUtils.clearOnboardingUtils()
             findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
         }
@@ -100,7 +100,7 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
             }
         }
         mBinding.continueButton.setOnClickListener {
-            continueClicked = true;
+            dismissReason = "click_continue"
             OnboardingUtils.saveUserOnboardedName(mBinding.enterUsernameEt.text.toString())
             findNavController().navigate(R.id.action_enterUserNameFragment_to_genderSelection)
         }

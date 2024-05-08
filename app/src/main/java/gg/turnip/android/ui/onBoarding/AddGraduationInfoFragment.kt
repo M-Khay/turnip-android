@@ -17,8 +17,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.appsflyer.AppsFlyerLib
-import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.MeResponse
 import com.turnipstyle.util.RandomUtils.clickWithDebounce
 import com.turnipstyle.util.RandomUtils.hideKeyboard
@@ -26,7 +24,6 @@ import gg.turnip.analytics.AnalyticsApi
 import gg.turnip.android.databinding.FragmentAddGraduationInfoBinding
 import gg.turnip.android.network.data.onboarding.InstituteInfo
 import gg.turnip.android.network.data.onboarding.InstitutionListResponse
-import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.onBoarding.bottomsheet.AddNewInstituteBottomsheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllInstituteListAdapter
 import gg.turnip.android.util.AnalyticsConstants
@@ -34,7 +31,6 @@ import gg.turnip.android.util.MainAppModuleEventTracker
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.auth.network.data.GraduationInfo
 import gg.turnip.auth.network.data.Institute
-import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.Failed
 import gg.turnip.streamer.network.remote.Loading
@@ -71,13 +67,11 @@ class AddGraduationInfoFragment : Fragment() {
         OnboardingUtils.getUserAddedGraduationInfoOnlyOnce()?.let {
             userOnboardingViewModel.setSelectedGraduationStatus(it.graduationStatus)
             userOnboardingViewModel.setSelectedInstituteName(it.institute)
-
         }
         wireListener()
         wireObserver()
         setupView()
         trackPageViewEvent(AnalyticsConstants.TRACK_INSTITUTE_ONBOARDING_PAGE)
-
     }
 
     override fun onStop() {
@@ -90,8 +84,8 @@ class AddGraduationInfoFragment : Fragment() {
     }
 
     private fun getDismissTrigger(): String {
-        return if (graduationInfoAdded) "click_continue" else if (requireActivity().lifecycle.currentState.isAtLeast(
-                Lifecycle.State.RESUMED)) "click_back" else "dismiss_app"
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
     }
 
     fun trackPageViewEvent(pageType:String){
@@ -112,7 +106,6 @@ class AddGraduationInfoFragment : Fragment() {
         showEmptySearchView()
         userOnboardingViewModel.getSelectedInstituteName()?.name?.let {
         }
-
         binding.rvInstitutionList.layoutManager = LinearLayoutManager(requireContext())
 
     }
@@ -127,36 +120,19 @@ class AddGraduationInfoFragment : Fragment() {
 
         binding.continueButton.clickWithDebounce(4000) {
             binding.continueButton.isEnabled = false
+            dismissReason = "click_continue"
             hideKeyboard(requireContext(), binding.searchTextView)
-            onboardUser()
+            (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
         }
 
         binding.backButton.setOnClickListener {
             resetSelectedInstitute()
+            dismissReason = "dismiss_page"
             findNavController().popBackStack()
         }
     }
 
-    private fun onboardUser() {
-        // If user has already onboarded call the PATCH API for existing user.
-        if (OnboardingUtils.getHasUserOnboarded()) {
-            userOnboardingViewModel.updateClubDetails(
-                requireContext(),
-                AuthPrefsUtil.getPrimaryClubId()
-            )
-        } else {
-            userOnboardingViewModel.onboardUser(requireActivity())
-        }
-
-        OnboardingUtils.saveUserAddedGraduationInfo(
-            GraduationInfo(
-                userOnboardingViewModel.selectedInstitute!!,
-                userOnboardingViewModel.graduationStatus!!
-            )
-        )
-    }
-
-    var graduationInfoAdded = false
+    var dismissReason : String? = null
 
     private fun enableContinueButtonIfApt() {
         binding.continueButtonContainer.visibility =
@@ -191,47 +167,6 @@ class AddGraduationInfoFragment : Fragment() {
                 handled = true
             }
             handled
-        }
-
-        userOnboardingViewModel.clubDetailsUpdateResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<ClubDetailsResponse> -> {
-                    graduationInfoAdded = true
-                    startActivity(HomeActivity.getIntent(requireActivity()))
-                    requireActivity().finish()
-                }
-                is Loading -> {
-                }
-                is Failed -> {
-                }
-
-                else -> {}
-            }
-        }
-
-        userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<MeResponse> -> {
-                    binding.progressBar.visibility= View.GONE
-                    AppsFlyerLib.getInstance().logEvent(requireContext(), "af_profile_creation", null);
-                    graduationInfoAdded = true
-                    (requireActivity() as? UserOnBoardingActivity)?.let { onboardingActivity ->
-                        onboardingActivity.saveMeData(it.data)
-                        onboardingActivity.logRegistrationEvent = true
-
-                    }
-                }
-                is Loading -> {
-                    binding.progressBar.visibility= View.VISIBLE
-                }
-                is Failed -> {
-                    binding.continueButton.isEnabled = true
-                }
-
-                else -> {
-
-                }
-            }
         }
 
         userOnboardingViewModel.instituteListResponse.observe(viewLifecycleOwner) {
@@ -285,13 +220,31 @@ class AddGraduationInfoFragment : Fragment() {
             }
         }
 
+        userOnboardingViewModel.onboardUserResponse.observe(viewLifecycleOwner) {
+            when (it) {
+                is Success<MeResponse> -> {
+                    //binding.progressBar.visibility= View.GONE
+                }
+                is Loading -> {
+                    //binding.progressBar.visibility= View.VISIBLE
+                }
+                is Failed -> {
+                    binding.continueButton.isEnabled = true
+                }
+
+                else -> {
+
+                }
+            }
+        }
+
     }
 
     val newInstituteAddedListener = object : AddNewInstituteBottomsheet.NewInstituteAddedListener {
         override fun onNewInstituteAdded(institute: InstituteInfo) {
             userOnboardingViewModel.addCustomInstitute = true
             onInstituteSelected(institute)
-            onboardUser()
+            (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
         }
 
     }

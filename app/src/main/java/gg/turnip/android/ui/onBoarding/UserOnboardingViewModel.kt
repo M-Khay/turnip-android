@@ -161,6 +161,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
     @OptIn(DelicateCoroutinesApi::class)
     fun verifyOtp(verifyOtpRequest: VerifyOtpRequest, context: Context) {
         if (!verifyingOtp) {
+            verifyingOtp = true
             scope.launch(ApiConstant.context) {
                 try {
                     StatefulResponseHandler(_verifyOtpResponse) {

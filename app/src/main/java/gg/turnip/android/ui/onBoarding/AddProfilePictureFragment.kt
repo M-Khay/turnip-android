@@ -245,13 +245,13 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     private fun onGalleryIconClicked() {
         if (PermissionHelper.shouldAskPermission() && !PermissionHelper.hasPermissionsGranted(
                 requireContext(),
-                PermissionsUtil.getStoragePermissionsNeededList()
+                PermissionsUtil.getStoragePermissionsListForProfilePicUpload()
             )
         ) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     PermissionHelper.requestPermissions(
                         this,
-                        PermissionsUtil.getStoragePermissionsNeededList(),
+                        PermissionsUtil.getStoragePermissionsListForProfilePicUpload(),
                         PermissionHelper.REQUEST_CODE_PERMISSION_READ_EXTERNAL_STORAGE
                     ) {
                         trackViewErrorMessage("external_storage_permission_denied")
@@ -379,11 +379,12 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 if (allPermissionGranted) {
                     onGalleryIconClicked()
                 }else {
-                    if (PermissionHelper.isPermissionPermanentlyDenied(this,Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                    PermissionsUtil.getStoragePermissionsListForProfilePicUpload().forEach {
+                        if (PermissionHelper.isPermissionPermanentlyDenied(this,it)) {
                         trackViewErrorMessage("external_storage_permission_denied")
                         PermissionConfirmationDialog.getInstance(
                             "Require Read External Storage permission to let you select thumbnail image from your phone",
-                            PermissionsUtil.getStoragePermissionsNeededList(),
+                                PermissionsUtil.getStoragePermissionsListForProfilePicUpload(),
                             true
                         ) {
                             val i = Intent(
@@ -395,11 +396,11 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                         }.show(
                             this.childFragmentManager,
                             "Permission Dialog"
-                        )                    }
-                    
+                            )
+                        }
                 }
             }
-            
+            }
             else -> {
                 super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             }

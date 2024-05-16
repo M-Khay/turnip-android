@@ -377,11 +377,11 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
     }
 
     fun shareOnWhatsapp() {
-        sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
-
-        val backgroundAssetUri = ImageUtil.saveBitmapInCacheAndGetUri(
-            requireContext(), sharedZapViewAsBitmap
-        )
+//        sharedZapViewAsBitmap = getBitmapFromViewUsingCanvas()
+//
+//        val backgroundAssetUri = ImageUtil.saveBitmapInCacheAndGetUri(
+//            requireContext(), sharedZapViewAsBitmap
+//        )
         val intent = Intent()
         intent.action = Intent.ACTION_SEND
         intent.putExtra(
@@ -389,8 +389,8 @@ class ShareLinkBottomSheet : BottomSheetDialogFragment(R.layout.bottomsheet_shar
             "${shareLinkBottomSheetData?.shareText}${shareLinkBottomSheetData?.shareUrl}?c=2"
         )
         intent.type = "text/plain"
-        intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
-        intent.type = "image/jpeg"
+//        intent.putExtra(Intent.EXTRA_STREAM, backgroundAssetUri)
+//        intent.type = "image/jpeg"
         intent.setPackage("com.whatsapp")
         startActivity(intent)
     }

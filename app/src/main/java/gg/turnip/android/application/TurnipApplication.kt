@@ -56,6 +56,7 @@ import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
+import gg.turnip.streamer.utils.Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import org.json.JSONObject
@@ -150,6 +151,11 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setCustomerUserId(AuthPrefsUtil.getUserId().ifEmpty { AnalyticsApiImpl.getMixpanelUserId() })
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
         AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
+        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+            ?.trackOnMixpanel(
+                Constants.APPSFLYER_START_CALLED,
+                JSONObject()
+            )
     }
     
     
@@ -177,8 +183,25 @@ class TurnipApplication : Application() {
             Prefs.putBoolean(Constants.GCD_CALL_BACK_RECEIVED, true)
             Prefs.putString(Constants.APPSFLYER_ACQUISITION_DATA, copyObject.toString())
             Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
+            setUserPropertiesOnMixpanelIfNotAlready()
         }
         
+        
+        private fun setUserPropertiesOnMixpanelIfNotAlready() {
+            if(Prefs.getBoolean(HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,true).not()) {
+                val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
+                if (acquisitionData.isEmpty().not()) {
+                    val userProperties = JSONObject(acquisitionData)
+                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                        ?.setMixPanelUserObjectOnce(
+                            JSONObject().put(
+                                "acquisition_data",
+                                userProperties
+                            )
+                        )
+                }
+            }
+        }
         override fun onConversionDataFail(p0: String?) {
             Log.d(TAG, "onConversionDataFail: $p0")
         }

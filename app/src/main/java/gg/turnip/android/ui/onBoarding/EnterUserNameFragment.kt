@@ -1,5 +1,6 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -7,6 +8,7 @@ import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.View
 import androidx.activity.OnBackPressedCallback
+import androidx.autofill.HintConstants
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -59,6 +61,9 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
     override fun onResume() {
         super.onResume()
         mBinding.enterUsernameEt.setInputType(InputType.TYPE_TEXT_FLAG_CAP_WORDS or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_VARIATION_PERSON_NAME)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            mBinding.enterUsernameEt.setAutofillHints( HintConstants.AUTOFILL_HINT_PERSON_NAME_GIVEN)
+        }
         updateEditTextViewSize()
     }
 

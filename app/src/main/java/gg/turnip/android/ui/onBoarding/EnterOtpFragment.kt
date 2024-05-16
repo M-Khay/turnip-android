@@ -489,10 +489,13 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
     private fun identifyAndSetUserPropertiesOnMixpanel(userId: String) {
         AnalyticsApiImpl.setMixpanelUserID(userId)
         val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
-        if (acquisitionData.isNullOrEmpty().not()) {
+        if (acquisitionData.isEmpty().not()) {
             val userProperties = JSONObject(acquisitionData)
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                 ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", userProperties))
+            Prefs.putBoolean(Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,true)
+        }else{
+            Prefs.putBoolean(Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,false)
         }
     }
 

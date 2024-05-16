@@ -22,6 +22,7 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.graphics.drawable.RoundedBitmapDrawable
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
+import com.appsflyer.AppsFlyerLib
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.FutureTarget
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -64,6 +65,7 @@ class TurnipFCMService : FirebaseMessagingService() {
         if (Prefs.getString(Constants.FCM_TOKEN) != token && AuthUtils.isUserTokenPresent()) {
             sendRegistrationToServer(token)
         }
+        AppsFlyerLib.getInstance().updateServerUninstallToken(applicationContext, token);
         Log.d(TAG, "onNewToken: $token")
     }
 
@@ -201,7 +203,7 @@ class TurnipFCMService : FirebaseMessagingService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        logPNReceived(title ?: "", action, message.messageId ?: "", description, analytics)
+        logPNReceived(title ?: "_", action, message.messageId ?: "", description, analytics)
         val person: Person =
             Person.Builder()
                 .setIcon(profileImageBitmap?.let { IconCompat.createWithAdaptiveBitmap(it) })
@@ -302,7 +304,7 @@ class TurnipFCMService : FirebaseMessagingService() {
 
         NotificationManagerCompat.from(this).apply {
             notify(notificationId, notificationBuilder.build())
-            notify(groupID.hashCode(), summaryNotification)
+            //notify(groupID.hashCode(), summaryNotification)
         }
 
         textMessage = null

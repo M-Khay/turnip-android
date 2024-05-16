@@ -175,6 +175,7 @@ class TurnipApplication : Application() {
             mixPanelTrackerProperties.put(Constants.GCD_DATA_EMPTY, gcdDataEmpty)
             mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
             mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
+            mixPanelTrackerProperties.put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(baseContext))
             TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
                 ?.trackOnMixpanel(
                     Constants.APPSFLYER_GCD_RESPONSE,

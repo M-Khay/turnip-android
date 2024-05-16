@@ -9,8 +9,8 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
-import com.turnipstyle.util.TextUtil
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentGenderSelectionBinding
 import gg.turnip.android.util.AnalyticsConstants
@@ -27,6 +27,7 @@ class GenderSelectionFragment : Fragment() {
     private var syncImmediately : Boolean = false
 
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels({ requireActivity() })
+    var dismissReason : String? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -81,6 +82,7 @@ class GenderSelectionFragment : Fragment() {
 
         }
         mBinding.backButton.setOnClickListener {
+            dismissReason = "dismiss_page"
             findNavController().popBackStack()
         }
 
@@ -93,10 +95,17 @@ class GenderSelectionFragment : Fragment() {
         super.onStop()
         val extraProperties = mutableMapOf<String,String>().apply {
             put("gender",userOnboardingViewModel.genderSelected)
+            put("dismiss_trigger",getDismissTrigger())
+
         }
         trackPageViewEventDuration(AnalyticsConstants.TRACK_VIEW_GENDER_ONBOARDING_PAGE,extraProperties)
-
     }
+
+    private fun getDismissTrigger(): String {
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
+    }
+
     fun trackPageViewEvent(pageType:String){
         pageViewTimeStamp = System.currentTimeMillis()
         MainAppModuleEventTracker(requireContext()).trackPageViewEvent(pageType,System.currentTimeMillis())
@@ -121,6 +130,7 @@ class GenderSelectionFragment : Fragment() {
             }
             findNavController().navigate(R.id.action_genderSelection_to_addProfilePictureFragment)
         }
+        dismissReason = "click_continue"
     }
 
 

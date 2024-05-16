@@ -1,6 +1,7 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import com.appsflyer.AppsFlyerLib
 import com.google.gson.Gson
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
@@ -95,6 +96,8 @@ class ZapEventTrackerHelper(context: Context?) {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
+        AppsFlyerLib.getInstance().logEvent(mContext, "af_post_zap", null);
     }
 
     fun trackViewZap(
@@ -415,6 +418,11 @@ class ZapEventTrackerHelper(context: Context?) {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
+
+        val eventParameters11 =  HashMap<String, Any>();
+        eventParameters11["af_convert_event"] = "click_post_zap"
+        AppsFlyerLib.getInstance().logEvent(mContext, "af_click_to_convert", eventParameters11);
     }
 
     fun trackClickRetryPostZap(parentZapId: String) {

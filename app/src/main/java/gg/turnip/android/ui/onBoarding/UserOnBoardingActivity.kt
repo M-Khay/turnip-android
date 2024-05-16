@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.activity.viewModels
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.commit
@@ -14,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.work.WorkManager
 import com.appsflyer.AFInAppEventType
 import com.appsflyer.AppsFlyerLib
+import com.rooms.network.data.clubdetail.ClubDetailsResponse
 import com.rooms.network.remote.data.MeResponse
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.ContactSyncWorker
@@ -53,6 +55,7 @@ class UserOnBoardingActivity :
     ZapIntroductionFragment.ZapIntroductionFragmentListener, BaseLoginActivity() {
 
     lateinit var mBinding: ActivityUserOnboardingBinding
+    val userOnboardingViewModel: UserOnboardingViewModel by viewModels()
 
     var logRegistrationEvent = false
 
@@ -106,6 +109,41 @@ class UserOnBoardingActivity :
                 onMeDataReceived(it)
             }
         })
+
+        userOnboardingViewModel.clubDetailsUpdateResponse.observe(this) {
+            when (it) {
+                is Success<ClubDetailsResponse> -> {
+                    startActivity(HomeActivity.getIntent(this))
+                    finish()
+                }
+                is Loading -> {
+                }
+                is Failed -> {
+                }
+
+                else -> {}
+            }
+        }
+
+        userOnboardingViewModel.onboardUserResponse.observe(this) {
+            when (it) {
+                is Success<MeResponse> -> {
+                    mBinding.progressBar.visibility= View.GONE
+                    AppsFlyerLib.getInstance().logEvent(this, "af_profile_creation", null);
+                    saveMeData(it.data)
+                    logRegistrationEvent = true
+                }
+                is Loading -> {
+                    mBinding.progressBar.visibility= View.VISIBLE
+                }
+                is Failed -> {
+                    //mBinding.continueButton.isEnabled = true
+                }
+                else -> {
+
+                }
+            }
+        }
     }
 
     private fun startAdditionalOnboarding(meResponse: MeResponse) {
@@ -236,6 +274,25 @@ class UserOnBoardingActivity :
                 mBinding.onboardingProgressBar.visibility = View.GONE
             }
         }
+    }
+
+    fun onboardUser() {
+        // If user has already onboarded call the PATCH API for existing user.
+        if (OnboardingUtils.getHasUserOnboarded()) {
+            userOnboardingViewModel.updateClubDetails(
+                this,
+                AuthPrefsUtil.getPrimaryClubId()
+            )
+        } else {
+            userOnboardingViewModel.onboardUser(this)
+        }
+
+//        OnboardingUtils.saveUserAddedGraduationInfo(
+//            GraduationInfo(
+//                userOnboardingViewModel.selectedInstitute,
+//                userOnboardingViewModel.graduationStatus
+//            )
+//        )
     }
 
     fun saveMeData(

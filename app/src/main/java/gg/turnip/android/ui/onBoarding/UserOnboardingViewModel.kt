@@ -212,7 +212,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
             OnboardingUtils.getUserAddedProfilePicUrl(),
             graduationStatus.value,
             selectedInstitute,
-            birthdate,
+            null,
             Prefs.getString(Constants.REFERRER_USER),
             genderSelected.ifEmpty { null },
             conversionDataMap
@@ -274,7 +274,7 @@ class UserOnboardingViewModel(val app: Application) : AndroidViewModel(app) {
                                     null,
                                     null,
                                     null,
-                                    birthdate,
+                                    null,
                                     graduationStatus?.value,
                                     selectedInstitute
                                 )

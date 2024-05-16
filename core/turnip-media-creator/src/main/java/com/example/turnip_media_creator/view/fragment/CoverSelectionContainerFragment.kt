@@ -36,8 +36,7 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
-                    (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(binding.viewpager.currentItem) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
-                    
+                    callOnThisCoverPagerUnselected()
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)
@@ -45,7 +44,17 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
         wireObserver()
         coverSelectionContainerViewModel.getAllAvailableCoverClassList()
     }
-    
+
+    private fun callOnThisCoverPagerUnselected() {
+        binding.viewpager.adapter?.let {adapter->
+            (adapter as CoverSelectionContainerAdapter)
+                .getFragmentAtPosition(binding.viewpager.currentItem)?.let {fragment->
+                (fragment as CategoryListForCoverClassFragment)
+                    .onThisCoverPagerUnselected()
+            }
+        }
+    }
+
     private fun wireObserver() {
         coverSelectionContainerViewModel.coverClassListBody.observe(viewLifecycleOwner) {
             when (it) {
@@ -62,7 +71,7 @@ class CoverSelectionContainerFragment : Fragment(R.layout.fragment_cover_selecti
     
     private fun wireListener() {
         binding.backIcon.setOnClickListener {
-            (((binding.viewpager.adapter) as CoverSelectionContainerAdapter).getFragmentAtPosition(binding.viewpager.currentItem) as CategoryListForCoverClassFragment).onThisCoverPagerUnselected()
+            callOnThisCoverPagerUnselected()
             requireActivity().finish()
         }
     }

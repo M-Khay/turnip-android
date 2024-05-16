@@ -13,7 +13,7 @@ import gg.turnip.streamer.utils.LiveEvent
 import retrofit2.Response
 
 
-class StatefulResponseHandlerWithLiveEvent<out T>(
+class StatefulResponseHandlerWithLiveEvent<out T : Any>(
     private val taskStatefulResult: MutableLiveData<StatefulResult<LiveEvent<T>>>,
     private val task: suspend () -> Response<T>
 ) {
@@ -57,7 +57,7 @@ class StatefulResponseHandlerWithLiveEvent<out T>(
                         )
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context
                         )
                         Util.launchOnboarding(context)
                     } catch (e: Exception) {
@@ -81,7 +81,7 @@ class StatefulResponseHandlerWithLiveEvent<out T>(
                         )
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context,
                         )
                     } catch (e: Exception) {
                         e.printStackTrace()
@@ -112,7 +112,7 @@ class StatefulResponseHandlerWithLiveEvent<out T>(
                         )
                         Config.showToast(
                             errorResponse.errors[0].title + " - " + errorResponse.errors[0].detail,
-                            context, api = response.raw().request().url().toString()
+                            context
                         )
                     } catch (e: Exception) {
                         setAppropriateFailedState(
@@ -126,6 +126,7 @@ class StatefulResponseHandlerWithLiveEvent<out T>(
                     }
                 }
             }
+            Config.logResponse(response)
         } catch (networkException: RetrofitInternetCheckInterceptor.NetworkException) {
             // In case of any network failure, like no internet connection,
             // Failed state result will posted back to the respective observer
@@ -263,5 +264,6 @@ class StatefulResponseHandlerWithLiveEvent<out T>(
                 }
             }
         }
+        Config.logResponse(response)
     }
 }

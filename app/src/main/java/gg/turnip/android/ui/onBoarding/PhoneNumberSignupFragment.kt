@@ -37,6 +37,7 @@ import com.turnipstyle.util.TextUtil
 import gg.turnip.android.AppApi
 import gg.turnip.android.R
 import gg.turnip.android.databinding.FragmentPhoneNumberSignupBinding
+import gg.turnip.android.network.data.onboarding.OtpRequest
 import gg.turnip.android.ui.onBoarding.bottomsheet.AllCountryListBottomSheet
 import gg.turnip.android.ui.onBoarding.bottomsheet.Country
 import gg.turnip.android.util.AnalyticsConstants
@@ -347,6 +348,10 @@ phoneNumberHintIntentResultLauncher =
                 )
             )
             OnboardingUtils.saveUserPhoneNumber(mBinding.userPhoneNumber.text.toString())
+            userOnboardingViewModel.requestOtp(
+                OtpRequest( mBinding.userPhoneNumber.text.toString(),  userCountry?.countryPhoneCode.toString()),
+                requireContext()
+            )
         }
         mBinding.countryCodeContainer.setOnClickListener {
             AllCountryListBottomSheet(selectedCountry = userCountry, object :

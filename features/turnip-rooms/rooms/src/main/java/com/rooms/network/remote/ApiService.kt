@@ -52,7 +52,6 @@ import okhttp3.ResponseBody
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.*
-import java.time.ZoneId
 
 
 interface ApiService {
@@ -535,7 +534,8 @@ interface ApiService {
     @GET(gg.turnip.streamer.network.remote.ApiConstant.ME_DATA)
     suspend fun getMeData(
         @Header("Token") accessToken: String,
-        @Query("userCountry") userCountry: String
+        @Query("userCountry") userCountry: String,
+        @Query("appsflyerId") appsflyerId : String
     ): Response<MeResponse>
 
     @GET(ApiConstant.GET_STICKERS)

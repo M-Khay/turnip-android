@@ -18,10 +18,14 @@ object InternetService { private lateinit var wifiManager: WifiManager
         connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
     }
 
-    // Helper that detects if online
-    @RequiresApi(Build.VERSION_CODES.M)
+    // Helper that detects if user is online or not.
     fun isOnline(): Boolean {
-        val capabilities = connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        val capabilities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            connectivityManager.getNetworkCapabilities(connectivityManager.activeNetwork)
+        } else {
+            // we don't check if user is online on version less then < API level 23. By default consider them online.
+            return true
+        }
         if (capabilities != null) {
             when {
                 capabilities.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> return true

@@ -16,6 +16,7 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.bumptech.glide.Glide
@@ -61,7 +62,9 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
     val mBinding: FragmentAddProfilePictureBinding by viewBinding(
         FragmentAddProfilePictureBinding::bind
     )
-    
+    var dismissReason : String? = null
+
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         imagePickerLauncher = registerImagePicker {
@@ -111,7 +114,8 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                 Glide.with(requireContext()).load(it)
                     .transform(CircleCrop())
                     .into(mBinding.selectedProfilePicture)
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                //findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
             }
         }
         setupVieW()
@@ -132,6 +136,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                     "error_count",
                     userOnboardingViewModel.profilePictureUploadErrorCount.toString()
                 )
+                put("dismiss_trigger",getDismissTrigger())
             }
             trackPageViewEventDuration(
                 AnalyticsConstants.TRACK_VIEW_PROFILE_PICTURE_ONBOARDING_PAGE,
@@ -140,12 +145,19 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         }
         
     }
+
+    private fun getDismissTrigger(): String {
+        return dismissReason ?: if (requireActivity().lifecycle.currentState.isAtLeast(
+                Lifecycle.State.RESUMED)) "hardware_back" else "dismiss_app"
+    }
     
     private fun wireListener() {
         mBinding.continueButton.setOnClickListener(object : TurnipSingleClickListener() {
             override fun performClick(v: View?) {
                 mBinding.continueButton.isEnabled = false
-                findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                dismissReason = "click_continue"
+                //findNavController().navigate(R.id.action_addProfilePictureFragment_to_addBirthdayFragment)
+                (requireActivity() as? UserOnBoardingActivity)?.onboardUser()
             }
         })
         
@@ -161,6 +173,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         }
         
         mBinding.backButton.setOnClickListener {
+            dismissReason = "dismiss_page"
             onBackPressed()
         }
     }
@@ -375,6 +388,9 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
                         allPermissionGranted = false
                         break
                     }
+                }
+                if(grantResults.isEmpty()){
+                    allPermissionGranted = false
                 }
                 if (allPermissionGranted) {
                     onGalleryIconClicked()

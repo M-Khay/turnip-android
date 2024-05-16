@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.appsflyer.AppsFlyerLib
 import com.example.turnip_media_creator.data.CoverClassListResponse
 import com.rooms.network.remote.ApiClient
 import com.rooms.network.remote.ApiConstant
@@ -92,7 +93,7 @@ class HomeViewModel(val app: Application) : AndroidViewModel(app) {
         Log.d("mukesh", "startApp: ")
         scope.launch(ApiConstant.context) {
             StatefulResponseHandlerWithLiveEvent(_meResponse) {
-                repository.getMeData(accessToken, UserUtil.getUserCountry(context), scope)
+                repository.getMeData(accessToken, UserUtil.getUserCountry(context), scope, AppsFlyerLib.getInstance().getAppsFlyerUID(context) ?:  "")
             }.handleResponse(context)
         }
     }

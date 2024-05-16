@@ -38,6 +38,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
     private lateinit var mBinding : FragmentAddPickFriendBinding
     private var selectContactListAdapter: SelectFriendAdapter? = null
     var pageViewTimeStamp : Long? = null
+    var search : Boolean = false
 
 
     override fun onCreateView(
@@ -60,7 +61,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
         wireListener()
         wireObserver()
         profile?.let {
-            onUserSelected(it)
+            onUserSelected(it, -1)
         }
         MediaCreatorEventLogger(requireContext()).trackPageViewEvent(getPageType())
     }
@@ -116,7 +117,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
                     }
 
                     selectContactListAdapter?.setSearchedInviteContactList(searchedInviteContacts)
-
+                    search = true
                 } else {
                     removeSearchedResultView()
                 }
@@ -137,6 +138,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
         //inviteAll?.visibility = View.VISIBLE
         mBinding.seperator.visibility = View.VISIBLE
         mBinding.searchTextView.text.clear()
+        search = false
 
     }
 
@@ -159,7 +161,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
                                     position: Int,
                                     data: ContactList
                                 ) {
-                                    onUserSelected(data)
+                                    onUserSelected(data , position)
                                 }
 
                             },AuthPrefsUtil.getPrimaryClubId())
@@ -192,9 +194,11 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
     }
 
     private var selectedUser : ContactList? = null
+    private var selectedContactPosition : Int = -1
 
-    private fun onUserSelected(data: ContactList) {
+    private fun onUserSelected(data: ContactList, position: Int) {
         selectedUser = data
+        selectedContactPosition = position
         if (data.userUploadedImage.isNullOrEmpty()) {
             (requireActivity() as AICoverCreatorActivity).launchImagePicker(selectedUser!!,item)
             logViewPageEvent(false,selectedUser?.profileId != null, contactProperties = selectedUser?.toString() ?: "",
@@ -203,7 +207,7 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
         } else {
             (requireActivity() as AICoverCreatorActivity).onPreExistingMediaExist(selectedUser!!,item)
             logViewPageEvent(false,selectedUser?.userId != null, contactProperties = selectedUser?.toString() ?: "",
-                contactType = if (AuthPrefsUtil.getUserId() == selectedUser?.userId) "self" else "friends")
+                contactType = if (AuthPrefsUtil.getPrimaryClubId() == selectedUser?.profileId) "self" else "friends")
             dismiss()
         }
     }
@@ -217,10 +221,18 @@ class AddOrPickFriendFragment(val item: FaceItem, val profile: ContactList?, val
                     put("existing_user", if (existingUser) "true" else "false")
                     put("contact_type",contactType)
                     put("contact_properties",contactProperties)
+                    put("contacts_loaded",selectContactListAdapter?.isContactsLoaded().toString())
+                    put("selected_contact_rank", if (selectedContactPosition < 0) "null" else if (search) getPositionInOriginalList() else selectedContactPosition.toString())
+                    put("search", search.toString())
                 }
             )
         }
     }
+
+    private fun getPositionInOriginalList(): String {
+        return getAddPickFriendViewModel().receivedInviteContactList?.indexOfFirst { it.name == selectedUser?.name }.toString()
+    }
+
 
     private fun getPageType() = "select_contacts_page"
 

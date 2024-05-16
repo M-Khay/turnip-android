@@ -206,6 +206,9 @@ class AICoverCreatorActivity : FragmentActivity() {
                     put("added_face_count", selectedFacePairs.size.toString())
                 })
             AppsFlyerLib.getInstance().logEvent(baseContext, "af_click_ai_generate", null);
+            val eventParameters11 =  HashMap<String, Any>();
+            eventParameters11["af_convert_event"] = "click_ai_generate_button"
+            AppsFlyerLib.getInstance().logEvent(applicationContext, "af_click_to_convert", eventParameters11);
             startFantasyCreation()
         }
     }

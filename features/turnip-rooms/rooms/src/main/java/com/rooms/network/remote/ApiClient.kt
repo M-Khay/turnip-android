@@ -608,10 +608,10 @@ class ApiClient(context: Context) {
     suspend fun getAllNotifications(read: Boolean) = apiService.getAllNotifications(read)
 
     suspend fun getMeData(
-        accessToken: String, userCountry: String, scope: CoroutineScope
+        accessToken: String, userCountry: String, scope: CoroutineScope, appsFlyerId : String
     ): Response<MeResponse> {
         val fetchMeData = scope.async {
-            val data = apiService.getMeData(accessToken, userCountry)
+            val data = apiService.getMeData(accessToken, userCountry, appsFlyerId)
             data.body()
                 ?.let {
                     TurnipRoomDatabaseClient.instance.meResponseDao().saveMeResponse(it)

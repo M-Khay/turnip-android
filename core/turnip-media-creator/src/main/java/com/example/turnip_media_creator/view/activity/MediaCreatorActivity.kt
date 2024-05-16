@@ -112,18 +112,15 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                         overlaysToShow = null
                     )
                 }
-
                 is Loading -> {
                 }
-
-                else -> {}
+                else -> {
+                }
             }
         }
     }
 
     private fun initView() {
-        
-        
         var tab: String? = null
         var coverCategory: String? = null
         var coverCategoryId: String? = null
@@ -143,7 +140,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                                 cameraTabWithFrontCamera = true
                             }
                         }
-                        
                         "coverId" -> {
                             coverId = keyParms.last()
                         }
@@ -297,7 +293,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             }.configure<UiConfigMainMenu> {
                 if (allowedModules == null) {
                     it.setToolList(getToolsList())
-
                 } else {
                     val listOfModules = allowedModules!!.split(",").toTypedArray()
                     it.setToolList(getToolsListCustomOverlayZap(listOfModules))
@@ -406,9 +401,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                     )
                 )
             )
-            
         }
-        
     }
     
     @SuppressLint("StringFormatMatches")
@@ -644,7 +637,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
             1024,
             this
         )
-        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this,80)
         Log.d(TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.
         val settingsList =

@@ -1,6 +1,7 @@
 package com.example.turnip_media_creator.util
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.*
 import android.media.ExifInterface
 import android.net.Uri
@@ -10,6 +11,7 @@ import androidx.annotation.FloatRange
 import androidx.annotation.RequiresApi
 import com.bumptech.glide.load.resource.bitmap.TransformationUtils
 import com.example.turnip_media_creator.R
+import com.example.turnip_media_creator.view.AssetUtil
 import com.vansuita.gaussianblur.GaussianBlur
 import java.io.*
 import java.lang.Long
@@ -229,10 +231,8 @@ object MediaUtil {
         var imageToScale = imageToScaleInput
         return if (destinationHeight > 0 && destinationWidth > 0 && imageToScale != null) {
             var backgroundImageBitmap = Bitmap.createScaledBitmap(imageToScale, destinationWidth, destinationHeight, true)
-//            val tempBlurredImage = getBlurredBitmapWithColorEffect(backgroundImageBitmap, context)
             val backgroundBlurredImageBitmap =
                 Bitmap.createScaledBitmap(getBlurredBitmapWithColorEffect(backgroundImageBitmap, context), destinationWidth, destinationHeight, true)
-
 
             val width = imageToScale.width
             val height = imageToScale.height
@@ -286,4 +286,56 @@ object MediaUtil {
         return blurredBitmap
 
     }
+    
+    
+    fun getResizedBitmapWithMaxWidth(image: Bitmap, maxWidth: Int): Bitmap {
+        var width = image.width
+        var height = image.height
+        val bitmapRatio = width.toFloat() / height.toFloat()
+        if (bitmapRatio > 0) {
+            width = maxWidth
+            height = (width / bitmapRatio).toInt()
+        } else {
+            width = maxWidth
+            height = (width * bitmapRatio).toInt()
+        }
+        return Bitmap.createScaledBitmap(image, width, height, true)
+    }
+    
+    
+    
+    fun bitmapToFileLocal(
+        context: Context,
+        bitmap: Bitmap,
+        fileNameToSave: String,
+        compressPercent:Int
+    ): File? {
+        
+        val file =
+            File(AssetUtil.getZapFacesDirectory(context), "$fileNameToSave.jpeg")
+        if (file.exists()) {
+            file.delete()
+        }
+        if(file.parentFile?.exists()?.not() == true){
+            file.parentFile?.mkdirs()
+        }
+        return try {
+            //Convert bitmap to byte array
+            val bos = ByteArrayOutputStream()
+            bitmap.compress(Bitmap.CompressFormat.JPEG, compressPercent, bos)
+            val bitmapdata = bos.toByteArray()
+            //write the bytes in file
+            val fos = FileOutputStream(file)
+            fos.write(bitmapdata)
+            fos.flush()
+            fos.close()
+            context.sendBroadcast(Intent(Intent.ACTION_MEDIA_SCANNER_SCAN_FILE, Uri.fromFile(file)))
+            file
+        } catch (e: Exception) {
+            e.printStackTrace()
+            file
+        }
+    }
+    
+    
 }

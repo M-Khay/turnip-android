@@ -43,6 +43,7 @@ import com.example.turnip_media_creator.network.data.ContactList
 import com.example.turnip_media_creator.network.data.ValidateCoverData
 import com.example.turnip_media_creator.network.data.ValidateCoverResponse
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
+import com.example.turnip_media_creator.util.MediaUtil
 import com.example.turnip_media_creator.view.bitmapToFileLocal
 import com.example.turnip_media_creator.view.bottomsheet.SelectRemoveOptionBottomsheet
 import com.example.turnip_media_creator.view.fragment.AddOrPickFriendFragment
@@ -430,7 +431,8 @@ class AICoverCreatorActivity : FragmentActivity() {
         data: ContactList
     ) {
         removeSelection(item)
-        val file = bitmapToFileLocal(this,croppedBmp,"ai_${data.name}_${System.currentTimeMillis()}")!!
+        val croppedBmpResized = MediaUtil.getResizedBitmapWithMaxWidth(croppedBmp,210)
+        val file = MediaUtil.bitmapToFileLocal(this,croppedBmpResized,"ai_${data.name}_${System.currentTimeMillis()}",80)!!
         selectedFacePairs.add(Pair(FaceUploadData(item.index,"",data.profileId,data.name,data.phoneNumber),file.toURI().path))
         selectedUsers.add(data)
         mBinding.faceSelectionContainer.children.forEach {
@@ -441,8 +443,8 @@ class AICoverCreatorActivity : FragmentActivity() {
         }
         validateRequirements()
     }
-
-
+    
+    
     private fun removeSelectedItem(item: FaceItem) : Int {
         val index = selectedFacePairs.indexOfFirst { it.first.index == item.index }
         if (index > -1) {

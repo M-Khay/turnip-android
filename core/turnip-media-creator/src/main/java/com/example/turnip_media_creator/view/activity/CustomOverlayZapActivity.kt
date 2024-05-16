@@ -318,7 +318,7 @@ class CustomOverlayZapActivity : FragmentActivity(), PermissionRequest.Response 
             1024,
             this
         )
-        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this)
+        val scaledFile = MediaUtil.bitmapToFile(scaledBitmap!!, this,80)
 
         Log.d(MediaCreatorActivity.TAG, "onImageSelected: 2")
         // Start imgly photo editor sdk.

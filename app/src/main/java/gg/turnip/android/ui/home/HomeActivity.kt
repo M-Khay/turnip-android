@@ -38,6 +38,7 @@ import com.rooms.ui.zap.data.AppDeepLinks
 import com.turnipstyle.UiUtil.dpToPx
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import gg.turnip.analytics.AnalyticsApiImpl
+import gg.turnip.android.BuildConfig
 import gg.turnip.android.ContactSyncWorker
 import gg.turnip.android.R
 import gg.turnip.android.application.TurnipApplication
@@ -72,7 +73,6 @@ import gg.turnip.platform.App
 import gg.turnip.platform.TurnipActivity
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.TurnipRealTimeApi
-import gg.turnip.streamer.BuildConfig
 import gg.turnip.streamer.StreamerNavHostFragment
 import gg.turnip.streamer.StreamerSharedViewModel
 import gg.turnip.streamer.data.InAppAction
@@ -102,7 +102,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("Mukesh", "onCreate: HomeActivity")
         mBinding = DataBindingUtil.setContentView(this,R.layout.activity_main)
         setContentView(mBinding.root)
         TurnipPlatformApiImpl.getApp().getAPI(AttributionApi::class.java)?.getFirebaseDynamicLink(
@@ -663,7 +662,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         wireObserver()
         wireListener()
 
-        Log.d("mukesh", "startApp: ")
         if (AuthUtils.isUserTokenPresent() ) {
             viewModel.getMeData(AuthUtils.getAccessToken(), this)
         } else {

@@ -113,5 +113,7 @@ class ApiClient(val context: Context) {
 
     suspend fun validateCover(request: ValidateCoverRequest) = apiService.validateCover(request)
 
+    suspend fun getStickers() = apiService.getStickers()
+
 
 }

@@ -11,4 +11,6 @@ object ApiConstant {
     const val COVER_CATEGORY_LIST_FOR_CLASS = "/api/v1/covers/class/{coverClassId}"
     const val COVER_LIST_FOR_CATEGORY = "/api/v1/covers/category/{categoryId}"
     const val COVER_DETAILS = "api/v1/covers/{coverId} "
+    const val GET_STICKERS = "/api/v1/stickers"
+
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.res.Resources
 import android.graphics.Color
 import android.graphics.Point
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.AttributeSet
@@ -25,9 +26,13 @@ import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.OnPageChangeListener
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
+import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipZapBackViewBinding
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -473,8 +478,50 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                                 BlurTransformation(25),
                                 CenterCrop(),
                                 RoundedCorners(ZAP_BACK_ROUNDED_CORNER_RADIUS)
-                            )
-                    )
+                            ).addListener( object : RequestListener<Drawable> {
+                                override fun onLoadFailed(
+                                    e: GlideException?,
+                                    model: Any?,
+                                    target: Target<Drawable>?,
+                                    isFirstResource: Boolean
+                                ): Boolean {
+                                    return false
+                                }
+
+                                override fun onResourceReady(
+                                    resource: Drawable?,
+                                    model: Any?,
+                                    target: Target<Drawable>?,
+                                    dataSource: DataSource?,
+                                    isFirstResource: Boolean
+                                ): Boolean {
+                                    zapBackDetails.loadState = "thumbnail"
+                                    return false
+                                }
+
+                            })
+                    ).addListener( object : RequestListener<Drawable> {
+                        override fun onLoadFailed(
+                            e: GlideException?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            isFirstResource: Boolean
+                        ): Boolean {
+                            return false
+                        }
+
+                        override fun onResourceReady(
+                            resource: Drawable?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            dataSource: DataSource?,
+                            isFirstResource: Boolean
+                        ): Boolean {
+                            zapBackDetails.loadState = "image"
+                            return false
+                        }
+
+                    })
                     .into(imageZapBackView)
                 layout.findViewById<View>(R.id.zap_options).visibility = View.VISIBLE
 
@@ -509,7 +556,6 @@ class TurnipZapbackZapView @JvmOverloads constructor(
                         .diskCacheStrategy(DiskCacheStrategy.ALL)
                         .into(imageZapBackView)
                     layout.findViewById<View>(R.id.privateZapView).visibility = View.VISIBLE
-
                 } else {
                     layout.findViewById<View>(R.id.privateZapView).visibility = View.GONE
                 }

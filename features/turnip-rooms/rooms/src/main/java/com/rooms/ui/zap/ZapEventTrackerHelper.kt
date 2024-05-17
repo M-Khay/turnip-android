@@ -121,6 +121,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zap.analytics?.let {
             addAnalyticsProperties(it)
         }
+        addPropertyValues("loaded_state", zap.loadState ?: "shimmer")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }

@@ -11,19 +11,15 @@ class MixpanelLogger {
 
     fun createInstance(context: Context) {
         optInTracking(true,context)
-        mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
+        //mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
     }
 
     fun optInTracking(optIn : Boolean, context: Context) {
         Log.d("MIXPANEL", "optInTracking: $optIn")
-        if (optIn || true) {
-            if (mMixpanel == null) {
-                mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
-            }
-            mMixpanel?.optInTracking()
-        } else {
-            mMixpanel?.optOutTracking()
+        if (mMixpanel == null) {
+            mMixpanel = MixpanelAPI.getInstance(context, MIXPANEL_API_TOKEN,true)
         }
+        mMixpanel?.optInTracking()
     }
 
     fun setUserId(userId : String) {

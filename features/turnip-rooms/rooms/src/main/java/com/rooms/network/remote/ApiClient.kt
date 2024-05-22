@@ -54,6 +54,7 @@ import com.rooms.network.remote.data.FacebookAuthParam
 import com.rooms.network.remote.data.GoogleAuthParam
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.network.reportUser.ReportUserRequest
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.RoomRemoteConfigHelper
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
@@ -87,7 +88,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
 import java.util.concurrent.TimeUnit
 
-class ApiClient(context: Context) {
+class ApiClient(val context: Context) {
     private lateinit var apiService: ApiService
 
     // private var testUrl = "https://7998ad8b-adbf-479c-a259-bd951a33c8bf.mock.pstmn.io/"
@@ -135,7 +136,7 @@ class ApiClient(context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context, ::trackNoInternetToast))
             }
 
 
@@ -145,6 +146,9 @@ class ApiClient(context: Context) {
             .addConverterFactory(GsonConverterFactory.create()).client(client.build()).build()
     }
 
+    private fun trackNoInternetToast(api : String) {
+        ZapEventTrackerHelper(context).trackNoInternetToast(api)
+    }
 
     private fun initServices(retrofit: Retrofit?) {
         if (retrofit != null) apiService = retrofit.create(ApiService::class.java)

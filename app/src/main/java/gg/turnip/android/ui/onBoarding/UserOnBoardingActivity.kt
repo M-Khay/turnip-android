@@ -102,6 +102,10 @@ class UserOnBoardingActivity :
         }
     }
 
+    override fun onBackPressed() {
+        //super.onBackPressed()
+    }
+
     private fun wireObserver() {
         viewModel.meResponse.observe(this, Observer {
             if (it != null) {

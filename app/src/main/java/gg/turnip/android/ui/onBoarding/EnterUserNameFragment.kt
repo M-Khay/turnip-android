@@ -31,8 +31,8 @@ class EnterUserNameFragment: BaseOnboardingFragment(R.layout.fragment_enter_user
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
-                    OnboardingUtils.clearOnboardingUtils()
-                    findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
+//                    OnboardingUtils.clearOnboardingUtils()
+//                    findNavController().navigate(R.id.action_enterUserNameFragment_to_phoneNumberSignupFragment)
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)

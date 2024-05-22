@@ -10,8 +10,9 @@ import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.AuthUtils
 import okhttp3.Interceptor
 import okhttp3.Response
+import kotlin.reflect.KFunction1
 
-class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
+class RetrofitInternetCheckInterceptor(val context: Context, val noInternetFunction: KFunction1<String, Unit>?) : Interceptor {
 
     @RequiresApi(Build.VERSION_CODES.M)
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -19,6 +20,7 @@ class RetrofitInternetCheckInterceptor(val context: Context) : Interceptor {
             Handler(Looper.getMainLooper()).post {
                 Toast.makeText(context,"Hold up! Waiting for internet ⏳",Toast.LENGTH_LONG).show()
             }
+            noInternetFunction?.invoke(chain.request().url().toString())
             throw NetworkException()
         } else {
             val request = chain.request().newBuilder()

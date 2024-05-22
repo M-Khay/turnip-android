@@ -13,7 +13,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import okhttp3.ResponseBody
 import kotlin.coroutines.CoroutineContext
 
 class SplashScreenViewModel(val app: Application) : AndroidViewModel(app) {
@@ -27,7 +26,6 @@ class SplashScreenViewModel(val app: Application) : AndroidViewModel(app) {
             val data = StatefulResponseHandler(onboardingVersionResponse) {
                 homeRepository.getOnboardingVersionForUser()
             }.handleResponse(activity)
-
         }
     }
 

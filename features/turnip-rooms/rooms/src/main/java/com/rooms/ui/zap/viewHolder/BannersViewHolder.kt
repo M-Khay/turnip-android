@@ -7,7 +7,7 @@ import android.view.ViewGroup
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.recyclerview.widget.RecyclerView.LayoutManager
+import androidx.recyclerview.widget.RecyclerView.OnScrollListener
 import com.bumptech.glide.Glide
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FeedBannersListItemBinding
@@ -28,6 +28,8 @@ class BannersViewHolder(val viewDataBinding: FeedBannersListItemBinding, val fee
 
     lateinit var layoutManager : LinearLayoutManager
 
+    var maxVisibleItems = 1
+
     override fun bind(data: ZapFeedChainItem, position: Int) {
         val context = viewDataBinding.root.context
         layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL,false)
@@ -36,6 +38,12 @@ class BannersViewHolder(val viewDataBinding: FeedBannersListItemBinding, val fee
         viewDataBinding.carouselRv.layoutManager = layoutManager
         viewDataBinding.carouselRv.adapter = BannersAdapter(context,data.cards, itemWidth,itemHeight, actionClickListener, feedType, position, data.name ?: "")
 
+        viewDataBinding.carouselRv.addOnScrollListener( object  : OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                super.onScrolled(recyclerView, dx, dy)
+                maxVisibleItems = Math.max(layoutManager.findLastVisibleItemPosition(), maxVisibleItems)
+            }
+        })
         if (data.headerText.isNullOrEmpty()) {
             viewDataBinding.title.visibility = View.GONE
         } else {
@@ -64,7 +72,7 @@ class BannersViewHolder(val viewDataBinding: FeedBannersListItemBinding, val fee
     }
 
     fun getLastVisibleIndex(): Int {
-        return layoutManager.findLastVisibleItemPosition()
+        return maxVisibleItems
     }
 }
 

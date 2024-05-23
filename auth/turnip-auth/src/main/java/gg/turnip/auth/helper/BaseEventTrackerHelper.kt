@@ -201,4 +201,9 @@ class BaseEventTrackerHelper(context: Context?) {
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
+
+    fun trackNoInternetToast(api: String) {
+        addPropertyValues("api", api)
+        AnalyticsApiImpl.trackOnMixpanel("no_internet_toast",mixPanelTrackerProperties)
+    }
 }

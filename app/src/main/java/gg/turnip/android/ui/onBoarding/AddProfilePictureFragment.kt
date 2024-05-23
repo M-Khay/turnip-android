@@ -102,7 +102,7 @@ class AddProfilePictureFragment : BaseOnboardingFragment(R.layout.fragment_add_p
         val callback: OnBackPressedCallback =
             object : OnBackPressedCallback(true /* enabled by default */) {
                 override fun handleOnBackPressed() {
-                    onBackPressed()
+                    //onBackPressed()
                 }
             }
         requireActivity().onBackPressedDispatcher.addCallback(this.viewLifecycleOwner, callback)

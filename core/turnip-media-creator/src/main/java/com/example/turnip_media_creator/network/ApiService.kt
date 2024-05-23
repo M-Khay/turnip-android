@@ -77,4 +77,7 @@ interface ApiService {
         @Path("coverId") coverId: String?,
     ): Response<CoverDetailsResponse>
 
+    @GET(ApiConstant.GET_STICKERS)
+    suspend fun getStickers(): Response<CustomZapAssetsResponse>
+
 }

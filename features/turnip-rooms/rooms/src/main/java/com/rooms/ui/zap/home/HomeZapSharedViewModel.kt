@@ -92,10 +92,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         MutableLiveData()
     val allReactionsOnZapResponse: LiveData<StatefulResult<AllReactionsOnZapResponse>> get() = _allReactionsOnZapResponse
 
-    val _customStickers: MutableLiveData<StatefulResult<CustomZapAssetsResponse>> =
-        MutableLiveData()
-    val customStickers: LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customStickers
-
     val _customOverlays: MutableLiveData<StatefulResult<CustomZapAssetsResponse>> =
         MutableLiveData()
     val customOverlays: LiveData<StatefulResult<CustomZapAssetsResponse>> get() = _customOverlays
@@ -380,17 +376,6 @@ class HomeZapSharedViewModel(private val context: Application) : AndroidViewMode
         removeRecommendedZap?.cancel()
         data.showUndoRemovingRecommendedZapView = false
         _updateRecommendZap.postValue(data)
-    }
-
-
-    fun getCustomStickers() {
-        scope.launch {
-            StatefulResponseHandler(_customStickers) {
-                repository.getStickers()
-            }.handleResponse(
-                context
-            )
-        }
     }
 
     fun getCustomOverlays() {

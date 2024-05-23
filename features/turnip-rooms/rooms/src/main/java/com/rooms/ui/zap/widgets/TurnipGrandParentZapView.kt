@@ -1,15 +1,20 @@
 package com.rooms.ui.zap.widgets
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import androidx.databinding.DataBindingUtil
 import com.bumptech.glide.Glide
 import com.bumptech.glide.Priority
+import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.DiskCacheStrategy
+import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.bumptech.glide.request.RequestListener
+import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipGrandParentZapViewBinding
 import com.rooms.network.data.zap.ZapFeedChainItem
@@ -63,8 +68,50 @@ class TurnipGrandParentZapView @JvmOverloads constructor(
                         BlurTransformation(25),
                         CenterCrop(),
                         RoundedCorners(48)
-                    )
-            )
+                    ).addListener( object : RequestListener<Drawable> {
+                        override fun onLoadFailed(
+                            e: GlideException?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            isFirstResource: Boolean
+                        ): Boolean {
+                            return false
+                        }
+
+                        override fun onResourceReady(
+                            resource: Drawable?,
+                            model: Any?,
+                            target: Target<Drawable>?,
+                            dataSource: DataSource?,
+                            isFirstResource: Boolean
+                        ): Boolean {
+                            originalZapDetails.loadState = "thumbnail"
+                            return false
+                        }
+
+                    })
+            ).addListener( object : RequestListener<Drawable> {
+                override fun onLoadFailed(
+                    e: GlideException?,
+                    model: Any?,
+                    target: Target<Drawable>?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    return false
+                }
+
+                override fun onResourceReady(
+                    resource: Drawable?,
+                    model: Any?,
+                    target: Target<Drawable>?,
+                    dataSource: DataSource?,
+                    isFirstResource: Boolean
+                ): Boolean {
+                    originalZapDetails.loadState = "image"
+                    return false
+                }
+
+            })
             .into(binding.imageOriginalZap)
 
         if (originalZapDetails.deleted == false) {

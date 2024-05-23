@@ -1,14 +1,17 @@
 package com.rooms.ui.zap
 
 import android.content.Context
+import android.util.Log
 import com.appsflyer.AppsFlyerLib
 import com.google.gson.Gson
+import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.rooms.network.data.roomdetails.RoomInfo
 import com.rooms.network.data.roomdetails.RoomType
 import com.rooms.network.data.zap.CTADetails
 import com.rooms.network.data.zap.ZapDetails
+import com.rooms.network.data.zap.ZapFeedChainItem
 import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.zap.adapter.ZapType
 import com.rooms.util.Analytics
@@ -52,6 +55,11 @@ class ZapEventTrackerHelper(context: Context?) {
         value?.let {
             firebaseTrackerProperties.add(Property(property, it))
         }
+    }
+
+    private fun addPropertyValueLists(property: String, value: JsonArray) {
+        mixPanelTrackerProperties.put(property, value)
+        firebaseTrackerProperties.add(Property(property, value.toString()))
     }
 
     fun trackCreateNewZap(feedType: String) {
@@ -121,6 +129,7 @@ class ZapEventTrackerHelper(context: Context?) {
         zap.analytics?.let {
             addAnalyticsProperties(it)
         }
+        addPropertyValues("loaded_state", zap.loadState ?: "shimmer")
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
@@ -289,11 +298,21 @@ class ZapEventTrackerHelper(context: Context?) {
             if (json.isJsonPrimitive) {
                 mixPanelTrackerProperties.put(key, json.asString)
             } else if (json.isJsonArray) {
-                mixPanelTrackerProperties.put(key, json.asJsonArray)
+                val array = JSONArray()
+                json.asJsonArray.forEach {
+                    val objects = it.asJsonObject
+                    val newObject = JSONObject()
+                    objects.keySet().forEach {
+                        newObject.put(it,objects.get(it).asString.trim())
+                    }
+                    array.put(newObject)
+                }
+                mixPanelTrackerProperties.put(key, array)
             } else if (json.isJsonObject) {
                 mixPanelTrackerProperties.put(key, json.asJsonObject)
             }
         } catch (e : Exception) {
+            Log.e(TAG, "addPropertyValuesJson: ", )
         }
         firebaseTrackerProperties.add(Property(key, json.toString()))
     }
@@ -477,7 +496,6 @@ class ZapEventTrackerHelper(context: Context?) {
     }
 
     fun trackPageViewEvent(pageType: String) {
-        if (isZapsEnabled()) {
             val eventName = Analytics.TRACK_PAGE_VIEW
             addPropertyValues("page_type", pageType)
             addTimeStampProperty()
@@ -485,7 +503,18 @@ class ZapEventTrackerHelper(context: Context?) {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
             AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    private fun getCardHeadersInArray(
+        zapFeedChainItem: ZapFeedChainItem,
+        maxScroll: Int
+    ): JsonArray {
+        val namesArray = JsonArray()
+        val cards = zapFeedChainItem.cards
+        for (i in 0..maxScroll) {
+            namesArray.add (cards[i].cardHeader.text)
         }
+        return namesArray
     }
 
     fun trackFeedViewInStateEvent(second: Long?, feedType: String) {
@@ -748,7 +777,6 @@ class ZapEventTrackerHelper(context: Context?) {
         zap_id: String?,
         whose_profile: String?
     ) {
-        if (isZapsEnabled()) {
             addTimeElapsedProperty(startTime)
             zap_id?.let {
                 addPropertyValues("zap_id", it)
@@ -760,7 +788,6 @@ class ZapEventTrackerHelper(context: Context?) {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
             AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
-        }
     }
 
     fun trackProfileViewDuration(
@@ -882,12 +909,16 @@ class ZapEventTrackerHelper(context: Context?) {
         duration: Long,
         widgetName: String?,
         maxScroll: Int?,
-        size: Int
+        size: Int,
+        zapFeedChainItem: ZapFeedChainItem
     ) {
-        maxScroll?.let {
-            addPropertyValues("max_widget_scroll_position", it.toString())
+        if (maxScroll == null || maxScroll > zapFeedChainItem.cards.size -1) {
+            return
         }
+
+        addPropertyValues("max_widget_scroll_position", maxScroll.toString())
         addPropertyValues("total_widget_cards", size.toString())
+        addPropertyValueLists("cardheader", getCardHeadersInArray(zapFeedChainItem, maxScroll ?: 1))
         trackViewWidget(ZapType.BANNER.type, yPosition, feed, duration, widgetName)
     }
     
@@ -927,6 +958,18 @@ class ZapEventTrackerHelper(context: Context?) {
         }
         AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
 
+    }
+
+    fun trackApiRequest(pageType: String, url: String) {
+        val eventName = "api_request"
+        addPropertyValues("page_type",pageType)
+        addPropertyValues("url",url)
+        AnalyticsApiImpl.trackOnMixpanel(eventName,mixPanelTrackerProperties)
+    }
+
+    fun trackNoInternetToast(api: String) {
+        addPropertyValues("api", api)
+        AnalyticsApiImpl.trackOnMixpanel("no_internet_toast",mixPanelTrackerProperties)
     }
 
 }

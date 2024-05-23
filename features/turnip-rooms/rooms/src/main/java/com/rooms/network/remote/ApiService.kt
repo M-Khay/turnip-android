@@ -538,9 +538,6 @@ interface ApiService {
         @Query("appsflyerId") appsflyerId : String
     ): Response<MeResponse>
 
-    @GET(ApiConstant.GET_STICKERS)
-    suspend fun getStickers(): Response<CustomZapAssetsResponse>
-
     @GET(ApiConstant.GET_OVERLAYS)
     suspend fun getOverlays(): Response<CustomZapAssetsResponse>
 

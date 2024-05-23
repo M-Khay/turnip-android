@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkListener
 import com.appsflyer.deeplink.DeepLinkResult
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.Constants.REFERRER_USER
 import gg.turnip.android.R
 import gg.turnip.android.application.TurnipApplication
@@ -19,6 +20,7 @@ import gg.turnip.android.network.data.onboarding.OnboardingVersions
 import gg.turnip.android.ui.home.HomeActivity
 import gg.turnip.android.ui.home.HomeViewModel
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
+import gg.turnip.android.util.ApiConstant
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.auth.util.Prefs
@@ -32,15 +34,17 @@ class SplashScreenActivity : AppCompatActivity() {
     val viewModel: SplashScreenViewModel by viewModels()
     val homeViewModel: HomeViewModel by viewModels()
 
+    val startTIme = System.currentTimeMillis()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("Mukesh", "onCreate: SplashScreenActivity")
         window.setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
         setContentView(R.layout.activity_splash_screen)
 
+        logPageViewEvent()
         initAppsFlyerListener()
         wireObserver()
 
@@ -51,9 +55,16 @@ class SplashScreenActivity : AppCompatActivity() {
         } else if (isOnboardingDone) {
             goToAdditionalOnboarding()
         } else {
+            ZapEventTrackerHelper(this).trackApiRequest(getPageType(),url = ApiConstant.PRE_BOARD)
             viewModel.getOnboardingVersionForUser(this)
         }
 
+    }
+
+    fun getPageType() = "splash_screen_page"
+
+    private fun logPageViewEvent() {
+        ZapEventTrackerHelper(this).trackPageViewEvent(getPageType())
     }
 
     private fun goToAdditionalOnboarding() {
@@ -162,6 +173,11 @@ class SplashScreenActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent?) {
         setIntent(intent)
         super.onNewIntent(intent)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        ZapEventTrackerHelper(this).trackPageViewDuration("view_splash_screen_page",startTIme,null,null)
     }
 
 }

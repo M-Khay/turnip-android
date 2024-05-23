@@ -37,6 +37,8 @@ public class ZapDetails extends BaseZapDetails {
     @Nullable public Boolean forceShareSheet;
     @Nullable public Boolean forceSaveZap ;
     public String chainId = "";
+
+    @Nullable public String loadState;
 }
 
 

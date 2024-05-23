@@ -61,7 +61,6 @@ class UserOnBoardingActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("Mukesh", "onCreate: UserOnBoardingActivity")
 
         mBinding = DataBindingUtil.setContentView(this, R.layout.activity_user_onboarding)
         setContentView(mBinding.root)
@@ -101,6 +100,10 @@ class UserOnBoardingActivity :
         if (OnboardingUtils.getHasUserOnboarded()) {
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
         }
+    }
+
+    override fun onBackPressed() {
+        //super.onBackPressed()
     }
 
     private fun wireObserver() {

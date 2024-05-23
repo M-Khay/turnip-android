@@ -10,6 +10,7 @@ import com.facebook.stetho.okhttp3.StethoInterceptor
 import com.turnipstyle.util.RandomUtils.getDeviceLocale
 import com.turnipstyle.util.RandomUtils.getUniqueDeviceId
 import com.turnipstyle.util.RandomUtils.getVersionAndBuildNumber
+import gg.turnip.auth.helper.BaseEventTrackerHelper
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.streamer.network.remote.RetrofitInternetCheckInterceptor
 import okhttp3.Interceptor
@@ -78,7 +79,7 @@ class ApiClient(val context: Context) {
                     addInterceptor(interceptor)
                     addNetworkInterceptor(StethoInterceptor())
                 }
-                addInterceptor(RetrofitInternetCheckInterceptor(context))
+                addInterceptor(RetrofitInternetCheckInterceptor(context, ::trackNoInternetToast))
             }
         return Retrofit.Builder().baseUrl(baseUrl)
             .addConverterFactory(GsonConverterFactory.create())
@@ -86,6 +87,9 @@ class ApiClient(val context: Context) {
             .build()
     }
 
+    private fun trackNoInternetToast(api : String) {
+        BaseEventTrackerHelper(context).trackNoInternetToast(api)
+    }
 
     private fun initServices(retrofit: Retrofit?) {
         if (retrofit != null)
@@ -112,6 +116,8 @@ class ApiClient(val context: Context) {
     suspend fun getSkuForType(type : String) = apiService.getSkuForType(type)
 
     suspend fun validateCover(request: ValidateCoverRequest) = apiService.validateCover(request)
+
+    suspend fun getStickers() = apiService.getStickers()
 
 
 }

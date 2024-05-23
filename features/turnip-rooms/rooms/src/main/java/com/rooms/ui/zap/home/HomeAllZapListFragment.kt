@@ -776,7 +776,8 @@ class HomeAllZapListFragment : BaseZapFragment(R.layout.fragment_home_all_zap_li
             timestamp,
             widgetName = zapFeedChainItem.name,
             maxScroll,
-            zapFeedChainItem.cards.size
+            zapFeedChainItem.cards.size,
+            zapFeedChainItem
         )
     }
 

@@ -120,7 +120,7 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
 
     fun fetchStickersOverlays() {
         if (homeZapSharedViewModel.fetchedCustomAssets.not() && AuthPrefsUtil.isUserTokenPresent()) {
-            homeZapSharedViewModel.getCustomStickers()
+            //homeZapSharedViewModel.getCustomStickers()
             //homeZapSharedViewModel.getCustomOverlays()
             homeZapSharedViewModel.getCustomReactions()
             homeZapSharedViewModel.fetchedCustomAssets = true
@@ -128,16 +128,6 @@ open class BaseZapFragment(contentLayoutId: Int) : BaseNavFragment(contentLayout
     }
 
     private fun wireObservers() {
-        homeZapSharedViewModel.customStickers.observe(viewLifecycleOwner) {
-            when (it) {
-                is Success<CustomZapAssetsResponse> -> {
-                    stickers = it.data.data.stickers
-                }
-                else -> {
-                    //do nothing
-                }
-            }
-        }
 
         homeZapSharedViewModel.customOverlays.observe(viewLifecycleOwner) {
             when (it) {

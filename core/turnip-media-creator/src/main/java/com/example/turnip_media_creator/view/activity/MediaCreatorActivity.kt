@@ -98,6 +98,7 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
         logFeedViewEvent()
         wireObservers()
         initView()
+        aiCoverCreatorViewModel.getCustomStickers()
     }
 
 
@@ -115,6 +116,17 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 is Loading -> {
                 }
                 else -> {
+                }
+            }
+        }
+
+        aiCoverCreatorViewModel.customStickers.observe(this) {
+            when (it) {
+                is gg.turnip.streamer.network.remote.Success<CustomZapAssetsResponse> -> {
+                    ImglyConfigManager.stickers = it.data.data.stickers
+                }
+                else -> {
+                    //do nothing
                 }
             }
         }
@@ -375,9 +387,6 @@ class MediaCreatorActivity : FragmentActivity(), PermissionRequest.Response {
                 onlyImageCovers = ((imageInputOverlay == null && selectedOverlay == null) || imageInputOverlay?.imageRequired == true ||  selectedOverlay?.imageRequired == true)
             )
     }
-    
-    var stickers: List<CustomZapAsset>? = null
-    
     private fun configureStickers(settings: PhotoEditorSettingsList) {
         
         settings.configure<UiConfigSticker> {

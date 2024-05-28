@@ -15,6 +15,8 @@ object Constants {
     const val HAS_SET_ACQUISITION_DATA_ON_MIXPANEL = "has_set_acquistion_data_on_mixpaenl"
     const val APPSFLYER_GCD_RESPONSE = "appsflyer_gcd_response"
     const val APPSFLYER_START_CALLED = "appsflyer_start_called"
+    const val APPSFLYER_ID_EVENT = "appsflyer_id_event"
+    const val APPSFLYER_ERROR_EVENT = "appsflyer_error_event"
     const val TOOLTIP_TEXT = "tooltip_text"
     const val SHOW_ADDITIONAL_PERMISSION_FOR_MI = "show_additional_permission_for_mi"
 

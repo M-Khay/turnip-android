@@ -29,13 +29,13 @@
     <string name="notification_text">Notification</string>
     <string name="facebook_client_token">4e7dabb4811ccbbb6e6e7c7b0f1559c4</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="phone_number_signup_title">Can we have your number?</string>
+    <string name="phone_number_signup_title">tell us about \n yourself</string>
     <string name="phone_sync_title">Connect with your friends</string>
     <string name="phone_sync_failed_title">Sync Contacts Failed!</string>
     <string name="phone_sync_failed_sub_title">We can’t create a feed or recommend friends without your contact list :/</string>
     <string name="phone_number_login_title">Verify Your Phone Number</string>
     <string name="phone_number_login_sub_title">No spams, we promise!</string>
-    <string name="phone_number_signup_heading">Let’s get started</string>
+    <string name="phone_number_signup_heading">Only humans allowed beyond this point 👻</string>
     <string name="hey_text">Hey,</string>
     <string name="enteR_user_name_heading">It seems like you’re new here</string>
     <string name="enter_graduation_info_heading">Add your School/College</string>
@@ -69,8 +69,8 @@
     <string name="handle_text_too_small">We know size doesn’t matter but this seems short...</string>
     <string name="handle_text_invalid_character">Make sure you use only alphabets, digits, “_” or “.”</string>
     <string name="handle_text_alrteady_taken">Uh oh, this is already taken!</string>
-    <string name="enter_otp_title">Check your SMS</string>
-    <string name="enter_otp_sub_title">We’ve sent you an OTP on</string>
+    <string name="enter_otp_title">verify this is you</string>
+    <string name="enter_otp_sub_title">Simply enter the code sent to</string>
     <string name="turnip_signup_terms_n_condition_text">By continuing, you agree to our <a href="https://turnip.gg/terms">Terms  &amp; Conditions</a>,<a href="https://turnip.gg/privacy"> Privacy Policy</a> and that you are 13+ years of age</string>
     <string name="turnip_sync_contact_terms_n_condition_text">Find friends on Turnip and personalise your experience. Your contacts are synced safely and can be turned off from settings at any time</string>
     <string name="sync_contact_failed_rationale">Allow Turnip access to contacts from application settings to continue</string>

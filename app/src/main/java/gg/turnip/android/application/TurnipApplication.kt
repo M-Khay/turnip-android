@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.util.Log
 import com.appsflyer.AppsFlyerConversionListener
 import com.appsflyer.AppsFlyerLib
+import com.appsflyer.attribution.AppsFlyerRequestListener
 import com.example.remote_configs.impl.TurnipRemoteConfigsApi
 import com.example.remote_configs.impl.TurnipRemoteConfigsImpl
 import com.example.tunrip_mqtt.TurnipMQTTApiImpl
@@ -150,11 +151,35 @@ class TurnipApplication : Application() {
         )
         AppsFlyerLib.getInstance().setCustomerUserId(AuthPrefsUtil.getUserId().ifEmpty { AnalyticsApiImpl.getMixpanelUserId() })
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
-        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API)
+        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API,object : AppsFlyerRequestListener {
+            override fun onSuccess() {
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                    ?.trackOnMixpanel(
+                        Constants.APPSFLYER_ID_EVENT,
+                        JSONObject().put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(this@TurnipApplication)))
+            }
+
+            override fun onError(p0: Int, p1: String) {
+                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                    ?.trackOnMixpanel(
+                        Constants.APPSFLYER_ERROR_EVENT,
+                        JSONObject()
+                            .also {
+                                it.put("error_type", "failed_start")
+                                it.put(("error_code"), p0.toString())
+                                it.put("error_message",p1)
+                            }
+                    )
+            }
+
+        })
+
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
             ?.trackOnMixpanel(
                 Constants.APPSFLYER_START_CALLED,
-                JSONObject()
+                JSONObject().also {
+                    it.put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(this@TurnipApplication))
+                }
             )
     }
     
@@ -204,7 +229,15 @@ class TurnipApplication : Application() {
             }
         }
         override fun onConversionDataFail(p0: String?) {
-            Log.d(TAG, "onConversionDataFail: $p0")
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.trackOnMixpanel(
+                    Constants.APPSFLYER_ERROR_EVENT,
+                    JSONObject()
+                        .also {
+                            it.put("error_type", "onConversionDataFail")
+                            it.put(("error_message"), p0.toString())
+                        }
+                )
         }
         
         override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
@@ -212,7 +245,15 @@ class TurnipApplication : Application() {
         }
         
         override fun onAttributionFailure(p0: String?) {
-            Log.d(TAG, "onAttributionFailure: $p0")
+            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
+                ?.trackOnMixpanel(
+                    Constants.APPSFLYER_ERROR_EVENT,
+                    JSONObject()
+                        .also {
+                            it.put("error_type", "onAttributionFailure")
+                            it.put(("error_message"), p0.toString())
+                        }
+                )
         }
         
     }

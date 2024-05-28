@@ -1,10 +1,13 @@
 package gg.turnip.android.ui.onBoarding
 
+import android.app.Activity
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
@@ -32,6 +35,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.google.android.gms.auth.api.identity.GetPhoneNumberHintIntentRequest
 import com.google.android.gms.auth.api.identity.Identity
+import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.util.AudioRoomCommonUtils
 import com.turnipstyle.util.TextUtil
 import gg.turnip.android.AppApi
@@ -80,6 +84,7 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
     val mBinding: FragmentPhoneNumberSignupBinding by viewBinding(
         FragmentPhoneNumberSignupBinding::bind
     )
+    private var autoFill = false
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -92,17 +97,34 @@ class PhoneNumberSignupFragment : BaseOnboardingFragment(R.layout.fragment_phone
             } catch (e: Exception) {
                 //findNavController().navigate(R.id.enterUserNameFragment)
             }
+            return
         }
         World.init(activity?.applicationContext)
         phoneNumberUtil = PhoneNumberUtil.createInstance(requireContext())
-phoneNumberHintIntentResultLauncher =
+            phoneNumberHintIntentResultLauncher =
               registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+                  if (result.resultCode == Activity.RESULT_CANCELED) {
+                      return@registerForActivityResult
+                  }
                   try {
-                      val phoneNumber = Identity.getSignInClient(requireActivity()).getPhoneNumberFromIntent(result.data)
+                      autoFill = true
+                      var phoneNumber = Identity.getSignInClient(requireActivity()).getPhoneNumberFromIntent(result.data)
+                      if (phoneNumber.contains("+27")) {
+                          userCountry = Country("South Africa","27","ZA",true)
+                      } else if (phoneNumber.contains("+91")) {
+                          userCountry = Country("India","91","IN",true)
+                      }
                       mBinding.userPhoneNumber.setText(phoneNumber.replace("+${userCountry?.countryPhoneCode}",""))
+                      updateCountryCode()
+                      Handler(Looper.getMainLooper()).postDelayed({
+                      ZapEventTrackerHelper(requireContext()).trackAutoFillEvent(type = "phone_number",pagetype = AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE,
+                          default_phone_number = phoneNumber,formatted_phone_number = mBinding.userPhoneNumber.text.toString(), continue_button_state = mBinding.continueButton.isEnabled,
+                          countryPhoneCode = userCountry?.countryPhoneCode ?: "")}, 300)
                   } catch(e: Exception) {
                       Log.e("PhoneNumberSignupFragment", "Phone Number Hint failed")
                   }
+
+
               }
           
           val request: GetPhoneNumberHintIntentRequest = GetPhoneNumberHintIntentRequest.builder().build()
@@ -113,6 +135,7 @@ phoneNumberHintIntentResultLauncher =
                       phoneNumberHintIntentResultLauncher?.launch(
                           IntentSenderRequest.Builder(result).build()
                       )
+                      ZapEventTrackerHelper(requireContext()).trackViewAutoFIllLauncher(pageType = AnalyticsConstants.TRACK_PHONE_NUMBER_ONBOARDING_PAGE)
                   } catch (e: Exception) {
                       Log.e("PhoneNumberSignupFragment", "Launching the PendingIntent failed")
                   }
@@ -139,32 +162,28 @@ phoneNumberHintIntentResultLauncher =
         wireObserver()
         
     }
-    
-    
-    override fun onResume() {
-        super.onResume()
+
+    override fun onStart() {
+        super.onStart()
         trackPageViewEvent()
-        val userCountryNameCode = UserUtil.getUserCountry(requireContext())
-        val userCountryPhoneCode =
-            phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
-        val userCountryName = Locale("", userCountryNameCode).displayCountry
-        userCountry = Country(userCountryName, userCountryPhoneCode, userCountryNameCode)
+
+        if (userCountry == null) {
+            val userCountryNameCode = UserUtil.getUserCountry(requireContext())
+            val userCountryPhoneCode =
+                phoneNumberUtil?.getCountryCodeForRegion(userCountryNameCode.uppercase()) ?: 0
+            val userCountryName = Locale("", userCountryNameCode).displayCountry
+            userCountry =
+                Country(userCountryName, userCountryPhoneCode.toString(), userCountryNameCode)
+        }
         setupView()
-        mBinding.userPhoneNumber.requestFocus()
+        //mBinding.userPhoneNumber.requestFocus()
     }
     
     override fun onStop() {
         super.onStop()
         trackViewPageEventWithDismissReason()
     }
-    
-    override fun onPause() {
-        super.onPause()
-    }
-    
-    override fun onDestroy() {
-        super.onDestroy()
-    }
+
     
     fun trackViewPageEventWithDismissReason() {
         val dismissReason =
@@ -180,6 +199,7 @@ phoneNumberHintIntentResultLauncher =
                 "${userCountry?.countryPhoneCode.toString()}${mBinding.userPhoneNumber.text.toString()}"
             )
             put("dismiss_trigger", dismissReason)
+            put("autofill", autoFill.toString())
             put(Constants.GCD_CALL_BACK_RECEIVED, gcdDataReceived.toString())
             if (gcdDataReceived) {
                 try {
@@ -230,45 +250,43 @@ phoneNumberHintIntentResultLauncher =
             showSignUpView()
         }
         mBinding.userPhoneNumber.requestFocus()
-        mBinding.countryCodeTv.text =
-            "+ ${userCountry?.countryPhoneCode}"
-        Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
-            .transform(CenterCrop(), RoundedCorners(40))
-            .into(mBinding.countryFlagIv)
+        updateCountryCode()
         if (mBinding.userPhoneNumber.text.isNullOrEmpty())
             mBinding.userPhoneNumber.setText(OnboardingUtils.getUserPhoneNumber())
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             mBinding.userPhoneNumber.setAutofillHints( HintConstants.AUTOFILL_HINT_PHONE_NATIONAL)
         }
     }
-    
+
+    private fun updateCountryCode() {
+        mBinding.countryCodeTv.text =
+            "+ ${userCountry?.countryPhoneCode}"
+        Glide.with(requireContext()).load(World.getFlagOf(userCountry?.countryNameCode))
+            .transform(CenterCrop(), RoundedCorners(40))
+            .into(mBinding.countryFlagIv)
+    }
+
     private fun showSignUpView() {
         mBinding.phoneNumberSignupHeading.visibility = View.VISIBLE
         mBinding.phoneNumberLoginHeading.visibility = View.GONE
         mBinding.loginAsDifferentUserTv.visibility = View.GONE
         mBinding.tnc.visibility = View.VISIBLE
-        mBinding.privacyPolicyTv.visibility = View.GONE
         val tncTextView = view?.findViewById<TextView>(R.id.tnc)
         tncTextView?.movementMethod = LinkMovementMethod.getInstance();
         tncTextView?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         mBinding.continueButton.text = resources.getString(R.string.continue_text)
-        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
     
     private fun showLoginView() {
         mBinding.phoneNumberSignupHeading.visibility = View.GONE
         mBinding.tnc.visibility = View.GONE
         mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
-        mBinding.privacyPolicyTv.visibility = View.VISIBLE
-        mBinding.privacyPolicyTv.movementMethod = LinkMovementMethod.getInstance();
-        mBinding.privacyPolicyTv.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         mBinding.phoneNumberSignupTitle.text =
             resources.getString(R.string.phone_number_login_title)
         changeMargins(96, mBinding.phoneNumberSignupTitle)
         changeMargins(80, mBinding.countryCodeContainer)
         
         mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
-        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
     }
     
     private fun showAddPhoneNumberView() {
@@ -276,13 +294,9 @@ phoneNumberHintIntentResultLauncher =
         mBinding.tnc.visibility = View.GONE
         mBinding.loginAsDifferentUserTv.visibility = View.VISIBLE
 //        phone_number_signup_sub_title.visibility = View.VISIBLE
-        mBinding.privacyPolicyTv.visibility = View.VISIBLE
-        mBinding.privacyPolicyTv?.movementMethod = LinkMovementMethod.getInstance();
-        mBinding.privacyPolicyTv?.setLinkTextColor(resources.getColor(gg.turnip.auth.R.color.turnipGreyBlack))
         mBinding.phoneNumberSignupTitle.text =
             resources.getString(R.string.phone_number_login_title)
         mBinding.continueButton.text = resources.getString(R.string.get_otp_text)
-        mBinding.ivPhoneNumber.setBackgroundResource(R.drawable.phone_number_sign_in_image)
         if (args?.userName.isNullOrEmpty().not()) {
             mBinding.phoneNumberLoginHeading.visibility = View.VISIBLE
             mBinding.userName.text = "@${args?.userName}"
@@ -365,7 +379,7 @@ phoneNumberHintIntentResultLauncher =
                         .transform(CenterCrop(), RoundedCorners(40))
                         .into(mBinding.countryFlagIv)
                     userCountry = country
-                    
+                    validatePhoneNumber(mBinding.userPhoneNumber.text)
                 }
                 
             }).show(childFragmentManager, AllCountryListBottomSheet.TAG)
@@ -438,24 +452,28 @@ phoneNumberHintIntentResultLauncher =
             
             
             if (s.isNullOrEmpty().not() && (s?.length ?: 0) > 2)
-                try {
-                    mBinding.continueButton.isEnabled =
-                        phoneNumberUtil?.isValidNumber(
-                            phoneNumberUtil?.parse(
-                                s,
-                                userCountry?.countryNameCode?.toUpperCase()
-                            )
-                        ) == true
-                } catch (exception: Exception) {
-                    Log.d("NumberParseException", "${exception.message}")
-                }
+                validatePhoneNumber(s)
         }
         
         override fun afterTextChanged(s: Editable?) {
         }
         
     }
-    
+
+    private fun validatePhoneNumber(s: CharSequence?) {
+        try {
+            mBinding.continueButton.isEnabled =
+                phoneNumberUtil?.isValidNumber(
+                    phoneNumberUtil?.parse(
+                        s,
+                        userCountry?.countryNameCode?.toUpperCase()
+                    )
+                ) == true
+        } catch (exception: Exception) {
+            Log.d("NumberParseException", "${exception.message}")
+        }
+    }
+
     private fun initiateLogin(isLoggingIn: Boolean) {
         gg.turnip.android.ui.bottomsheet.SignInDialogFragment(requireActivity()).showDialog(true)
     }

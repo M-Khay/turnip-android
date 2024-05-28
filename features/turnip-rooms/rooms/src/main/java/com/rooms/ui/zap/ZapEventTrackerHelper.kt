@@ -972,4 +972,35 @@ class ZapEventTrackerHelper(context: Context?) {
         AnalyticsApiImpl.trackOnMixpanel("no_internet_toast",mixPanelTrackerProperties)
     }
 
+    fun trackAutoFillEvent(
+        type: String,
+        pagetype: String,
+        default_phone_number: String,
+        formatted_phone_number: String,
+        continue_button_state: Boolean,
+        countryPhoneCode: String
+    ) {
+        val eventName = "autofill_details"
+        addPropertyValues("type", type)
+        addPropertyValues("page_type", pagetype)
+        addPropertyValues("default_phone_number", default_phone_number)
+        addPropertyValues("formatted_phone_number", formatted_phone_number)
+        addPropertyValues("continue_button_state", continue_button_state.toString())
+        addPropertyValues("formatted_country_code", countryPhoneCode)
+
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
+    fun trackViewAutoFIllLauncher(pageType: String) {
+        val eventName = "view_phonenumber_autofill_toast"
+        addPropertyValues("page_type", pageType)
+        mContext?.let {
+            AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
+        }
+        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+    }
+
 }

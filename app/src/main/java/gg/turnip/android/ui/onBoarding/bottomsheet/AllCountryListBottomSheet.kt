@@ -51,7 +51,7 @@ class AllCountryListBottomSheet(val selectedCountry : Country?,val allCountryLis
 
         CountryCodeToRegionCodeMap.getCountryCodeToRegionCodeMap().forEach {
             val countryName = Locale("",it.value[0]).displayCountry
-            val country = Country(countryName, it.key, it.value[0])
+            val country = Country(countryName, it.key.toString(), it.value[0])
             if(country.countryPhoneCode == selectedCountry?.countryPhoneCode){
                 country.isSelected = true
             }

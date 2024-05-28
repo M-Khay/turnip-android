@@ -13,23 +13,44 @@
         <androidx.appcompat.widget.AppCompatImageView
             android:layout_width="wrap_content"
             android:id="@+id/iv_phone_number"
+            android:layout_height="121dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/sixteen_dp"
+            android:src="@drawable/phone_number_illustrator"/>
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/phone_number_signup_title"
+            style="@style/SansHeavy28spGreyBlack"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/fifty_six_dp"
+            android:layout_marginEnd="@dimen/fifty_six_dp"
+            android:lineHeight="32dp"
+            android:minLines="2"
+            android:text="@string/phone_number_signup_title"
+            android:textFontWeight="800"
+            android:gravity="center"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_marginTop="@dimen/one_hundred_twenty_dp"
+            />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/phone_number_signup_heading"
             style="@style/Sans14spGreyBlack"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/fifty_six_dp"
-            android:layout_marginTop="@dimen/one_hundred_eighteen_dp"
-            android:layout_marginEnd="@dimen/fifty_six_dp"
+            android:layout_marginStart="@dimen/sixteen_dp"
+            android:layout_marginEnd="@dimen/sixteen_dp"
+            android:layout_marginTop="@dimen/eighteen_dp"
             android:gravity="center"
             android:text="@string/phone_number_signup_heading"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/phone_number_signup_title"/>
+
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="0dp"
@@ -46,16 +67,6 @@
 
             <androidx.appcompat.widget.AppCompatTextView
                 style="@style/Sans14spGreyBlack"
-                android:id="@+id/hey"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/hey_text"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <androidx.appcompat.widget.AppCompatTextView
-                style="@style/Sans14spGreyBlack"
                 android:id="@+id/user_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -64,29 +75,12 @@
                 android:layout_marginStart="@dimen/four_dp"
                 android:maxLength="34"
                 android:lines="1"
-                app:layout_constraintStart_toEndOf="@id/hey"
+                app:layout_constraintStart_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/phone_number_signup_title"
-            style="@style/SansHeavy28spGreyBlack"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/fifty_six_dp"
-            android:layout_marginTop="@dimen/eighteen_dp"
-            android:layout_marginEnd="@dimen/fifty_six_dp"
-            android:lineHeight="32dp"
-            android:minLines="2"
-            android:text="@string/phone_number_signup_title"
-            android:textFontWeight="800"
-            android:gravity="center"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/phone_number_signup_heading" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/country_code_container"
@@ -100,7 +94,7 @@
             android:paddingEnd="@dimen/sixteen_dp"
             android:paddingBottom="@dimen/ten_dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/phone_number_signup_title">
+            app:layout_constraintTop_toBottomOf="@id/phone_number_signup_heading">
 
             <ImageView
                 android:id="@+id/country_flag_iv"
@@ -147,20 +141,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/country_code_container"
             app:layout_constraintTop_toTopOf="@id/country_code_container" />
-
-        <androidx.appcompat.widget.AppCompatTextView
-            android:id="@+id/privacy_policy_tv"
-            style="@style/Sans12spGreyBlack"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sixteen_dp"
-            android:layout_marginStart="@dimen/sixteen_dp"
-            android:layout_marginTop="@dimen/twenty_four_dp"
-            android:gravity="center"
-            android:text="@string/turnip_login_terms_n_condition_text"
-            app:layout_constraintTop_toBottomOf="@id/user_phone_number"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
 
         <androidx.appcompat.widget.AppCompatTextView
             android:id="@+id/continue_button"

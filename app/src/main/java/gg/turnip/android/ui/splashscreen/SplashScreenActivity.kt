@@ -44,7 +44,6 @@ class SplashScreenActivity : AppCompatActivity() {
         )
         setContentView(R.layout.activity_splash_screen)
 
-        logPageViewEvent()
         initAppsFlyerListener()
         wireObserver()
 
@@ -58,7 +57,16 @@ class SplashScreenActivity : AppCompatActivity() {
             ZapEventTrackerHelper(this).trackApiRequest(getPageType(),url = ApiConstant.PRE_BOARD)
             viewModel.getOnboardingVersionForUser(this)
         }
+    }
 
+    override fun onResume() {
+        super.onResume()
+        logPageViewEvent()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        ZapEventTrackerHelper(this).trackPageViewDuration("view_splash_screen_page",startTIme,null,null)
     }
 
     fun getPageType() = "splash_screen_page"
@@ -174,10 +182,4 @@ class SplashScreenActivity : AppCompatActivity() {
         setIntent(intent)
         super.onNewIntent(intent)
     }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        ZapEventTrackerHelper(this).trackPageViewDuration("view_splash_screen_page",startTIme,null,null)
-    }
-
 }

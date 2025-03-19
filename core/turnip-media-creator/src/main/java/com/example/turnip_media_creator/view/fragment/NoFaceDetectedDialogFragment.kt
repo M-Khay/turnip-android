@@ -11,13 +11,10 @@ import android.view.WindowManager
 import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.DialogFragment
 import com.bumptech.glide.Glide
-import com.bumptech.glide.request.RequestOptions
 import com.example.turnip_media_creator.R
 import com.example.turnip_media_creator.databinding.FragmentDialogNoFaceDetectedBinding
 import com.example.turnip_media_creator.util.MediaCreatorEventLogger
-import com.example.turnip_media_creator.view.activity.BLUR_RADIUS_COVER
 import com.turnipstyle.UiUtil
-import jp.wasabeef.glide.transformations.BlurTransformation
 
 class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
 
@@ -50,11 +47,7 @@ class NoFaceDetectedDialogFragment(val imageUrl: Bitmap) : DialogFragment() {
             dismiss()
         }
         mBinding.backIcon.setOnClickListener { dismiss() }
-        Glide.with(requireContext()).asBitmap().load(imageStream).apply(
-            RequestOptions.bitmapTransform(
-                BlurTransformation(BLUR_RADIUS_COVER)
-            )
-        ).into(mBinding.backgroundImage)
+        Glide.with(requireContext()).asBitmap().load(imageStream).into(mBinding.backgroundImage)
     }
 
     override fun onStart() {

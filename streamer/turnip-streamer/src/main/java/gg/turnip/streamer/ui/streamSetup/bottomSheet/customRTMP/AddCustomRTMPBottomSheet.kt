@@ -20,8 +20,6 @@ class AddCustomRTMPBottomSheet(val url : String?,val key : String?) : BottomShee
         setStyle(STYLE_NORMAL, R.style.BottomSheetAboveKeyboard)
     }
 
-    constructor() : this(null,null)
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 

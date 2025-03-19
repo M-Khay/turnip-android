@@ -44,7 +44,6 @@ dependencies {
     testImplementation 'junit:junit:4.+'
 
     // Agora channel-messaging sdk
-    implementation 'io.agora.rtm:rtm-sdk:1.4.1'
     implementation 'com.google.code.gson:gson:2.8.6'
 
 

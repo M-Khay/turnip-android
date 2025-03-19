@@ -49,7 +49,7 @@ class SplashScreenActivity : AppCompatActivity() {
 
         val isOnboardingDone = OnboardingUtils.getHasUserOnboarded()
         val isAdditionalOnboardingCompleted = OnboardingUtils.isOnboardingStepPending(this, homeViewModel).not()
-        if( isOnboardingDone && isAdditionalOnboardingCompleted){
+        if( true || isOnboardingDone && isAdditionalOnboardingCompleted){
             goToHome()
         } else if (isOnboardingDone) {
             goToAdditionalOnboarding()

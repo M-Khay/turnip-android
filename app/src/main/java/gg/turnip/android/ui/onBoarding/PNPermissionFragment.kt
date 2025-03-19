@@ -85,7 +85,7 @@ class PNPermissionFragment : Fragment() {
 
                 }
                 binding?.permissionBackground?.visibility = View.GONE
-                (activity as UserOnBoardingActivity).showZapIntroductionFragment()
+                (activity as UserOnBoardingActivity).finishAdditionalOnboardingAndRestartApp()
             }
             else -> {
             }
@@ -111,10 +111,6 @@ class PNPermissionFragment : Fragment() {
     }
     companion object {
         val TAG = PNPermissionFragment::class.java.name
-    }
-
-    interface PNPermissionFragmentListener {
-        fun showZapIntroductionFragment()
     }
 
 }

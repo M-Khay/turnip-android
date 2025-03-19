@@ -161,59 +161,6 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
             gotoTagFeedPage()
 
         }
-        mBinding.addInterestContainer.setOnClickListener {
-            val openTime = System.currentTimeMillis()
-            val allInterestDialog = AllInterestListDialogFragment.newInstance(
-                homeZapSharedViewModel.allInterestList?.data?.topics,
-                null,
-                false,
-                false,
-                object : AllInterestListDialogFragment.AllInterestDialogInterface {
-                    override fun onCompletedSelectingInterest(
-                        allInterestSelectedByUserList: List<UserInterestObject>?,
-                        newSelectedInterest: List<UserInterestObject>
-                    ) {
-                        allInterestSelectedByUserList?.let {
-                            homeZapSharedViewModel.setUserInterest(it)
-                            adapter.setUserSelectedInterestList(allInterestSelectedByUserList)
-                            mBinding.myInterestContainer.visibility = View.VISIBLE
-                            mBinding.addInterestContainer.visibility = View.GONE
-                            // locally show the result of selected interest items and wait if the response is successfule good,
-                            // else revert it back to add interest thing showing some toast message.
-                        }
-                        ZapEventTrackerHelper(context).trackInterestDetails(
-                            allInterestSelectedByUserList?.toMutableList(),
-                            newSelectedInterest,
-                            0,
-                            "profile_setting",
-                            ZapType.USER_INTEREST_WIDGET.type,
-                        )
-                        logInterestWidgetDismissEvent(
-                            0,
-                            Analytics.CLICK_DONE_BUTTON,
-                            allInterestSelectedByUserList?.toMutableList(),
-                            openTime
-                        )
-
-                    }
-
-                    override fun onCancelSelectingInterest(allInterestSelectedByUserList: List<UserInterestObject>?) {
-                        logInterestWidgetDismissEvent(
-                            0,
-                            Analytics.CLICK_CROSS_BUTTON,
-                            allInterestSelectedByUserList?.toMutableList(),
-                            openTime
-                        )
-
-                    }
-
-                }
-            ).apply {
-                this.isCancelable = false
-            }
-            allInterestDialog.show(childFragmentManager, tag)
-
-        }
         mBinding.backIcon.setOnClickListener {
             onBackPressed()
         }
@@ -329,11 +276,11 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
     }
 
     private fun gotoTagFeedPage() {
-        if (findNavController().currentDestination?.id == clubDetailsFragment && clubDetails?.institute?.feedTagId?.isEmpty()?.not() == true)
-                findNavController().navigate(
-                    R.id.collegePageFragment,
-                    bundleOf("feedTagId" to clubDetails?.institute?.feedTagId)
-                )
+//        if (findNavController().currentDestination?.id == clubDetailsFragment && clubDetails?.institute?.feedTagId?.isEmpty()?.not() == true)
+//                findNavController().navigate(
+//                    R.id.collegePageFragment,
+//                    bundleOf("feedTagId" to clubDetails?.institute?.feedTagId)
+//                )
 
     }
 
@@ -803,37 +750,6 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
                     updateFollowButtonState()
                 }
             }
-            mBinding.myInterestRV.adapter = adapter
-            mBinding.myInterestRV.layoutManager =
-                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-            if (UserUtil.hasZapFeatureFlagEnabled()) {
-                mBinding.myInterestContainer.visibility = View.VISIBLE
-                if (clubDetails?.userId == AuthPrefsUtil.getUserId()) {
-                    val userSelectedInterestList =
-                        homeZapSharedViewModel.getUserSelectedInterestList()
-                    if (userSelectedInterestList.isNullOrEmpty().not()) {
-                        adapter.setUserSelectedInterestList(userSelectedInterestList ?: emptyList())
-                        mBinding.myInterestContainer.visibility = View.VISIBLE
-                        mBinding.addInterestContainer.visibility = View.GONE
-                    } else {
-                        mBinding.addInterestContainer.visibility = View.VISIBLE
-                        mBinding.myInterestContainer.visibility = View.GONE
-                    }
-                } else {
-                    val userSelectedInterestList =
-                        homeZapSharedViewModel.getSelectedInterestList(it.topics ?: emptyList())
-                    if (userSelectedInterestList.isNullOrEmpty().not()) {
-                        adapter.setUserSelectedInterestList(userSelectedInterestList)
-                        mBinding.myInterestContainer.visibility = View.VISIBLE
-                        mBinding.addInterestContainer.visibility = View.GONE
-                    } else {
-                        mBinding.myInterestContainer.visibility = View.GONE
-                        mBinding.addInterestContainer.visibility = View.GONE
-                    }
-                }
-            } else {
-                mBinding.myInterestContainer.visibility = View.GONE
-            }
             updateBestieView(it)
         }
     }
@@ -888,10 +804,10 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
 
     private fun setupFragments() {
         clubDetailsFragmentList.clear()
-        if (Prefs.getBoolean(FEATURE_ZAPS)) {
-            clubDetailsFragmentList.add(AllZapListFragment.newInstance(args.clubId))
-            mBinding.zapsListTitle.visibility = View.VISIBLE
-        }
+//        if (Prefs.getBoolean(FEATURE_ZAPS)) {
+//            clubDetailsFragmentList.add(AllZapListFragment.newInstance(args.clubId))
+//            mBinding.zapsListTitle.visibility = View.VISIBLE
+//        }
 
         if (Prefs.getBoolean(FEATURE_ROOMS)) {
             clubDetailsFragmentList.add(ClubRoomsListFragment.newInstance())
@@ -969,9 +885,7 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
     }
 
     private fun setupNavigatonHeaderWithViewPager() {
-        mBinding.zapsListTitle.setOnClickListener {
-            mBinding.clubViewPager.currentItem = 0
-        }
+
         mBinding.roomsListTitle.setOnClickListener {
             mBinding.clubViewPager.currentItem = 1
         }
@@ -981,7 +895,6 @@ class ClubDetailsFragment : BaseNavFragment(R.layout.fragment_club_details), Cre
         mBinding.leaderboardTitle.setOnClickListener {
             mBinding.clubViewPager.currentItem = 3
         }
-        headerList.add(mBinding.zapsListTitle)
         headerList.add(mBinding.roomsListTitle)
         headerList.add(mBinding.sneakPeakTitle)
         headerList.add(mBinding.leaderboardTitle)

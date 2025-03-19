@@ -8,7 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.viewpager.widget.ViewPager
-import com.rd.animation.type.AnimationType
 import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.android.R
 import gg.turnip.android.databinding.ActivityFeatureOnboardingBinding
@@ -70,7 +69,6 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
 
     private fun configureFeatureOnboardingViews() {
         mBinding.pager.visibility = View.GONE
-        mBinding.pageindicator.visibility = View.GONE
         val fragmentTransaction = supportFragmentManager.beginTransaction()
         fragmentTransaction.add(
             R.id.feature_fragment_container,
@@ -82,7 +80,6 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
 
     private fun configurePagerAdapter() {
         mBinding.pager.adapter = OnBoardingAdapter(supportFragmentManager, true)
-        mBinding.pageindicator.setViewPager(mBinding.pager)
         mBinding.pager.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
             override fun onPageScrollStateChanged(state: Int) {
             }
@@ -96,7 +93,6 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
             }
 
             override fun onPageSelected(position: Int) {
-                mBinding.pageindicator.selection = position
                 when (position + 1) {
                     SCREEN_1 -> {
                         AnalyticsApiImpl.setScreen(
@@ -136,10 +132,6 @@ class FeatureOnBoardingActivity : AppCompatActivity() {
     private fun configureGeneralOnboardingViews() {
         mBinding.featureFragmentContainer.visibility = View.GONE
         configurePagerAdapter()
-
-        mBinding.pageindicator.count = 3
-        mBinding.pageindicator.setAnimationType(AnimationType.WORM)
-
     }
 
     fun updateStatusColor(@ColorRes colorId: Int) {

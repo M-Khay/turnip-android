@@ -56,11 +56,6 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             mBinding.editIcon.visibility = View.GONE
         }
 
-        if (AuthPrefsUtil.isPrimaryClubAiSubscribed().not()) {
-            mBinding.aiPro.visibility =View.GONE
-            mBinding.aiProIcon.visibility =View.GONE
-        }
-
         Glide.with(requireContext()).load(clubDetails.thumbnailUrl)
             .transform(CenterCrop(), RoundedCorners(76))
             .into(mBinding.clubIcon)
@@ -118,10 +113,6 @@ class ClubOptionsDialog( private val clubDetails: ClubDetails, private val membe
             dismiss()
         }
 
-        mBinding.aiPro.setOnClickListener {
-            (parentFragment as? ClubDetailsFragment)?.launchManageSubscription()
-            dismiss()
-        }
     }
 
     companion object {

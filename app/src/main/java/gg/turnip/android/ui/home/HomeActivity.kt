@@ -48,7 +48,6 @@ import gg.turnip.android.network.data.EditFeatureResponse
 import gg.turnip.android.network.data.SyncFCMTokenRequest
 import gg.turnip.android.ui.BaseLoginActivity
 import gg.turnip.android.ui.onBoarding.UserOnBoardingActivity
-import gg.turnip.android.ui.onBoarding.ZapIntroductionFragment
 import gg.turnip.android.util.Constants.FCM_TOKEN
 import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
@@ -250,7 +249,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         if (hasRoomAccess) {
             mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
         }
-        if (Prefs.getBoolean(FEATURE_ZAPS).not()) {
+        if (true || Prefs.getBoolean(FEATURE_ZAPS).not()) {
             mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
             mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
             mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
@@ -419,22 +418,12 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     private fun updateViewsWithTabsFeatureFlag() {
         if (AuthUtils.isUserTokenPresent()) {
             mBinding.loginZapsFeedView.root.visibility = View.GONE
-        } else if (Prefs.getBoolean(FEATURE_ZAPS)){
+        } else if (false && Prefs.getBoolean(FEATURE_ZAPS)){
             mBinding.loginZapsFeedView.root.visibility = View.VISIBLE
         }
         // if contact list is not synced yet.
-        checkForPendingDeepLinks()
+        //checkForPendingDeepLinks()
     }
-
-    private fun checkForPendingDeepLinks() {
-        Handler(Looper.getMainLooper()).postDelayed({
-        if (isFinishing.not() && supportFragmentManager.findFragmentByTag(ZapIntroductionFragment.TAG)?.isVisible != true)
-            Util.openLink?.let {
-                openAppLinks(it)
-                Util.openLink = null
-            }},500)
-    }
-
 
     private fun onMeDataReceived(it: StatefulResult<LiveEvent<MeResponse>>) {
         when (it) {
@@ -456,7 +445,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
                     updateUserProfileOnMixPanel(this)
-                    if (Prefs.getBoolean(FEATURE_ZAPS)) {
+                    if (false && Prefs.getBoolean(FEATURE_ZAPS)) {
                         getAllCoverClassListAvailableForUser()
                     }
                 }
@@ -569,7 +558,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     }
 
     private fun openAppLinks(deeplink: String?): Boolean {
-        val isZapEnabled :Boolean = Prefs.getBoolean(FEATURE_ZAPS)
+        val isZapEnabled :Boolean = false
         return if (deeplink == null) {
             false
         } else if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {

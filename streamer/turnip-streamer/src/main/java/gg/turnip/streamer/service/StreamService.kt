@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.Intent.FILL_IN_DATA
+import android.content.pm.ServiceInfo
+import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
 import android.content.res.Configuration
 import android.content.res.Resources
 import android.media.projection.MediaProjectionManager
@@ -12,6 +14,7 @@ import android.os.*
 import android.provider.Settings
 import android.view.OrientationEventListener
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.LifecycleService
@@ -862,7 +865,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         .build()
 
                     with(NotificationManagerCompat.from(this)) {
-                        startForeground(NOTIFICATION, notification)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                        } else {
+                            startForeground(NOTIFICATION, notification)
+                        }
                         notify(NOTIFICATION, notification)
                     }
                 }
@@ -881,7 +888,11 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                         .build()
 
                     with(NotificationManagerCompat.from(this)) {
-                        startForeground(NOTIFICATION, notification)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                            startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                        } else {
+                            startForeground(NOTIFICATION, notification)
+                        }
                         notify(NOTIFICATION, notification)
                     }
                 }
@@ -905,9 +916,15 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 .setOngoing(true)
                 .build()
 
+
+
             with(NotificationManagerCompat.from(this)) {
-                startForeground(NOTIFICATION, notification)
-                notify(RECRODER_NOTIFICATION_ID, notification)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                } else {
+                    startForeground(NOTIFICATION, notification)
+                }
+                notify(NOTIFICATION, notification)
             }
 
 
@@ -928,8 +945,12 @@ class StreamService : LifecycleService(), ConnectCheckerRtmp {
                 .build()
 
             with(NotificationManagerCompat.from(this)) {
-                startForeground(NOTIFICATION, notification)
-                notify(RECRODER_NOTIFICATION_ID, notification)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+                } else {
+                    startForeground(NOTIFICATION, notification)
+                }
+                notify(NOTIFICATION, notification)
             }
 
 

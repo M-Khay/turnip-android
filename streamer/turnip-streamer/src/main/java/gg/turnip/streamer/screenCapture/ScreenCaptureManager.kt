@@ -47,6 +47,16 @@ class ScreenCaptureManager(
         width = (width / scale).toInt()
         height = (height / scale).toInt()
     }
+    
+    val mediaProjectionCallback = object  : MediaProjection.Callback() {
+        override fun onStop() {
+            super.onStop()
+        }
+
+        override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
+            super.onCapturedContentVisibilityChanged(isVisible)
+        }
+    }
 
     /**
      * Display the content on the provided Surface
@@ -58,6 +68,7 @@ class ScreenCaptureManager(
         handler: Handler? = null,
         callback: VirtualDisplay.Callback? = null
     ) {
+        mediaProjection.registerCallback(mediaProjectionCallback, null)
         vDisplay = mediaProjection.createVirtualDisplay(
             "Capturing Display",
             width, height, density,
@@ -92,6 +103,8 @@ class ScreenCaptureManager(
     }
 
     fun stopCapture() {
+        mediaProjection.unregisterCallback(mediaProjectionCallback)
+
         mediaProjection.stop()
         listener?.captureStopped()
     }

@@ -185,28 +185,6 @@
                     app:srcCompat="@drawable/ic_report" />
 
                 <TextView
-                    android:id="@+id/ai_pro"
-                    style="@style/SpaceSemiBold16spWhiteNormal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="@string/manage_subsrciption"
-                    app:layout_constraintBottom_toBottomOf="@+id/ai_pro_icon"
-                    app:layout_constraintStart_toEndOf="@+id/ai_pro_icon"
-                    app:layout_constraintTop_toTopOf="@+id/ai_pro_icon" />
-
-                <ImageView
-                    android:id="@+id/ai_pro_icon"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginTop="@dimen/twenty_dp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/report_icon"
-                    app:srcCompat="@drawable/crown_small" />
-
-
-                <TextView
                     android:id="@+id/setting"
                     style="@style/SpaceSemiBold16spWhiteNormal"
                     android:layout_width="wrap_content"
@@ -224,7 +202,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="@dimen/twenty_dp"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/ai_pro"
+                    app:layout_constraintTop_toBottomOf="@+id/report_icon"
                     app:srcCompat="@drawable/ic_setting" />
 
                 <ImageView
@@ -234,11 +212,11 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="@dimen/twenty_dp"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/logout_icon"
+                    app:layout_constraintTop_toBottomOf="@+id/setting_icon"
                     app:srcCompat="@drawable/ic_delete"
-                    android:tint="@color/turnip_danger"
                     android:visibility="gone"
-                    android:backgroundTint="@color/turnip_grey_darkest" />
+                    android:backgroundTint="@color/turnip_grey_darkest"
+                    app:tint="@color/turnip_danger" />
 
                 <TextView
                     android:id="@+id/delete_club"

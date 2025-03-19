@@ -119,8 +119,7 @@ dependencies {
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
     implementation "com.squareup.okhttp3:logging-interceptor:$logging_interceptor"
     implementation 'com.facebook.stetho:stetho-okhttp3:1.5.1'
-    implementation 'jp.wasabeef:glide-transformations:4.0.0'
-    implementation 'com.amulyakhare:com.amulyakhare.textdrawable:1.0.1'
+    implementation 'io.github.mores:textdrawable:1.0.1'
     implementation 'com.google.mlkit:face-detection:16.1.5'
     implementation "com.airbnb.android:lottie:$lottieVersion"
 

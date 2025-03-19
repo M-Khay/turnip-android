@@ -50,9 +50,7 @@ private val DEFAULT_COUNTRY_CODE = "in"
 class UserOnBoardingActivity :
     SyncContactListFragment.SyncContactFragmentListListener,
     FollowUserRecommendationFragment.FollowUserRecommendationFragmentListener,
-    AddBestiesFragment.AddBestieFragmentListener,
-    PNPermissionFragment.PNPermissionFragmentListener,
-    ZapIntroductionFragment.ZapIntroductionFragmentListener, BaseLoginActivity() {
+    AddBestiesFragment.AddBestieFragmentListener, BaseLoginActivity() {
 
     lateinit var mBinding: ActivityUserOnboardingBinding
     val userOnboardingViewModel: UserOnboardingViewModel by viewModels()
@@ -100,10 +98,6 @@ class UserOnBoardingActivity :
         if (OnboardingUtils.getHasUserOnboarded()) {
             syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
         }
-    }
-
-    override fun onBackPressed() {
-        //super.onBackPressed()
     }
 
     private fun wireObserver() {
@@ -370,26 +364,11 @@ class UserOnBoardingActivity :
 
             }
         } else {
-            showZapIntroductionFragment()
-        }
-    }
-
-    override fun showZapIntroductionFragment() {
-        if (OnboardingUtils.shouldShowZapIntroductionFragment(viewModel)) {
-            mBinding.onboardingNavHostContainer.visibility = View.VISIBLE
-            supportFragmentManager.commit {
-                replace(
-                    R.id.onboarding_nav_host_container,
-                    ZapIntroductionFragment(),
-                    ZapIntroductionFragment.TAG
-                )
-            }
-        } else {
             finishAdditionalOnboardingAndRestartApp()
         }
     }
 
-    override fun finishAdditionalOnboardingAndRestartApp() {
+    fun finishAdditionalOnboardingAndRestartApp() {
         //todo
 //        mBinding.onboardingNavHostContainer.visibility = View.GONE
 //        val zapIntroFragment: Fragment? = supportFragmentManager.findFragmentByTag( ZapIntroductionFragment.TAG)

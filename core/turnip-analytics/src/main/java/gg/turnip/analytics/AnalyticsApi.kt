@@ -1,6 +1,7 @@
 package gg.turnip.analytics
 
 import android.content.Context
+import androidx.annotation.Keep
 import org.json.JSONObject
 import java.util.Currency
 
@@ -49,5 +50,7 @@ interface AnalyticsApi {
     fun getMixpanelUserId() : String
 }
 
+@Keep
 data class Trait(val key: String, val value: String)
+@Keep
 data class Property(val key: String, val value: String)

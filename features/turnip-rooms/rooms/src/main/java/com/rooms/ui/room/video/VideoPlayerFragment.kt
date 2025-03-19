@@ -12,6 +12,7 @@ import androidx.navigation.fragment.navArgs
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentVideoPlayerBinding
+import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
@@ -83,7 +84,7 @@ class VideoPlayerFragment : DialogFragment(R.layout.fragment_video_player) {
         }
 
         return ProgressiveMediaSource.Factory(dataSourceFactory)
-            .createMediaSource(Uri.parse(fileUri))
+            .createMediaSource(MediaItem.fromUri(Uri.parse(fileUri)))
     }
 
 

@@ -2,9 +2,11 @@ package gg.turnip.analytics
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.Keep
 import com.mixpanel.android.mpmetrics.MixpanelAPI
 import org.json.JSONObject
 
+@Keep
 class MixpanelLogger {
 
     private var mMixpanel: MixpanelAPI? = null

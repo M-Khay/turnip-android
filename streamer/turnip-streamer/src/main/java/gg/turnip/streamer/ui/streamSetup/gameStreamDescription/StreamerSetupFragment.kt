@@ -287,7 +287,13 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
                 onClickSwitchFb(isChecked)
             }
 
+
         mBinding.switchRTMP.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (isChecked && mBinding.rtmpDetails.visibility == View.VISIBLE) {
+                return@setOnCheckedChangeListener
+            }
+            Log.d(TAG, "setOnCheckedChangeListener: $isChecked")
+
                 //doing this because while coming back from landscape switch listeners are automatically
                 if (!buttonView.isPressed) {
                     return@setOnCheckedChangeListener
@@ -366,11 +372,11 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
     }
 
     private fun setupCustomRTMP() {
-        sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]?.let {
-            val account = it[0]
-            mBinding.rtmpUrl.text = account.rtmpUrl
-            mBinding.rtmpKey.text = account.streamkey
-        }
+//        sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]?.let {
+//            val account = it[0]
+//            mBinding.rtmpUrl.text = account.rtmpUrl
+//            mBinding.rtmpKey.text = account.streamkey
+//        }
     }
 
     private fun onClickSwitchYt(isChecked: Boolean) {
@@ -435,10 +441,13 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
             true -> {
                 if (AuthUtils.isUserTokenPresent().not()) {
                     initiateLogin()
+                    Log.d(TAG, "onClickSwitchRTMP: change value")
                     mBinding.switchRTMP.isChecked = false
                 } else if (mBinding.rtmpUrl.text.isNullOrEmpty() || mBinding.rtmpKey.text.isNullOrEmpty()) {
                     AddCustomRTMPBottomSheet.newInstance(null, null)
                         .show(childFragmentManager, "custom_rtmp_bottomsheet")
+                    Log.d(TAG, "onClickSwitchRTMP: change value")
+
                     mBinding.switchRTMP.isChecked = false
                 } else {
                     addRTMPtoSelectedAccount()
@@ -468,7 +477,6 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
         val rtmpAccounts =
             sharedViewModel.streamingAccounts[StreamerSharedViewModel.StreamingPlatform.CUSTOM]
         sharedViewModel.selectedStreamingPlatform.add(StreamerSharedViewModel.StreamingPlatform.CUSTOM)
-        Log.d(TAG, "onClickSwitchRTMP: rtmpAccounts $rtmpAccounts")
         if (rtmpAccounts?.size != 0) {
             sharedViewModel.setSelectedAccount(
                 StreamerSharedViewModel.StreamingPlatform.CUSTOM,
@@ -508,6 +516,7 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
     }
 
     private fun unSelectOtherOptions(enableTwitch : Boolean, enableFB : Boolean, enableYT : Boolean, enableCustom : Boolean) {
+        Log.d(TAG, "switchRTMP: ")
         if (!enableCustom && sharedViewModel.isCustomRtmpSelected.value == true) {
             mBinding.switchRTMP.isChecked = false
             onClickSwitchRTMP(false)
@@ -765,6 +774,7 @@ class StreamerSetupFragment : BaseNavFragment(R.layout.fragment_stream_setup), F
         })
 
         sharedViewModel.isCustomRtmpSelected.observe(viewLifecycleOwner, Observer {
+            Log.d(TAG, "wireObserver: isCustomRtmpSelected isChecked")
             mBinding.switchRTMP.isChecked = it
             if (it) {
                 addRTMPtoSelectedAccount()

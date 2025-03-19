@@ -27,6 +27,7 @@ import com.bumptech.glide.request.target.Target
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.TurnipParentZapViewBinding
 import com.google.android.exoplayer2.ExoPlaybackException
+import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.PlaybackParameters
 import com.google.android.exoplayer2.Player
 import com.google.android.exoplayer2.SimpleExoPlayer
@@ -471,7 +472,7 @@ class TurnipParentZapView @JvmOverloads constructor(
 
 
     fun removeVideoView(playerView: PlayerView) {
-        originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
+        //originalZapVideoPlayer?.removeListener(originalPlayerEventListener)
 //        binding.mediaContainer.removeView(playerView)
 //        binding.mediaContainer.visibility = View.GONE
 //        binding.ThumbnailImageOriginalZapView.visibility = View.VISIBLE
@@ -486,9 +487,9 @@ class TurnipParentZapView @JvmOverloads constructor(
         val fileUrl = parentZapDetails?.fileUrl
         fileUrl?.let {
             val videoSource = ProgressiveMediaSource.Factory(dataSourceFactory)
-                .createMediaSource(Uri.parse(fileUrl))
+                .createMediaSource(MediaItem.fromUri(Uri.parse(fileUrl)))
             originalZapVideoPlayer?.prepare(videoSource)
-            originalZapVideoPlayer?.addListener(originalPlayerEventListener)
+            //originalZapVideoPlayer?.addListener(originalPlayerEventListener)
             originalZapVideoPlayer?.playWhenReady = true
         }
     }
@@ -582,36 +583,6 @@ class TurnipParentZapView @JvmOverloads constructor(
                 }
             })
         }
-    }
-
-    val originalPlayerEventListener = object : Player.EventListener {
-        override fun onTimelineChanged(timeline: Timeline, manifest: Any?, reason: Int) {}
-        override fun onTracksChanged(
-            trackGroups: TrackGroupArray, trackSelections: TrackSelectionArray
-        ) {
-        }
-
-        override fun onLoadingChanged(isLoading: Boolean) {}
-        override fun onPlayerStateChanged(playWhenReady: Boolean, playbackState: Int) {
-            when (playbackState) {
-                Player.STATE_BUFFERING -> {}
-                Player.STATE_ENDED -> {
-                    originalZapVideoPlayer?.seekTo(0)
-                }
-                Player.STATE_IDLE -> {}
-                Player.STATE_READY -> {
-                    startShowingVideo()
-                }
-                else -> {}
-            }
-        }
-
-        override fun onRepeatModeChanged(repeatMode: Int) {}
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {}
-        override fun onPlayerError(error: ExoPlaybackException) {}
-        override fun onPositionDiscontinuity(reason: Int) {}
-        override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {}
-        override fun onSeekProcessed() {}
     }
 
     fun closeAllOpenFloatingViews() {

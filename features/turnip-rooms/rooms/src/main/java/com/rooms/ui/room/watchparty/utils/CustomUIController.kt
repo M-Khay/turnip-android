@@ -13,7 +13,6 @@ import com.example.rooms_ui.R
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.PlayerConstants.PlayerState
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.YouTubePlayer
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.AbstractYouTubePlayerListener
-import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.YouTubePlayerFullScreenListener
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.YouTubePlayerTracker
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.utils.loadOrCueVideo
 import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.views.YouTubePlayerView
@@ -33,7 +32,7 @@ class CustomUIController(
     private val actions : VideoCustomActions,
     private val lifecycle: Lifecycle
 ) :
-    AbstractYouTubePlayerListener(), YouTubePlayerFullScreenListener {
+    AbstractYouTubePlayerListener() {
     // panel is used to intercept clicks on the WebView, I don't want the user to be able to click the WebView directly.
     private var panel: View? = null
     private var progressbar: View? = null
@@ -177,8 +176,8 @@ class CustomUIController(
     }
 
     fun toggleFullScreen() {
-        if (fullscreen) youTubePlayerView.exitFullScreen() else youTubePlayerView.enterFullScreen()
-        fullscreen = !fullscreen
+//        if (fullscreen) youTubePlayerView.exitFullScreen() else youTubePlayerView.enterFullScreen()
+//        fullscreen = !fullscreen
     }
 
     private fun actionTogglePlay(play: Boolean, syncToDB: Boolean) {
@@ -212,7 +211,7 @@ class CustomUIController(
         Log.d(TAG, "onReady: ")
         this.youTubePlayer = youTubePlayer
         youTubePlayer.addListener(playerTracker)
-        youTubePlayerView.addFullScreenListener(this)
+        //youTubePlayerView.addFullScreenListener(this)
         progressbar?.visibility = View.GONE
 
         toPlayOnReady?.let {
@@ -292,14 +291,14 @@ class CustomUIController(
 
     }
 
-    override fun onYouTubePlayerEnterFullScreen() {
+    fun onYouTubePlayerEnterFullScreen() {
         val viewParams = playerUi.layoutParams
         viewParams.height = ViewGroup.LayoutParams.MATCH_PARENT
         viewParams.width = ViewGroup.LayoutParams.MATCH_PARENT
         playerUi.layoutParams = viewParams
     }
 
-    override fun onYouTubePlayerExitFullScreen() {
+    fun onYouTubePlayerExitFullScreen() {
         val viewParams = playerUi.layoutParams
         viewParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
         viewParams.width = ViewGroup.LayoutParams.MATCH_PARENT

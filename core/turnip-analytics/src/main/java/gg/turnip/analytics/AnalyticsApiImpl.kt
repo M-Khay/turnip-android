@@ -2,12 +2,14 @@ package gg.turnip.analytics
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.Keep
 import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
 import org.json.JSONObject
 import java.util.Currency
 
+@Keep
 object AnalyticsApiImpl : AnalyticsApi {
 
     var fbEventsLogger: AppEventsLogger? = null

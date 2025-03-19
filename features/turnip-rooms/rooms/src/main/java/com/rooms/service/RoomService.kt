@@ -49,10 +49,8 @@ import gg.turnip.analytics.AnalyticsApiImpl
 import gg.turnip.analytics.Property
 import gg.turnip.auth.util.AuthPrefsUtil
 import gg.turnip.auth.util.Prefs
-import gg.turnip.chats_api.ChatsManagerApi
 import gg.turnip.chats_api.data.Message
 import gg.turnip.chats_api.data.UserInfo
-import gg.turnip.chats_api.listener.ChatsApiListener
 import gg.turnip.crash_reporting.TurnipCrashReportingApi
 import gg.turnip.platform.TurnipPlatformApiImpl
 import gg.turnip.realtime.EventType
@@ -73,12 +71,11 @@ import kotlinx.coroutines.launch
 import kotlin.coroutines.CoroutineContext
 
 
-class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
+class RoomService : LifecycleService(), RoomAPIListener {
 
     private var notificationBuilder: NotificationCompat.Builder? = null
     private lateinit var notificationManager: NotificationManager
     private var mRoomManager: RoomManager? = null
-    private var mChatsManager: ChatsManagerApi? = null
     private lateinit var mChannelKey: String
     private lateinit var mChannelName: String
     private lateinit var mThumnailUrl: String
@@ -154,11 +151,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
 
 
     private fun setChatUserAttributes() {
-        mChatsManager?.setUserAttributes(
-            Prefs.getString(Constants.FIRST_NAME), Prefs.getString(LAST_NAME), Prefs.getString(
-                PROFILE_PIC
-            )
-        )
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -211,7 +203,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
                 val data = intent.extras
                 if (data != null) {
                     val receivedMessage = data.getString(MESSAGE_KEY, "")
-                    sendChatMessage(Message(receivedMessage, System.currentTimeMillis()))
                 }
             }
             RoomAction.JOIN_ROOM_FOR_ID.name -> {
@@ -252,7 +243,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         scope.launch {
             TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
         }
-        mChatsManager?.leaveAndReleaseChannel()
     }
 
     //TODO 1 : from actual
@@ -308,17 +298,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
         }
     }
 
-    private fun joinChatChannel(intent: Intent) {
-
-        val data = intent.extras
-        if (data != null) {
-            val mChannelName = data.getString(ROOM_ID, "")
-            val rtmToken = data.getString(RTM_TOKEN, "")
-            mChatsManager?.loginAndJoinChannel(
-                mChannelName, rtmToken
-            )
-        }
-    }
 
     private fun subscribeToPusherEvent() {
         pusherEventDisposable = PusherEventListener.getRoomPusherEventObservable()
@@ -767,53 +746,6 @@ class RoomService : LifecycleService(), RoomAPIListener, ChatsApiListener {
             )
         }
 
-    }
-
-    override fun onChatMessageReceived(message: Message?, userInfo: UserInfo?) {
-        // save data into DB.
-        TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
-            ChatMessages(
-                id = 0,
-                roomId = mRoomId,
-                message = message?.text,
-                timeStamp = message?.timeStamp,
-                profilePic = userInfo?.thumbnailImage,
-                userName = userInfo?.firstName,
-                pushKey = null,
-                deleted = false
-            )
-        )
-    }
-
-    override fun clearLastChannelChats() {
-        scope.launch {
-            TurnipRoomDatabaseClient.instance.chatMessageDao().deleteAll()
-        }
-    }
-
-    override fun onChatLoginSuccess() {
-        setChatUserAttributes()
-    }
-
-    private fun sendChatMessage(message: Message?) {
-        message?.let {
-            mChatsManager?.sendChannelMessage(it)
-            val userInfo = mChatsManager?.getUserAttributes()
-            scope.launch {
-                TurnipRoomDatabaseClient.instance.chatMessageDao().insertNewMessage(
-                    ChatMessages(
-                        id = 0,
-                        roomId = mRoomId,
-                        message = message.text,
-                        timeStamp = message.timeStamp,
-                        profilePic = userInfo?.thumbnailImage,
-                        userName = userInfo?.firstName,
-                        pushKey = null,
-                        deleted = false
-                    )
-                )
-            }
-        }
     }
 
     val publisherList : MutableList<RoomMemberInfo> = mutableListOf()

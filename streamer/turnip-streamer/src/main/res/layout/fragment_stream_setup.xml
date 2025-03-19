@@ -750,6 +750,7 @@
                         android:gravity="center"
                         android:theme="@style/Theme.AppCompat"
                         android:thumb="@null"
+                        android:saveEnabled="false"
                         app:track="@null" />
                 </RelativeLayout>
 

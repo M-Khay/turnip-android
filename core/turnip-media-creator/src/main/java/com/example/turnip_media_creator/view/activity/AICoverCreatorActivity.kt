@@ -61,7 +61,6 @@ import com.google.mlkit.vision.face.FaceDetection
 import com.google.mlkit.vision.face.FaceDetectorOptions
 import com.turnipstyle.UiUtil.dpToPx
 import gg.turnip.auth.util.AuthPrefsUtil
-import jp.wasabeef.glide.transformations.BlurTransformation
 import java.io.IOException
 
 const val BLUR_RADIUS_COVER = 200
@@ -155,7 +154,7 @@ class AICoverCreatorActivity : FragmentActivity() {
     private fun setUpView(properties: AiProperties?) {
         properties?.let {
             Glide.with(baseContext).load(coverUrl).transform(RoundedCorners(dpToPx(16f,this))).into(mBinding.coverImage)
-            Glide.with(baseContext).load(coverUrl).apply(bitmapTransform( BlurTransformation(BLUR_RADIUS_COVER))).into(mBinding.backgroundImage)
+            Glide.with(baseContext).load(coverUrl).into(mBinding.backgroundImage)
             addViewForCharacterSelection(it.faceList)
             mBinding.createCta.setOnClickListener {
                 onCreateFantasyClicked()

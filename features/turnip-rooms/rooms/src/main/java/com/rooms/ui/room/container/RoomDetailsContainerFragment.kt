@@ -30,6 +30,7 @@ import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentRoomDetailsContainerBinding
+import com.pierfrancescosoffritti.androidyoutubeplayer.core.player.listeners.FullscreenListener
 import com.rooms.appState.PusherEventListener
 import com.rooms.firebaseDatabase.data.PollInfoData
 import com.rooms.firebaseDatabase.data.WatchPartyResponse
@@ -212,7 +213,13 @@ class RoomDetailsContainerFragment : BaseNavFragment(R.layout.fragment_room_deta
         customPlayerUiController?.playVideoOnReady(youtubeID, playerInfo)
 
         mBinding.youtubePlayerView.addYouTubePlayerListener(customPlayerUiController!!)
-        mBinding.youtubePlayerView.addFullScreenListener(customPlayerUiController!!)
+        mBinding.youtubePlayerView.addFullscreenListener(object : FullscreenListener {
+            override fun onEnterFullscreen(fullscreenView: View, exitFullscreen: () -> Unit) {
+            }
+
+            override fun onExitFullscreen() {
+            }
+        })
 
     }
 

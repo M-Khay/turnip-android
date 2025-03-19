@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -246,10 +247,10 @@ class StreamerNavHostFragment : Fragment(), ActivityCompat.OnRequestPermissionsR
     override fun onResume() {
         super.onResume()
         checkForUpdate()
-        requireContext().registerReceiver(broadcastReceiver, IntentFilter().apply {
+        ContextCompat.registerReceiver(requireContext(), broadcastReceiver, IntentFilter().apply {
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STARTED.action)
             addAction(ScreenCaptureManager.ScreenCaptureStatusBroadcast.ACTION_CAPTURE_STOPPED.action)
-        })
+        }, ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
 

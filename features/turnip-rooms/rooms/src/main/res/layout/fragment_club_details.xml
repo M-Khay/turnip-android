@@ -409,82 +409,6 @@
                             app:layout_constraintTop_toTopOf="parent" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/addInterestContainer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@color/colorPrimaryDark"
-                        android:padding="@dimen/sixteen_dp"
-                        android:visibility="gone"
-                        android:layout_marginTop="@dimen/sixteen_dp"
-                        app:layout_constraintTop_toBottomOf="@id/follow_request_container">
-
-
-                        <TextView
-                            android:id="@+id/addInterestTitle"
-                            style="@style/Space14spWhiteBold"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/sixteen_dp"
-                            android:text="@string/add_interest_title"
-                            app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintEnd_toStartOf="@id/addInterestButton"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <TextView
-                            android:id="@+id/addInterestButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/add_interest_text"
-                            android:paddingTop="@dimen/nine_dp"
-                            android:paddingBottom="@dimen/nine_dp"
-                            android:paddingEnd="@dimen/sixteen_dp"
-                            style="@style/RubikMedium14spWhite"
-                            android:paddingStart="@dimen/sixteen_dp"
-                            android:background="@drawable/background_rounded_corner_gray_black_16dp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
-                    <androidx.constraintlayout.widget.ConstraintLayout
-                        android:id="@+id/myInterestContainer"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:visibility="gone"
-                        android:layout_marginTop="@dimen/sixteen_dp"
-                        android:background="@color/transparent"
-                        app:layout_constraintTop_toBottomOf="@id/follow_request_container">
-
-
-                        <TextView
-                            android:id="@+id/myInterestTitle"
-                            style="@style/Rubik16spWhiteNormal"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginEnd="@dimen/sixteen_dp"
-                            android:text="@string/add_interest_title"
-                            android:layout_marginStart="@dimen/sixteen_dp"
-                            app:layout_constraintEnd_toStartOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
-
-                        <androidx.recyclerview.widget.RecyclerView
-                            android:id="@+id/myInterestRV"
-                            style="@style/RubikMedium14spWhite"
-                            android:layout_marginStart="@dimen/sixteen_dp"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="@dimen/four_dp"
-                            app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/myInterestTitle" />
-
-
-                    </androidx.constraintlayout.widget.ConstraintLayout>
-
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
             </com.google.android.material.appbar.CollapsingToolbarLayout>
@@ -527,19 +451,6 @@
                     android:layout_height="wrap_content">
 
                     <TextView
-                        android:id="@+id/zapsListTitle"
-                        style="@style/Space16spWhiteLightBold"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:lineHeight="@dimen/twenty_dp"
-                        android:paddingEnd="@dimen/sixteen_dp"
-                        android:text="@string/zaps_text"
-                        android:textColor="@drawable/selector_text_color_white_70_opacity_white"
-                        android:visibility="invisible"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
-                    <TextView
                         android:id="@+id/roomsListTitle"
                         style="@style/Space16spWhiteLightBold"
                         android:layout_width="wrap_content"
@@ -548,7 +459,7 @@
                         android:text="@string/all_rooms"
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         android:visibility="invisible"
-                        app:layout_constraintStart_toEndOf="@id/zapsListTitle"
+                        app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView
@@ -561,7 +472,7 @@
                         android:text="@string/sneak_peak"
                         android:textColor="@drawable/selector_text_color_white_70_opacity_white"
                         android:visibility="gone"
-                        app:layout_constraintStart_toEndOf="@id/zapsListTitle"
+                        app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
                     <TextView

@@ -2,7 +2,10 @@
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application android:requestLegacyExternalStorage="true">
-        <service android:name="com.rooms.service.RoomService" android:exported="false" />
+        <service android:name="com.rooms.service.RoomService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+            />
         <service android:name="com.rooms.service.ChatFileUploadService" android:exported="false" />
     </application>
 </manifest>

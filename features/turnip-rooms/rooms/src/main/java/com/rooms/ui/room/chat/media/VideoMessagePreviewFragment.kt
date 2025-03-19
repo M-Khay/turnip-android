@@ -17,6 +17,7 @@ import androidx.fragment.app.viewModels
 import by.kirich1409.viewbindingdelegate.viewBinding
 import com.example.rooms_ui.R
 import com.example.rooms_ui.databinding.FragmentVideoMessagePreviewBinding
+import com.google.android.exoplayer2.MediaItem
 import com.google.android.exoplayer2.SimpleExoPlayer
 import com.google.android.exoplayer2.source.MediaSource
 import com.google.android.exoplayer2.source.ProgressiveMediaSource
@@ -248,7 +249,7 @@ class VideoMessagePreviewFragment : DialogFragment(R.layout.fragment_video_messa
         val dataSourceFactory = DefaultDataSourceFactory(requireContext(), "turnip")
 
         return ProgressiveMediaSource.Factory(dataSourceFactory)
-            .createMediaSource(Uri.parse(fileUri))
+            .createMediaSource(MediaItem.fromUri(Uri.parse(fileUri)))
 
     }
 

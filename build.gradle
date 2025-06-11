@@ -48,7 +48,9 @@ buildscript {
 allprojects {
     repositories {
         google()
+        mavenCentral()
         jcenter()
+        maven { url "https://maven.aliyun.com/nexus/content/repositories/jcenter" } // fallback mirror
         maven {
             url 'https://jitpack.io'
         }

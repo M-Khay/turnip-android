@@ -47,7 +47,7 @@ class AttributionApiImpl(private val appContext: Context) : AttributionApi {
                         // since zaps are on first tab,
                         // and if deeplink contains clubs/profile link then first tab should be selected.
                         App.getAPI(AppApi::class.java)
-                            ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED.value)
+                            ?.shouldOverrideSelectedTabTo(HomeActivityAdapter.TabName.ROOM.value)
                     } else if ((deepLink.toString()
                             .contains(Constants.ROOM_DEEP_LINK_HOST) || deepLink.toString()
                             .contains(Constants.CLUB_DEEP_LINK_HOST))

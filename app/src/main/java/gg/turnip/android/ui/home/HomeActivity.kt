@@ -31,7 +31,6 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.rooms.impl.TurnipRoomAPI
 import com.rooms.network.remote.data.MeResponse
 import com.rooms.ui.navcontainer.RoomContainerFragment
-import com.rooms.ui.navcontainer.ZapContainerFragment
 import com.rooms.ui.signInDialog.SignInDialogFragment
 import com.rooms.ui.zap.ZapEventTrackerHelper
 import com.rooms.ui.zap.data.AppDeepLinks
@@ -111,49 +110,20 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
                 when (position) {
-                    0 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                    1 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.explore_zap
-                    2 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.notification
-                    3 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
-                    4 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
+                    0 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
+                    1 -> mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_streamer
                 }
             }
         })
         mBinding.bottomNavigationMenu.setOnNavigationItemSelectedListener {
             when (it.itemId) {
-                R.id.navigation_zap -> {
-                    previousTab = it.itemId
-                    if (mBinding.viewPager.currentItem == 0) {
-                        fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_FRIEND_FEED)
-                    }
-                    mBinding.viewPager.setCurrentItem(0, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
-                R.id.explore_zap -> {
-                    previousTab = it.itemId
-                    if (mBinding.viewPager.currentItem == 1) {
-                        fragmentsAdapter?.refreshPageOnSameTabClick(HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED)
-                    }
-                    mBinding.viewPager.setCurrentItem(1, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
-                R.id.notification -> {
-                    mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).icon =
-                        ResourcesCompat.getDrawable(
-                            resources,
-                            R.drawable.bottom_navigation_notification_read_selector,
-                            null
-                        )
-                    mBinding.viewPager.setCurrentItem(2, false)
-                    return@setOnNavigationItemSelectedListener true
-                }
                 R.id.navigation_room -> {
-                    mBinding.viewPager.setCurrentItem(3, false)
+                    mBinding.viewPager.setCurrentItem(0, false)
                     return@setOnNavigationItemSelectedListener true
 
                 }
                 R.id.navigation_streamer -> {
-                    mBinding.viewPager.setCurrentItem(4, false)
+                    mBinding.viewPager.setCurrentItem(1, false)
                     return@setOnNavigationItemSelectedListener true
                 }
             }
@@ -185,7 +155,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     if (deepLinkResult.deepLink.getStringValue("is_deferred") == "false") {
                                 Handler(Looper.getMainLooper()).postDelayed({
                             openAppLinks(link)
-                        },if (fragmentsAdapter?.zapContainerFragment?.isInitialized() == true) 500 else 3000)
+                        },  3000)
                     }
                 }
             } else if (dlStatus == DeepLinkResult.Status.NOT_FOUND) {
@@ -216,9 +186,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     private fun setupDefaultTabsView() {
         setupViewPager()
-        mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
-        mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
-        mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
         mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_room).isVisible = true
         mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_streamer).isVisible = true
         mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
@@ -249,17 +216,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         if (hasRoomAccess) {
             mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
         }
-        if (true || Prefs.getBoolean(FEATURE_ZAPS).not()) {
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = false
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = false
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = false
-            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_room
-        } else {
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.navigation_zap).isVisible = true
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.explore_zap).isVisible = true
-            mBinding.bottomNavigationMenu.menu.findItem(R.id.notification).isVisible = true
-            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-        }
         if (AuthPrefsUtil.isUserTokenPresent()) {
             mBinding.bottomNavigationMenu.background =
                 resources.getDrawable(R.drawable.turnip_bottomnavigation_background)
@@ -274,11 +230,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
     // before showing the respective tab
     private fun shouldShowOverriddenTab(tabName: HomeActivityAdapter.TabName) {
         when (tabName) {
-            HomeActivityAdapter.TabName.ZAP_FRIEND_FEED, HomeActivityAdapter.TabName.ZAP_EXPLORE_FEED -> {
-                if (UserUtil.hasZapFeatureFlagEnabled()) {
-                    mBinding.viewPager.setCurrentItem(tabName.value, false)
-                }
-            }
             HomeActivityAdapter.TabName.ROOM -> {
                 if (UserUtil.hasRoomFeatureFlagEnabled()) {
                     mBinding.viewPager.setCurrentItem(tabName.value, false)
@@ -518,20 +469,7 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
                     }
                 }
 
-                InAppAction.OPEN_ZAP.action, InAppAction.OPEN_PROFILE.action, InAppAction.FOLLOW_REQUEST.action -> {
-                    if (UserUtil.hasZapFeatureFlagEnabled()) {
-                        if (mBinding.bottomNavigationMenu.selectedItemId != R.id.navigation_zap) {
-                            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-                        }
-                        supportFragmentManager.findFragmentByTag("f" + mBinding.viewPager.currentItem)
-                            ?.run {
-                                (this as? ZapContainerFragment)?.onNewIntent(intent)
-                            }
-                    } else {
-                        //do nothing
-                    }
 
-                }
                 else -> {
                     when (mBinding.viewPager.currentItem) {
                         3 -> {
@@ -564,18 +502,8 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
         } else if (deeplink == AppDeepLinks.OPEN_IN_APP.basePath && isZapEnabled) {
             mBinding.bottomNavigationMenu.selectedItemId = R.id.notification
              true
-        } else if (deeplink == AppDeepLinks.OPEN_FRIENDS_FEED.basePath && isZapEnabled) {
-            mBinding.bottomNavigationMenu.selectedItemId = R.id.navigation_zap
-            true
-        } else if (deeplink == AppDeepLinks.OPEN_EXPLORE_FEED.basePath && isZapEnabled) {
-            mBinding.bottomNavigationMenu.selectedItemId = R.id.explore_zap
-            true
         } else {
-            if (isZapEnabled) {
-                fragmentsAdapter?.zapContainerFragment?.value?.openAppDeepLink(deeplink)
-            } else {
-                fragmentsAdapter?.roomContainerFragment?.value?.launchDeepLink(deeplink)
-            }
+            fragmentsAdapter?.roomContainerFragment?.value?.launchDeepLink(deeplink)
             false
         }
     }

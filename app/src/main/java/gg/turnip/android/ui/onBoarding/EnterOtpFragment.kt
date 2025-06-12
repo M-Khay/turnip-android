@@ -233,7 +233,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 (requireActivity() as UserOnBoardingActivity).saveFeatureFlags(it.data.data.user.featureFlags)
                                 OnboardingUtils.saveHasVerifiedPhoneNumber()
                                 AuthPrefsUtil.setUserId(it.data.data.user.id)
-                                identifyAndSetUserPropertiesOnMixpanel(it.data.data.user.id)
                                 OnboardingUtils.saveUserOnboardedState(it.data.data.user.onboarded)
                                 it.data.data.clubs?.firstOrNull()?.let { primaryClub ->
                                         AuthPrefsUtil.savePrimaryClub(primaryClub)
@@ -248,7 +247,6 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
                                 if (it.data.data.user.onboarded) {
 //                                    startActivity(HomeActivity.getIntent(requireActivity()))
 //                                    requireActivity().finish()
-                                    Util.updateUserProfileOnMixPanel(requireActivity())
                                     (requireActivity() as UserOnBoardingActivity).syncContactsIfRequired(UserUtil.getUserContactListSharingPreference())
                                 } else {
                                     if (findNavController().currentDestination?.id == R.id.enterOtpFragment)
@@ -498,18 +496,7 @@ class EnterOtpFragment : BaseOnboardingFragment(R.layout.fragment_enter_otp) {
         }
     }
 
-    private fun identifyAndSetUserPropertiesOnMixpanel(userId: String) {
-        AnalyticsApiImpl.setMixpanelUserID(userId)
-        val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
-        if (acquisitionData.isEmpty().not()) {
-            val userProperties = JSONObject(acquisitionData)
-            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                ?.setMixPanelUserObjectOnce(JSONObject().put("acquisition_data", userProperties))
-            Prefs.putBoolean(Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,true)
-        }else{
-            Prefs.putBoolean(Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,false)
-        }
-    }
+
 
     fun gotoPhoneNumberSignupPage() {
         clickDismiss = true

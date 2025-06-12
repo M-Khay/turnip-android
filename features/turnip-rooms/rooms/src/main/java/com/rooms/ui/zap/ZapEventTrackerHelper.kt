@@ -34,7 +34,6 @@ import kotlin.math.roundToInt
 class ZapEventTrackerHelper(context: Context?) {
     private val mContext: Context?
     val firebaseTrackerProperties = mutableListOf<Property>()
-    val mixPanelTrackerProperties = JSONObject()
 
     companion object {
         val TAG = ZapEventTrackerHelper.javaClass.name
@@ -44,21 +43,15 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
-        mixPanelTrackerProperties.put("subscription_status", if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free" )
-        mixPanelTrackerProperties.put("subscription_tier", getSubscriptionTier() )
     }
 
     private fun addPropertyValues(property: String, value: String?) {
-        mixPanelTrackerProperties.put(property, value)
         value?.let {
             firebaseTrackerProperties.add(Property(property, it))
         }
     }
 
     private fun addPropertyValueLists(property: String, value: JsonArray) {
-        mixPanelTrackerProperties.put(property, value)
         firebaseTrackerProperties.add(Property(property, value.toString()))
     }
 
@@ -68,7 +61,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
 
@@ -103,7 +95,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
 
         AppsFlyerLib.getInstance().logEvent(mContext, "af_post_zap", null);
     }
@@ -133,7 +124,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackScreenShotEvent(
@@ -152,7 +142,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackScreenShotEventOnShareLinkBottomsheet(
@@ -172,7 +161,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackViewWidget(
@@ -195,7 +183,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackClickWidget(
@@ -218,7 +205,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackDismissWidget(
@@ -250,12 +236,10 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     
     private fun putJsonArray(tag: String, listOfStrings: JSONArray) {
-        mixPanelTrackerProperties.put(tag, listOfStrings)
     }
 
     fun trackInterestDetails(
@@ -283,7 +267,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     private fun addAnalyticsProperties(jsonObject: JsonObject) {
@@ -296,7 +279,6 @@ class ZapEventTrackerHelper(context: Context?) {
     private fun addPropertyValuesJson(key: String, json: JsonElement) {
         try {
             if (json.isJsonPrimitive) {
-                mixPanelTrackerProperties.put(key, json.asString)
             } else if (json.isJsonArray) {
                 val array = JSONArray()
                 json.asJsonArray.forEach {
@@ -307,9 +289,7 @@ class ZapEventTrackerHelper(context: Context?) {
                     }
                     array.put(newObject)
                 }
-                mixPanelTrackerProperties.put(key, array)
             } else if (json.isJsonObject) {
-                mixPanelTrackerProperties.put(key, json.asJsonObject)
             }
         } catch (e : Exception) {
             Log.e(TAG, "addPropertyValuesJson: ", )
@@ -349,7 +329,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackClickCreateZap(pageType: String) {
@@ -358,7 +337,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackClickViewZapReaction(
@@ -377,7 +355,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackAddZapReaction(
@@ -394,7 +371,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackAddZapBack(
@@ -415,7 +391,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     fun trackClickPostZap(
@@ -436,7 +411,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
 
 
         val eventParameters11 =  HashMap<String, Any>();
@@ -450,7 +424,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
 
@@ -502,7 +475,6 @@ class ZapEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
     }
 
     private fun getCardHeadersInArray(
@@ -531,7 +503,6 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
 
     }
 
@@ -540,7 +511,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
 
     }
 
@@ -556,7 +527,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
 
@@ -576,9 +547,7 @@ class ZapEventTrackerHelper(context: Context?) {
         getStringAsObject(analytics)?.let {
             addAnalyticsProperties(it)
         }
-        if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_CLICK_PN, mixPanelTrackerProperties)
-        }
+
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(
                 mContext,
@@ -605,9 +574,7 @@ class ZapEventTrackerHelper(context: Context?) {
         getStringAsObject(analytics)?.let {
             addAnalyticsProperties(it)
         }
-        if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(Analytics.TRACK_RECEIVE_PN, mixPanelTrackerProperties)
-        }
+
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(
                 mContext,
@@ -644,12 +611,7 @@ class ZapEventTrackerHelper(context: Context?) {
                 firebaseTrackerProperties
             )
         }
-        if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(
-                Analytics.TRACK_CLICK_ZAP_CTA,
-                mixPanelTrackerProperties
-            )
-        }
+
     }
 
     fun trackClickFollow(
@@ -684,10 +646,6 @@ class ZapEventTrackerHelper(context: Context?) {
             )
         }
 //        if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(
-                if (isFollow) Analytics.TRACK_CLICK_FOLLOW else Analytics.TRACK_CLICK_UNFOLLOW,
-                mixPanelTrackerProperties
-            )
 //        }
     }
 
@@ -723,10 +681,7 @@ class ZapEventTrackerHelper(context: Context?) {
             )
         }
         if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(
-                if (isFollow) Analytics.TRACK_FOLLOW else Analytics.TRACK_UNFOLLOW,
-                mixPanelTrackerProperties
-            )
+
         }
     }
 
@@ -757,12 +712,7 @@ class ZapEventTrackerHelper(context: Context?) {
                 firebaseTrackerProperties
             )
         }
-        if (isZapsEnabled()) {
-            AnalyticsApiImpl.trackOnMixpanel(
-                if (isConfirm) Analytics.TRACK_CLICK_FOLLOW_CONFIRM else Analytics.TRACK_CLICK_FOLLOW_REJECT,
-                mixPanelTrackerProperties
-            )
-        }
+
     }
 
     private fun addCTADetails(ctaDetails: CTADetails) {
@@ -787,7 +737,7 @@ class ZapEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     fun trackProfileViewDuration(
@@ -813,7 +763,7 @@ class ZapEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
         }
     }
 
@@ -834,12 +784,12 @@ class ZapEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
         }
     }
 
     fun trackPNPermissionEvent(eventName: String) {
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(it, eventName, firebaseTrackerProperties)
         }
@@ -854,7 +804,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     fun trackInviteAll(eventName: String) {
@@ -862,7 +812,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     fun trackInviteViaPlatform(platformName: String) {
@@ -873,7 +823,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     var isZapsEnabled: Boolean? = null
@@ -956,7 +906,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
 
     }
 
@@ -964,12 +914,10 @@ class ZapEventTrackerHelper(context: Context?) {
         val eventName = "api_request"
         addPropertyValues("page_type",pageType)
         addPropertyValues("url",url)
-        AnalyticsApiImpl.trackOnMixpanel(eventName,mixPanelTrackerProperties)
     }
 
     fun trackNoInternetToast(api: String) {
         addPropertyValues("api", api)
-        AnalyticsApiImpl.trackOnMixpanel("no_internet_toast",mixPanelTrackerProperties)
     }
 
     fun trackAutoFillEvent(
@@ -991,7 +939,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
     fun trackViewAutoFIllLauncher(pageType: String) {
@@ -1000,7 +948,7 @@ class ZapEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+
     }
 
 }

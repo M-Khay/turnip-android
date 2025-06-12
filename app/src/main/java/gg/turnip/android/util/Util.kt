@@ -52,22 +52,6 @@ object Util {
     fun getDeepLinkValue(deepLinkResult: DeepLinkResult) : String?=
         deepLinkResult.deepLink.getStringValue("deep_link_sub1") ?: deepLinkResult.deepLink.getStringValue("deep_link_value")
 
-    fun updateUserProfileOnMixPanel(activity: Activity) {
-        val currentLocale: Locale? =
-            ConfigurationCompat.getLocales(activity.resources.configuration).get(0)
-        val userName: String = Prefs.getString(Constants.PRIMARY_CLUB_NAME)
-        val userId = Prefs.getString(Constants.USER_ID)
-        val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.NAME] = userName
-        userProperties[Constants.EMAIL] = Prefs.getString(Constants.EMAIL)
-        userProperties[Constants.USER_ID] = userId
-        userProperties[Constants.LANGUAGE] = currentLocale?.language
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            userProperties[Constants.USER_IP_ADDRESS] = Util.getDeviceIpAddress(
-                activity.getSystemService(ConnectivityManager::class.java)
-            )
-        }
-        AnalyticsApiImpl.setMixPanelUserPropertyOnce(userProperties)
-    }
+
 
 }

@@ -52,7 +52,6 @@ import gg.turnip.android.util.Constants.INITIATED_AT
 import gg.turnip.android.util.OnboardingUtils
 import gg.turnip.android.util.Util
 import gg.turnip.android.util.Util.getDeepLinkValue
-import gg.turnip.android.util.Util.updateUserProfileOnMixPanel
 import gg.turnip.api.StreamerApi
 import gg.turnip.app.update.AppUpdateApi
 import gg.turnip.app.update.DownloadState
@@ -395,7 +394,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 //                    )
                     App.getAPI(TurnipRoomAPI::class.java)?.onLoginStateChanged()
                     App.getAPI(StreamerApi::class.java)?.onLoginStateChanged()
-                    updateUserProfileOnMixPanel(this)
                     if (false && Prefs.getBoolean(FEATURE_ZAPS)) {
                         getAllCoverClassListAvailableForUser()
                     }
@@ -716,7 +714,6 @@ class HomeActivity : BaseLoginActivity(), TurnipActivity {
 
     override fun onPause() {
         super.onPause()
-        AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
     }
 
 }

@@ -385,7 +385,6 @@ class ClubSettingsFragment : BaseNavFragment(R.layout.fragment_club_settings), C
         ) { state ->
             when (state) {
                 is Success<ClubDetailsResponse> -> {
-                    updateUserProfileOnMixPanel(state.data.data.name)
                     AuthPrefsUtil.updateClubInfo(
                         state.data.data.name,
                         state.data.data.thumbnailUrl,
@@ -486,13 +485,7 @@ class ClubSettingsFragment : BaseNavFragment(R.layout.fragment_club_settings), C
         // Not required.
     }
 
-    private fun updateUserProfileOnMixPanel(userName: String) {
-        val userId = Prefs.getString(Constants.USER_ID)
-        val userProperties = mutableMapOf<String, String?>()
-        userProperties[Constants.NAME] = userName
-        userProperties[Constants.USER_ID] = userId
-        AnalyticsApiImpl.setMixPanelUserProperty(userProperties)
-    }
+
 
     fun enablePublicConfirmed() {
         mBinding.privateClubSwitch.setOnCheckedChangeListener(null)

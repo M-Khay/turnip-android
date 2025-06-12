@@ -12,24 +12,15 @@ import kotlin.math.roundToInt
 class MediaCreatorEventLogger(context: Context?) {
     private val mContext: Context?
     val firebaseTrackerProperties = mutableListOf<Property>()
-    val mixPanelTrackerProperties = JSONObject()
 
     init {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
-        mixPanelTrackerProperties.put(
-            "subscription_status",
-            if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free"
-        )
-        mixPanelTrackerProperties.put("subscription_tier", AuthPrefsUtil.getSubscriptionTier())
 
     }
 
     private fun addPropertyValues(property: String, value: String) {
-        mixPanelTrackerProperties.put(property, value)
         firebaseTrackerProperties.add(Property(property, value))
     }
 
@@ -64,7 +55,7 @@ class MediaCreatorEventLogger(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+       
     }
 
     fun trackClickEvent(
@@ -82,7 +73,7 @@ class MediaCreatorEventLogger(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+           
         }
     }
 
@@ -103,7 +94,7 @@ class MediaCreatorEventLogger(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, event, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(event, mixPanelTrackerProperties)
+            
         }
     }
 
@@ -123,7 +114,7 @@ class MediaCreatorEventLogger(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+           
         }
     }
 
@@ -147,7 +138,7 @@ class MediaCreatorEventLogger(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+       
     }
 
     fun logViewCoverEvent(
@@ -178,7 +169,7 @@ class MediaCreatorEventLogger(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, event, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(event, mixPanelTrackerProperties)
+        
     }
 }
 

@@ -11,7 +11,6 @@ import kotlin.math.roundToInt
 class MainAppModuleEventTracker(context: Context?) {
     private val mContext: Context?
     val firebaseTrackerProperties = mutableListOf<Property>()
-    val mixPanelTrackerProperties = JSONObject()
     
     init {
         mContext = context
@@ -21,7 +20,6 @@ class MainAppModuleEventTracker(context: Context?) {
     }
     
     private fun addPropertyValues(property: String, value: Any) {
-        mixPanelTrackerProperties.put(property, value)
         if (value is String)
             firebaseTrackerProperties.add(Property(property, value))
     }
@@ -42,7 +40,7 @@ class MainAppModuleEventTracker(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
     
     
@@ -61,7 +59,7 @@ class MainAppModuleEventTracker(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
     
     private fun addTimeElapsedProperty(time: Long?) {
@@ -83,7 +81,7 @@ class MainAppModuleEventTracker(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
     
     fun trackClickEvent(eventName: String, eventProperties: Map<String, String>? = null) {
@@ -95,7 +93,7 @@ class MainAppModuleEventTracker(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
     
 }

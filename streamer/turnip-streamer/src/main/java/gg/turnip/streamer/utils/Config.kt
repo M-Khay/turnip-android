@@ -71,7 +71,6 @@ object Config {
         api?.let {
             data.put("url", it)
         }
-        AnalyticsApiImpl.mixpanelLogger.track("api_call", data)
     }
 
     private fun logApiResponseStatusSuccess(
@@ -86,7 +85,6 @@ object Config {
         api?.let {
             data.put("url", it)
         }
-        AnalyticsApiImpl.mixpanelLogger.track("api_call", data)
     }
 
     fun changeDPtoPixels(dp: Float, context: Context) = TypedValue.applyDimension(

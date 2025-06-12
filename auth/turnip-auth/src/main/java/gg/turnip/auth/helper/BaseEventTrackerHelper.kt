@@ -14,7 +14,6 @@ import kotlin.math.roundToInt
 class BaseEventTrackerHelper(context: Context?) {
     private val mContext: Context?
     val firebaseTrackerProperties = mutableListOf<Property>()
-    val mixPanelTrackerProperties = JSONObject()
 
     companion object {
         val TAG = BaseEventTrackerHelper.javaClass.name
@@ -24,15 +23,10 @@ class BaseEventTrackerHelper(context: Context?) {
         mContext = context
         firebaseTrackerProperties.add(Property("profile", AuthPrefsUtil.getPrimaryClubId()))
         firebaseTrackerProperties.add(Property("user", AuthPrefsUtil.getUserId()))
-        mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
-        mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
-        mixPanelTrackerProperties.put("subscription_status", if (AuthPrefsUtil.isPrimaryClubAiSubscribed()) "pro" else "free" )
-        mixPanelTrackerProperties.put("subscription_tier", AuthPrefsUtil.getSubscriptionTier())
 
     }
 
     private fun addPropertyValues(property: String, value: String?) {
-        mixPanelTrackerProperties.put(property, value)
         value?.let {
             firebaseTrackerProperties.add(Property(property, it))
         }
@@ -46,7 +40,6 @@ class BaseEventTrackerHelper(context: Context?) {
     }
 
     private fun addPropertyValuesJson(key: String, json: JsonElement) {
-        mixPanelTrackerProperties.put(key, json)
         firebaseTrackerProperties.add(Property(key, json.toString()))
     }
 
@@ -70,7 +63,7 @@ class BaseEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
 
     }
 
@@ -86,7 +79,7 @@ class BaseEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
 
     fun trackPageViewDuration(
@@ -106,7 +99,7 @@ class BaseEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+            
         }
     }
 
@@ -133,7 +126,7 @@ class BaseEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+            
         }
     }
 
@@ -154,7 +147,7 @@ class BaseEventTrackerHelper(context: Context?) {
             mContext?.let {
                 AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
             }
-            AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+            
         }
     }
 
@@ -188,7 +181,7 @@ class BaseEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
 
     fun trackViewCoverCategory(categoryTab: String, startTime: Long) {
@@ -199,11 +192,10 @@ class BaseEventTrackerHelper(context: Context?) {
         mContext?.let {
             AnalyticsApiImpl.trackOnFirebase(mContext, eventName, firebaseTrackerProperties)
         }
-        AnalyticsApiImpl.trackOnMixpanel(eventName, mixPanelTrackerProperties)
+        
     }
 
     fun trackNoInternetToast(api: String) {
         addPropertyValues("api", api)
-        AnalyticsApiImpl.trackOnMixpanel("no_internet_toast",mixPanelTrackerProperties)
     }
 }

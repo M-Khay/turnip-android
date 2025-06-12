@@ -192,13 +192,7 @@ open class BaseLoginActivity : AppCompatActivity() {
             featureFlags?.stream ?: false
         )
 
-        if (featureFlags?.zaps == true) {
-            Prefs.putBoolean(OPT_IN_ZAP,true)
-            AnalyticsApiImpl.optInMixpanel(true, this)
-        } else {
-            AnalyticsApiImpl.optInMixpanel(false, this)
-            Prefs.putBoolean(OPT_IN_ZAP,false)
-        }
+
     }
 
     private fun storeKYCData(userData: MeData) {

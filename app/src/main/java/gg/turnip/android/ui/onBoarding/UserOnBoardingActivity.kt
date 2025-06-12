@@ -297,7 +297,6 @@ class UserOnBoardingActivity :
     ) {
         saveMeResponse(meData)
         OnboardingUtils.saveUserOnboardedState(true)
-        Util.updateUserProfileOnMixPanel(this)
         startAdditionalOnboarding(meData)
     }
 
@@ -454,7 +453,6 @@ class UserOnBoardingActivity :
 
     override fun onPause() {
         super.onPause()
-        AnalyticsApiImpl.mixpanelLogger.flushAllEvents()
     }
 
     override fun onDestroy() {

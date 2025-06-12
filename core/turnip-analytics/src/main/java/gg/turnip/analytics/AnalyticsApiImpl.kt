@@ -6,7 +6,6 @@ import androidx.annotation.Keep
 import com.facebook.appevents.AppEventsLogger
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.logEvent
-import org.json.JSONObject
 import java.util.Currency
 
 @Keep
@@ -14,10 +13,7 @@ object AnalyticsApiImpl : AnalyticsApi {
 
     var fbEventsLogger: AppEventsLogger? = null
 
-    val mixpanelLogger = MixpanelLogger()
-
     override fun register(context: Context) {
-         mixpanelLogger.createInstance(context)
     }
 
 
@@ -88,38 +84,7 @@ object AnalyticsApiImpl : AnalyticsApi {
         getFBEventsLogger(context).logPurchase(amount.toBigDecimal(), currency)
     }
 
-    override fun setMixpanelUserID(userId: String) {
-        mixpanelLogger.setUserId(userId)
-    }
 
-    override fun setMixPanelUserProperty(userPropertyMap: Map<String, String?>) {
-        mixpanelLogger.setUserProperties(userPropertyMap)
-
-    }
-
-    // only to be done once when the user logs in.
-    override fun setMixPanelUserPropertyOnce(userPropertyMap: Map<String, String?>) {
-        Log.d("mixpanelLogger", "setMixPanelUserPropertyOnce: $userPropertyMap")
-        mixpanelLogger.setUserPropertiesOnce(userPropertyMap)
-    }
-
-    override fun setMixPanelUserObjectOnce(value: JSONObject) {
-        Log.d("mixpanelLogger", "setMixPanelUserPropertyOnce: $value")
-        mixpanelLogger.setUserPropertiesObjectOnce(value = value)
-    }
-
-    override fun getMixpanelUserId(): String {
-        return mixpanelLogger.getUserId()
-    }
-
-
-    override fun trackOnMixpanel(event: String, properties: JSONObject) {
-        mixpanelLogger.track(event, properties)
-    }
-
-    override fun optInMixpanel(optIn: Boolean,context: Context) {
-        mixpanelLogger.optInTracking(optIn,context)
-    }
 
     private fun trackOnFirebase(context: Context, name: String) {
         FirebaseAnalytics.getInstance(context).logEvent(name, null)

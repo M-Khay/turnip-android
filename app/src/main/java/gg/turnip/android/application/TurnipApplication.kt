@@ -57,18 +57,17 @@ import gg.turnip.streamer.impl.StreamerApiImpl
 import gg.turnip.streamer.network.remote.InternetService
 import gg.turnip.streamer.utils.Constants
 import gg.turnip.streamer.utils.Constants.Analytics.LOW_MEMORY
-import gg.turnip.streamer.utils.Constants.HAS_SET_ACQUISITION_DATA_ON_MIXPANEL
 import gg.turnip.streamer.utils.LogoutAgnosticPrefs
 import gg.turnip.tunrip_rooms_api.RoomsApi
 import org.json.JSONObject
 
 
 class TurnipApplication : Application() {
-    
-    
+
+
     override fun onCreate() {
         super.onCreate()
-        
+
         TurnipPlatformApiImpl.getApp().apply {
             setUpModuleAPI<StreamerApi>(StreamerApi::class.java, StreamerApiImpl())
             setUpModuleAPI<TurnipCrashReportingApi>(
@@ -102,9 +101,9 @@ class TurnipApplication : Application() {
             setUpModuleAPI(AppApi::class.java, AppApiImpl())
             setUpModuleAPI(TurnipZapApi::class.java, TurnipZapApiImpl())
         }
-        
+
         if (BuildConfig.DEBUG) Stetho.initializeWithDefaults(this)
-        
+
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -112,7 +111,7 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-        
+
         //need to refactor it accordingly
         Prefs.Builder()
             .setContext(this)
@@ -120,19 +119,18 @@ class TurnipApplication : Application() {
             .setPrefsName(BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-        
+
         PermissionPrefs.Builder()
             .setContext(this)
             .setMode(ContextWrapper.MODE_PRIVATE)
             .setPrefsName("Permission" + BuildConfig.APPLICATION_ID)
             .setUseDefaultSharedPreference(true)
             .build()
-        
+
         LogoutAgnosticPrefs.build(this)
-        
-        setUpAnalytics()
+
         configureAppsFlyer()
-        
+
         // Initialize DB
         StreamerDatabaseClient.initStreamerDatabase(this)
         TurnipRoomDatabaseClient.initTurnipRoomDatabase(this)
@@ -140,7 +138,7 @@ class TurnipApplication : Application() {
         loggedInSessionCount()
         InternetService.initializeWithApplicationContext(applicationContext)
     }
-    
+
     private fun configureAppsFlyer() {
         AppsFlyerLib.getInstance().setDebugLog(true)
         AppsFlyerLib.getInstance()
@@ -149,41 +147,22 @@ class TurnipApplication : Application() {
         AppsFlyerLib.getInstance().setAndroidIdData(
             Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID)
         )
-        AppsFlyerLib.getInstance().setCustomerUserId(AuthPrefsUtil.getUserId().ifEmpty { AnalyticsApiImpl.getMixpanelUserId() })
+        AppsFlyerLib.getInstance().setCustomerUserId(AuthPrefsUtil.getUserId())
         AppsFlyerLib.getInstance().init(APPS_FLYER_API, appsflyerConversionListener, this)
-        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API,object : AppsFlyerRequestListener {
+        AppsFlyerLib.getInstance().start(this, APPS_FLYER_API, object : AppsFlyerRequestListener {
             override fun onSuccess() {
-                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                    ?.trackOnMixpanel(
-                        Constants.APPSFLYER_ID_EVENT,
-                        JSONObject().put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(this@TurnipApplication)))
             }
 
             override fun onError(p0: Int, p1: String) {
-                TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                    ?.trackOnMixpanel(
-                        Constants.APPSFLYER_ERROR_EVENT,
-                        JSONObject()
-                            .also {
-                                it.put("error_type", "failed_start")
-                                it.put(("error_code"), p0.toString())
-                                it.put("error_message",p1)
-                            }
-                    )
+
             }
 
         })
 
-        TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-            ?.trackOnMixpanel(
-                Constants.APPSFLYER_START_CALLED,
-                JSONObject().also {
-                    it.put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(this@TurnipApplication))
-                }
-            )
+
     }
-    
-    
+
+
     val appsflyerConversionListener = object : AppsFlyerConversionListener {
         override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
             Log.d(TAG, "onConversionDataSuccess: $p0")
@@ -193,71 +172,26 @@ class TurnipApplication : Application() {
                     copyObject.put(key, value.toString())
                 }
             }
-            val gcdDataEmpty = p0.isNullOrEmpty()
-            val mixPanelTrackerProperties = JSONObject()
-            if (gcdDataEmpty.not())
-                mixPanelTrackerProperties.put(Constants.APPSFLYER_ACQUISITION_DATA, copyObject)
-            mixPanelTrackerProperties.put(Constants.GCD_DATA_EMPTY, gcdDataEmpty)
-            mixPanelTrackerProperties.put("profile_id", AuthPrefsUtil.getPrimaryClubId())
-            mixPanelTrackerProperties.put("user_id", AuthPrefsUtil.getUserId())
-            mixPanelTrackerProperties.put("appsflyer_id", AppsFlyerLib.getInstance().getAppsFlyerUID(baseContext))
-            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                ?.trackOnMixpanel(
-                    Constants.APPSFLYER_GCD_RESPONSE,
-                    mixPanelTrackerProperties
-                )
             Prefs.putBoolean(Constants.GCD_CALL_BACK_RECEIVED, true)
             Prefs.putString(Constants.APPSFLYER_ACQUISITION_DATA, copyObject.toString())
             Prefs.putString(Constants.CONVERSION_DATA, Gson().toJson(p0))
-            setUserPropertiesOnMixpanelIfNotAlready()
         }
-        
-        
-        private fun setUserPropertiesOnMixpanelIfNotAlready() {
-            if(Prefs.getBoolean(HAS_SET_ACQUISITION_DATA_ON_MIXPANEL,true).not()) {
-                val acquisitionData = Prefs.getString(Constants.APPSFLYER_ACQUISITION_DATA)
-                if (acquisitionData.isEmpty().not()) {
-                    val userProperties = JSONObject(acquisitionData)
-                    TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                        ?.setMixPanelUserObjectOnce(
-                            JSONObject().put(
-                                "acquisition_data",
-                                userProperties
-                            )
-                        )
-                }
-            }
-        }
+
+
         override fun onConversionDataFail(p0: String?) {
-            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                ?.trackOnMixpanel(
-                    Constants.APPSFLYER_ERROR_EVENT,
-                    JSONObject()
-                        .also {
-                            it.put("error_type", "onConversionDataFail")
-                            it.put(("error_message"), p0.toString())
-                        }
-                )
+
         }
-        
+
         override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
             Log.d(TAG, "onAppOpenAttribution: $p0")
         }
-        
+
         override fun onAttributionFailure(p0: String?) {
-            TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)
-                ?.trackOnMixpanel(
-                    Constants.APPSFLYER_ERROR_EVENT,
-                    JSONObject()
-                        .also {
-                            it.put("error_type", "onAttributionFailure")
-                            it.put(("error_message"), p0.toString())
-                        }
-                )
+
         }
-        
+
     }
-    
+
     private fun loggedInSessionCount() {
         // check if user is signedIn
         if (AuthUtils.isUserTokenPresent()) {
@@ -266,11 +200,8 @@ class TurnipApplication : Application() {
             Prefs.putInt(Constants.SESSION_COUNT, sessionCount)
         }
     }
-    
-    private fun setUpAnalytics() {
-        AnalyticsApiImpl.register(this)
-    }
-    
+
+
     override fun onLowMemory() {
         super.onLowMemory()
         TurnipPlatformApiImpl.getApp().getAPI(AnalyticsApi::class.java)?.track(this, LOW_MEMORY)

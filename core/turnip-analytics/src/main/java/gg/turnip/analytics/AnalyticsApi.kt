@@ -39,15 +39,8 @@ interface AnalyticsApi {
 
     fun trackPurchaseOnFacebook(context: Context, amount : Int,currency : Currency)
 
-    fun setMixpanelUserID(userId : String)
-    fun setMixPanelUserProperty(userPropertyMap:Map<String,String?>)
-    fun setMixPanelUserPropertyOnce(userPropertyMap:Map<String,String?>)
-    fun trackOnMixpanel(event : String, properties : JSONObject)
 
-    fun optInMixpanel(optIn: Boolean,context: Context)
-    fun setMixPanelUserObjectOnce(value: JSONObject)
 
-    fun getMixpanelUserId() : String
 }
 
 @Keep

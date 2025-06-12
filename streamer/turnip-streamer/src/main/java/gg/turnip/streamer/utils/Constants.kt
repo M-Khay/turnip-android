@@ -12,7 +12,6 @@ object Constants {
     const val GCD_DATA_EMPTY = "gcd_data_empty"
     const val CONVERSION_DATA = "CONVERSION_DATA"
     const val APPSFLYER_ACQUISITION_DATA = "appsflyer_acquisition_data"
-    const val HAS_SET_ACQUISITION_DATA_ON_MIXPANEL = "has_set_acquistion_data_on_mixpaenl"
     const val APPSFLYER_GCD_RESPONSE = "appsflyer_gcd_response"
     const val APPSFLYER_START_CALLED = "appsflyer_start_called"
     const val APPSFLYER_ID_EVENT = "appsflyer_id_event"
